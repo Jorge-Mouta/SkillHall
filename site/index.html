@@ -18,7 +18,7 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="SkillHall — Contract-tested, vendor-free agent skills registry with SHA-256 pinning and Static Agent API">
+  <meta property="og:image:alt" content="SkillHall — Open registry of portable, contract-tested AI agent skills">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SkillHall — Contract-Tested Agent Skills">
   <meta name="twitter:description" content="Open registry of contract-tested, portable agent skills — linted, benchmarked against no-skill baselines, and vendor-free.">
@@ -106,7 +106,7 @@
       <div class="container hero-inner">
         <div class="hero-copy">
           <h1 class="hero-title">Contract-tested agent skills</h1>
-          <p class="hero-subtitle">Linted, benchmarked, and vendor-free. Portable SKILL.md playbooks with explicit boundaries and SHA-256 pinning.</p>
+          <p class="hero-subtitle">Linted, tested, and vendor-free. Portable SKILL.md playbooks your agent can use anywhere.</p>
           <div class="hero-meta-row">
             <div class="hero-stats" id="counters" aria-live="polite">
               <span class="stat-muted">Loading registry…</span>
@@ -140,7 +140,7 @@
         <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="One-skill agent setup">
           <div class="bootstrap-copy">
             <span class="bootstrap-badge">One-skill setup</span>
-            <p class="bootstrap-text">Give your agent <code>core/skill-stack-resolver</code> — it matches your project against SkillHall, verifies SHA-256 hashes, and asks before suggesting gaps.</p>
+            <p class="bootstrap-text">Give your agent <code>core/skill-stack-resolver</code> — it checks your project, grabs the skills that fit, and asks before suggesting missing ones.</p>
           </div>
           <div class="bootstrap-actions">
             <button class="btn btn-primary btn-sm" id="copyBootstrapPrompt" type="button">
@@ -295,7 +295,7 @@
         <div class="guide-header">
           <span class="guide-eyebrow">Introduction &amp; Guide</span>
           <h2 class="guide-title" id="guideHeading">Why contract-tested skills?</h2>
-          <p class="guide-lead">SkillHall replaces brittle, copy-pasted prompts with portable <code>SKILL.md</code> contracts verified by static checks, empirical benchmarks, and SHA-256 pinning.</p>
+          <p class="guide-lead">SkillHall replaces brittle, copy-pasted prompts with portable <code>SKILL.md</code> playbooks checked for clarity, safety, and portability.</p>
         </div>
 
         <div class="guide-grid">
@@ -333,8 +333,8 @@
                 <path d="M10.4 11V9.5a1.6 1.6 0 0 1 3.2 0V11"/>
               </svg>
             </span>
-            <h3 class="guide-card-title">Zero-Trust SHA-256 Pinning</h3>
-            <p class="guide-card-text">Every manifest exposes exact <code>skill_md_sha256</code> and <code>archive_sha256</code> digests so CLI tools and agents verify integrity before trusting instructions.</p>
+            <h3 class="guide-card-title">Safe &amp; Tamper-Checked</h3>
+            <p class="guide-card-text">Every skill is checked automatically before loading so remote instructions can't silently change behind your back.</p>
           </article>
         </div>
 
@@ -356,8 +356,8 @@
           <div class="guide-step">
             <span class="guide-step-num">03</span>
             <div class="guide-step-body">
-              <h3 class="guide-step-title">Pin &amp; Hand to Any Agent</h3>
-              <p class="guide-step-text">Share pinned URLs, commit <code>.skills-lock.json</code>, or point agents directly at the static JSON API and <code>llms.txt</code>.</p>
+              <h3 class="guide-step-title">Hand to Any Agent</h3>
+              <p class="guide-step-text">Paste the one-skill setup prompt, share a link, or point agents directly at the static JSON API and <code>llms.txt</code>.</p>
             </div>
           </div>
         </div>

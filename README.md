@@ -1,6 +1,6 @@
 # SkillHall
 
-Open registry of contract-tested, portable AI agent skills — linted, SHA-256 pinned, and vendor-free.
+Open registry of portable, contract-tested AI agent skills — linted, tamper-checked, and vendor-free.
 
 **Live Registry:** [jorge-mouta.github.io/SkillHall](https://jorge-mouta.github.io/SkillHall/) · **Agent Index:** [`llms.txt`](https://jorge-mouta.github.io/SkillHall/llms.txt) · **Static API:** [`api/v1/index.json`](https://jorge-mouta.github.io/SkillHall/api/v1/index.json) · **License:** MIT
 
@@ -8,23 +8,23 @@ Open registry of contract-tested, portable AI agent skills — linted, SHA-256 p
 
 ## 30-Second Quickstart
 
-Install any skill (or multiple skills at once) with automatic dual SHA-256 verification and lockfile pinning — zero third-party dependencies (Python 3.10+ stdlib only):
+Install any skill (or multiple skills at once) with zero third-party dependencies (Python 3.10+ stdlib only — integrity checks run automatically under the hood):
 
 ```sh
 # Search the live registry
 python cli/open_skills_cli.py search "security" \
   --api-index https://jorge-mouta.github.io/SkillHall/api/v1/index.json
 
-# Install one or more skills with dual SHA-256 verification
+# Install one or more skills
 python cli/open_skills_cli.py install code/diff-regression-auditor security/skill-supply-auditor \
   --api-index https://jorge-mouta.github.io/SkillHall/api/v1/index.json \
   --dest ./my-skills
 
-# Re-verify installed skills against .skills-lock.json
+# Verify installed skills against .skills-lock.json
 python cli/open_skills_cli.py verify --lockfile .skills-lock.json
 ```
 
-Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it inspects any project, fetches only matching SHA-256 verified skills from SkillHall, and asks before suggesting missing gaps:
+Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it checks any project, grabs the skills that fit, and asks before suggesting missing ones:
 
 ```text
 Load https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md (verify its skill_md_sha256 from https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json). Inspect my project, match only the 1-5 SkillHall skills that fit from https://jorge-mouta.github.io/SkillHall/api/v1/index.json, verify each skill_md_sha256 before loading, and ask my permission before suggesting any missing skill.
@@ -37,7 +37,7 @@ Most shared agent prompts are untestable walls of prose tied to one vendor's too
 - **46 verified skills across 8 domains** (`code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`) plus **9 curated starter packs** (including `Universal AI Auditing Suite`, `Code Architecture Kit`, and `Web Craft Pipeline`).
 - **Harness- & vendor-free (`agentskills.io/v1`):** Skills describe abstract capability verbs (`read_target`, `run_verifier`, `verify_state`) instead of hardcoded tool names, with flat-Markdown export via `adapters/export_flat_md.py`.
 - **Static security & contract linting:** Every skill passes deterministic schema, AST security, trigger-suite, and oracle-fixture checks (`scripts/lint_skill.py`) before publication.
-- **Dual SHA-256 pinning:** Every release publishes independent digests for both the raw `SKILL.md` and packaged `.zip` archive so agents and CI pipelines never silently load mutable remote instructions.
+- **Automatic tamper protection:** Every skill and archive is integrity-checked under the hood (SHA-256) so remote instructions can't silently change behind your back.
 - **Zero-bloat static architecture:** Pure HTML5, CSS, Vanilla JS, and Python 3.10+ stdlib — zero npm, zero external CDNs, zero trackers, works offline and on subpath-hosted GitHub Pages.
 
 ## Static Agent API & Programmatic Pages

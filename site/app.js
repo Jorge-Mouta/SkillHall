@@ -1508,7 +1508,7 @@ function makeDeprecationLineage(skill) {
 }
 
 function makeStatusPill() {
-  const tip = "Verified skill contract — linted, fixture-tested, and SHA-256 pinned. Click for methodology.";
+  const tip = "Verified skill contract — checked for clarity, safety, and portability. Click for methodology.";
   return h(
     "a",
     {

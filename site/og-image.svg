@@ -49,7 +49,7 @@
 
     <rect x="336" y="434" width="198" height="42" rx="8" fill="#131823" stroke="#10b981" stroke-opacity="0.34"/>
     <circle cx="358" cy="455" r="4" fill="#10b981"/>
-    <text x="374" y="460" fill="#f8fafc">SHA-256 Pinned</text>
+    <text x="374" y="460" fill="#f8fafc">Tamper-Checked</text>
 
     <rect x="550" y="434" width="218" height="42" rx="8" fill="#131823" stroke="#a78bfa" stroke-opacity="0.34"/>
     <circle cx="572" cy="455" r="4" fill="#a78bfa"/>
@@ -57,7 +57,7 @@
   </g>
 
   <!-- Bottom architectural footer row -->
-  <text x="96" y="556" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">SKILL.md · Contract-Verified · SHA-256 Pinned · Zero External Dependencies</text>
+  <text x="96" y="556" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">SKILL.md · Contract-Verified · Portable · Zero External Dependencies</text>
   <text x="1104" y="556" text-anchor="end" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">MIT License</text>
 
   <!-- Subtle architectural Split-S blueprint mark on the right -->

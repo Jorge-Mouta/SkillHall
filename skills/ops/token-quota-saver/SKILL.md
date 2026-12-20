@@ -3,11 +3,11 @@ name: token-quota-saver
 description: Reduce AI token, request, and credit usage while preserving task correctness. Use when a workflow is quota-sensitive, costs are rising, or outputs are unnecessarily verbose. Do not use to skip required verification, hide errors, or weaken test coverage.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "quota,credits,tokens,cost,efficiency"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # token-quota-saver

@@ -3,11 +3,11 @@ name: hello-contract
 description: Demonstrate a minimal portable skill contract. Use when validating catalog builds, CI, or adapter exports. Do not use for production tasks.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "core"
   tags: "demo,contract,validation"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # hello-contract

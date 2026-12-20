@@ -1,0 +1,44 @@
+{
+  "skill": "code-boundary-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Perform a read-only security audit on ./src for SQL injection and broken authorization.",
+      "Trace untrusted HTTP inputs to sinks in our Python API and separate confirmed flaws from hardening notes.",
+      "Audit our invoice download route for IDOR and path traversal vulnerabilities.",
+      "Review this codebase for hardcoded secrets, unsafe deserialization, and OWASP Top 10 boundary bugs.",
+      "Triage these security leads into confirmed, conditional, and refuted findings with file:line proof."
+    ],
+    "near_miss_negatives": [
+      "Vet this downloaded third-party agent skill before installing it.",
+      "Review our Dockerfile and GitHub Actions workflow for root privileges.",
+      "Audit this PR diff for breaking function signature changes and missing tests.",
+      "Check our HTML templates for WCAG 2.2 accessibility violations.",
+      "Check if our API documentation matches the actual route signatures."
+    ],
+    "sibling_distractors": [
+      "Use skill-supply-auditor to check an external SKILL.md pack.",
+      "Use infra-ci-auditor to review our Kubernetes and GitHub Actions configs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Security review our auth middleware and webhook verification handlers before launch.",
+      "Check whether untrusted user input reaches eval or raw SQL in app/routes.py.",
+      "Find exploitable trust-boundary vulnerabilities in this Node.js backend without running exploit code."
+    ],
+    "near_miss_negatives": [
+      "Audit our autonomous customer-support agent's kill switch and prompt change control.",
+      "Compare v1 and v2 JSON schemas for breaking data pipeline changes.",
+      "Check our philosophy manuscript for logical contradictions."
+    ],
+    "sibling_distractors": [
+      "Use diff-regression-auditor to review PR #42 for unintended behavior changes.",
+      "Use infra-ci-auditor to inspect our nginx.conf and systemd unit."
+    ]
+  }
+}

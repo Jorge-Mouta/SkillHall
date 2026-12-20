@@ -3,11 +3,11 @@ name: static-site-auditor
 description: Audit static web frontends, client-side renderers, and package installers for XSS and unsafe HTML injection sinks, unpinned external CDN supply-chain dependencies, root-absolute path leaks, archive Zip Slip traversal, UTF-8 BOM corruption, and missing dual-hash SHA-256 verification. Use when hardening static site generators, client scripts, or download installers before publishing. Do not use for visual UI styling, network penetration testing, or prose editing.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "security"
   tags: "security,xss,supply-chain,subpath,zip-slip,sha256,utf8"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # static-site-auditor

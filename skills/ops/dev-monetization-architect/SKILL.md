@@ -3,11 +3,11 @@ name: dev-monetization-architect
 description: Architect and deterministically verify zero-CLS, disclosure-labeled sponsor and ethical-ad placement slots for developer tools and static catalogs while preserving strict neutrality from verification badges and rankings. Use when configuring monetization manifests, CSS layout reservations, fallback copy, or tracker-gating checks for static developer sites. Do not use for open-source revenue strategy, pricing tier modeling, legal contracts, or general CSS theming.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "monetization,sponsors,ethical-ads,cls,neutrality,slots"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # dev-monetization-architect

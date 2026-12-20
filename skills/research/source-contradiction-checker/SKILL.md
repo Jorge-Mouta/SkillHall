@@ -3,11 +3,11 @@ name: source-contradiction-checker
 description: Cross-check claims across multiple primary or secondary sources to identify direct factual contradictions, incompatible time periods, conflicting definitions, and unresolved discrepancies with exact source citations. Use when synthesizing reports, reconciling conflicting datasets or filings, or auditing multi-source claims for disagreement. Do not use for checking internal consistency of a single manuscript, editing prose style, or web scraping.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "research"
   tags: "contradictions,fact-checking,synthesis,sources,evidence"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # source-contradiction-checker

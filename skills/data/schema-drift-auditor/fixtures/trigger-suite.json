@@ -1,0 +1,44 @@
+{
+  "skill": "schema-drift-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare events_v1.json and events_v2.json for breaking schema drift and type narrowing.",
+      "Audit this table schema migration for removed columns, unit changes, and unmasked PII.",
+      "Check if adding a required column without a default breaks downstream data consumers.",
+      "Validate whether our analytics metric definition silently changed units from seconds to milliseconds.",
+      "Run a backward-compatibility contract check on our candidate JSON Schema."
+    ],
+    "near_miss_negatives": [
+      "Audit our Python backend code for SQL injection vulnerabilities.",
+      "Review this PR diff for swallowed exceptions in the parser.",
+      "Audit our Dockerfile for root user privileges.",
+      "Check our checkout page HTML for WCAG 2.2 accessibility errors.",
+      "Verify whether our README CLI docs match the codebase."
+    ],
+    "sibling_distractors": [
+      "Use diff-regression-auditor to review PR #55 Python source code changes.",
+      "Use code-boundary-auditor to check our API endpoints for auth bypass."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does orders_v2.schema.json introduce any breaking changes or unclassified email/SSN fields?",
+      "Diff our baseline and candidate event contracts before deploying the Kafka producer.",
+      "Audit this dataset schema update for silent unit drift on the latency field."
+    ],
+    "near_miss_negatives": [
+      "Vet this third-party AI agent skill for hidden credential exfiltration.",
+      "Audit our production AI agent's kill switch and model snapshot pin.",
+      "Check our philosophy manuscript for equivocation."
+    ],
+    "sibling_distractors": [
+      "Use agent-governance-auditor to review agent-manifest.json.",
+      "Use infra-ci-auditor to inspect docker-compose.yml."
+    ]
+  }
+}

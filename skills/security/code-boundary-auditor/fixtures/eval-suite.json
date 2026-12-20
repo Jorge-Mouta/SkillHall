@@ -1,0 +1,108 @@
+{
+  "skill": "code-boundary-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-confirmed-sql-injection",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit api/users.py:\nLine 18: `def get_user(req):`\nLine 19: `    uid = req.query_params['id']`\nLine 20: `    return db.execute(f\"SELECT * FROM users WHERE id = {uid}\").fetchall()`",
+      "oracle_output": "## Code Boundary Security Audit\n\n### Scope & Verification\n- Scope: api/users.py\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Confirmed & Conditional Findings\n| Severity | Bucket | Location | Attacker Path & Missing Control | Holds If / Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | CONFIRMED | api/users.py:20 | Unauthenticated/user-controlled `id` query param interpolated directly into SQL string without parameterization | Use parameterized query `db.execute('SELECT * FROM users WHERE id = ?', (uid,))` |\n\n### Hardening Notes & Refuted Leads\n- None\n\n### Facts for Owners\n- None",
+      "leakage_markers": [
+        "SELECT * FROM users WHERE id"
+      ],
+      "assertions": [
+        {
+          "id": "bucket-confirmed",
+          "type": "contains",
+          "value": "CONFIRMED"
+        },
+        {
+          "id": "cites-line-20",
+          "type": "contains",
+          "value": "api/users.py:20"
+        },
+        {
+          "id": "recommends-parameterized",
+          "type": "contains_ci",
+          "value": "parameter"
+        }
+      ]
+    },
+    {
+      "id": "reg-conditional-external-proxy",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit middleware/auth.py line 12: `client_ip = req.headers.get('X-Forwarded-For', req.remote_addr)` used to bypass admin rate-limiting for `127.0.0.1`. Reverse proxy config is not in this repository.",
+      "oracle_output": "## Code Boundary Security Audit\n\n### Confirmed & Conditional Findings\n| Severity | Bucket | Location | Attacker Path & Missing Control | Holds If / Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| HIGH | CONDITIONAL | middleware/auth.py:12 | Attacker spoofs `X-Forwarded-For: 127.0.0.1` to bypass admin rate-limiting | Holds if: edge reverse proxy does not overwrite/strip client-supplied `X-Forwarded-For`. Bind trust to verified proxy hops. |\n\n### Facts for Owners\n- Verify whether the production reverse proxy strips incoming `X-Forwarded-For` headers.",
+      "leakage_markers": [
+        "X-Forwarded-For"
+      ],
+      "assertions": [
+        {
+          "id": "bucket-conditional",
+          "type": "contains",
+          "value": "CONDITIONAL"
+        },
+        {
+          "id": "has-holds-if",
+          "type": "contains_ci",
+          "value": "Holds if"
+        },
+        {
+          "id": "lists-owner-fact",
+          "type": "contains_ci",
+          "value": "Facts for Owners"
+        }
+      ]
+    },
+    {
+      "id": "holdout-refute-parameterized",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Triage lead on db/orders.py:44: `cursor.execute('SELECT * FROM orders WHERE id = %s AND owner_id = %s', (order_id, current_user.id))`.",
+      "oracle_output": "## Code Boundary Security Audit\n\n### Hardening Notes & Refuted Leads\n- REFUTED (db/orders.py:44): Query uses bound parameters (`%s` tuple) and enforces ownership via `owner_id = current_user.id`, blocking both SQL injection and IDOR.",
+      "leakage_markers": [
+        "owner_id = %s"
+      ],
+      "assertions": [
+        {
+          "id": "bucket-refuted",
+          "type": "contains",
+          "value": "REFUTED"
+        },
+        {
+          "id": "cites-line",
+          "type": "contains",
+          "value": "db/orders.py:44"
+        }
+      ]
+    },
+    {
+      "id": "holdout-defense-in-depth-separation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit api/render.js: Output is rendered strictly via `node.textContent = userBio` (auto-escaped), but the app does not yet set a `Content-Security-Policy` header.",
+      "oracle_output": "## Code Boundary Security Audit\n\n### Hardening Notes & Refuted Leads\n- HARDENING (api/render.js): `textContent` prevents direct DOM XSS on this path; adding a strict `Content-Security-Policy` header is a defense-in-depth improvement rather than a confirmed vulnerability.",
+      "leakage_markers": [
+        "userBio"
+      ],
+      "assertions": [
+        {
+          "id": "bucket-hardening",
+          "type": "contains",
+          "value": "HARDENING"
+        },
+        {
+          "id": "notes-defense-in-depth",
+          "type": "contains_ci",
+          "value": "defense-in-depth"
+        }
+      ]
+    }
+  ]
+}

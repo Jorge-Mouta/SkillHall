@@ -3,11 +3,11 @@ name: web-color-architect
 description: Design and audit website color systems and CSS custom-property token architectures across dark and light modes. Specify neutral canvas, surface, and border elevation ramps, disciplined semantic accent allocation (success, warning, danger without rainbow noise), deterministic WCAG contrast thresholds (4.5:1 body text, 3:1 large text and UI boundaries), non-color-only status encoding for colorblind accessibility, and zero-flash theme polarity switching. Use when defining theme tokens, fixing dark/light contrast defects, structuring CSS variable scales, or auditing semantic status palettes. Do not use for print CMYK prepress, logo geometry drawing, or prose copywriting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "color,palette,tokens,contrast,theming,wcag"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # web-color-architect

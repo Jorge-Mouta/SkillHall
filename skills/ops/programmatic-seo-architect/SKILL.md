@@ -3,11 +3,11 @@ name: programmatic-seo-architect
 description: Convert a single-page static catalog into a crawlable programmatic static directory built for both Google Search and AI answer engines (GEO), with pre-rendered HTML pages per skill, domain, and pack, self-referential canonicals, robots.txt, sitemap.xml, build-time SVG OpenGraph cards, noindex draft gates, and strict SoftwareSourceCode and BreadcrumbList JSON-LD matching visible text. Use when designing or generating static catalog route hierarchies and crawlable directory builds. Do not use for paid search ads, off-page backlink campaigns, or prose copywriting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "programmatic-seo,geo,static-pages,sitemap,json-ld,crawlability"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # programmatic-seo-architect

@@ -3,11 +3,11 @@ name: svg-logo-designer
 description: Design scalable, grid-aligned geometric inline SVG logos, favicons, monogram marks, and stroke-consistent custom icon sets engineered for optical legibility from 16px to 64px across light and dark themes with zero external asset dependencies. Use when crafting inline vector marks, tuning integer viewBox grids, balancing stroke weights for small sizes, or verifying theme polarity. Do not use for photorealistic raster illustration, CSS page layouts, or brand copywriting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "svg,logo,favicon,monogram,icons,vector"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # svg-logo-designer

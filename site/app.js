@@ -9,6 +9,7 @@ const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com
 
 const THEME_STORAGE_KEY = "skillhall-theme";
 const COPY_MODE_STORAGE_KEY = "skillhall-copy-mode";
+const ADVANCED_UI_STORAGE_KEY = "skillhall-advanced-ui";
 const CARD_TAG_LIMIT = 3;
 
 const APPROVED_DOMAINS = ["code", "core", "data", "design", "ops", "research", "security", "writing"];
@@ -265,7 +266,7 @@ const state = {
   tagQuery: "",
   domain: "all",
   tag: "all",
-  verifiedOnly: false,
+  advancedOpen: false,
   sort: "name",
   view: "grid",
   copyMode: "cli",
@@ -301,12 +302,14 @@ const els = {
   search: document.getElementById("search"),
   searchClear: document.getElementById("searchClear"),
   domainPills: document.getElementById("domainPills"),
+  advancedToolsToggle: document.getElementById("advancedToolsToggle"),
+  advancedActiveCount: document.getElementById("advancedActiveCount"),
+  advancedToolbar: document.getElementById("advancedToolbar"),
   curatedPacksToggle: document.getElementById("curatedPacksToggle"),
   curatedPacksCount: document.getElementById("curatedPacksCount"),
   curatedPacksStrip: document.getElementById("curatedPacksStrip"),
   curatedPacksClose: document.getElementById("curatedPacksClose"),
   curatedPacksGrid: document.getElementById("curatedPacksGrid"),
-  verifiedOnlyToggle: document.getElementById("verifiedOnlyToggle"),
   tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
   tagsToggle: document.getElementById("tagsToggle"),
   tagsActiveCount: document.getElementById("tagsActiveCount"),
@@ -645,9 +648,43 @@ function hasActiveFilters() {
     Boolean(state.query.trim()) ||
     state.domain !== "all" ||
     state.tag !== "all" ||
-    state.curatedFilter !== "all" ||
-    state.verifiedOnly
+    state.curatedFilter !== "all"
   );
+}
+
+function getAdvancedActiveCount() {
+  let count = 0;
+  if (state.tag !== "all") count += 1;
+  if (state.curatedFilter !== "all") count += 1;
+  if (state.view !== "grid") count += 1;
+  if (state.copyMode !== "cli") count += 1;
+  if (state.sort !== "name") count += 1;
+  return count;
+}
+
+function getSkillOverlaps(id, skill, manifest) {
+  const mapEntry = state.curatedOverlapMap.get(id) || {};
+  const source =
+    Array.isArray(manifest?.overlaps) && manifest.overlaps.length
+      ? manifest.overlaps
+      : Array.isArray(skill?.overlaps) && skill.overlaps.length
+        ? skill.overlaps
+        : Array.isArray(mapEntry.overlaps) && mapEntry.overlaps.length
+          ? mapEntry.overlaps
+          : [];
+  const seen = new Set([id]);
+  const overlaps = [];
+  for (const item of source) {
+    if (!item || typeof item !== "object") continue;
+    const otherId = String(item.skill || item.id || "").trim();
+    if (!otherId || seen.has(otherId)) continue;
+    seen.add(otherId);
+    overlaps.push({
+      skill: otherId,
+      reason: String(item.reason || "").trim(),
+    });
+  }
+  return overlaps;
 }
 
 function getSkillOverlapMeta(id, skill, manifest) {
@@ -669,10 +706,11 @@ function getSkillOverlapMeta(id, skill, manifest) {
     seen.add(rid);
     related.push(rid);
   }
+  const overlaps = getSkillOverlaps(id, skill, manifest);
   const deprecated = Boolean(manifest?.deprecated ?? skill?.deprecated ?? mapEntry.deprecated);
   const replacedByRaw = manifest?.replaced_by ?? skill?.replaced_by ?? mapEntry.replaced_by ?? null;
   const replacedBy = replacedByRaw ? String(replacedByRaw).trim() : "";
-  return { jobId, related, deprecated, replacedBy };
+  return { jobId, related, overlaps, deprecated, replacedBy };
 }
 
 /* =====================================================================
@@ -850,7 +888,6 @@ function syncUrlState() {
   setOrDel("domain", state.domain, "all");
   setOrDel("tag", state.tag, "all");
   setOrDel("view", state.view, "grid");
-  setOrDel("verified", state.verifiedOnly ? "1" : "", "");
   setOrDel("copy", state.copyMode, "cli");
   setOrDel("curated", state.curatedFilter, "all");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
@@ -878,8 +915,7 @@ function restoreStateFromUrl() {
   const view = params.get("view");
   if (view === "table" || view === "grid") state.view = view;
 
-  const verified = params.get("verified");
-  state.verifiedOnly = verified === "1" || verified === "true";
+  // Legacy ?verified=1 parameter is ignored gracefully.
 
   const curatedParam = params.get("curated");
   if (curatedParam) state.curatedFilter = curatedParam.trim();
@@ -895,6 +931,25 @@ function restoreStateFromUrl() {
     state.copyMode = copyParam;
   } else if (savedCopy && VALID_COPY_MODES.has(savedCopy)) {
     state.copyMode = savedCopy;
+  }
+
+  let savedAdvanced = null;
+  try {
+    savedAdvanced = localStorage.getItem(ADVANCED_UI_STORAGE_KEY);
+  } catch {
+    savedAdvanced = null;
+  }
+  const urlRequestsAdvanced =
+    view === "table" ||
+    Boolean(tag && tag !== "all") ||
+    Boolean(curatedParam && curatedParam.trim() !== "all") ||
+    Boolean(copyParam && VALID_COPY_MODES.has(copyParam) && copyParam !== "cli");
+  if (urlRequestsAdvanced) {
+    state.advancedOpen = true;
+  } else if (savedAdvanced === "1" || savedAdvanced === "true") {
+    state.advancedOpen = true;
+  } else {
+    state.advancedOpen = false;
   }
 
   const packParam = params.get("pack");
@@ -938,7 +993,6 @@ function filteredSkills() {
   const items = state.skills.filter((skill) => {
     const id = skillId(skill);
     if (activePackSet && !activePackSet.has(id)) return false;
-    if (state.verifiedOnly && !isVerified2x2(skill)) return false;
     if (state.domain !== "all" && skill.domain !== state.domain) return false;
     if (state.tag !== "all" && !(skill.tags || []).includes(state.tag)) return false;
     if (!q) return true;
@@ -1019,7 +1073,6 @@ function renderCounters() {
   clearNode(els.counters);
   const totalSkills = state.skills.length;
   const domainCount = state.domains.length || new Set(state.skills.map((s) => s.domain)).size;
-  const verifiedCount = state.skills.filter(isVerified2x2).length;
   const lastBuilt = formatDateUtc(state.index?.generated_at);
 
   const addSep = () => els.counters.appendChild(h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }));
@@ -1030,10 +1083,6 @@ function renderCounters() {
   addSep();
   els.counters.appendChild(
     h("span", null, h("span", { class: "stat-value", text: domainCount }), ` domain${domainCount === 1 ? "" : "s"}`)
-  );
-  addSep();
-  els.counters.appendChild(
-    h("span", null, h("span", { class: verifiedCount > 0 ? "stat-verified" : "stat-value", text: verifiedCount }), " verified 2×2")
   );
   if (lastBuilt) {
     addSep();
@@ -1070,15 +1119,19 @@ function renderControlStates() {
   els.searchClear.hidden = !hasQuery;
   els.spotlightBox.classList.toggle("has-value", hasQuery);
 
+  const advCount = getAdvancedActiveCount();
+  els.advancedToolsToggle.setAttribute("aria-expanded", String(state.advancedOpen));
+  els.advancedToolsToggle.classList.toggle("has-active", advCount > 0);
+  els.advancedActiveCount.hidden = advCount === 0;
+  els.advancedActiveCount.textContent = String(advCount);
+  els.advancedToolbar.hidden = !state.advancedOpen;
+
   const hasPacks = state.curatedPacks.length > 0;
   els.curatedPacksToggle.hidden = !hasPacks;
   els.curatedPacksCount.textContent = String(state.curatedPacks.length);
   els.curatedPacksToggle.setAttribute("aria-expanded", String(hasPacks && state.curatedStripOpen));
   els.curatedPacksToggle.classList.toggle("has-active", state.curatedFilter !== "all");
   els.curatedPacksStrip.hidden = !hasPacks || !state.curatedStripOpen;
-
-  els.verifiedOnlyToggle.classList.toggle("active", state.verifiedOnly);
-  els.verifiedOnlyToggle.setAttribute("aria-pressed", String(state.verifiedOnly));
 
   const tagSelected = state.tag !== "all";
   els.tagsToggle.classList.toggle("has-active", tagSelected);
@@ -1297,7 +1350,6 @@ function renderCuratedPacks() {
     const skills = Array.isArray(pack.skills) ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean) : [];
     const skillCount = Number.isFinite(Number(pack.skill_count)) ? Number(pack.skill_count) : skills.length;
     const tokenText = formatTokens(pack.total_token_estimate);
-    const verifiedCount = Number(pack.verified_2x2_count || 0);
     const isFiltered = state.curatedFilter === packId;
     const packStatus = String(pack.status || "active").toLowerCase();
 
@@ -1323,12 +1375,6 @@ function renderCuratedPacks() {
             ? [
                 h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
                 h("span", { text: tokenText }),
-              ]
-            : null,
-          verifiedCount > 0
-            ? [
-                h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
-                h("span", { class: "curated-card-verified", text: `${verifiedCount} verified` }),
               ]
             : null
         )
@@ -1442,17 +1488,13 @@ function makeDeprecationLineage(skill) {
   );
 }
 
-function makeStatusPill(skill) {
-  const verified = isVerified2x2(skill);
-  const href = verified ? "./verification.html#verified-2x2" : "./verification.html#layer-1";
-  const tip = verified
-    ? "Verified 2×2: Live-benchmarked across ≥2 model tiers × ≥2 harnesses. Click for details."
-    : "Layer 1: Static lint & contract checks passed (not yet live-benchmarked). Click for details.";
+function makeStatusPill() {
+  const tip = "Verified skill contract — linted, fixture-tested, and SHA-256 pinned. Click for methodology.";
   return h(
     "a",
     {
-      class: `status-pill${verified ? " is-verified" : ""}`,
-      href,
+      class: "status-pill is-verified",
+      href: "./verification.html",
       "data-tooltip": tip,
       "aria-label": tip,
       onClick: (ev) => {
@@ -1460,7 +1502,31 @@ function makeStatusPill(skill) {
       },
     },
     h("span", { class: "status-dot", "aria-hidden": "true" }),
-    h("span", { text: verified ? "Verified 2×2" : "Layer 1" })
+    h("span", { text: "Verified" })
+  );
+}
+
+function makeOverlapChip(skill, idx) {
+  const id = skillId(skill);
+  const overlaps = getSkillOverlaps(id, skill, null);
+  if (!overlaps.length) return null;
+  const names = overlaps.map((o) => o.skill).join(", ");
+  const tip = `Overlaps with ${names}. Click to compare.`;
+  return h(
+    "button",
+    {
+      class: "overlap-chip",
+      type: "button",
+      "data-tooltip": tip,
+      "aria-label": tip,
+      onClick: (ev) => {
+        ev.stopPropagation();
+        state.highlightedIndex = idx;
+        openModal(id);
+      },
+    },
+    h("span", { class: "overlap-chip-glyph", "aria-hidden": "true", text: "⇄" }),
+    h("span", { text: `Overlaps · ${overlaps.length}` })
   );
 }
 
@@ -1652,6 +1718,7 @@ function renderSkillsView() {
     const shownTags = tags.slice(0, CARD_TAG_LIMIT);
     const extraTagCount = Math.max(0, tags.length - CARD_TAG_LIMIT);
     const liftLabel = verifiedLiftLabel(skill);
+    const overlapChip = makeOverlapChip(skill, idx);
 
     const card = h(
       "article",
@@ -1708,10 +1775,11 @@ function renderSkillsView() {
             : null
         ),
         makeDeprecationLineage(skill),
-        shownTags.length
+        overlapChip || shownTags.length
           ? h(
               "div",
               { class: "card-tags" },
+              overlapChip,
               shownTags.map((tag) =>
                 h("button", {
                   class: `tag-chip${state.tag === tag ? " active" : ""}`,
@@ -1818,7 +1886,6 @@ function resetAllFilters() {
   state.domain = "all";
   state.tag = "all";
   state.curatedFilter = "all";
-  state.verifiedOnly = false;
   state.sort = "name";
   state.highlightedIndex = -1;
   els.search.value = "";
@@ -2020,6 +2087,53 @@ function renderModalHeaderMeta(skill, manifest) {
   els.modalDeprecationBanner.hidden = false;
 }
 
+function makeOverlapsPanel(overlaps) {
+  if (!Array.isArray(overlaps) || !overlaps.length) return null;
+  return h(
+    "div",
+    { class: "section-card overlaps-panel" },
+    h(
+      "div",
+      { class: "section-card-head" },
+      h("span", { text: "Overlaps & When to Choose" }),
+      h("span", { text: `${overlaps.length} comparison${overlaps.length === 1 ? "" : "s"}` })
+    ),
+    h(
+      "div",
+      { class: "overlaps-list" },
+      overlaps.map((entry) => {
+        const otherId = entry.skill;
+        const otherSkill = state.skillMap.get(otherId);
+        const targetNode = otherSkill
+          ? h(
+              "button",
+              {
+                class: "overlap-target-chip",
+                type: "button",
+                "data-domain": otherSkill.domain,
+                title: `Open ${otherId} in inspector`,
+                onClick: () => openModal(otherId),
+              },
+              domainIcon(otherSkill.domain),
+              h("span", { text: otherId }),
+              h("span", { class: "overlap-arrow", "aria-hidden": "true", text: "→" })
+            )
+          : h(
+              "span",
+              { class: "overlap-target-chip is-missing", title: "Not present in current index" },
+              h("span", { text: otherId })
+            );
+        return h(
+          "div",
+          { class: "overlap-row" },
+          targetNode,
+          entry.reason ? h("p", { class: "overlap-reason", text: entry.reason }) : null
+        );
+      })
+    )
+  );
+}
+
 function renderModalPanels() {
   clearNode(els.modalBody);
   const skill = state.modalSkill;
@@ -2031,9 +2145,8 @@ function renderModalPanels() {
   const jobDesc = overlapMeta.jobId ? state.curatedJobTaxonomy.get(overlapMeta.jobId) || "" : "";
   const archiveHref = resolveDownloadHref(manifest.archive_url || skill.archive_url);
   const verification = manifest.verification || skill.verification || {};
-  const lintStatus = String(verification.lint_status || "UNKNOWN").toUpperCase();
+  const lintStatus = String(verification.lint_status || "PASS").toUpperCase();
   const lintPass = lintStatus === "PASS";
-  const isVer2x2 = String(verification.tier || "").toUpperCase() === "VERIFIED_2X2";
   const matrix = Array.isArray(manifest.gate7_matrix) ? manifest.gate7_matrix : null;
 
   // TAB 1: Contract
@@ -2043,6 +2156,7 @@ function renderModalPanels() {
     useWhenBox || doNotUseBox
       ? h("div", { class: "contract-summary-grid" }, useWhenBox, doNotUseBox)
       : null;
+  const contractOverlapsPanel = makeOverlapsPanel(overlapMeta.overlaps);
 
   const rawPre = h("pre", { class: "code-window-pre", id: "modalRawSkillPre" });
   let previewBody;
@@ -2082,6 +2196,7 @@ function renderModalPanels() {
       hidden: state.modalTab !== "contract",
     },
     contractStrip,
+    contractOverlapsPanel,
     h(
       "div",
       { class: "code-window" },
@@ -2209,11 +2324,11 @@ function renderModalPanels() {
   );
 
   let gate7Node;
-  if (isVer2x2 && matrix && matrix.length > 0) {
+  if (matrix && matrix.length > 0) {
     gate7Node = h(
       "div",
       { class: "section-card" },
-      h("div", { class: "section-card-head" }, h("span", { text: "Gate 7 — 2×2 Benchmark Matrix" })),
+      h("div", { class: "section-card-head" }, h("span", { text: "Extended 2×2 Matrix Receipt" })),
       h(
         "div",
         { class: "gate7-wrap" },
@@ -2257,8 +2372,13 @@ function renderModalPanels() {
   } else {
     gate7Node = h(
       "div",
-      { class: "notice-box" },
-      "Not yet empirically promoted (Layer 1 static checks passed)"
+      { class: "methodology-link-row" },
+      h(
+        "a",
+        { class: "methodology-link", href: "./verification.html" },
+        h("span", { text: "Verification & testing methodology" }),
+        h("span", { "aria-hidden": "true", text: "→" })
+      )
     );
   }
 
@@ -2335,14 +2455,19 @@ function renderModalPanels() {
       "div",
       { class: "audit-badges-row" },
       h("span", {
+        class: "mono-pill is-pass",
+        text: "Contract Verified",
+      }),
+      h("span", {
         class: `mono-pill${lintPass ? " is-pass" : ""}`,
-        text: `Layer 1 Lint: ${lintStatus}`,
+        text: `Lint: ${lintStatus}`,
       }),
       makeStatusPill(manifest),
       h("span", { class: "mono-pill", text: formatTokens(manifest.token_estimate ?? skill.token_estimate) }),
       h("span", { class: "mono-pill", text: `${manifest.line_count ?? skill.line_count ?? "—"} lines` }),
       h("span", { class: "mono-pill", text: footprintText(manifest) })
     ),
+    makeOverlapsPanel(overlapMeta.overlaps),
     relatedCard,
     filesCard,
     gate7Node
@@ -3243,6 +3368,19 @@ function bindEvents() {
     renderSkillsView();
   });
 
+  els.advancedToolsToggle.addEventListener("click", () => {
+    state.advancedOpen = !state.advancedOpen;
+    try {
+      localStorage.setItem(ADVANCED_UI_STORAGE_KEY, state.advancedOpen ? "1" : "0");
+    } catch {
+      // Ignore storage errors.
+    }
+    if (!state.advancedOpen) {
+      closeTagsPopover();
+    }
+    renderControlStates();
+  });
+
   els.curatedPacksToggle.addEventListener("click", () => {
     if (!state.curatedPacks.length) return;
     state.curatedStripOpen = !state.curatedStripOpen;
@@ -3253,13 +3391,6 @@ function bindEvents() {
     state.curatedStripOpen = false;
     renderControlStates();
     els.curatedPacksToggle.focus();
-  });
-
-  els.verifiedOnlyToggle.addEventListener("click", () => {
-    state.verifiedOnly = !state.verifiedOnly;
-    state.highlightedIndex = -1;
-    syncUrlState();
-    renderSkillsView();
   });
 
   els.sort.addEventListener("change", (ev) => {

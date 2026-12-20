@@ -1,0 +1,44 @@
+{
+  "skill": "claim-evidence-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit Chapter 3 to check whether my empirical claims match the cited studies.",
+      "Check for orphan footnote citation keys in my manuscript.",
+      "Flag any historical claims in this section that lack a primary source citation.",
+      "Verify whether my summary of the 2019 experiment overclaims what the data shows.",
+      "Separate unsupported factual leaps from verified citations in this draft."
+    ],
+    "near_miss_negatives": [
+      "Check whether my definition of 'truth' shifts between Chapter 1 and Chapter 4.",
+      "Steelman the strongest philosophical objection to my thesis.",
+      "Tighten the prose and remove passive voice in this paragraph.",
+      "Generate a BibTeX entry from this DOI string.",
+      "Write an abstract for my paper."
+    ],
+    "sibling_distractors": [
+      "Use term-consistency-auditor to check for equivocation in Section 2.",
+      "Use adversarial-argument-reviewer to test the validity of my deduction."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does my prose overclaim the scope of the cited neuroscience paper?",
+      "Find every unverified source and missing citation key in this technical chapter.",
+      "Audit these historical attributions to Cicero and Plato for unsupported leaps."
+    ],
+    "near_miss_negatives": [
+      "Rewrite this section to eliminate AI filler and vague hedging.",
+      "Find a counterexample to my moral philosophy premise.",
+      "Check if Chapter 5 contradicts Chapter 2."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to polish this draft.",
+      "Use adversarial-argument-reviewer to expose hidden assumptions."
+    ]
+  }
+}

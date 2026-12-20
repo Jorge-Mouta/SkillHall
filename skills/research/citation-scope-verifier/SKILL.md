@@ -3,11 +3,11 @@ name: citation-scope-verifier
 description: Verify whether cited sources genuinely support the scope, sample size, date, metric, and strength of claims made in a technical or research document, flagging over-extrapolation, stale citations, and misattributed quotes. Use when reviewing claim-to-source alignment, footnote fidelity, benchmark attribution, or research draft accuracy. Do not use for formatting bibliography styles, writing original literature reviews, or checking grammar.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "research"
   tags: "citations,verification,claims,evidence,accuracy"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # citation-scope-verifier

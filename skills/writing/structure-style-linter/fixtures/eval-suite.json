@@ -1,0 +1,79 @@
+{
+  "skill": "structure-style-linter",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-heading-hierarchy",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Lint heading hierarchy.",
+      "oracle_output": "## Lint Findings\n- Headings: skipped level H1->H3\n- Cross-refs: 2 broken anchors\n- Footnotes: 1 malformed\n- Glossary: OK\n\n## Suggested Fixes\n- Fix heading levels.\n\n## Summary Counts\n- errors: 3\n",
+      "leakage_markers": [
+        "REF-MD-SSL-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Lint Findings"
+        },
+        {
+          "type": "contains",
+          "value": "Suggested Fixes"
+        },
+        {
+          "type": "contains",
+          "value": "Summary Counts"
+        }
+      ]
+    },
+    {
+      "id": "reg-cross-ref-syntax",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Validate cross-reference syntax.",
+      "oracle_output": "## Lint Findings\n- Cross-refs: broken anchor #sec-foo\n\n## Suggested Fixes\n- Fix anchor.\n\n## Summary Counts\n- errors: 1\n",
+      "leakage_markers": [
+        "REG-MD-SSL-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Lint Findings"
+        },
+        {
+          "type": "contains",
+          "value": "Cross-refs"
+        },
+        {
+          "type": "contains",
+          "value": "Summary Counts"
+        }
+      ]
+    },
+    {
+      "id": "holdout-footnote-format",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Check footnote format.",
+      "oracle_output": "## Lint Findings\n- Footnotes: malformed [^1]\n\n## Suggested Fixes\n- Normalize footnote.\n\n## Summary Counts\n- errors: 1\n",
+      "leakage_markers": [
+        "HOLDOUT-MD-SSL-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Lint Findings"
+        },
+        {
+          "type": "contains",
+          "value": "Footnotes"
+        },
+        {
+          "type": "contains",
+          "value": "Summary Counts"
+        }
+      ]
+    }
+  ]
+}

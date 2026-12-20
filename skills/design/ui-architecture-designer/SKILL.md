@@ -3,11 +3,11 @@ name: ui-architecture-designer
 description: Design and restructure web UI layout architecture, visual hierarchy, monochrome-plus-accent design token palettes, responsive grid and table ergonomics, control placement, and anti-clutter discipline. Use when organizing page chrome, placing primary content above the fold, fixing sticky header bloat, eliminating pill soup or horizontal overflow, or defining light and dark theme token contracts. Do not use for backend API design, copywriting, or writing brand legal guidelines.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "ui,layout,architecture,hierarchy,tokens,responsive"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # ui-architecture-designer

@@ -1,0 +1,61 @@
+{
+  "skill": "author-voice-mimic",
+  "version": "1.0.0",
+  "thresholds": { "precision_min": 0.9, "recall_min": 0.9 },
+  "train": {
+    "positives": [
+      "Draft this outline in the author's voice using the provided reference chapters.",
+      "Rewrite this rough paragraph to match the manuscript's tone and cadence.",
+      "Extract a voice fingerprint from these three author excerpts.",
+      "Expand these bullet points into a full section matching the author's style.",
+      "Update the existing voice-profile.md from a new reference chapter.",
+      "Replicate the author's sentence rhythm in this new draft.",
+      "Mimic the author's lexical register for this paragraph.",
+      "Generate a section in the author's voice from these notes."
+    ],
+    "near_miss_negatives": [
+      "Tighten the prose and remove passive voice and AI filler.",
+      "Check whether my citation to Aristotle is accurate.",
+      "Steelman the strongest objection to my argument.",
+      "Format the Markdown headings and table of contents.",
+      "Write a short summary for the back cover blurb.",
+      "Audit these chapters for equivocation on 'entropy'.",
+      "Verify that glossary definitions match usage.",
+      "Lint the heading hierarchy in this manuscript."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to make this paragraph more concise.",
+      "Use adversarial-argument-reviewer to find counterexamples.",
+      "Use term-consistency-auditor to check definition drift.",
+      "Use claim-evidence-auditor to verify citation keys."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Draft a new subsection in the author's voice from these notes.",
+      "Rewrite this passage to match the author's cadence.",
+      "Extract the voice fingerprint from the supplied corpus.",
+      "Expand the bullet outline into prose matching the author's style.",
+      "Update the voice profile with this new chapter.",
+      "Match the author's punctuation habits in this draft.",
+      "Replicate the author's argumentative posture here.",
+      "Draft in the author's voice and flag any [AUTHOR-NOTE] items."
+    ],
+    "near_miss_negatives": [
+      "Edit this prose for density and clarity.",
+      "Audit the argumentative sequence of this chapter.",
+      "Check cross-chapter term consistency.",
+      "Verify citations against the bibliography.",
+      "Lint the Markdown structure.",
+      "Steelman the opposing view.",
+      "Grade this claim against its source.",
+      "Tighten headings and remove filler."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to strip AI slop.",
+      "Use adversarial-argument-reviewer to attack this thesis.",
+      "Use term-consistency-auditor to flag equivocation.",
+      "Use claim-evidence-auditor to audit claims."
+    ]
+  }
+}

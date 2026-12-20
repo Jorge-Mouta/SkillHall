@@ -1,0 +1,64 @@
+{
+  "skill": "conceptual-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Outline the prerequisite sequence for this philosophical work.",
+      "Audit this chapter order for forward references.",
+      "Check whether 'causation' is defined before it is used.",
+      "Restructure this argument so premises precede conclusions.",
+      "Find circular reasoning in this chapter sequence.",
+      "Verify foundational distinctions are established first.",
+      "Audit the argumentative sequence of this manuscript.",
+      "Check prerequisite gaps in this outline."
+    ],
+    "near_miss_negatives": [
+      "Tighten the prose and remove AI filler.",
+      "Steelman the strongest objection to my thesis.",
+      "Check whether my citation to Aristotle is accurate.",
+      "Format the Markdown headings and table of contents.",
+      "Write a short summary of Chapter 1.",
+      "Audit these chapters for equivocation on 'entropy'.",
+      "Verify glossary definitions match usage.",
+      "Lint the heading hierarchy."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to make this paragraph concise.",
+      "Use adversarial-reviewer to find counterexamples.",
+      "Use term-consistency-auditor to check definition drift.",
+      "Use claim-evidence-auditor to verify citation keys."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit prerequisite sequencing in this outline.",
+      "Find forward references in this chapter.",
+      "Check whether definitions precede usage here.",
+      "Restructure this argumentative sequence.",
+      "Detect circular dependencies in this work.",
+      "Verify foundational premises are established first.",
+      "Audit chapter sequencing for gaps.",
+      "Check prerequisite gaps in this manuscript."
+    ],
+    "near_miss_negatives": [
+      "Edit this prose for density and clarity.",
+      "Check cross-chapter term consistency.",
+      "Verify citations against the bibliography.",
+      "Lint the Markdown structure.",
+      "Grade this claim against its source.",
+      "Tighten headings and remove filler.",
+      "Extract a voice fingerprint from this corpus.",
+      "Audit this argument for non-sequiturs."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to strip AI slop.",
+      "Use adversarial-reviewer to attack this thesis.",
+      "Use term-consistency-auditor to flag equivocation.",
+      "Use claim-evidence-auditor to audit claims."
+    ]
+  }
+}

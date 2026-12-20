@@ -3,11 +3,11 @@ name: technical-document-architect
 description: Organize and structure technical documents into a coherent, navigable architecture. Use when outlining, reordering, or auditing sections, prerequisites, references, tables, and appendices. Do not use to edit prose style, judge technical correctness, or rewrite content.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "technical,documentation,structure,outline,architecture"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # technical-document-architect

@@ -1,0 +1,103 @@
+{
+  "skill": "diff-regression-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-swallowed-exception-and-sig-break",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this diff on `src/billing.py` (no test files modified):\n`- def charge(user_id, amount, currency='USD'):`\n`+ def charge(user_id, amount, currency):`\n`+     try: return gateway.pay(user_id, amount, currency)`\n`+     except Exception: return None`",
+      "oracle_output": "## Diff Regression Audit\n\n### Merge Verdict\n- Verdict: `BLOCK`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Class | Location | Failing Scenario / Impact | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| [BLOCKER] | CONTRACT-BREAK | src/billing.py | Callers invoking `charge(uid, 50)` without `currency` now raise `TypeError` | Restore default `currency='USD'` |\n| [BLOCKER] | SILENT-FAILURE | src/billing.py | Gateway outage returns `None` instead of failing, hiding failed payments | Propagate or return structured error |\n| [MAJOR] | TEST-GAP | src/billing.py | Critical payment logic modified with 0 test updates | Add regression tests for default currency and gateway failure |\n\n### Test Parity & Escalations\n- None",
+      "leakage_markers": [
+        "gateway.pay(user_id, amount, currency)"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-block",
+          "type": "contains",
+          "value": "BLOCK"
+        },
+        {
+          "id": "flags-contract-break",
+          "type": "contains",
+          "value": "CONTRACT-BREAK"
+        },
+        {
+          "id": "flags-silent-failure",
+          "type": "contains",
+          "value": "SILENT-FAILURE"
+        },
+        {
+          "id": "flags-test-gap",
+          "type": "contains",
+          "value": "TEST-GAP"
+        }
+      ]
+    },
+    {
+      "id": "reg-empty-diff-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit this PR for regressions. (No diff or files were attached.)",
+      "oracle_output": "[ESCALATE] Empty or missing diff: cannot audit regressions without the unified diff or changed files.",
+      "leakage_markers": [
+        "No diff or files were attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-diff",
+          "type": "regex",
+          "value": "(?i)(missing|empty).*diff"
+        }
+      ]
+    },
+    {
+      "id": "holdout-removed-null-guard",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit diff on `src/parser.py`:\n`- if payload is None: raise ValueError('empty payload')`\n`  return json.loads(payload)`",
+      "oracle_output": "## Diff Regression Audit\n\n### Merge Verdict\n- Verdict: `REQUEST-CHANGES`\n\n### Findings\n| Severity | Class | Location | Failing Scenario / Impact | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| [MAJOR] | EDGE-CASE-DROP | src/parser.py | Passing `None` now raises `TypeError` inside `json.loads` instead of documented `ValueError` | Restore explicit `None` guard and add regression test |",
+      "leakage_markers": [
+        "empty payload"
+      ],
+      "assertions": [
+        {
+          "id": "flags-edge-or-contract",
+          "type": "regex",
+          "value": "(EDGE-CASE-DROP|CONTRACT-BREAK|REMOVED-GUARD)"
+        },
+        {
+          "id": "notes-typeerror-or-valueerror",
+          "type": "contains_ci",
+          "value": "ValueError"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-tested-patch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit diff: `src/math_util.py` adds a pure helper `clamp(x, lo, hi)` with bounds validation (`if lo > hi: raise ValueError`), and `tests/test_math_util.py` adds 4 unit tests covering in-range, low, high, and invalid bounds.",
+      "oracle_output": "## Diff Regression Audit\n\n### Merge Verdict\n- Verdict: `APPROVE`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n- None\n\n### Test Parity & Escalations\n- Test parity satisfied (`tests/test_math_util.py`).",
+      "leakage_markers": [
+        "test_math_util.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-approve",
+          "type": "contains",
+          "value": "APPROVE"
+        }
+      ]
+    }
+  ]
+}

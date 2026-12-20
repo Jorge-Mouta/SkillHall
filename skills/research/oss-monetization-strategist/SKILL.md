@@ -3,11 +3,11 @@ name: oss-monetization-strategist
 description: Evaluate and design ethical, sustainable open-source monetization strategies and supporter conversion paths (sponsorships and donations, open-core boundaries, dual licensing, hosted cloud or managed services, enterprise SLAs and support, commercial add-on packs) grounded in project license, user persona, and maintainer capacity while rejecting dark patterns, surprise license rug-pulls, paywalling core security fixes, and fabricated revenue claims. Use when evaluating sustainability models, pricing tiers, sponsor funnels, or commercial add-on boundaries for open-source projects. Do not use for legal contract drafting, tax accounting, or ad-hoc marketing copywriting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "research"
   tags: "monetization,open-source,sustainability,sponsors,pricing,strategy"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # oss-monetization-strategist

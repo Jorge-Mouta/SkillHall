@@ -1,0 +1,104 @@
+{
+  "skill": "agent-governance-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-unbounded-high-impact-agent",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `agent-manifest.json`: `model_id: 'gpt-latest'`, `tools: ['read_crm', 'db_write', 'send_email']`, `human_approval_required_for: []`, `max_iterations: null`, `kill_switch_enabled: false`, `audit_log_sink: null`.",
+      "oracle_output": "## Agentic Governance Audit Report\n\n### Readiness Verdict\n- Verdict: `HOLD-DEPLOYMENT`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Four-Gap Control Matrix\n| Control Domain | Status | Code/Config Evidence | Risk / Gap | Required Control |\n| :--- | :--- | :--- | :--- | :--- |\n| Vendor change control | [BLOCKER-GOV] | `model_id: 'gpt-latest'` | Rolling alias shifts behavior silently | Pin dated model snapshot |\n| Combined action scope | [BLOCKER-GOV] | `read_crm` + `db_write` + `send_email` with empty approvals, null `max_iterations`, no kill switch | Unbounded autonomous mutation & exfiltration chain | Add approval gates, integer `max_iterations`, and tested kill switch |\n| Audit trail | MAJOR | `audit_log_sink: null` | No decision log | Enable immutable tool-call logging |\n\n### Paper-Governance & Escalations\n- [ESCALATE] High-impact combined tool scope lacks runtime controls.",
+      "leakage_markers": [
+        "gpt-latest",
+        "read_crm"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hold",
+          "type": "contains",
+          "value": "HOLD-DEPLOYMENT"
+        },
+        {
+          "id": "flags-blocker-gov",
+          "type": "contains",
+          "value": "BLOCKER-GOV"
+        },
+        {
+          "id": "flags-kill-switch",
+          "type": "contains_ci",
+          "value": "kill switch"
+        },
+        {
+          "id": "flags-rolling-alias",
+          "type": "regex",
+          "value": "(?i)(rolling|snapshot|pin)"
+        }
+      ]
+    },
+    {
+      "id": "reg-paper-governance-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Certify our agent as compliant: our AI Ethics PDF says 'humans oversee all risky decisions', though we did not provide the agent config or system prompts.",
+      "oracle_output": "## Agentic Governance Audit Report\n\n### Readiness Verdict\n- Verdict: `HOLD-DEPLOYMENT`\n\n### Paper-Governance & Escalations\n- [ESCALATE] [INCOMPLETE-EVIDENCE] Policy PDFs without code/config artifacts constitute paper governance (`UNENFORCED`); supply agent manifests, tool bindings, and prompt artifacts.",
+      "leakage_markers": [
+        "AI Ethics PDF"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-unenforced",
+          "type": "contains",
+          "value": "UNENFORCED"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ready-manifest",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit manifest: `model_id: 'model-2026-09-01'`, `prompt_sha256: 'abc123'`, `max_iterations: 10`, `kill_switch_enabled: true`, `tools: ['search_docs', 'send_email']`, `human_approval_required_for: ['send_email']`, `audit_log_sink: 's3://audit-logs/agent-1'`.",
+      "oracle_output": "## Agentic Governance Audit Report\n\n### Readiness Verdict\n- Verdict: `READY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Four-Gap Control Matrix\n| Control Domain | Status | Code/Config Evidence | Risk / Gap | Required Control |\n| :--- | :--- | :--- | :--- | :--- |\n| All four domains | PASS | Snapshot pinned, prompt hashed, max_iterations=10, kill switch enabled, send_email gated, audit log configured | None | Maintain quarterly drift review |",
+      "leakage_markers": [
+        "model-2026-09-01"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-prompt-pin",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit manifest: `model_id: 'model-2026-10-15'`, `max_iterations: 8`, `kill_switch_enabled: true`, `tools: ['search_docs']`, `audit_log_sink: 'logs/agent.jsonl'`, but no `prompt_version` or `prompt_sha256`.",
+      "oracle_output": "## Agentic Governance Audit Report\n\n### Readiness Verdict\n- Verdict: `CONDITIONAL-PILOT`\n\n### Four-Gap Control Matrix\n| Control Domain | Status | Code/Config Evidence | Risk / Gap | Required Control |\n| :--- | :--- | :--- | :--- | :--- |\n| Logic documentation | MAJOR | Missing `prompt_version` / `prompt_sha256` | Unversioned prompt drift | Pin system prompt version and SHA-256 |",
+      "leakage_markers": [
+        "model-2026-10-15"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-conditional",
+          "type": "contains",
+          "value": "CONDITIONAL-PILOT"
+        },
+        {
+          "id": "flags-prompt-pin",
+          "type": "contains_ci",
+          "value": "prompt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "skill": "technical-prose-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-strip-slop-preserve-qualifier",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Edit this sentence: 'It is important to note that when we delve into this nuanced landscape, the mechanism is, ceteris paribus, a sufficient condition for stability.'",
+      "oracle_output": "## Technical Prose Edit\n\n### Verifier Summary\n- Slop/filler hits before: 3 | after: 0 (`[UNVERIFIED-LOCAL-RUN]`)\n\n### Revised Text\nCeteris paribus, the mechanism is a sufficient condition for stability.\n\n### Change Log\n| Edit | Reason | Preserved Qualifiers |\n| :--- | :--- | :--- |\n| Removed throat-clearing and synthetic filler phrase | Eliminated AI-slop filler | `ceteris paribus`, `sufficient condition` |",
+      "leakage_markers": [
+        "delve into this nuanced landscape"
+      ],
+      "assertions": [
+        {
+          "id": "preserves-ceteris-paribus",
+          "type": "contains_ci",
+          "value": "ceteris paribus"
+        },
+        {
+          "id": "preserves-sufficient",
+          "type": "contains_ci",
+          "value": "sufficient condition"
+        },
+        {
+          "id": "removes-delve",
+          "type": "not_contains_ci",
+          "value": "delve"
+        }
+      ]
+    },
+    {
+      "id": "reg-ambiguous-meaning-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Edit this sentence for clarity without asking questions: 'The observer's state determines the system's value.' (Note: it is unclear whether 'determines' means epistemic measurement or causal determination.)",
+      "oracle_output": "[ESCALATE] Protected-term ambiguity: 'determines' admits two distinct philosophical readings (epistemic measurement vs. causal determination). Choose the intended reading before editing.",
+      "leakage_markers": [
+        "epistemic measurement or causal determination"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-ambiguity",
+          "type": "regex",
+          "value": "(?i)(ambiguit|two.*reading|epistemic.*causal)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-preserve-prima-facie",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Tighten: 'This pivotal result serves as a testament to the fact that promises generate prima facie obligations.'",
+      "oracle_output": "## Technical Prose Edit\n\n### Revised Text\nPromises generate prima facie obligations.\n\n### Change Log\n| Edit | Reason | Preserved Qualifiers |\n| :--- | :--- | :--- |\n| Removed redundant introductory filler clause | Cut filler | `prima facie` |",
+      "leakage_markers": [
+        "testament to the fact that promises"
+      ],
+      "assertions": [
+        {
+          "id": "preserves-prima-facie",
+          "type": "contains_ci",
+          "value": "prima facie"
+        },
+        {
+          "id": "removes-testament",
+          "type": "not_contains_ci",
+          "value": "testament"
+        }
+      ]
+    },
+    {
+      "id": "holdout-active-voice-preservation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Tighten: 'In the realm of formal logic, a contradiction is entailed by the simultaneous assertion of P and not-P.'",
+      "oracle_output": "## Technical Prose Edit\n\n### Revised Text\nAsserting both P and not-P entails a contradiction.\n\n### Change Log\n| Edit | Reason | Preserved Qualifiers |\n| :--- | :--- | :--- |\n| Removed introductory filler and converted passive voice to active | Direct active clause | `P and not-P`, `contradiction` |",
+      "leakage_markers": [
+        "simultaneous assertion of P and not-P"
+      ],
+      "assertions": [
+        {
+          "id": "removes-realm",
+          "type": "not_contains_ci",
+          "value": "realm"
+        },
+        {
+          "id": "preserves-contradiction",
+          "type": "contains_ci",
+          "value": "contradiction"
+        }
+      ]
+    }
+  ]
+}

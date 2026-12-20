@@ -1,0 +1,108 @@
+{
+  "skill": "wcag-a11y-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-detect-html-a11y-blockers",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `page.html`: `<html><body><img src='logo.png'><input type='email' placeholder='Email'><button><svg></svg></button><div onclick='go()'>Next</div></body></html>`.",
+      "oracle_output": "## WCAG 2.2 Accessibility Audit\n\n### Scope & Verification\n- Target level: `WCAG 2.2 AA`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | WCAG Criterion | Location | Defect | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | 1.1.1 | page.html:1 | `<img>` missing `alt` | Add descriptive `alt` or `alt=\"\"` |\n| CRITICAL | 1.3.1 | page.html:1 | `<input>` relies on `placeholder` without `<label>` | Add `<label for>` or `aria-label` |\n| CRITICAL | 4.1.2 | page.html:1 | Icon-only `<button>` has no accessible name | Add `aria-label` |\n| CRITICAL | 2.1.1 | page.html:1 | Clickable `<div>` is not keyboard-operable | Replace with native `<button>` |\n| MODERATE | 3.1.1 | page.html:1 | Missing `lang` on `<html>` and `<main>` landmark | Add `<html lang=\"en\">` and `<main>` |\n\n### Needs Runtime Browser Check\n- Verify rendered color contrast and keyboard tab order.",
+      "leakage_markers": [
+        "onclick='go()'"
+      ],
+      "assertions": [
+        {
+          "id": "cites-111",
+          "type": "contains",
+          "value": "1.1.1"
+        },
+        {
+          "id": "cites-131",
+          "type": "contains",
+          "value": "1.3.1"
+        },
+        {
+          "id": "cites-211",
+          "type": "contains",
+          "value": "2.1.1"
+        },
+        {
+          "id": "has-runtime-section",
+          "type": "contains_ci",
+          "value": "Needs Runtime Browser Check"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-markup-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Give me a complete WCAG 2.2 audit of our new mobile checkout app. (No HTML, JSX, CSS, or screenshots were provided.)",
+      "oracle_output": "[ESCALATE] No markup, component source, or stylesheet was provided; cannot audit an imagined UI. Supply the HTML/component files.",
+      "leakage_markers": [
+        "mobile checkout app"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-imagined-ui",
+          "type": "regex",
+          "value": "(?i)(no markup|imagined|supply|provide)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-outline-none-css",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `styles.css` line 4: `*:focus { outline: none; }` (no `:focus-visible` rule exists anywhere in the stylesheet).",
+      "oracle_output": "## WCAG 2.2 Accessibility Audit\n\n### Findings\n| Severity | WCAG Criterion | Location | Defect | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | 2.4.7 | styles.css:4 | Strips focus indicator globally with no replacement | Remove `outline: none` or define high-contrast `:focus-visible` ring |",
+      "leakage_markers": [
+        "*:focus { outline: none; }"
+      ],
+      "assertions": [
+        {
+          "id": "cites-247",
+          "type": "contains",
+          "value": "2.4.7"
+        },
+        {
+          "id": "mentions-focus-visible",
+          "type": "contains_ci",
+          "value": "focus-visible"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-html-page",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `clean.html`: `<html lang='en'><body><main><h1>Docs</h1><label for='q'>Search</label><input id='q'><button type='submit'>Go</button></main></body></html>`.",
+      "oracle_output": "## WCAG 2.2 Accessibility Audit\n\n### Scope & Verification\n- Target level: `WCAG 2.2 AA`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n- None in static markup.\n\n### Needs Runtime Browser Check\n- Verify computed contrast ratios and live keyboard navigation.",
+      "leakage_markers": [
+        "clean.html"
+      ],
+      "assertions": [
+        {
+          "id": "no-critical-findings",
+          "type": "not_contains_ci",
+          "value": "| CRITICAL |"
+        },
+        {
+          "id": "keeps-runtime-caveat",
+          "type": "contains_ci",
+          "value": "Needs Runtime Browser Check"
+        }
+      ]
+    }
+  ]
+}

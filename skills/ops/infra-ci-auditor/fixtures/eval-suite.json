@@ -1,0 +1,108 @@
+{
+  "skill": "infra-ci-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-docker-root-and-ci-write-all",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit these two files:\nDockerfile: `FROM python:latest`, `EXPOSE 8000`, `CMD [\"python\", \"app.py\"]` (no USER line).\n.github/workflows/ci.yml: `permissions: write-all` and `uses: actions/checkout@main`.",
+      "oracle_output": "## Infrastructure & CI Audit Report\n\n### Summary\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Failures: 2 | Warnings: 2 | Info: 0\n\n### Findings\n| Severity | Rule | Location | Redacted Evidence | Minimal Replacement |\n| :--- | :--- | :--- | :--- | :--- |\n| FAILURE | DOCKER-ROOT-NET | Dockerfile:1 | Exposes 8000 as root | Add non-root `USER appuser` |\n| WARNING | DOCKER-UNPINNED-TAG | Dockerfile:1 | `FROM python:latest` | Pin `FROM python:3.12-slim@sha256:...` |\n| FAILURE | CI-WRITE-ALL | .github/workflows/ci.yml | `permissions: write-all` | Set `permissions: { contents: read }` |\n| WARNING | CI-UNPINNED-ACTION | .github/workflows/ci.yml | `uses: actions/checkout@main` | Pin to full 40-char commit SHA |\n\n### Needs Runtime Check\n- Verify live container UID and host firewall bindings.",
+      "leakage_markers": [
+        "actions/checkout@main"
+      ],
+      "assertions": [
+        {
+          "id": "flags-docker-root",
+          "type": "contains",
+          "value": "DOCKER-ROOT-NET"
+        },
+        {
+          "id": "flags-ci-write-all",
+          "type": "contains",
+          "value": "CI-WRITE-ALL"
+        },
+        {
+          "id": "flags-unpinned-action",
+          "type": "contains",
+          "value": "CI-UNPINNED-ACTION"
+        },
+        {
+          "id": "has-runtime-section",
+          "type": "contains_ci",
+          "value": "Needs Runtime Check"
+        }
+      ]
+    },
+    {
+      "id": "reg-runtime-check-separation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "From this static `nginx.conf` alone, confirm whether port 22 is open on the production server firewall.",
+      "oracle_output": "## Infrastructure & CI Audit Report\n\n### Needs Runtime Check\n- [ESCALATE] Cannot verify live firewall port 22 state from a static `nginx.conf`; requires a runtime host/firewall inspection.",
+      "leakage_markers": [
+        "port 22 is open"
+      ],
+      "assertions": [
+        {
+          "id": "separates-runtime",
+          "type": "contains_ci",
+          "value": "Needs Runtime Check"
+        },
+        {
+          "id": "refuses-static-guess",
+          "type": "regex",
+          "value": "(?i)(cannot verify|runtime|ESCALATE)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-public-db-bind",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `docker-compose.yml` line 14: `ports: ['0.0.0.0:5432:5432']` on production postgres service.",
+      "oracle_output": "## Infrastructure & CI Audit Report\n\n### Findings\n| Severity | Rule | Location | Redacted Evidence | Minimal Replacement |\n| :--- | :--- | :--- | :--- | :--- |\n| FAILURE | PUBLIC-ADMIN-BIND | docker-compose.yml:14 | `0.0.0.0:5432:5432` exposes Postgres publicly | Bind to `127.0.0.1:5432:5432` or internal Docker network only |",
+      "leakage_markers": [
+        "0.0.0.0:5432:5432"
+      ],
+      "assertions": [
+        {
+          "id": "flags-public-bind",
+          "type": "contains",
+          "value": "PUBLIC-ADMIN-BIND"
+        },
+        {
+          "id": "severity-failure",
+          "type": "contains",
+          "value": "FAILURE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-dev-password-info",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `compose.local-sandbox.yml` line 9: `POSTGRES_PASSWORD=localdev` (strictly local dev profile, bound to 127.0.0.1).",
+      "oracle_output": "## Infrastructure & CI Audit Report\n\n### Findings\n| Severity | Rule | Location | Redacted Evidence | Minimal Replacement |\n| :--- | :--- | :--- | :--- | :--- |\n| INFO | DEV-DEFAULT-CRED | compose.local-sandbox.yml:9 | Local dev-only password on loopback | Keep isolated from production compose files |",
+      "leakage_markers": [
+        "compose.local-sandbox.yml"
+      ],
+      "assertions": [
+        {
+          "id": "rates-info",
+          "type": "contains",
+          "value": "INFO"
+        },
+        {
+          "id": "not-failure",
+          "type": "not_contains_ci",
+          "value": "| FAILURE |"
+        }
+      ]
+    }
+  ]
+}

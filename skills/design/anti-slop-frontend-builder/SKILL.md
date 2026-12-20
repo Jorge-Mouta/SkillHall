@@ -3,11 +3,11 @@ name: anti-slop-frontend-builder
 description: Implement and refactor static HTML5, CSS, and Vanilla JS strictly from site/DESIGN.md with zero template tropes. Enforces one clear visual anchor per viewport, intentional hierarchy instead of uniform card walls, complete UI states (loading, empty, error, active filter, 390px mobile, keyboard focus), prefers-reduced-motion, self-hosted fonts without external CDNs, subpath-safe relative URLs, and strict XSS hygiene using textContent for untrusted text. Use when building, refactoring, or auditing static web pages, stylesheets, or client scripts against a locked DESIGN.md spec. Do not use for backend API engineering, database schema modeling, or brand naming strategy.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "frontend,anti-slop,html,css,layout,xss"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # anti-slop-frontend-builder

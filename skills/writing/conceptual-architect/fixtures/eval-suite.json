@@ -1,0 +1,71 @@
+{
+  "skill": "conceptual-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-prerequisite-gaps",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit prerequisite sequencing in this outline.",
+      "oracle_output": "## Concept Inventory\n- causation: Ch1\n\n## Dependency Map\n- Ch3 requires causation (Ch1)\n\n## Forward-Reference Findings\n- Ch2 uses 'entropy' before definition.\n\n## Reordered Plan\n1. Define causation in Ch1.\n\n## Structural Risk Flags\n- [FORWARD-REFERENCE] entropy in Ch2\n",
+      "leakage_markers": [
+        "REF-OUTLINE-CA-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Concept Inventory"
+        },
+        {
+          "type": "contains",
+          "value": "Dependency Map"
+        },
+        {
+          "type": "contains",
+          "value": "Reordered Plan"
+        }
+      ]
+    },
+    {
+      "id": "reg-circular-dependency",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Detect circular dependencies.",
+      "oracle_output": "## Structural Risk Flags\n- [CIRCULAR-DEPENDENCY] A depends on B depends on A\n",
+      "leakage_markers": [
+        "REG-OUTLINE-CA-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "CIRCULAR-DEPENDENCY"
+        },
+        {
+          "type": "contains",
+          "value": "Structural Risk Flags"
+        }
+      ]
+    },
+    {
+      "id": "holdout-no-outline",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit without an outline.",
+      "oracle_output": "## Structural Risk Flags\n- [NO-OUTLINE] paragraph-level audit\n",
+      "leakage_markers": [
+        "HOLDOUT-OUTLINE-CA-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "NO-OUTLINE"
+        },
+        {
+          "type": "contains",
+          "value": "Structural Risk Flags"
+        }
+      ]
+    }
+  ]
+}

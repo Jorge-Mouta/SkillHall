@@ -3,11 +3,11 @@ name: worker-task-delegator
 description: Delegate scoped coding, audit, research, or verification tasks to secondary worker agents or model tiers with explicit ownership boundaries, acceptance criteria, and independent verification. Use when fanning out parallel slices, routing bounded work to a specialized or lower-cost worker tier, or getting an independent review. Do not use for trivial single-step edits, unverified blind delegation, or tasks with overlapping writes to the same file without isolation.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "delegation,orchestration,routing,parallel,verification"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # worker-task-delegator

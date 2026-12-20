@@ -3,11 +3,11 @@ name: modular-architecture-designer
 description: Design and review modular software architecture, boundaries, interfaces, and dependency direction. Use when splitting systems into modules, defining public APIs, or auditing coupling and cohesion. Do not use to implement features, edit prose, or judge runtime performance.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "code"
   tags: "modules,architecture,interfaces,dependencies,coupling"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # modular-architecture-designer

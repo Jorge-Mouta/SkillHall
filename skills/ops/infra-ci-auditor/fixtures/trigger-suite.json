@@ -1,0 +1,44 @@
+{
+  "skill": "infra-ci-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Dockerfile and docker-compose.yml for root containers and exposed database ports.",
+      "Review .github/workflows/deploy.yml for unpinned actions and write-all permissions.",
+      "Check our nginx.conf and systemd units for security misconfigurations.",
+      "Run a read-only CI/CD supply-chain audit on our GitHub Actions pipelines.",
+      "Inspect our container and deployment configs before shipping to production."
+    ],
+    "near_miss_negatives": [
+      "Audit our Python Flask API routes for SQL injection.",
+      "Vet this third-party AI agent skill zip before installing it.",
+      "Review this PR diff for breaking function signatures.",
+      "Check our HTML page for WCAG 2.2 accessibility issues.",
+      "Audit our autonomous AI agent's kill switch and iteration bounds."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor to check app/auth.py for IDOR bugs.",
+      "Use agent-governance-auditor to audit our LLM support bot controls."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Are any GitHub Actions in .github/workflows using mutable tags instead of commit SHAs?",
+      "Check if our Dockerfile uses :latest or runs as root while exposing port 8080.",
+      "Audit our compose file for PostgreSQL bound to 0.0.0.0:5432."
+    ],
+    "near_miss_negatives": [
+      "Compare v1 and v2 JSON schemas for breaking field removals.",
+      "Check if README.md flags match our Python CLI.",
+      "Audit this downloaded SKILL.md for stealth instructions."
+    ],
+    "sibling_distractors": [
+      "Use skill-supply-auditor to scan an external agent skill.",
+      "Use diff-regression-auditor to check PR #88 for swallowed errors."
+    ]
+  }
+}

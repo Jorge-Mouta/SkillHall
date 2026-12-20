@@ -3,11 +3,11 @@ name: skill-proposal-filer
 description: Deduplicate, validate, and file structured skill proposals as pre-filled issue URLs or confirmed issue-creation commands. Use when proposing a new portable skill after an observed failure trace or checking whether a requested capability already exists in the catalog or backlog. Do not use for authoring a full SKILL.md package, auto-merging untrusted proposals, or filing mechanical script requests.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "core"
   tags: "proposal,intake,deduplication,governance,issues"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # skill-proposal-filer

@@ -3,11 +3,11 @@ name: developer-copy-editor
 description: Enforce sharp, concrete, anti-slop developer copy across hero messaging, UI labels, empty states, and documentation by stripping filler lexicon, replacing vague promises with measurable engineering facts, enforcing strict heading, CTA, and meta description length ceilings, and blocking placeholder strings. Use when editing landing pages, product UI microcopy, README hero sections, or developer docs for clarity and precision. Do not use for academic manuscript consistency auditing, CSS layout redesign, or legal contract drafting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "copywriting,developer-docs,anti-slop,microcopy,editing"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # developer-copy-editor

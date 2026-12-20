@@ -1,0 +1,44 @@
+{
+  "skill": "agent-governance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our autonomous customer-support agent config for kill switches, iteration bounds, and model pinning.",
+      "Check whether our production AI agent suffers from paper governance or unapproved combined tool blast radius.",
+      "Evaluate our agentic billing workflow against the four agentic control gaps before enterprise audit.",
+      "Review agent-manifest.json for rolling model aliases and missing human-approval checkpoints.",
+      "Verify whether our deployed AI agent has immutable logging and upstream model change control."
+    ],
+    "near_miss_negatives": [
+      "Vet this third-party SKILL.md zip downloaded from GitHub for prompt injection.",
+      "Audit our web app Python routes for SQL injection.",
+      "Review Dockerfile and GitHub Actions YAML for unpinned container tags.",
+      "Check our HTML page for WCAG 2.2 accessibility issues.",
+      "Compare v1 and v2 JSON schemas for breaking field removals."
+    ],
+    "sibling_distractors": [
+      "Use skill-supply-auditor to scan an external skill package before install.",
+      "Use infra-ci-auditor to audit .github/workflows/release.yml."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does our HR-screening agent enforce max_iterations and human override authority in code?",
+      "Audit this multi-tool agent that can read customer records, update contracts, and send emails.",
+      "Prepare a governance readiness verdict for our production LLM workflow manifest."
+    ],
+    "near_miss_negatives": [
+      "Check if this PR diff swallows exceptions in billing.py.",
+      "Verify that every citation in Chapter 2 resolves to a primary source.",
+      "Check if README.md flags match our CLI tool."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor to audit our OAuth callback handler.",
+      "Use diff-regression-auditor to review PR #71."
+    ]
+  }
+}

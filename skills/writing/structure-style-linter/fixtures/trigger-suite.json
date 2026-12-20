@@ -1,0 +1,64 @@
+{
+  "skill": "structure-style-linter",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Lint the Markdown structure of this manuscript.",
+      "Check heading hierarchy in this document.",
+      "Validate cross-reference syntax here.",
+      "Format the footnotes in this manuscript.",
+      "Check glossary entry format.",
+      "Enforce typographic uniformity here.",
+      "Lint the Markdown uniformity.",
+      "Check blockquote formatting."
+    ],
+    "near_miss_negatives": [
+      "Steelman the strongest objection to my thesis.",
+      "Audit these chapters for equivocation on 'entropy'.",
+      "Check whether my citation to Aristotle is accurate.",
+      "Tighten the prose and remove AI filler.",
+      "Write a short summary of Chapter 1.",
+      "Verify glossary definitions match usage.",
+      "Grade this claim against its source.",
+      "Extract a voice fingerprint from this corpus."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to make this paragraph concise.",
+      "Use adversarial-reviewer to find counterexamples.",
+      "Use term-consistency-auditor to check definition drift.",
+      "Use claim-evidence-auditor to verify citation keys."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Lint the Markdown structure of this manuscript (alt).",
+      "Check heading hierarchy in this document (alt).",
+      "Validate cross-reference syntax here (alt).",
+      "Format the footnotes in this manuscript (alt).",
+      "Check glossary entry format (alt).",
+      "Enforce typographic uniformity here (alt).",
+      "Lint the Markdown uniformity (alt).",
+      "Check blockquote formatting (alt)."
+    ],
+    "near_miss_negatives": [
+      "Edit this prose for density and clarity.",
+      "Check cross-chapter term consistency.",
+      "Verify citations against the bibliography.",
+      "Lint the Markdown structure.",
+      "Grade this claim against its primary source.",
+      "Tighten headings and remove filler.",
+      "Extract a style profile from this corpus.",
+      "Audit this argument for non-sequiturs."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to strip AI slop.",
+      "Use adversarial-reviewer to attack this thesis.",
+      "Use term-consistency-auditor to flag equivocation.",
+      "Use claim-evidence-auditor to audit claims."
+    ]
+  }
+}

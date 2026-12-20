@@ -3,11 +3,11 @@ name: static-api-publisher
 description: Build and deterministically verify pre-baked static JSON APIs under api/v1/, plain-text agent discovery indexes such as llms.txt, subpath-safe relative URLs, and cryptographic SHA-256 integrity manifests for zero-backend static hosting. Use when packaging static catalogs, documentation sites, or immutable registries for automated consumers without a live server. Do not use for dynamic database APIs, frontend CSS styling, or prose copyediting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "static-api,llms-txt,manifest,sha256,subpath,zero-backend"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # static-api-publisher

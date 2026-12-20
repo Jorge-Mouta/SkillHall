@@ -1,0 +1,44 @@
+{
+  "skill": "wcag-a11y-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit site/index.html and site/styles.css for WCAG 2.2 AA accessibility issues.",
+      "Check our checkout form templates for missing input labels, icon button names, and keyboard traps.",
+      "Run an a11y audit on our HTML components and map every defect to WCAG criteria.",
+      "Verify semantic landmarks, heading hierarchy, and focus-visible rules in our web UI.",
+      "Identify critical screen-reader and keyboard accessibility blockers before launch."
+    ],
+    "near_miss_negatives": [
+      "Audit our backend API routes for XSS and SQL injection.",
+      "Review Dockerfile and GitHub Actions workflows for security flaws.",
+      "Audit our PR diff for breaking function signature changes.",
+      "Check whether our README CLI docs still match the Python code.",
+      "Compare v1 and v2 JSON schemas for breaking field changes."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor to check site/app.js for DOM XSS sinks.",
+      "Use docs-code-drift-auditor to verify broken links in README.md."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our navigation bar and modal markup for WCAG 2.2 compliance.",
+      "Does styles.css strip focus outlines without providing a visible replacement?",
+      "Perform a read-only accessibility audit on templates/dashboard.html."
+    ],
+    "near_miss_negatives": [
+      "Vet this third-party AI agent skill for hidden instructions.",
+      "Audit our production AI agent's kill switch and iteration limits.",
+      "Check our philosophy manuscript for undefined terms."
+    ],
+    "sibling_distractors": [
+      "Use infra-ci-auditor to inspect our deployment YAML.",
+      "Use schema-drift-auditor to validate an event schema."
+    ]
+  }
+}

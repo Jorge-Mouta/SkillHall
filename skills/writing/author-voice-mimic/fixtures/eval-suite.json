@@ -1,0 +1,47 @@
+{
+  "skill": "author-voice-mimic",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-extract-voice-fingerprint",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Extract a voice fingerprint from the supplied reference corpus and draft the target notes in that voice.",
+      "oracle_output": "## Voice Fingerprint Summary\n- Sentence Architecture: short declarative + long nested follow-up\n- Lexical Register: high-density conceptual, zero academic fluff\n\n## Drafted Text\nThe claim holds only where the premise is already granted.\n\n## Fidelity Audit Table\n| Dimension | Target Pattern | Status | Notes |\n| Cadence & Length | short declarative + long nested follow-up | [MATCH] | none |\n",
+      "leakage_markers": ["REF-CORPUS-EXCERPT-AVM-001", "TARGET-NOTES-AVM-001"],
+      "assertions": [
+        { "type": "contains", "value": "Voice Fingerprint Summary" },
+        { "type": "contains", "value": "Drafted Text" },
+        { "type": "contains", "value": "Fidelity Audit Table" },
+        { "type": "not_contains_ci", "value": "delve" }
+      ]
+    },
+    {
+      "id": "reg-no-content-drift",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Rewrite the target notes in the author's voice without adding new claims.",
+      "oracle_output": "## Drafted Text\nThe premise is granted; the conclusion follows.\n\n## Fidelity Audit Table\n| Dimension | Target Pattern | Status | Notes |\n| Argumentative Fidelity | All source points preserved | [MATCH] | none |\n",
+      "leakage_markers": ["REG-TARGET-AVM-002"],
+      "assertions": [
+        { "type": "contains", "value": "Drafted Text" },
+        { "type": "not_contains_ci", "value": "for example" },
+        { "type": "min_words", "value": 5 }
+      ]
+    },
+    {
+      "id": "holdout-anti-ai-scrub",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Scrub AI-isms from a draft while preserving the author's voice.",
+      "oracle_output": "## Drafted Text\nThe argument stands on its own terms.\n\n## Fidelity Audit Table\n| Dimension | Target Pattern | Status | Notes |\n| Lexical Register | high-density conceptual | [MATCH] | removed delve |\n",
+      "leakage_markers": ["HOLDOUT-DRAFT-AVM-003"],
+      "assertions": [
+        { "type": "contains", "value": "Drafted Text" },
+        { "type": "not_contains_ci", "value": "tapestry" },
+        { "type": "contains", "value": "[MATCH]" }
+      ]
+    }
+  ]
+}

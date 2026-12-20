@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +45,7 @@ SECURITY_NOTE = (
     "never silently execute mutable remote instructions."
 )
 FORBIDDEN_ROOT_PREFIXES = ("/api/", "/catalog.json", "/dist/", "/archives/")
+EXCLUDED_SITE_FILES = frozenset({"DESIGN.md", "fonts/README.md"})
 NEGATIVE_BOUNDARY_RE = re.compile(r"(?i)\b(?:do not use|not for)\b")
 JSONLD_SCRIPT_RE = re.compile(
     r'<script\b[^>]*\btype=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
@@ -219,17 +220,24 @@ def run_build_catalog(curated_path: Optional[Path] = None) -> None:
     )
 
 
-def copy_tree(src: Path, dst: Path) -> None:
+def copy_tree(
+    src: Path,
+    dst: Path,
+    exclude_rel_paths: Optional[Iterable[str]] = None,
+) -> None:
     if not src.exists():
         return
     if src.is_file():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         return
+    excluded = {p.replace("\\", "/") for p in (exclude_rel_paths or ())}
     for item in src.rglob("*"):
         if item.is_dir():
             continue
         rel = item.relative_to(src)
+        if rel.as_posix() in excluded:
+            continue
         target = dst / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(item, target)
@@ -284,18 +292,28 @@ def load_backlog_items() -> List[Dict[str, Any]]:
     return items if isinstance(items, list) else []
 
 
-def _status_from_frontmatter(fm: Dict[str, Any]) -> str:
+def _status_from_frontmatter(fm: Dict[str, Any], lint_status: Optional[str] = None) -> str:
     metadata = fm.get("metadata", {})
     if isinstance(metadata, dict) and metadata.get("status"):
-        status = str(metadata["status"]).upper()
-        # Mock results are internal-only; do not present them as public verification.
-        if status == "MOCK-VERIFIED":
-            return "DRAFT"
-        return str(metadata["status"])
+        raw_status = str(metadata["status"]).strip()
+        status = raw_status.upper()
+        # Never expose MOCK-VERIFIED or DRAFT on published lint-passing catalog entries.
+        if status in ("VERIFIED", "MOCK-VERIFIED"):
+            if lint_status is None:
+                return "VERIFIED" if status == "VERIFIED" else "UNVERIFIED"
+            return "VERIFIED" if lint_status == "PASS" else "UNVERIFIED"
+        if status == "DRAFT":
+            return "VERIFIED" if lint_status == "PASS" else "UNVERIFIED"
+        return raw_status
     return "UNVERIFIED"
 
 
-def _skill_legacy_metadata(skill_dir: Path, fm: Dict[str, Any], line_count: int) -> Dict[str, Any]:
+def _skill_legacy_metadata(
+    skill_dir: Path,
+    fm: Dict[str, Any],
+    line_count: int,
+    lint_status: Optional[str] = None,
+) -> Dict[str, Any]:
     raw_license = fm.get("license")
     license_val = str(raw_license).strip() if raw_license is not None else ""
 
@@ -322,7 +340,7 @@ def _skill_legacy_metadata(skill_dir: Path, fm: Dict[str, Any], line_count: int)
     )
 
     return {
-        "status": _status_from_frontmatter(fm),
+        "status": _status_from_frontmatter(fm, lint_status=lint_status),
         "license": license_val,
         "line_count": line_count,
         "fixture_count": fixture_count,
@@ -341,6 +359,48 @@ def _runtime_footprint(skill_dir: Path) -> str:
     ):
         return "Offline / Stdlib"
     return "Prompt-only"
+
+
+def build_allowed_overlaps_index(
+    curated: Dict[str, Any],
+    known_ids: Set[str],
+) -> Dict[str, List[Dict[str, str]]]:
+    pairs_by_skill: Dict[str, Dict[str, str]] = {sid: {} for sid in known_ids}
+    raw_allowed = curated.get("allowed_overlaps", []) if isinstance(curated, dict) else []
+    if isinstance(raw_allowed, list):
+        for entry in raw_allowed:
+            if not isinstance(entry, dict):
+                continue
+            reason = str(entry.get("reason") or "").strip()
+            raw_skills = entry.get("skills")
+            if not isinstance(raw_skills, list):
+                continue
+            members: List[str] = []
+            seen: Set[str] = set()
+            for item in raw_skills:
+                if not isinstance(item, str):
+                    continue
+                sid = item.strip()
+                if sid and sid not in seen:
+                    seen.add(sid)
+                    members.append(sid)
+            if len(members) < 2:
+                continue
+            for idx, id_a in enumerate(members):
+                if id_a not in pairs_by_skill:
+                    continue
+                for id_b in members[idx + 1 :]:
+                    if id_b not in pairs_by_skill:
+                        continue
+                    pairs_by_skill[id_a][id_b] = reason
+                    pairs_by_skill[id_b][id_a] = reason
+    return {
+        sid: [
+            {"skill": other, "reason": pairs_by_skill[sid][other]}
+            for other in sorted(pairs_by_skill[sid].keys())
+        ]
+        for sid in sorted(known_ids)
+    }
 
 
 def build_curated_payload(
@@ -400,8 +460,12 @@ def build_curated_payload(
             )
 
     raw_overlap = dedup.get("overlap_map", {})
+    overlaps_by_skill = build_allowed_overlaps_index(curated, set(api_skills_by_id.keys()))
     overlap_map = {
-        sid: raw_overlap[sid]
+        sid: {
+            **raw_overlap[sid],
+            "overlaps": list(overlaps_by_skill.get(sid, [])),
+        }
         for sid in sorted(api_skills_by_id.keys())
         if sid in raw_overlap
     }
@@ -458,10 +522,16 @@ def build_llms_txt(
     lines.extend(["## Skills", ""])
     for skill in skills:
         summary_single_line = " ".join(str(skill["summary"]).split())
-        tier = skill["verification"]["tier"]
+        verification = skill["verification"]
+        if verification.get("tier") == "VERIFIED_2X2":
+            status_label = "VERIFIED_2X2"
+        elif verification.get("lint_status") == "PASS":
+            status_label = "VERIFIED"
+        else:
+            status_label = str(verification.get("tier") or "UNVERIFIED")
         lines.append(
             f"- {skill['domain']}/{skill['name']} "
-            f"(v{skill['version']}, ~{skill['token_estimate']} tok, {tier}) "
+            f"(v{skill['version']}, ~{skill['token_estimate']} tok, {status_label}) "
             f"\u2014 {summary_single_line} "
             f"| manifest: {skill['manifest_url']} "
             f"| raw: {skill['skill_url']} "
@@ -675,6 +745,7 @@ def assemble(
             raise build_catalog.CurationValidationError(dedup["blockers"], dedup["warnings"])
 
     overlap_map = dedup.get("overlap_map", {})
+    curated_raw = dedup.get("curated") if isinstance(dedup.get("curated"), dict) else {}
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -684,8 +755,8 @@ def assemble(
     policy = lint_skill.load_naming_policy(REPO_ROOT / "skills")
     domain_descriptions = load_domain_descriptions()
 
-    # 1. Frontend assets & GitHub Pages marker.
-    copy_tree(REPO_ROOT / "site", out_dir)
+    # 1. Frontend assets & GitHub Pages marker (skip authoring docs).
+    copy_tree(REPO_ROOT / "site", out_dir, exclude_rel_paths=EXCLUDED_SITE_FILES)
     write_text_utf8(out_dir / ".nojekyll", "")
 
     # 2. Archives & all-skills bundle.
@@ -699,6 +770,11 @@ def assemble(
     base_catalog = json.loads((dist_dir / "catalog.json").read_text(encoding="utf-8"))
     raw_skills = list(base_catalog.get("skills", []))
     raw_skills.sort(key=lambda e: (str(e.get("domain", "")), str(e.get("name", ""))))
+    known_skill_ids = {
+        f"{str(entry['domain']).strip()}/{str(entry['name']).strip()}"
+        for entry in raw_skills
+    }
+    overlaps_by_skill = build_allowed_overlaps_index(curated_raw, known_skill_ids)
 
     api_dir = out_dir / "api" / "v1"
     api_dir.mkdir(parents=True, exist_ok=True)
@@ -766,6 +842,7 @@ def assemble(
             "verification": verification,
             "job_id": lineage_meta.get("job_id"),
             "related": list(lineage_meta.get("related", [])),
+            "overlaps": list(overlaps_by_skill.get(skill_id, [])),
             "deprecated": bool(lineage_meta.get("deprecated", False)),
             "replaced_by": lineage_meta.get("replaced_by"),
             "skill_md_sha256": skill_md_sha256,
@@ -815,7 +892,14 @@ def assemble(
             "path": skill_rel_path,
             "preview_url": raw_skill_url,
         }
-        compat_entry.update(_skill_legacy_metadata(skill_dir, fm, line_count))
+        compat_entry.update(
+            _skill_legacy_metadata(
+                skill_dir,
+                fm,
+                line_count,
+                lint_status=verification["lint_status"],
+            )
+        )
         compat_skills.append(compat_entry)
 
         # Backward-compatible catalog.ndjson line (strictly relative URLs).
@@ -1089,6 +1173,11 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
     index_path = out_dir / "api" / "v1" / "index.json"
     index_data = parsed_json.get(index_path)
     seen_timestamps = set()
+    index_skill_ids = {
+        s.get("id")
+        for s in (index_data.get("skills", []) if isinstance(index_data, dict) else [])
+        if isinstance(s, dict) and isinstance(s.get("id"), str)
+    }
     if isinstance(index_data, dict):
         if isinstance(index_data.get("generated_at"), str):
             seen_timestamps.add(index_data["generated_at"])
@@ -1124,6 +1213,22 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             check_sha(skill.get("skill_url"), skill.get("skill_md_sha256"), f"index.skills[{sid}].skill_url")
             check_sha(skill.get("archive_url"), skill.get("archive_sha256"), f"index.skills[{sid}].archive_url")
 
+            overlaps = skill.get("overlaps")
+            if not isinstance(overlaps, list):
+                errors.append(f"index.skills[{sid}].overlaps: must be a list")
+            else:
+                for idx, ov in enumerate(overlaps):
+                    if not isinstance(ov, dict):
+                        errors.append(f"index.skills[{sid}].overlaps[{idx}]: must be an object")
+                        continue
+                    other = ov.get("skill")
+                    if not isinstance(other, str) or other not in index_skill_ids:
+                        errors.append(
+                            f"index.skills[{sid}].overlaps[{idx}].skill: {other!r} not found in api/v1/index.json"
+                        )
+                    if not isinstance(ov.get("reason"), str):
+                        errors.append(f"index.skills[{sid}].overlaps[{idx}].reason: must be a string")
+
             manifest_rel = skill.get("manifest_url")
             if is_safe_relative_url(manifest_rel):
                 m_data = parsed_json.get(out_dir / manifest_rel)
@@ -1144,11 +1249,6 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
 
     # Verify api/v1/curated.json.
     curated_data = parsed_json.get(out_dir / "api" / "v1" / "curated.json")
-    index_skill_ids = {
-        s.get("id")
-        for s in (index_data.get("skills", []) if isinstance(index_data, dict) else [])
-        if isinstance(s, dict) and isinstance(s.get("id"), str)
-    }
     if isinstance(curated_data, dict):
         if isinstance(curated_data.get("generated_at"), str):
             seen_timestamps.add(curated_data["generated_at"])

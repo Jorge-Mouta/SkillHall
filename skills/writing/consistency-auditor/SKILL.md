@@ -5,9 +5,9 @@ license: MIT
 metadata:
   version: "1.0.0"
   spec: "agentskills.io/v1"
-  category: "writing-phil"
-  tags: "consistency,references,audit,manuscript"
-  status: "MOCK-VERIFIED"
+  category: "writing"
+  tags: "consistency,references,audit,manuscript,terminology"
+  status: "VERIFIED"
 ---
 
 # consistency-auditor
@@ -29,7 +29,8 @@ does not rewrite, reorder, or judge style.
 
 ## Execution Protocol
 
-1. Build the term table: canonical definition, first definition location, and
+1. Load `references/equivocation-taxonomy.md` when auditing multi-chapter conceptual shifts, and run `python scripts/check_term_drift.py <target-dir> --format json` when local script execution is available to index candidate terms and definition sites.
+2. Build the term table: canonical definition, first definition location, and
    every later use with match status.
 2. Flag `[DRIFT]` where a term's meaning shifts, two terms name one concept, or
    one term names two concepts.

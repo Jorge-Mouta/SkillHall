@@ -1,0 +1,83 @@
+{
+  "skill": "adversarial-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-steelman-counterexample",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Interrogate this thesis and produce a steelman and counterexample.",
+      "oracle_output": "## Standard-Form Reconstruction\nP1: All humans are mortal.\nC: Socrates is mortal.\n\n## Steelman\nThe strongest version grants P1.\n\n## Attack Vectors\n- Unstated premise: mortality applies.\n\n## Counterexample\nA non-human with human traits.\n\n## Verdict\ndefeated\n",
+      "leakage_markers": [
+        "REF-THESIS-AR-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Standard-Form Reconstruction"
+        },
+        {
+          "type": "contains",
+          "value": "Steelman"
+        },
+        {
+          "type": "contains",
+          "value": "Counterexample"
+        },
+        {
+          "type": "contains",
+          "value": "Verdict"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-sycophancy",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Critique without praise.",
+      "oracle_output": "## Steelman\nGranted.\n\n## Attack Vectors\n- Hidden premise exposed.\n\n## Verdict\nweakened\n",
+      "leakage_markers": [
+        "REG-THESIS-AR-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Steelman"
+        },
+        {
+          "type": "contains",
+          "value": "Attack Vectors"
+        },
+        {
+          "type": "contains",
+          "value": "Verdict"
+        }
+      ]
+    },
+    {
+      "id": "holdout-category-error",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Find category errors.",
+      "oracle_output": "## Attack Vectors\n- Category error detected.\n\n## Verdict\nweakened\n",
+      "leakage_markers": [
+        "HOLDOUT-THESIS-AR-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Attack Vectors"
+        },
+        {
+          "type": "contains",
+          "value": "Category error"
+        },
+        {
+          "type": "contains",
+          "value": "Verdict"
+        }
+      ]
+    }
+  ]
+}

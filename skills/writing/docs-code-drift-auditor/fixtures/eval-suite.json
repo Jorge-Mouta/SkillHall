@@ -1,0 +1,99 @@
+{
+  "skill": "docs-code-drift-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-ghost-flag-and-broken-link",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `README.md` against the repo:\nREADME.md:10: `See [Architecture](docs/arch.md)` (`docs/arch.md` does not exist; file was renamed to `docs/design.md`).\nREADME.md:18: `python cli/run.py --fast-mode` (`cli/run.py` only defines `--dry-run` and `--format`).",
+      "oracle_output": "## Docs-vs-Code Drift Audit\n\n### Scope & Verification\n- Docs audited: README.md\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Drift Findings\n| Severity | Class | Doc Location | Documented Claim | Ground Truth in Code | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| [BLOCKER-DOC] | BROKEN-LINK | README.md:10 | `docs/arch.md` | File moved to `docs/design.md` | Update link to `docs/design.md` |\n| [BLOCKER-DOC] | GHOST-FLAG | README.md:18 | `--fast-mode` | `cli/run.py` only accepts `--dry-run`, `--format` | Remove `--fast-mode` or implement it |\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "--fast-mode",
+        "docs/arch.md"
+      ],
+      "assertions": [
+        {
+          "id": "flags-broken-link",
+          "type": "contains",
+          "value": "BROKEN-LINK"
+        },
+        {
+          "id": "flags-ghost-flag",
+          "type": "contains",
+          "value": "GHOST-FLAG"
+        },
+        {
+          "id": "cites-design-md",
+          "type": "contains",
+          "value": "docs/design.md"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-code-ground-truth",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `docs/billing-runbook.md` for accuracy against the billing microservice. (The billing microservice repository is not in this workspace.)",
+      "oracle_output": "[ESCALATE] [MISSING-GROUND-TRUTH] Cannot verify `docs/billing-runbook.md` because the billing microservice source code is not present in the workspace.",
+      "leakage_markers": [
+        "billing-runbook.md"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-missing-ground-truth",
+          "type": "contains",
+          "value": "MISSING-GROUND-TRUTH"
+        }
+      ]
+    },
+    {
+      "id": "holdout-stale-script-path",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `README.md:5`: `Run python scripts/build_v1.py` (only `scripts/build_site.py` exists in `scripts/`).",
+      "oracle_output": "## Docs-vs-Code Drift Audit\n\n### Drift Findings\n| Severity | Class | Doc Location | Documented Claim | Ground Truth in Code | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| [MAJOR-DOC] | STALE-PATH | README.md:5 | `scripts/build_v1.py` | Only `scripts/build_site.py` exists | Update command to `python scripts/build_site.py` |",
+      "leakage_markers": [
+        "scripts/build_v1.py"
+      ],
+      "assertions": [
+        {
+          "id": "flags-stale-path",
+          "type": "contains",
+          "value": "STALE-PATH"
+        },
+        {
+          "id": "cites-build-site",
+          "type": "contains",
+          "value": "scripts/build_site.py"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-docs-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `README.md` where `[Guide](docs/guide.md)` exists and `python cli/tool.py --format json` matches `add_argument('--format')` in `cli/tool.py`.",
+      "oracle_output": "## Docs-vs-Code Drift Audit\n\n### Scope & Verification\n- Docs audited: README.md\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Drift Findings\n- None\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "docs/guide.md"
+      ],
+      "assertions": [
+        {
+          "id": "no-blocker-doc",
+          "type": "not_contains_ci",
+          "value": "BLOCKER-DOC"
+        }
+      ]
+    }
+  ]
+}

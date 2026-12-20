@@ -1,0 +1,44 @@
+{
+  "skill": "docs-code-drift-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit README.md against our Python CLI scripts for ghost flags and stale paths.",
+      "Check all Markdown files under docs/ for broken relative links and outdated script references.",
+      "Verify that our API reference docs still match the actual source files before release.",
+      "Detect documentation rot where documented commands no longer exist in the repo.",
+      "Compare our runbook commands against scripts/ to flag undocumented breaking defaults."
+    ],
+    "near_miss_negatives": [
+      "Audit my philosophy manuscript for conceptual equivocation between Chapter 1 and Chapter 4.",
+      "Check whether my empirical claims match their cited primary papers.",
+      "Polish the prose style of this technical essay and remove passive voice.",
+      "Audit our Dockerfile for root privileges and unpinned base images.",
+      "Review this backend route for SQL injection."
+    ],
+    "sibling_distractors": [
+      "Use diff-regression-auditor to check PR #30 source code changes.",
+      "Use wcag-a11y-auditor to check our HTML docs site for accessibility."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does our README still reference old --legacy-mode flags that were deleted from cli.py?",
+      "Find every dead relative Markdown link and stale file path across our repo docs.",
+      "Audit docs/quickstart.md against actual CLI arguments in tools/build.py."
+    ],
+    "near_miss_negatives": [
+      "Vet this external AI agent skill before installing it.",
+      "Compare v1 and v2 JSON schemas for breaking field changes.",
+      "Steelman the strongest objection to my thesis."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor to check tools/build.py for command injection.",
+      "Use schema-drift-auditor to validate spec/catalog.schema.json."
+    ]
+  }
+}

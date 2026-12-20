@@ -10,6 +10,7 @@
     "code.diff_regression": "Inspect code diffs for behavioral regressions, broken invariants, and missing tests.",
     "code.api_contract": "Verify backward compatibility and schema conformance across public API boundaries.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
+    "code.repo_hygiene": "Audit repository organization, stray or temporary files, .gitignore boundaries, encoding consistency, and safe cleanup plans.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
     "design.anti_slop_frontend": "Implement and refactor static HTML, CSS, and Vanilla JS strictly from DESIGN.md without template tropes or unsafe HTML sinks.",
     "design.visual_browser_qa": "Run live browser render-capture-critique loops across desktop and mobile viewports and validate visual audit receipts.",
@@ -17,6 +18,7 @@
     "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
+    "design.wcag_a11y": "Run deterministic static HTML and CSS audits against WCAG 2.2 Level A and AA accessibility criteria.",
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
     "design.web_color": "Architect dark and light CSS color token systems with deterministic contrast and polarity safety.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
@@ -27,7 +29,10 @@
     "ops.task_delegation": "Delegate bounded tasks to worker agents with disjoint ownership and independent verification.",
     "ops.release_rollback": "Plan reversible releases with staged rollouts, checkpoints, and deterministic rollback procedures.",
     "ops.ci_triage": "Diagnose intermittent CI failures and isolate root causes from transient noise.",
+    "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
+    "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
     "security.static_site_audit": "Audit static frontends and installers for XSS, supply-chain pins, traversal, and hash integrity.",
+    "security.code_boundary": "Audit application source code across trust boundaries for OWASP sinks, authz gaps, and exploitable taint paths.",
     "security.secret_scanning": "Detect leaked credentials, tokens, keys, and sensitive literals across source and build artifacts.",
     "security.supply_chain": "Audit skills, scripts, and external dependencies for provenance, injection, and execution risk.",
     "security.auth_boundary": "Review authentication, authorization, and privilege-isolation boundaries for bypass flaws.",
@@ -41,7 +46,17 @@
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
     "research.competitor_landscape": "Conduct evidence-backed comparative analysis of competing tools across features, licensing, and friction.",
     "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
-    "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias."
+    "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias.",
+    "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
+    "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
+    "writing.claim_evidence": "Grade empirical and historical claims against cited sources and validate citation integrity.",
+    "writing.prose_rigor": "Edit philosophical and technical prose for precision, formal rigor, and zero AI-slop filler while preserving terms and qualifiers.",
+    "writing.author_voice_mimic": "Replicate an author exact prose style and cadence from a reference corpus.",
+    "writing.adversarial_review": "Interrogate drafts for logical soundness and formulate steelman counterarguments.",
+    "writing.conceptual_architecture": "Audit prerequisite sequencing and argumentative structure in long-form work.",
+    "writing.precision_line_editing": "Edit philosophical prose for density and clarity while preserving nuance.",
+    "writing.structure_style_lint": "Enforce structural and typographic uniformity in Markdown manuscripts.",
+    "writing.docs_code_drift": "Audit Markdown docs, READMEs, and runbooks against actual repository files, links, and CLI flags."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -66,7 +81,33 @@
       "replaces": [],
       "complements": [
         "code/individual-module-designer",
-        "code/modular-architecture-designer"
+        "code/modular-architecture-designer",
+        "code/repo-hygiene-auditor"
+      ]
+    },
+    "code/diff-regression-auditor": {
+      "job_id": "code.diff_regression",
+      "replaces": [],
+      "complements": [
+        "security/code-boundary-auditor",
+        "writing/docs-code-drift-auditor",
+        "code/repo-hygiene-auditor"
+      ]
+    },
+    "code/repo-hygiene-auditor": {
+      "job_id": "code.repo_hygiene",
+      "replaces": [],
+      "complements": [
+        "code/programming-best-practices",
+        "code/diff-regression-auditor",
+        "writing/docs-code-drift-auditor"
+      ]
+    },
+    "data/schema-drift-auditor": {
+      "job_id": "schema.validation",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor"
       ]
     },
     "core/agnostic-skill-authoring": {
@@ -146,10 +187,20 @@
       "job_id": "design.ux_accessibility",
       "replaces": [],
       "complements": [
+        "design/wcag-a11y-auditor",
         "design/ui-architecture-designer",
         "design/web-color-architect",
         "design/technical-seo-auditor",
         "security/static-site-auditor"
+      ]
+    },
+    "design/wcag-a11y-auditor": {
+      "job_id": "design.wcag_a11y",
+      "replaces": [],
+      "complements": [
+        "design/ux-accessibility-auditor",
+        "design/visual-browser-auditor",
+        "writing/docs-code-drift-auditor"
       ]
     },
     "design/visual-browser-auditor": {
@@ -224,6 +275,22 @@
         "core/agnostic-skill-authoring"
       ]
     },
+    "ops/agent-governance-auditor": {
+      "job_id": "ops.agent_governance",
+      "replaces": [],
+      "complements": [
+        "security/skill-supply-auditor",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "ops/infra-ci-auditor": {
+      "job_id": "ops.infra_ci_security",
+      "replaces": [],
+      "complements": [
+        "security/code-boundary-auditor",
+        "ops/agent-governance-auditor"
+      ]
+    },
     "research/citation-scope-verifier": {
       "job_id": "research.citation_verification",
       "replaces": [],
@@ -260,9 +327,28 @@
       "job_id": "security.static_site_audit",
       "replaces": [],
       "complements": [
+        "security/code-boundary-auditor",
+        "security/skill-supply-auditor",
         "ops/static-api-publisher",
         "design/technical-seo-auditor",
         "design/ux-accessibility-auditor"
+      ]
+    },
+    "security/code-boundary-auditor": {
+      "job_id": "security.code_boundary",
+      "replaces": [],
+      "complements": [
+        "security/static-site-auditor",
+        "code/diff-regression-auditor",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "security/skill-supply-auditor": {
+      "job_id": "security.supply_chain",
+      "replaces": [],
+      "complements": [
+        "ops/agent-governance-auditor",
+        "security/static-site-auditor"
       ]
     },
     "writing/consistency-auditor": {
@@ -288,6 +374,61 @@
       "complements": [
         "writing/consistency-auditor",
         "code/modular-architecture-designer"
+      ]
+    },
+    "writing/claim-evidence-auditor": {
+      "job_id": "writing.claim_evidence",
+      "replaces": [],
+      "complements": [
+        "writing/adversarial-reviewer",
+        "research/citation-scope-verifier"
+      ]
+    },
+    "writing/technical-prose-editor": {
+      "job_id": "writing.prose_rigor",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor",
+        "writing/developer-copy-editor"
+      ]
+    },
+    "writing/author-voice-mimic": {
+      "job_id": "writing.author_voice_mimic",
+      "replaces": [],
+      "complements": [
+        "writing/technical-prose-editor"
+      ]
+    },
+    "writing/adversarial-reviewer": {
+      "job_id": "writing.adversarial_review",
+      "replaces": [],
+      "complements": [
+        "writing/claim-evidence-auditor",
+        "writing/conceptual-architect"
+      ]
+    },
+    "writing/conceptual-architect": {
+      "job_id": "writing.conceptual_architecture",
+      "replaces": [],
+      "complements": [
+        "writing/technical-document-architect",
+        "writing/adversarial-reviewer"
+      ]
+    },
+    "writing/structure-style-linter": {
+      "job_id": "writing.structure_style_lint",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor"
+      ]
+    },
+    "writing/docs-code-drift-auditor": {
+      "job_id": "writing.docs_code_drift",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/repo-hygiene-auditor",
+        "writing/consistency-auditor"
       ]
     }
   },
@@ -410,6 +551,69 @@
         "writing/developer-copy-editor"
       ],
       "reason": "Consistency auditor detects term drift, contradictions, and broken references across long-form manuscripts; developer copy editor tightens hero copy, UI microcopy, and docs to enforce concrete engineering facts."
+    },
+    {
+      "skills": [
+        "writing/technical-prose-editor",
+        "writing/developer-copy-editor"
+      ],
+      "reason": "Technical prose editor sharpens long-form philosophical and technical manuscripts for formal rigor and active voice; developer copy editor targets product UI microcopy, hero headlines, and meta descriptions."
+    },
+    {
+      "skills": [
+        "writing/claim-evidence-auditor",
+        "research/citation-scope-verifier"
+      ],
+      "reason": "Claim-evidence auditor checks manuscript citations with a bundled Python reference verifier; citation scope verifier audits whether cited studies genuinely establish the scope, sample size, and timeframe claimed."
+    },
+    {
+      "skills": [
+        "writing/conceptual-architect",
+        "writing/technical-document-architect"
+      ],
+      "reason": "Conceptual architect orders philosophical distinctions and prerequisite premises; technical document architect organizes documentation sections, appendices, and cross-references."
+    },
+    {
+      "skills": [
+        "design/wcag-a11y-auditor",
+        "design/ux-accessibility-auditor"
+      ],
+      "reason": "WCAG a11y auditor runs deterministic static HTML and CSS WCAG 2.2 checks via a bundled parser; UX accessibility auditor covers broader visual hierarchy, mobile ergonomics, modal focus workflows, and cognitive clutter."
+    },
+    {
+      "skills": [
+        "security/code-boundary-auditor",
+        "security/static-site-auditor"
+      ],
+      "reason": "Code boundary auditor traces application-level OWASP sinks, authz checks, and trust boundaries; static-site auditor targets static frontend HTML/JS XSS, CSP, subpath safety, and SHA-256 asset pinning."
+    },
+    {
+      "skills": [
+        "security/skill-supply-auditor",
+        "security/static-site-auditor"
+      ],
+      "reason": "Skill supply auditor inspects third-party agent skills and prompt packs for stealth directives, credential reads, and egress; static-site auditor verifies static web catalogs and installer hash integrity."
+    },
+    {
+      "skills": [
+        "writing/docs-code-drift-auditor",
+        "writing/consistency-auditor"
+      ],
+      "reason": "Docs-code drift auditor verifies READMEs and runbooks against actual repository paths and CLI flags; consistency auditor checks prose-vs-prose terminology and internal callbacks inside long-form manuscripts."
+    },
+    {
+      "skills": [
+        "code/repo-hygiene-auditor",
+        "code/programming-best-practices"
+      ],
+      "reason": "Repo hygiene auditor cleans workspace clutter, stray files, .gitignore boundaries, and directory layout; programming best practices enforces code-level readability, error handling, and minimal diffs."
+    },
+    {
+      "skills": [
+        "code/repo-hygiene-auditor",
+        "code/diff-regression-auditor"
+      ],
+      "reason": "Repo hygiene auditor inspects whole-workspace organization, stray artifacts, and ignore boundaries; diff regression auditor analyzes git patches for broken invariants, swallowed exceptions, and missing tests."
     }
   ],
   "packs": [
@@ -453,11 +657,12 @@
     {
       "id": "code-architecture-kit",
       "title": "Code Architecture Kit",
-      "description": "Layered engineering workflow from system boundary design down to single-module contracts and disciplined implementation quality.",
+      "description": "Layered engineering workflow from system boundary design down to single-module contracts, implementation quality, and repository hygiene.",
       "skills": [
         "code/modular-architecture-designer",
         "code/individual-module-designer",
-        "code/programming-best-practices"
+        "code/programming-best-practices",
+        "code/repo-hygiene-auditor"
       ],
       "status": "active"
     },
@@ -494,6 +699,37 @@
         "ops/programmatic-seo-architect",
         "writing/developer-copy-editor",
         "ops/dev-monetization-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "philosophical-writing-craft",
+      "title": "Philosophical & Technical Writing",
+      "description": "End-to-end writing rigor stack covering conceptual architecture, adversarial review, consistency auditing, claim-evidence checks, formal prose editing, voice replication, and Markdown linting.",
+      "skills": [
+        "writing/conceptual-architect",
+        "writing/adversarial-reviewer",
+        "writing/consistency-auditor",
+        "writing/claim-evidence-auditor",
+        "writing/technical-prose-editor",
+        "writing/author-voice-mimic",
+        "writing/structure-style-linter"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "universal-ai-auditing-suite",
+      "title": "Universal AI Auditing Suite",
+      "description": "Eight orthogonal, script-backed auditing skills spanning skill supply-chain security, application trust boundaries, PR diff regressions, infra/CI, agent governance, data schema drift, WCAG 2.2 accessibility, and docs-vs-code drift.",
+      "skills": [
+        "security/skill-supply-auditor",
+        "security/code-boundary-auditor",
+        "code/diff-regression-auditor",
+        "ops/infra-ci-auditor",
+        "ops/agent-governance-auditor",
+        "data/schema-drift-auditor",
+        "design/wcag-a11y-auditor",
+        "writing/docs-code-drift-auditor"
       ],
       "status": "active"
     }

@@ -3,11 +3,11 @@ name: brand-identity-architect
 description: Establish unmistakable brand character and persist a durable design system in site/DESIGN.md before any HTML or CSS is coded. Separates Brand Mode (editorial voice, custom geometric SVG mark, intentional color temperature) from Product Mode (dense tables, filters, inspector drawers), defines OKLCH color tokens, type scale, spacing rhythm, surface hierarchy, self-hosted .woff2 typography with zero external CDNs, iconography rules, and OpenGraph contracts. Use when defining brand direction, authoring site/DESIGN.md, locking OKLCH palettes, or specifying social preview cards. Do not use for writing application HTML/CSS/JS, database modeling, or legal trademark registration.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "brand,identity,design-md,typography,oklch,woff2,opengraph"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # brand-identity-architect

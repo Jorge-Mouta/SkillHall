@@ -3,11 +3,11 @@ name: competitor-landscape-auditor
 description: Conduct structured, evidence-backed comparative analysis of competing open-source or commercial tools across architecture, capabilities, pricing or licensing, and adoption friction, tagging unverified claims `[UNVERIFIED]` and identifying concrete differentiation gaps. Use when benchmarking alternatives, building feature comparison matrices, or assessing competitive positioning from public docs and repositories. Do not use for writing marketing landing pages, scraping gated private data, or making legal IP assessments.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "research"
   tags: "competitive-analysis,market-research,benchmarks,positioning,comparison"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # competitor-landscape-auditor

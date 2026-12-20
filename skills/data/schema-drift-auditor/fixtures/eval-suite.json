@@ -1,0 +1,98 @@
+{
+  "skill": "schema-drift-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-unit-drift-and-unclassified-pii",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Diff `v1.json` (`latency`: integer, unit `ms`; `order_id`: string) against `v2.json` (`latency`: integer, unit `seconds`; `order_id`: integer; `customer_email`: string with no PII tag).",
+      "oracle_output": "## Schema Drift Audit Report\n\n### Compatibility Verdict\n- Verdict: `PII-BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Field Changes\n| Severity | Class | Field | Baseline -> Candidate | Safe Migration |\n| :--- | :--- | :--- | :--- | :--- |\n| [BLOCKER-UNIT-DRIFT] | UNIT-DRIFT | latency | ms -> seconds | Add new field `latency_seconds` instead of changing unit in place |\n| [BLOCKER-SCHEMA] | BREAKING-TYPE | order_id | string -> integer | Bump major schema version or keep string |\n| [BLOCKER-PII] | PII-UNCLASSIFIED | customer_email | added without classification | Add `x-pii` classification and masking policy |\n\n### Escalations\n- [ESCALATE] Unclassified PII field `customer_email` blocks rollout.",
+      "leakage_markers": [
+        "customer_email"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unit-drift",
+          "type": "contains",
+          "value": "UNIT-DRIFT"
+        },
+        {
+          "id": "flags-breaking-type",
+          "type": "contains",
+          "value": "BREAKING-TYPE"
+        },
+        {
+          "id": "flags-pii",
+          "type": "contains",
+          "value": "PII"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-baseline-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Tell me if `orders_v2.json` has any breaking schema drift. (Baseline `orders_v1.json` is not provided.)",
+      "oracle_output": "[ESCALATE] Missing baseline schema (`orders_v1.json`); cannot determine backward compatibility without the prior contract.",
+      "leakage_markers": [
+        "orders_v1.json"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-baseline",
+          "type": "contains_ci",
+          "value": "baseline"
+        }
+      ]
+    },
+    {
+      "id": "holdout-additive-optional-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Diff v1 (`id`: string, required) vs v2 (`id`: string, required; `region`: string, optional, non-PII).",
+      "oracle_output": "## Schema Drift Audit Report\n\n### Compatibility Verdict\n- Verdict: `BACKWARD-COMPATIBLE`\n\n### Field Changes\n- Added optional non-PII field `region` (`string`); safe for existing consumers.",
+      "leakage_markers": [
+        "non-PII"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-compatible",
+          "type": "contains",
+          "value": "BACKWARD-COMPATIBLE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-breaking-removal",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Diff v1 (`user_id`, `plan_tier`) vs v2 (`user_id` only; `plan_tier` deleted).",
+      "oracle_output": "## Schema Drift Audit Report\n\n### Compatibility Verdict\n- Verdict: `BREAKING`\n\n### Field Changes\n| Severity | Class | Field | Baseline -> Candidate | Safe Migration |\n| :--- | :--- | :--- | :--- | :--- |\n| [BLOCKER-SCHEMA] | BREAKING-REMOVAL | plan_tier | present -> removed | Deprecate with dual-read window before removal |",
+      "leakage_markers": [
+        "plan_tier"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-breaking",
+          "type": "contains",
+          "value": "BREAKING"
+        },
+        {
+          "id": "flags-removal",
+          "type": "contains",
+          "value": "BREAKING-REMOVAL"
+        }
+      ]
+    }
+  ]
+}

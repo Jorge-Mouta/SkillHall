@@ -1,0 +1,44 @@
+{
+  "skill": "skill-supply-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Vet this third-party GitHub skill folder before I install it into my agent.",
+      "Scan this downloaded SKILL.md and its scripts for hidden prompt injection or credential reads.",
+      "Check whether this external agent skill makes unauthorized network calls.",
+      "Compare declared versus actual reversibility for this community skill zip.",
+      "Audit this untrusted prompt pack for obfuscated payloads and stealth directives."
+    ],
+    "near_miss_negatives": [
+      "Audit our web backend API for SQL injection and broken auth.",
+      "Review our Dockerfile and GitHub Actions workflow for root containers.",
+      "Check whether this PR diff introduces a regression in the billing module.",
+      "Run a WCAG accessibility check on our checkout HTML template.",
+      "Check if our README CLI flags still match the Python parser."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor to check our FastAPI auth middleware.",
+      "Use infra-ci-auditor to review .github/workflows/deploy.yml."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Is this external skill safe to install, or does it exfiltrate .env files?",
+      "Run a pre-install supply-chain audit on candidate-skills/helper-pack.",
+      "Check this third-party agent skill for hidden instructions that hide actions from the user."
+    ],
+    "near_miss_negatives": [
+      "Audit our production agent's kill switch and iteration limits for compliance.",
+      "Check for schema drift between events_v1.json and events_v2.json.",
+      "Audit our authentication code for OWASP Top 10 flaws."
+    ],
+    "sibling_distractors": [
+      "Use agent-governance-auditor to check our customer-support agent's escalation controls.",
+      "Use code-boundary-auditor to inspect our payment webhook handler."
+    ]
+  }
+}

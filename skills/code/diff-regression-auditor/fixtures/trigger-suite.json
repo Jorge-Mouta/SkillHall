@@ -1,0 +1,44 @@
+{
+  "skill": "diff-regression-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this git diff for breaking API signature changes and silent regressions.",
+      "Review PR #118 patch for swallowed exceptions and removed null checks.",
+      "Check if this commit breaks backward compatibility or misses regression tests.",
+      "Scan this unified diff before merge and give a BLOCK or APPROVE verdict.",
+      "Identify the highest-risk behavioral regressions introduced in this patch."
+    ],
+    "near_miss_negatives": [
+      "Audit the whole repository for OWASP Top 10 security vulnerabilities.",
+      "Vet this third-party AI skill before installing it.",
+      "Check our Dockerfile and GitHub Actions YAML for root execution.",
+      "Audit our HTML components for WCAG 2.2 accessibility issues.",
+      "Compare v1 and v2 warehouse schemas for breaking column removals."
+    ],
+    "sibling_distractors": [
+      "Use code-boundary-auditor for a full appsec threat model of ./src.",
+      "Use docs-code-drift-auditor to check if README matches the CLI."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect this patch file for deleted guards and code-without-tests gaps.",
+      "Does this refactor diff silently change default return values for callers?",
+      "Run a pre-merge regression audit on changes.patch."
+    ],
+    "near_miss_negatives": [
+      "Audit our AI agent workflow for missing kill switches and iteration limits.",
+      "Verify whether my historical citations match the bibliography.",
+      "Review nginx.conf for exposed admin ports."
+    ],
+    "sibling_distractors": [
+      "Use infra-ci-auditor to check .github/workflows/ci.yml.",
+      "Use schema-drift-auditor to diff orders_v1.json and orders_v2.json."
+    ]
+  }
+}

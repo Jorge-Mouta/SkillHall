@@ -1,6 +1,6 @@
 {
   "skill": "source-contradiction-checker",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "thresholds": {
     "precision_min": 0.9,
     "recall_min": 0.9

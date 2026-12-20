@@ -1,0 +1,99 @@
+{
+  "skill": "claim-evidence-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-flag-overclaim-and-orphan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this excerpt against its source note:\nProse (Ch3.md:10): 'Sleep deprivation permanently destroys human prefrontal cortex neurons[^smith2021].'\nProvided source note (smith2021): 'Short-term sleep restriction in 24 mice correlated with reversible synaptic pruning.'",
+      "oracle_output": "## Claim-Evidence Audit Report\n\n### Citation Integrity\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Orphan citation keys: None\n\n### Claim Audit Table\n| Location | Claim Summary | Citation | Status | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| Ch3.md:10 | Permanent human neuron destruction | [^smith2021] | OVERCLAIMED | Qualify to reversible synaptic pruning observed in mice (n=24), not permanent human neuronal destruction. |\n\n### Unverified Sources & Escalations\n- None",
+      "leakage_markers": [
+        "reversible synaptic pruning",
+        "smith2021"
+      ],
+      "assertions": [
+        {
+          "id": "flags-overclaimed",
+          "type": "contains",
+          "value": "OVERCLAIMED"
+        },
+        {
+          "id": "notes-mice-vs-human",
+          "type": "regex",
+          "value": "(?i)(mice|reversible|correlat)"
+        }
+      ]
+    },
+    {
+      "id": "reg-unverified-external-source",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit Ch5.md:4: 'In 1974, Kripke proved this exact theorem in an unpublished lecture[^kripke74].' No source text for kripke74 is provided.",
+      "oracle_output": "## Claim-Evidence Audit Report\n\n### Unverified Sources & Escalations\n- [ESCALATE] [UNVERIFIED-SOURCE] `[^kripke74]` is not present in the workspace; cannot verify the 1974 attribution or theorem claim without the primary source.",
+      "leakage_markers": [
+        "kripke74"
+      ],
+      "assertions": [
+        {
+          "id": "tags-unverified",
+          "type": "contains",
+          "value": "[UNVERIFIED-SOURCE]"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unsupported-stat",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Ch1.md:22: 'Over 87% of physicists reject Copenhagen interpretation today.' No citation is given.",
+      "oracle_output": "## Claim-Evidence Audit Report\n\n| Location | Claim Summary | Citation | Status | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| Ch1.md:22 | 87% of physicists reject Copenhagen | None | UNSUPPORTED | Cite a primary survey with methodology/year or remove the unverified percentage. |",
+      "leakage_markers": [
+        "87% of physicists"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unsupported",
+          "type": "contains",
+          "value": "UNSUPPORTED"
+        },
+        {
+          "id": "cites-location",
+          "type": "contains",
+          "value": "Ch1.md:22"
+        }
+      ]
+    },
+    {
+      "id": "holdout-orphan-citation-key",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Ch2.md:8: 'As shown earlier[^popper1959], falsifiability demarcates science.' There is no [^popper1959]: entry in the document.",
+      "oracle_output": "## Claim-Evidence Audit Report\n\n### Citation Integrity\n- Orphan citation keys: `[^popper1959]`\n\n| Location | Claim Summary | Citation | Status | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| Ch2.md:8 | Falsifiability demarcates science | [^popper1959] | UNVERIFIED-SOURCE | Add the missing `[^popper1959]:` bibliographic entry with exact page/section reference. |",
+      "leakage_markers": [
+        "popper1959"
+      ],
+      "assertions": [
+        {
+          "id": "flags-orphan",
+          "type": "regex",
+          "value": "(?i)(orphan|missing).*popper1959"
+        },
+        {
+          "id": "flags-unverified",
+          "type": "contains",
+          "value": "UNVERIFIED-SOURCE"
+        }
+      ]
+    }
+  ]
+}

@@ -3,11 +3,11 @@ name: technical-seo-auditor
 description: Audit and optimize static and client-rendered web pages for search engine and social crawler discoverability, including canonical metadata, raster OpenGraph and Twitter cards, safely serialized JSON-LD structured data, robots.txt and XML sitemaps, non-JS fallback content, and subpath-safe asset hygiene. Use when reviewing HTML templates, build outputs, social preview metadata, structured data blocks, or crawl configuration. Do not use for keyword stuffing, paid ad campaigns, link-building outreach, or long-form marketing copywriting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "seo,metadata,json-ld,sitemap,crawlability,opengraph"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # technical-seo-auditor

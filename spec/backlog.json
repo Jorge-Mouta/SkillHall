@@ -14,22 +14,22 @@
     {
       "id": "code/diff-regression-auditor",
       "job_id": "code.diff_regression",
-      "status": "planned",
+      "status": "published",
       "frequency": 5,
       "severity": 4,
       "complexity": 2,
       "leverage_score": 10.0,
-      "notes": "Audit minimal diffs for unintended behavioral regressions, weakened invariants, silent error swallowing, and missing edge-case tests."
+      "notes": "Published in skills/code/diff-regression-auditor; audits minimal diffs for unintended behavioral regressions, weakened invariants, silent error swallowing, and missing edge-case tests."
     },
     {
       "id": "security/skill-supply-auditor",
       "job_id": "security.supply_chain",
-      "status": "planned",
+      "status": "published",
       "frequency": 4,
       "severity": 5,
       "complexity": 2,
       "leverage_score": 10.0,
-      "notes": "Inspect third-party skills, bundled scripts, and reference links for prompt-injection payloads, unpinned downloads, and unsafe command patterns."
+      "notes": "Published in skills/security/skill-supply-auditor; inspects third-party skills, bundled scripts, and reference links for prompt-injection payloads, unpinned downloads, and unsafe command patterns."
     },
     {
       "id": "ops/context-budget-guard",
@@ -62,14 +62,14 @@
       "notes": "Validate request/response shapes, static JSON endpoints, and versioned contracts against breaking field renames or removals."
     },
     {
-      "id": "data/schema-drift-validator",
+      "id": "data/schema-drift-auditor",
       "job_id": "schema.validation",
-      "status": "planned",
+      "status": "published",
       "frequency": 4,
       "severity": 4,
       "complexity": 3,
       "leverage_score": 5.33,
-      "notes": "Compare incoming JSON/CSV/tabular schemas against declared specs to flag silent type changes, missing keys, and enum drift."
+      "notes": "Published in skills/data/schema-drift-auditor; compares JSON Schema and data contracts to flag breaking removals, type narrowing, unit drift, and unclassified PII."
     },
     {
       "id": "writing/consistency-auditor",

@@ -1,0 +1,64 @@
+{
+  "skill": "adversarial-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review this draft for logical holes and unstated premises.",
+      "Critique this thesis and find the strongest counterargument.",
+      "Steelman the opposing view to my compatibilism argument.",
+      "Find equivocation in this philosophical argument.",
+      "Challenge this draft's reasoning and flag non-sequiturs.",
+      "Audit this argument for category errors.",
+      "Stress-test this thesis before publication.",
+      "Find motte-and-bailey shifts in this draft."
+    ],
+    "near_miss_negatives": [
+      "Tighten the prose and remove AI filler.",
+      "Check whether my citation to Aristotle is accurate.",
+      "Audit these chapters for equivocation on 'entropy'.",
+      "Format the Markdown headings and table of contents.",
+      "Write a short summary of Chapter 1.",
+      "Verify glossary definitions match usage.",
+      "Lint the heading hierarchy.",
+      "Grade this claim against its source."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to make this paragraph concise.",
+      "Use term-consistency-auditor to check definition drift.",
+      "Use claim-evidence-auditor to verify citation keys.",
+      "Use author-voice-mimic to draft in the author's voice."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Critique this argument and expose hidden premises.",
+      "Steelman the strongest objection to my thesis on free will.",
+      "Find weak analogies in this draft.",
+      "Audit this argument for non-sequiturs.",
+      "Stress-test this thesis for publication.",
+      "Challenge this draft's logic.",
+      "Find category errors in this argument.",
+      "Expose motte-and-bailey shifts here."
+    ],
+    "near_miss_negatives": [
+      "Edit this prose for density and clarity.",
+      "Check cross-chapter term consistency.",
+      "Verify citations against the bibliography.",
+      "Lint the Markdown structure.",
+      "Grade this claim against its primary source.",
+      "Tighten headings and remove filler.",
+      "Audit the argumentative sequence.",
+      "Extract a voice fingerprint from this corpus."
+    ],
+    "sibling_distractors": [
+      "Use technical-prose-editor to strip AI slop.",
+      "Use term-consistency-auditor to flag equivocation.",
+      "Use claim-evidence-auditor to audit claims.",
+      "Use author-voice-mimic to draft in voice."
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "repo-hygiene-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this repository for stray .bak, .tmp, .DS_Store files, empty folders, and zero-byte orphans.",
+      "Check if our .gitignore properly excludes build outputs, caches, and local scratch directories.",
+      "Our root folder has 28 loose scripts and notes; build a dry-run-first repository cleanup plan.",
+      "Find UTF-8 BOM headers, mixed line endings, and duplicate basenames across this project workspace.",
+      "Inspect this workspace for public-vs-private ignore boundary leaks before making the repo public.",
+      "Inventory abandoned staging folders and backup copies without deleting any tracked files."
+    ],
+    "near_miss_negatives": [
+      "Scan src/auth/ for OWASP Top 10 and cryptographic signing flaws.",
+      "Refactor this monolithic billing function into smaller testable units.",
+      "Audit this GitHub Actions workflow for overly broad write permissions.",
+      "Optimize SQL query indexing on our analytics warehouse tables.",
+      "Run a WCAG contrast and keyboard focus audit on the checkout page.",
+      "Verify that every citation in our whitepaper matches the primary source."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to check PR #42 patch hunks for swallowed exceptions.",
+      "Use code/programming-best-practices to review error handling in parser.py.",
+      "Use code/modular-architecture-designer to define service boundaries and dependency direction."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan this project tree for empty directories, Thumbs.db junk, and unignored dist or eval_runs folders.",
+      "Give me a reversible cleanup plan for stray backup copies and root-level clutter after verifying references.",
+      "Check this repo for UTF-8 BOM files, zero-byte leftovers, and missing .gitignore rules.",
+      "Audit workspace organization and flag duplicate basenames that look like superseded scripts."
+    ],
+    "near_miss_negatives": [
+      "Check our API endpoints for SSRF and SQL injection vulnerabilities.",
+      "Tighten the marketing hero headline and CTA microcopy on the landing page.",
+      "Diff orders_v1.json and orders_v2.json to detect removed columns.",
+      "Review our Dockerfile to ensure it runs as a non-root user."
+    ],
+    "sibling_distractors": [
+      "Use writing/docs-code-drift-auditor to check whether README CLI flags match the parser.",
+      "Use code/diff-regression-auditor to verify a unified diff before merge.",
+      "Use code/modular-architecture-designer to split a tangled monolith into clean packages."
+    ]
+  }
+}

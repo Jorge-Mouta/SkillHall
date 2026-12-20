@@ -3,11 +3,11 @@ name: visual-signature-designer
 description: Give web applications and developer tools distinct visual character and atmosphere without sacrificing legibility or speed. Specify subtle masked inline-SVG domain watermarks and motifs (4-11% opacity), architectural surface textures, purposeful micro-interactions, empty-state personality, dark/light surface elevation, and reduced-motion respect while banning heavy raster backgrounds, noisy low-contrast patterns, and flashy bounce animations. Use when enriching sparse interfaces with cohesive visual craft, domain motifs, tactile elevation, or restrained motion cues. Do not use for brand naming strategy, backend API design, or photorealistic marketing illustration.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "atmosphere,character,motifs,textures,microinteractions,ui"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # visual-signature-designer

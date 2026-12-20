@@ -3,11 +3,11 @@ name: ux-accessibility-auditor
 description: Audit web interfaces for visual hierarchy defects, WCAG color contrast failures, responsive mobile horizontal overflow, keyboard navigation gaps, ARIA semantics errors, modal or drawer ergonomics, and cognitive clutter with file and line evidence. Use when reviewing static or client-rendered UI layouts, forms, dialogs, or stylesheets for usability and accessibility compliance. Do not use for designing logos, writing backend servers, or auditing server-side SQL security.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "ux,accessibility,wcag,contrast,responsive,keyboard,aria"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # ux-accessibility-auditor

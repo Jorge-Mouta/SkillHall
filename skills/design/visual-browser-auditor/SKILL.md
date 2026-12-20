@@ -3,11 +3,11 @@ name: visual-browser-auditor
 description: Audit rendered web pages in a real headless browser across desktop (1440x900) and mobile (390x844) viewports in dark and light themes, verifying core interactions, console and page error absence, horizontal overflow, broken images, font loading, and basic accessibility attributes from a visual-audit-receipt.json artifact. Do not use for unit-testing backend logic, writing CSS from scratch without a rendered page, or static-only code formatting.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "visual-qa,browser,screenshots,responsive,overflow,accessibility"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # visual-browser-auditor

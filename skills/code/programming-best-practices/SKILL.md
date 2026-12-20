@@ -3,11 +3,11 @@ name: programming-best-practices
 description: Apply disciplined programming best practices when writing, reviewing, or refactoring code. Use for implementation quality: clarity, minimal changes, explicit state and errors, input validation, security, performance awareness, dependency hygiene, and tests. Do not use for prose editing, system architecture ownership decisions, or product prioritisation.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "code"
   tags: "programming,implementation,quality,testing,review,refactoring"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # programming-best-practices

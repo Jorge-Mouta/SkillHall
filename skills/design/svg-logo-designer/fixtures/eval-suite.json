@@ -1,6 +1,6 @@
 {
   "skill": "svg-logo-designer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
   "tasks": [
     {

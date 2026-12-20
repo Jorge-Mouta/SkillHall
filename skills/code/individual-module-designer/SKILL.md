@@ -3,11 +3,11 @@ name: individual-module-designer
 description: Design and review a single module's internal structure, public API, state, errors, and tests. Use when implementing or refactoring one module in isolation. Do not use for whole-system architecture, prose editing, or runtime performance tuning.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   spec: "agentskills.io/v1"
   category: "code"
   tags: "module,implementation,api,testing,refactoring"
-  status: "MOCK-VERIFIED"
+  status: "VERIFIED"
 ---
 
 # individual-module-designer

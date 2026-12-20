@@ -1130,8 +1130,8 @@ kbd {
 .bootstrap-main {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
+  gap: 16px;
+  padding: 16px 20px;
   min-width: 0;
 }
 
@@ -1139,43 +1139,73 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   background: var(--brand-soft);
   border: 1px solid var(--brand-border);
   color: var(--brand-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   flex-shrink: 0;
 }
 
 .bootstrap-icon-tile .icon {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   stroke-width: 1.75;
 }
 
 .bootstrap-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .bootstrap-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.014em;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
   color: var(--text);
 }
 
 .bootstrap-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--text-secondary);
+}
+
+.bootstrap-benefits {
+  list-style: none;
+  margin: 5px 0 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.bootstrap-benefits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.bootstrap-check {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+  color: var(--emerald-text);
+  flex-shrink: 0;
 }
 
 .bootstrap-actions {
@@ -1186,8 +1216,8 @@ kbd {
 }
 
 .bootstrap-cta {
-  height: 36px;
-  padding: 0 15px;
+  height: 38px;
+  padding: 0 16px;
   font-size: 13px;
   font-weight: 510;
   border-radius: 8px;
@@ -1195,8 +1225,8 @@ kbd {
 }
 
 .bootstrap-secondary {
-  height: 36px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 13px;
   font-size: 13px;
   border-radius: 8px;
   white-space: nowrap;

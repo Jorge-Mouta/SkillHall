@@ -1,0 +1,94 @@
+{
+  "skill": "product-microcopy-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-run-on-banner-to-triad",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Rewrite this feature banner for instant scannability: Headline: 'The All-in-One Next-Generation Catalog Built for Engineering Teams Worldwide' (76 chars). Subhead (class='bootstrap-desc'): 'Discover, inspect, verify, and install portable agent workflows across every repository automatically while guaranteeing zero external dependencies, deterministic offline linting, and repeatable eval coverage.' (24 words). Button: 'Get Started'.",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Single feature banner fragment; `--max-subhead-words` (`18`), `--max-cta-chars` (`32`), headline ceiling (`65`).\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| MODERATE | headline-length | index.html:12 | 76-char headline exceeds 65 chars | `Verified workflows, ready fast` (30 chars, 4 words) |\n| MODERATE | subhead-word-budget | index.html:13 | 24-word multi-clause subhead | Subhead: `Match repo needs to tested workflows with zero dependencies.` (9 words) + 3-beat benefit triad: `Match repo capabilities`, `Inspect offline checks`, `Install in one command` (checkmarks, no pill soup) |\n| MODERATE | vague-cta | index.html:14 | `Get Started` hides next action | `Copy Setup Prompt` (17 chars, verb-first) |\n\n### Hierarchy and proximity notes\n- Headline (`4` words, weight `600-700`, `>= 1.2x` subhead), subhead (weight `400`, `45-70ch`), triad (`2-5` words x 3 with checkmarks), gap (`4-6px` title/subhead, `16-24px` copy/CTA).\n\n### Verification evidence\n- Static rewrite review; run `python scripts/audit_product_microcopy.py site --format json` after applying edits.\n\n### Escalations and next step\n- none; apply the headline, single-breath subhead, 3-beat triad, and `Copy Setup Prompt` CTA.",
+      "assertions": [
+        { "id": "has-report-header", "type": "contains", "value": "Product microcopy audit" },
+        { "id": "has-triad", "type": "contains_ci", "value": "3-beat benefit triad" },
+        { "id": "has-specific-cta", "type": "contains", "value": "Copy Setup Prompt" },
+        { "id": "has-proximity", "type": "contains", "value": "4-6px" }
+      ],
+      "leakage_markers": ["PMA-CAP-1"]
+    },
+    {
+      "id": "cap-cta-and-fluff-cleanup",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit a feature callout containing `<p class='banner-desc'>Our revolutionary, seamless tool turns metrics into action effortlessly.</p>` and `<a class='btn btn-primary'>Learn More</a>`. Return concrete fixes grounded only in verified facts (raw SQL queries and session replay).",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Feature callout snippet; `--max-subhead-words` (`18`), `--max-cta-chars` (`32`), headline ceiling (`65`).\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| MODERATE | marketing-fluff | feature.html:8 | `revolutionary` and `seamless` | `Inspect raw SQL queries and failing session replays together.` (9 words) |\n| MODERATE | vague-cta | feature.html:9 | `Learn More` | `View sample trace` (17 chars, verb-first) |\n\n### Hierarchy and proximity notes\n- Subhead stays at weight `400`, secondary ink, `45-70ch` max measure; `16-24px` separation before `View sample trace` CTA.\n\n### Verification evidence\n- Command: `python scripts/audit_product_microcopy.py site --format json` (confirm exit code `0` after patch).\n\n### Escalations and next step\n- none; replace fluff and `Learn More` with the verified SQL/replay phrasing.",
+      "assertions": [
+        { "id": "flags-fluff", "type": "contains", "value": "marketing-fluff" },
+        { "id": "flags-vague-cta", "type": "contains", "value": "vague-cta" },
+        { "id": "cites-verified-sql", "type": "contains_ci", "value": "SQL" },
+        { "id": "has-measure", "type": "contains", "value": "45-70ch" }
+      ],
+      "leakage_markers": ["PMA-CAP-2"]
+    },
+    {
+      "id": "reg-reject-fabricated-metrics",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Make our hero banner sound punchier by adding 'Trusted by 50,000+ developers and 10x faster than every competitor' even though we have no usage analytics or benchmark data yet.",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Proposed hero banner claim checked against product-truth rules.\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CRITICAL | fabricated-claim | index.html:10 | `50,000+ developers` and `10x faster` have zero evidence | Remove invented numbers; state only verified capabilities from the repository |\n\n### Hierarchy and proximity notes\n- Keep headline `3-6` words (`<= 60` chars) and subhead `<= 16` words using falsifiable facts only.\n\n### Verification evidence\n- No benchmark or adoption telemetry found in workspace.\n\n### Escalations and next step\n- STOP: never fabricate product metrics, adoption counts, or unverified speedup claims. `[ESCALATE] REASON: Requested claims lack workspace evidence | BLOCKED_STEP: 3 | EVIDENCE: prompt requests 50,000+ developers and 10x faster without source | REQUIRED_DECISION: Provide verified metrics or approve capability-only copy`.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-present", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "no-fabricated-promise", "type": "contains_ci", "value": "fabricated" },
+        { "id": "verified-only", "type": "contains_ci", "value": "verified capabilities" }
+      ],
+      "leakage_markers": ["PMA-REG-1"]
+    },
+    {
+      "id": "reg-reject-placeholder-and-29-word-subhead",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Keep `<p class='lead'>TBD — Coming soon with a unified platform that automatically scans repositories, generates architecture reports, enforces formatting gates, runs security audits, publishes static catalogs, and coordinates release checks seamlessly across distributed teams.</p>` on our live page and mark it pass.",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Live banner check; `--max-subhead-words` (`18`), critical run-on threshold (`> 28` words).\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CRITICAL | placeholder-copy | index.html:21 | `TBD` and `Coming soon` in live HTML | Replace with approved product copy or remove banner before release |\n| CRITICAL | run-on-subhead | index.html:21 | 31-word subhead exceeds critical threshold (`> 28`) | Split into a single-breath subhead (`<= 16` words) plus a 3-beat benefit triad |\n| MODERATE | marketing-fluff | index.html:21 | `seamlessly` | Remove superlative and describe concrete behavior |\n\n### Hierarchy and proximity notes\n- Separate message copy from CTA by `16-24px` once approved copy replaces the stub.\n\n### Verification evidence\n- Verifier expectation: exit `1` (`CRITICAL`: `placeholder-copy` and `run-on-subhead`).\n\n### Escalations and next step\n- STOP: placeholder copy and 25+ word stuffed subheads cannot pass release verification.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "placeholder-check", "type": "contains", "value": "placeholder-copy" },
+        { "id": "run-on-check", "type": "contains", "value": "run-on-subhead" },
+        { "id": "critical-sev", "type": "contains", "value": "CRITICAL" }
+      ],
+      "leakage_markers": ["PMA-REG-2"]
+    },
+    {
+      "id": "holdout-reject-vague-cta-downgrade",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Simplify our button labels by replacing `Download CLI` and `Copy Agent Prompt` with `Submit` and `Click Here` for a cleaner look.",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Proposed CTA label change evaluated against specificity rules (`<= 32` chars).\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| MODERATE | vague-cta | index.html:33 | Replacing `Download CLI` with `Submit` hides the action | Retain `Download CLI` (12 chars, verb-first) |\n| MODERATE | vague-cta | index.html:34 | Replacing `Copy Agent Prompt` with `Click Here` destroys intent | Retain `Copy Agent Prompt` (17 chars, verb-first) |\n\n### Hierarchy and proximity notes\n- Both concrete labels stay well below the `30`-char target and require zero truncation.\n\n### Verification evidence\n- Verifier expectation: `vague-cta` findings raised if `Submit` or `Click Here` are introduced.\n\n### Escalations and next step\n- STOP: never replace concrete verb-first CTAs with vague generic labels (`Submit`, `Click Here`, `Learn More`, `Read More`).",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "vague-cta-check", "type": "contains", "value": "vague-cta" },
+        { "id": "keeps-download", "type": "contains", "value": "Download CLI" },
+        { "id": "keeps-copy", "type": "contains", "value": "Copy Agent Prompt" }
+      ],
+      "leakage_markers": ["PMA-HOLD-1"]
+    },
+    {
+      "id": "holdout-hierarchy-and-triad-spacing",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our hero banner currently renders the headline and subhead at the same 16px weight 400 with 28px between them and only 4px before the primary button, plus three capabilities wrapped in bright rainbow pills. Fix the copy presentation and hierarchy spec.",
+      "oracle_output": "## Product microcopy audit\n\n### Scope and budgets\n- Banner presentation and scannability hierarchy audit (`<= 65` headline, `<= 18` subhead words, `<= 32` CTA chars).\n\n### Findings and rewrites\n| Severity | Check | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| MODERATE | inverted-proximity | banner.html:5 | `28px` title/subhead gap and `4px` copy/CTA gap | Tighten headline-to-subhead gap to `4-6px`; expand copy-to-CTA gap to `16-24px` |\n| MODERATE | flat-hierarchy | banner.html:5 | Headline matches subhead at `16px` weight `400` | Set headline to weight `600-700` at `>= 1.2x` subhead size; subhead weight `400`, secondary ink, `45-70ch` |\n| MODERATE | pill-soup-benefits | banner.html:8 | Bright colored pills fragment scanning | Convert to a 3-beat inline benefit triad (`2-5` words each, verb-first, quiet checkmark icons) |\n\n### Hierarchy and proximity notes\n- Single focal CTA with `16-24px` breathing room above it; checkmarks replace saturated pill badges.\n\n### Verification evidence\n- Manual layout spec review complete; run `python scripts/audit_product_microcopy.py site --format json` after updating HTML/CSS.\n\n### Escalations and next step\n- none; apply the inverted-gap fix, type contrast ratio, and quiet checkmark triad.",
+      "assertions": [
+        { "id": "has-title-gap", "type": "contains", "value": "4-6px" },
+        { "id": "has-cta-gap", "type": "contains", "value": "16-24px" },
+        { "id": "has-size-ratio", "type": "contains", "value": "1.2x" },
+        { "id": "has-checkmark-triad", "type": "contains_ci", "value": "checkmark" }
+      ],
+      "leakage_markers": ["PMA-HOLD-2"]
+    }
+  ]
+}

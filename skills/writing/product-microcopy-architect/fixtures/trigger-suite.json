@@ -1,0 +1,47 @@
+{
+  "skill": "product-microcopy-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Rewrite our 29-word hero feature banner subhead into a scannable headline, single-breath subhead, and 3-beat benefit triad with checkmarks.",
+      "Audit our product landing page HTML for run-on banner descriptions, vague Learn More buttons, and empty superlatives like revolutionary and seamless.",
+      "Replace generic Submit, Click Here, and Get Started CTA buttons in our feature callouts with specific verb-first labels under 30 characters.",
+      "Front-load our product banner headline to 3-6 words and recommend visual hierarchy ratios and proximity spacing between title, subhead, and CTA.",
+      "Check our HTML feature strip for unshipped Lorem ipsum, TBD, and Coming soon placeholder copy before release.",
+      "Convert a dense three-clause product promise stuffed in a lead paragraph into three crisp parallel benefit items without pill soup."
+    ],
+    "near_miss_negatives": [
+      "Restructure a 40-page API documentation portal with versioned sidebar navigation and migration guides.",
+      "Generate an accessible dark and light OKLCH color token palette with WCAG contrast calculations for status badges.",
+      "Write a SQL query that aggregates weekly conversion funnels by signup cohort and billing tier.",
+      "Refactor a Python HTML parser module to reduce cyclomatic complexity and add unit test coverage.",
+      "Draft a mutual NDA and SaaS master services agreement liability cap clause for enterprise customers."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to enforce README meta description lengths between 120 and 160 characters and strip banned filler lexicon across markdown docs.",
+      "Use ops/oss-launch-planner to craft an honest Show HN submission title, Maker First Comment, and repository launch checklist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Tighten our HTML bootstrap banner description that packs three product capabilities into one 27-word sentence and pair it with a concrete CTA.",
+      "Scan our static marketing pages for oversized hero headlines over 65 characters, vague Read More buttons, and buzzwords like game-changing or best-in-class.",
+      "Apply F-pattern and Z-pattern eye-tracking scan rules to improve conversion clarity on our pricing feature callout banner.",
+      "Review our feature banner typography hierarchy and spacing so the headline reads at 1.2x+ the subhead with generous separation above the primary CTA."
+    ],
+    "near_miss_negatives": [
+      "Build a responsive CSS grid dashboard layout with sticky table headers and horizontal scroll wrappers.",
+      "Verify SHA-256 checksums across release archive artifacts before uploading them to package storage.",
+      "Design a scalable geometric inline SVG monogram logo legible at 16px, 32px, and 64px.",
+      "Set up automated Playwright screenshot captures across desktop and mobile viewports in CI."
+    ],
+    "sibling_distractors": [
+      "Use design/dev-onboarding-architect to add an accessible role=tablist install switcher with a visible monospace command bar and collapsed full-payload preview.",
+      "Use writing/technical-prose-editor to tighten long-form conceptual essay chapters while preserving scholarly tone and technical citations."
+    ]
+  }
+}

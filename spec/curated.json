@@ -46,6 +46,7 @@
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
     "writing.editorial_tightening": "Trim filler phrasing, clichés, and redundant prose while preserving factual meaning.",
     "writing.developer_copy": "Edit developer hero copy, UI microcopy, and docs to remove filler lexicon and enforce concrete engineering facts.",
+    "writing.product_microcopy": "Design and audit scannable product marketing microcopy, feature banners, 3-beat benefit triads, and task-specific CTAs.",
     "research.contradiction_audit": "Cross-check multiple sources to surface conflicting claims, assumptions, and dates.",
     "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
@@ -437,9 +438,19 @@
       "job_id": "writing.developer_copy",
       "replaces": [],
       "complements": [
+        "writing/product-microcopy-architect",
         "writing/consistency-auditor",
         "design/brand-identity-architect",
         "design/anti-slop-frontend-builder"
+      ]
+    },
+    "writing/product-microcopy-architect": {
+      "job_id": "writing.product_microcopy",
+      "replaces": [],
+      "complements": [
+        "writing/developer-copy-editor",
+        "design/dev-onboarding-architect",
+        "ops/oss-launch-planner"
       ]
     },
     "writing/technical-document-architect": {
@@ -649,13 +660,14 @@
     {
       "id": "web-craft-pipeline",
       "title": "Web Craft Pipeline",
-      "description": "End-to-end static web craft workflow covering brand identity, anti-slop frontend builds, live browser visual QA, programmatic SEO, developer microcopy, and zero-CLS sponsor slots.",
+      "description": "End-to-end static web craft workflow covering brand identity, anti-slop frontend builds, live browser visual QA, programmatic SEO, developer and product microcopy, and zero-CLS sponsor slots.",
       "skills": [
         "design/brand-identity-architect",
         "design/anti-slop-frontend-builder",
         "design/visual-browser-auditor",
         "ops/programmatic-seo-architect",
         "writing/developer-copy-editor",
+        "writing/product-microcopy-architect",
         "ops/dev-monetization-architect"
       ],
       "status": "active"

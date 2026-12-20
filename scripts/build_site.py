@@ -70,6 +70,10 @@ def status_for(skill_dir: Path) -> str:
     fm, _body, _errs = lint_skill.parse_frontmatter(text)
     metadata = fm.get("metadata", {})
     if isinstance(metadata, dict) and metadata.get("status"):
+        status = str(metadata["status"]).upper()
+        # Mock results are internal-only; do not present them as public verification.
+        if status == "MOCK-VERIFIED":
+            return "DRAFT"
         return str(metadata["status"])
     return "UNVERIFIED"
 

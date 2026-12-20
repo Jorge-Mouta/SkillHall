@@ -1,0 +1,47 @@
+{
+  "skill": "deep-research-protocol",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Run deep primary-source research on interactive UI button states, focus highlights, and contrast thresholds before we update our CSS.",
+      "Build a decision-grade research brief comparing HTTP caching strategies with RFC limits, tradeoffs, and verification checks.",
+      "Decompose rate-limiting architecture options into multi-angle sub-questions backed by official docs and failure modes.",
+      "Research accessibility specifications and practitioner implementations for accessible modal dialogs before designing ours.",
+      "Investigate database connection pooling parameters from primary documentation and triangulate sizing recommendations across two sources.",
+      "Compile an evidence-backed research brief on passwordless authentication tradeoffs mapped to target files and test checks."
+    ],
+    "near_miss_negatives": [
+      "Refactor the button CSS file directly to add hover shadows and focus outlines.",
+      "Write a punchy marketing headline announcing our faster caching engine.",
+      "Format this BibTeX bibliography list into APA 7th edition style.",
+      "Summarize this single short paragraph into three bullet points.",
+      "Fix the failing unit test inside the Redis cache adapter module."
+    ],
+    "sibling_distractors": [
+      "Use research/citation-scope-verifier to audit whether cited papers in our already-written draft support each benchmark claim.",
+      "Use research/source-contradiction-checker to compare two uploaded quarterly PDF filings for conflicting revenue figures."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Conduct rigorous technical research on WebSocket reconnection backoff specs, exact timing bounds, anti-patterns, and verification assertions before coding.",
+      "Before redesigning our data table, research primary WCAG and design-system guidance, extract exact numeric tokens, and map them to component checks.",
+      "Prepare a multi-source research brief on zero-downtime schema migration patterns with Tier 1 references, disagreements, and Do/Avoid rules.",
+      "Research typography scale ratios, line-height bounds, and self-hosted font loading tradeoffs prior to locking design tokens."
+    ],
+    "near_miss_negatives": [
+      "Draft an email inviting beta customers to test our redesigned dashboard.",
+      "Check grammar, passive voice, and spelling in this release announcement.",
+      "Generate a SQL migration script that adds an index to the orders table.",
+      "Review this pull request diff for null pointer dereferences and error handling."
+    ],
+    "sibling_distractors": [
+      "Use research/competitor-landscape-auditor to compare pricing tiers and feature matrices of competing SaaS vendors.",
+      "Use writing/claim-evidence-auditor to audit unsupported assertions inside an existing long-form essay draft."
+    ]
+  }
+}

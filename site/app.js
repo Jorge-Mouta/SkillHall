@@ -94,6 +94,18 @@ const SVG_SPECS = {
     ["circle", { cx: "12", cy: "12", r: "9" }],
     ["path", { d: "M12 8v5M12 16h.01" }],
   ],
+  sparkle: [
+    ["path", { d: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" }],
+    ["path", { d: "M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" }],
+  ],
+  terminal: [
+    ["path", { d: "M5 7l5 5-5 5" }],
+    ["path", { d: "M12 17h7" }],
+  ],
+  arrowUpRight: [
+    ["path", { d: "M7 17L17 7" }],
+    ["path", { d: "M9 7h8v8" }],
+  ],
 };
 
 const DOMAIN_ICONS = {
@@ -785,7 +797,7 @@ function getBootstrapModeData(mode) {
     return {
       mode: "cli",
       tabId: "bootstrapTabCli",
-      glyph: "$",
+      glyphIcon: "terminal",
       preview: cliCmd,
       copyValue: cliCmd,
       copyLabel: "Copy CLI",
@@ -799,7 +811,7 @@ function getBootstrapModeData(mode) {
     return {
       mode: "url",
       tabId: "bootstrapTabUrl",
-      glyph: "↗",
+      glyphIcon: "arrowUpRight",
       preview: skillUrl,
       copyValue: skillUrl,
       copyLabel: "Copy URL",
@@ -814,7 +826,7 @@ function getBootstrapModeData(mode) {
   return {
     mode: "prompt",
     tabId: "bootstrapTabPrompt",
-    glyph: "✦",
+    glyphIcon: "sparkle",
     preview: BOOTSTRAP_PROMPT_SUMMARY,
     copyValue: fullPrompt,
     copyLabel: "Copy Prompt",
@@ -842,7 +854,8 @@ function renderBootstrapStrip({ resetCopyFlash = false } = {}) {
     els.bootstrapCommandPanel.setAttribute("aria-labelledby", data.tabId);
   }
   if (els.bootstrapGlyph) {
-    els.bootstrapGlyph.textContent = data.glyph;
+    clearNode(els.bootstrapGlyph);
+    els.bootstrapGlyph.appendChild(svgIcon(data.glyphIcon));
   }
   if (els.bootstrapCommandPreview) {
     els.bootstrapCommandPreview.textContent = data.preview;

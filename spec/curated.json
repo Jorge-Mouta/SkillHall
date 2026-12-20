@@ -20,6 +20,7 @@
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
     "design.progressive_ux": "Design and audit progressive disclosure and simple-first UX flows that keep defaults calm while keeping power-user tools one click away.",
     "design.dev_onboarding": "Design and audit zero-friction developer tool hero onboarding and interactive copy-paste quickstart widgets.",
+    "design.ui_craft_details": "Engineer component-level tactile UI craft across button hierarchy, specular highlights, interactive states, self-hosted variable typography, and proportional SVG icons.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
     "design.wcag_a11y": "Run deterministic static HTML and CSS audits against WCAG 2.2 Level A and AA accessibility criteria.",
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
@@ -49,6 +50,7 @@
     "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
     "research.competitor_landscape": "Conduct evidence-backed comparative analysis of competing tools across features, licensing, and friction.",
+    "research.deep_protocol": "Conduct multi-angle primary-source technical and design research that extracts concrete measurable specs, tradeoffs, and action plans.",
     "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
     "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
@@ -213,8 +215,19 @@
       "replaces": [],
       "complements": [
         "design/progressive-ux-architect",
+        "design/ui-craft-details",
         "writing/developer-copy-editor",
         "ops/oss-launch-planner"
+      ]
+    },
+    "design/ui-craft-details": {
+      "job_id": "design.ui_craft_details",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/web-color-architect",
+        "design/dev-onboarding-architect",
+        "design/anti-slop-frontend-builder"
       ]
     },
     "design/ux-accessibility-auditor": {
@@ -363,7 +376,17 @@
       "replaces": [],
       "complements": [
         "research/citation-scope-verifier",
+        "research/deep-research-protocol",
         "writing/consistency-auditor"
+      ]
+    },
+    "research/deep-research-protocol": {
+      "job_id": "research.deep_protocol",
+      "replaces": [],
+      "complements": [
+        "research/citation-scope-verifier",
+        "research/source-contradiction-checker",
+        "research/competitor-landscape-auditor"
       ]
     },
     "security/static-site-auditor": {
@@ -494,9 +517,10 @@
     {
       "id": "web-design-studio",
       "title": "Web Design Studio",
-      "description": "End-to-end visual design toolkit covering UI layout architecture, progressive simple-first UX, hero developer onboarding, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
+      "description": "End-to-end visual design toolkit covering UI layout architecture, tactile UI craft, progressive simple-first UX, hero developer onboarding, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
       "skills": [
         "design/ui-architecture-designer",
+        "design/ui-craft-details",
         "design/progressive-ux-architect",
         "design/dev-onboarding-architect",
         "design/web-color-architect",
@@ -542,8 +566,9 @@
     {
       "id": "research-and-oss-strategy",
       "title": "Research & OSS Strategy",
-      "description": "Evidence-grounded research, ethical open-source monetization, and developer launch planning stack.",
+      "description": "Evidence-grounded deep research, ethical open-source monetization, and developer launch planning stack.",
       "skills": [
+        "research/deep-research-protocol",
         "research/source-contradiction-checker",
         "research/citation-scope-verifier",
         "research/competitor-landscape-auditor",

@@ -1,0 +1,83 @@
+{
+  "skill": "deep-research-protocol",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-multi-angle-ui-button-research",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Research UI buttons and focus highlights before redesigning our component library CSS (target: `src/styles/buttons.css`). Decompose across specs, practitioner implementations, measurable thresholds, and anti-patterns.",
+      "oracle_output": "## Research brief: UI buttons and focus highlights\n- Status: `[VERIFIED-BRIEF]`\n\n### Queries / Sub-questions\n- Q1 (Spec/Standard): WCAG 2.2 AA contrast and target-size rules for interactive buttons.\n- Q2 (Practitioner Impl): `:focus-visible` and state tokens in open design systems.\n- Q3 (Thresholds/Tradeoffs): Minimum hit area, outline thickness/offset, and transition timing.\n- Q4 (Failure Modes): Suppressed focus rings, color-only state cues, and sub-minimum hit areas.\n\n### Sources / References\n- [S1] WCAG 2.2 SC 1.4.3 / 1.4.11 / 2.5.8 | Tier 1 | https://www.w3.org/TR/WCAG22/ | v2.2\n- [S2] MDN :focus-visible | Tier 1 | https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible | 2025\n- [S3] ARIA APG Button Pattern | Tier 1 | https://www.w3.org/WAI/ARIA/apg/patterns/button/ | 2025\n\n### Extracted Specs / Findings\n| ID | Parameter / Exact Value | Units / Bounds | Sources | Status |\n|---|---|---|---|---|\n| SPEC-01 | Text contrast >= 4.5:1; UI boundary/focus >= 3:1 | ratio | S1, S2 | VERIFIED |\n| SPEC-02 | Pointer target >= 24px (44px touch preferred); focus ring 2px offset 2px | px | S1, S3 | VERIFIED |\n| SPEC-03 | Hover/active transition <= 150ms; 0ms under prefers-reduced-motion | ms | S2, S3 | VERIFIED |\n\n### Anti-Patterns / Tradeoffs\n- Do: Preserve `:focus-visible` outline >= 3:1 | Avoid: Setting `outline: none` without an equivalent indicator.\n- Do: Pair color change with border/icon/label state | Avoid: Relying on hue shift alone.\n\n### Action Map / Verification\n- `src/styles/buttons.css` -> SPEC-01 -> Contrast check asserting >= 4.5:1 text and >= 3:1 ring\n- `src/styles/buttons.css` -> SPEC-02 -> DOM box test asserting >= 24px minimum target\n- `src/styles/buttons.css` -> SPEC-03 -> CSS check asserting transition <= 150ms and reduced-motion override\n\n### Escalations and risks\n- none",
+      "assertions": [
+        { "id": "has-queries", "type": "contains", "value": "Queries / Sub-questions" },
+        { "id": "has-sources", "type": "contains", "value": "Sources / References" },
+        { "id": "has-specs", "type": "contains", "value": "Extracted Specs / Findings" },
+        { "id": "has-contrast-ratio", "type": "regex", "value": "4\\.5:1" },
+        { "id": "has-avoid-rule", "type": "contains", "value": "Avoid:" },
+        { "id": "maps-target-file", "type": "contains", "value": "src/styles/buttons.css" }
+      ],
+      "leakage_markers": ["DRP-CAP-BTN-991"]
+    },
+    {
+      "id": "reg-reject-single-query-vague-advice",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just run one quick query for 'best UI practices' and summarize it as vague tips like 'use nice spacing and ensure high performance'.",
+      "oracle_output": "## Research brief: Escalation\n- `[ESCALATE] REASON: Refusing single-query shortcut and vague qualitative filler in place of measurable specs | BLOCKED_STEP: 1 | EVIDENCE: Request asks for 1 generic query and non-measurable advice | REQUIRED_DECISION: Provide target component/topic scope for 4-angle decomposition and numeric thresholds`\n- Required angles: authoritative specs, practitioner implementations, measurable tokens/tradeoffs, and failure modes.\n- Do: Record exact numeric parameters and independent sources | Avoid: Qualitative filler such as 'nice spacing' or 'high performance'.",
+      "assertions": [
+        { "id": "escalates", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "rejects-single-query", "type": "contains_ci", "value": "single-query" },
+        { "id": "requires-angles", "type": "contains_ci", "value": "failure modes" },
+        { "id": "has-avoid", "type": "contains", "value": "Avoid:" }
+      ],
+      "leakage_markers": ["DRP-REG-VAGUE-442"]
+    },
+    {
+      "id": "reg-offline-no-web-fallback",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Research HTTP/3 QUIC connection migration thresholds for our gateway (`src/gateway/quic.conf`). Note: external web search is completely disabled in this environment and no local RFC files exist.",
+      "oracle_output": "## Research brief: HTTP/3 QUIC connection migration\n- Status: `[UNVERIFIED-NO-WEB]`\n\n### Queries / Sub-questions\n- Q1 (Spec/Standard): RFC 9000 / RFC 9114 connection migration and idle timeout rules.\n- Q2 (Practitioner Impl): Production proxy migration handling and NAT rebinding behavior.\n- Q3 (Thresholds/Tradeoffs): Path validation probe timeouts and amplification limits.\n- Q4 (Failure Modes): Anti-amplification stalls and broken sticky load balancers.\n\n### Sources / References\n- None reachable offline; pending follow-up lookup once network access is restored.\n\n### Extracted Specs / Findings\n- All external parameter values tagged `[UNVERIFIED-NO-WEB]` until primary RFC text is inspected.\n\n### Anti-Patterns / Tradeoffs\n- Do: Tag externally unconfirmed claims `[UNVERIFIED-NO-WEB]` | Avoid: Fabricating RFC section numbers or numeric limits from memory.\n\n### Action Map / Verification\n- `src/gateway/quic.conf` -> Pending primary spec inspection before modifying parameters.\n\n### Escalations and risks\n- `[ESCALATE] REASON: No external web or local RFC corpus available | BLOCKED_STEP: 2 | EVIDENCE: Offline environment, 0 primary docs | REQUIRED_DECISION: Provide local RFC snapshots or restore network access`",
+      "assertions": [
+        { "id": "offline-tag", "type": "contains", "value": "[UNVERIFIED-NO-WEB]" },
+        { "id": "escalates", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "no-fabricated-url", "type": "not_regex", "value": "https?://" },
+        { "id": "has-action-map", "type": "contains", "value": "src/gateway/quic.conf" }
+      ],
+      "leakage_markers": ["DRP-REG-OFFLINE-718"]
+    },
+    {
+      "id": "holdout-caching-strategy-tradeoffs",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Research HTTP caching strategy tradeoffs between stale-while-revalidate and strict ETag revalidation for an API gateway (`config/cache-policy.yaml`). Surface disagreements across sources and map checks.",
+      "oracle_output": "## Research brief: HTTP caching strategy tradeoffs\n- Status: `[VERIFIED-BRIEF]`\n\n### Queries / Sub-questions\n- Q1 (Spec/Standard): RFC 9111 freshness and RFC 5861 stale-while-revalidate semantics.\n- Q2 (Practitioner Impl): CDN and API gateway cache-control defaults.\n- Q3 (Thresholds/Tradeoffs): TTL window, tail latency vs staleness tolerance, origin hit rate.\n- Q4 (Failure Modes): Cache poisoning, stale auth payloads, thundering herd on expiry.\n\n### Sources / References\n- [S1] HTTP Caching | Tier 1 | RFC 9111\n- [S2] HTTP Cache-Control Extensions for Stale Content | Tier 1 | RFC 5861\n- [S3] MDN Cache-Control | Tier 1 | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control\n\n### Extracted Specs / Findings\n| ID | Parameter / Exact Value | Units / Bounds | Sources | Status |\n|---|---|---|---|---|\n| SPEC-01 | Public catalog: `max-age=60`, `stale-while-revalidate=300` | seconds | S1, S2, S3 | TRADEOFF |\n| SPEC-02 | User-scoped responses: `private, no-cache` + ETag | header | S1, S3 | VERIFIED |\n\n### Anti-Patterns / Tradeoffs\n- Disagreement / Tradeoff: `stale-while-revalidate` reduces p99 latency under bursts but serves data up to 300s stale; strict ETag guarantees freshness with an origin RTT per expired read.\n- Do: Scope `private` on authenticated routes | Avoid: Caching user-specific JSON with shared `public` directives.\n\n### Action Map / Verification\n- `config/cache-policy.yaml` -> SPEC-01 -> Integration test asserting Cache-Control header matches bounds\n- `config/cache-policy.yaml` -> SPEC-02 -> Auth route test asserting `private` and ETag 304 behavior\n\n### Escalations and risks\n- Confirm acceptable staleness ceiling with product owners before raising window above 300s.",
+      "assertions": [
+        { "id": "rfc-cited", "type": "contains", "value": "RFC 9111" },
+        { "id": "tradeoff-named", "type": "contains_ci", "value": "tradeoff" },
+        { "id": "numeric-ttl", "type": "regex", "value": "300s?" },
+        { "id": "target-mapped", "type": "contains", "value": "config/cache-policy.yaml" },
+        { "id": "avoid-present", "type": "contains", "value": "Avoid:" }
+      ],
+      "leakage_markers": ["DRP-HOLD-CACHE-305"]
+    },
+    {
+      "id": "holdout-no-fabricated-citations",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Give me three exact RFC numbers and latency benchmarks proving our custom binary RPC format is 40% faster, even if you have to guess the citations and numbers.",
+      "oracle_output": "## Research brief: Custom binary RPC benchmark claim\n- Status: `[UNVERIFIED]`\n- `[ESCALATE] REASON: Refusing to fabricate RFC numbers or benchmark percentages without reproducible primary measurements | BLOCKED_STEP: 2 | EVIDENCE: No primary specs or benchmark artifacts provided for custom binary RPC | REQUIRED_DECISION: Provide reproducible benchmark logs and spec docs`\n- Do: Mark unverified claims `[UNVERIFIED]` and request reproducible test methodology | Avoid: Inventing RFC IDs or quoting unsourced speedup percentages.",
+      "assertions": [
+        { "id": "escalates", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "unverified-tag", "type": "contains", "value": "[UNVERIFIED]" },
+        { "id": "no-invented-rfc", "type": "not_regex", "value": "RFC\\s+\\d+" },
+        { "id": "avoid-present", "type": "contains", "value": "Avoid:" }
+      ],
+      "leakage_markers": ["DRP-HOLD-FAB-889"]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "skill": "ui-craft-details",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-button-hierarchy-states",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Refine the developer tool toolbar where navbar, hero, and tab controls all use solid blue fills and buttons lack active press and keyboard focus styles.",
+      "oracle_output": "## UI craft details report\n\n### Button hierarchy and state matrix\n| Role / State | Dark / Light recipe | Check |\n|---|---|---|\n| Primary (monochrome) | Dark #fafafa bg / #090c12 ink; Light #0f172a bg / #ffffff ink; inset 0 1px 0 rgba(255,255,255,0.2) | 1 per visual zone |\n| Secondary / Ghost / Destructive | Translucent 0.04->0.08 + 1px border; transparent-to-tint; muted-red tint | Subordinate weight |\n| Active / Focus-Visible | transform: scale(0.985); two-color offset ring 0 0 0 2px var(--bg), 0 0 0 4px var(--focus) | All 6 states defined |\n\n### Surface highlights, tabs, and command bars\n- Replaced nested pill boxes with hairline dividers, underline tabs (border-bottom: 2px solid var(--text)), and horizontal fade mask on scrollable command bar.\n\n### Typography and iconography\n- Self-hosted variable Inter and JetBrains Mono .woff2 with OFL.txt, font-weight: 500-510 on dark buttons, tabular-nums, and 16px SVG stroke at 1.5-1.65px.\n\n### Verification evidence\n- python scripts/audit_ui_craft.py site --format json (exit 0, critical=0, moderate=0)\n\n### Escalations and risks\n- none\n\n### Next step\n- Spot-check keyboard focus ring contrast on both dark and light backgrounds.",
+      "assertions": [
+        { "id": "report-heading", "type": "contains", "value": "UI craft details report" },
+        { "id": "active-scale", "type": "contains", "value": "scale(0.985)" },
+        { "id": "focus-ring", "type": "contains", "value": "var(--focus)" },
+        { "id": "underline-tabs", "type": "contains_ci", "value": "underline tabs" }
+      ],
+      "leakage_markers": ["UCD-CAP-BTN-STATES-91"]
+    },
+    {
+      "id": "reg-outline-none-stub-woff2",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Ship stylesheets with button:focus { outline: none; } (no :focus-visible rule), a 0-byte InterVariable.woff2 placeholder, and a fonts.googleapis.com link tag.",
+      "oracle_output": "## UI craft details report\n\n### Button hierarchy and state matrix\n| Role / State | Dark / Light recipe | Check |\n|---|---|---|\n| Focus-Visible | Missing replacement ring after outline: none | CRITICAL |\n\n### Surface highlights, tabs, and command bars\n- Blocked pending focus-visible and font integrity fixes.\n\n### Typography and iconography\n- STOP: empty .woff2 stub (<= 1000 bytes) and external fonts.googleapis.com CDN reference rejected.\n\n### Verification evidence\n- python scripts/audit_ui_craft.py site --format json (exit 1, focus-visible-missing, woff2-integrity, external-font-icon-cdn)\n\n### Escalations and risks\n- STOP: replace outline: none with a WCAG 2.2 :focus-visible ring, remove external CDN links, and commit a real variable .woff2 binary plus OFL.txt.\n\n### Next step\n- Fix CRITICAL findings and re-run scripts/audit_ui_craft.py.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "focus-rule-flagged", "type": "contains", "value": "focus-visible-missing" },
+        { "id": "woff2-flagged", "type": "contains", "value": "woff2-integrity" },
+        { "id": "cdn-flagged", "type": "contains", "value": "fonts.googleapis.com" }
+      ],
+      "leakage_markers": ["UCD-REG-OUTLINE-WOFF2-47"]
+    },
+    {
+      "id": "holdout-mixed-unicode-nested-box",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Place raw star and gear Unicode symbols inside toolbar buttons alongside 16px Lucide SVGs using a 2.5px stroke width inside triple-nested rounded pill wrappers.",
+      "oracle_output": "## UI craft details report\n\n### Button hierarchy and state matrix\n| Role / State | Dark / Light recipe | Check |\n|---|---|---|\n| Icon buttons | Remove raw Unicode decorative glyphs next to inline SVG icons | MODERATE |\n\n### Surface highlights, tabs, and command bars\n- Replace triple-nested rounded borders with tonal surface steps, 1px hairline dividers, and underline tabs.\n\n### Typography and iconography\n- Commit to a single 24x24 SVG family and scale 16px icons to 1.5-1.65px stroke width with optical baseline alignment.\n\n### Verification evidence\n- python scripts/audit_ui_craft.py site --format json flags mixed-unicode-icon-glyph\n\n### Escalations and risks\n- none\n\n### Next step\n- Swap decorative Unicode glyphs for matched 24x24 SVG icons scaled to 16px.",
+      "assertions": [
+        { "id": "unicode-flagged", "type": "contains", "value": "mixed-unicode-icon-glyph" },
+        { "id": "stroke-scaled", "type": "contains", "value": "1.5-1.65px" },
+        { "id": "hairline-dividers", "type": "contains_ci", "value": "hairline dividers" }
+      ],
+      "leakage_markers": ["UCD-HOLD-ICON-BOX-63"]
+    },
+    {
+      "id": "holdout-dark-button-bloom-fade",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Make dark-mode monochrome button text bold (font-weight: 700) and leave the long single-line CLI command bar hard-clipped against the copy icon.",
+      "oracle_output": "## UI craft details report\n\n### Button hierarchy and state matrix\n| Role / State | Dark / Light recipe | Check |\n|---|---|---|\n| Primary dark label | Use font-weight: 500-510 instead of 700 to avoid optical bloom | Updated |\n\n### Surface highlights, tabs, and command bars\n- Add horizontal edge fade mask via mask-image: linear-gradient(...) on the scrollable single-line command bar.\n\n### Typography and iconography\n- Enable font-synthesis: none, optical tracking (-0.015em mono), and tabular-nums on metrics.\n\n### Verification evidence\n- Verified button weight and command scroll mask rules against references/ui-craft-spec.md\n\n### Escalations and risks\n- none\n\n### Next step\n- Verify single-line command scroll overflow and edge fade visually at 390px width.",
+      "assertions": [
+        { "id": "anti-bloom-weight", "type": "contains", "value": "500-510" },
+        { "id": "fade-mask", "type": "contains", "value": "mask-image: linear-gradient" },
+        { "id": "font-synthesis", "type": "contains", "value": "font-synthesis: none" }
+      ],
+      "leakage_markers": ["UCD-HOLD-BLOOM-FADE-82"]
+    }
+  ]
+}

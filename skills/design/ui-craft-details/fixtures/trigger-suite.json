@@ -1,0 +1,44 @@
+{
+  "skill": "ui-craft-details",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Fix blue button overload across our navbar, hero, and card tabs by switching to monochrome primary buttons with specular highlights.",
+      "Implement all six interactive states for buttons including tactile scale(0.985) active press and a WCAG 2.2 two-color focus-visible ring.",
+      "Replace triple-nested rounded borders inside the install card with hairline dividers and crisp underline tabs.",
+      "Add a smooth horizontal edge fade mask so long CLI commands never clip sharply against the copy button.",
+      "Configure self-hosted variable Inter and JetBrains Mono .woff2 @font-face rules with optical tracking and dark-mode anti-bloom weights."
+    ],
+    "near_miss_negatives": [
+      "Design the PostgreSQL schema and indexes for tracking invoice payments.",
+      "Write a GitHub Actions workflow that builds and tags Docker images on release.",
+      "Draft a privacy policy explaining cookie retention schedules for EU users.",
+      "Refactor the Python CSV parser to stream large files without loading them into memory.",
+      "Configure rate limiting and JWT verification middleware in the REST API."
+    ],
+    "sibling_distractors": [
+      "Use ui-architecture-designer to reorganize above-the-fold page chrome and eliminate sticky header bloat.",
+      "Use web-color-architect to define an OKLCH neutral elevation ramp and fix low-contrast body text pairs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit site/ stylesheets for missing :focus-visible rings, missing :active press states, and empty or broken .woff2 font files.",
+      "Standardize inline SVG icon stroke widths across 16px, 20px, and 24px slots and remove Unicode star glyphs mixed inside buttons.",
+      "Eliminate external Google Fonts CDN references and apply tabular-nums and font-weight 500-510 on dark-mode button labels."
+    ],
+    "near_miss_negatives": [
+      "Benchmark Redis cache hit rates under 10,000 concurrent read requests.",
+      "Write an architectural decision record comparing gRPC and HTTP/2 REST endpoints.",
+      "Optimize webpack chunk splitting and tree-shaking rules for server-side builds."
+    ],
+    "sibling_distractors": [
+      "Use svg-logo-designer to draw a geometric 32x32 brand monogram favicon mark.",
+      "Use anti-slop-frontend-builder to audit app.js for innerHTML XSS sinks and fix root-absolute fetch URLs."
+    ]
+  }
+}

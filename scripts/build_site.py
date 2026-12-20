@@ -1426,7 +1426,7 @@ def render_pack_page(
     combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids)
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
     other_packs = "\n".join(
-        f'          <a class="dir-related-link" href="{html.escape(f"{rel_root}packs/{p["id"]}/index.html", quote=True)}">'
+        f'          <a class="dir-related-link" href="{html.escape(rel_root + "packs/" + str(p["id"]) + "/index.html", quote=True)}">'
         f'{html.escape(str(p["title"]))}</a>'
         for p in all_packs
         if str(p.get("id", "")).strip() != pack_id

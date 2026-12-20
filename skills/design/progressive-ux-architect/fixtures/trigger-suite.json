@@ -1,0 +1,47 @@
+{
+  "skill": "progressive-ux-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Simplify our crowded catalog toolbar into a simple-first view with a collapsible Tools & Filters panel.",
+      "Design a three-layer progressive disclosure flow separating essential search from advanced power-user controls.",
+      "Keep active filter chips and a reset button visible outside the closed filter drawer so users know results are narrowed.",
+      "Auto-expand our collapsed filter panel when a shared URL query parameter like ?view=table or ?pack=starter is present.",
+      "Persist the user's open/closed preference for advanced filters in localStorage without overriding incoming deep links.",
+      "Add compact overlap indicators and plain-English When to choose X vs Y guidance inside the detail inspector."
+    ],
+    "near_miss_negatives": [
+      "Define an OKLCH color palette and semantic success/danger token ramp for dark and light modes.",
+      "Draw a geometric monochrome SVG brand mark that stays sharp at 16px favicon size.",
+      "Implement a paginated REST endpoint that filters database rows by tag and sort order.",
+      "Run an automated WCAG color contrast and screen-reader landmark audit on the login form.",
+      "Write concise release notes summarizing v2.3 schema changes for contributors."
+    ],
+    "sibling_distractors": [
+      "Use design/ui-architecture-designer to reduce sticky header height and eliminate page-level horizontal table overflow.",
+      "Use design/ux-accessibility-auditor to audit modal focus traps, Escape dismissal, and tab order with line numbers."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Collapse secondary sort, view-mode, and copy-mode buttons behind an aria-expanded toggle with a live active-count badge.",
+      "Refactor our onboarding screen so beginners see only search and core categories while keeping power-user features one click away.",
+      "Audit our HTML disclosure buttons for broken aria-controls references and panels missing hidden on initial load.",
+      "Prevent a saved collapsed preference from hiding the active filter panel when someone opens a deep link containing ?tag=security."
+    ],
+    "near_miss_negatives": [
+      "Configure server-side cache headers for static JavaScript bundles.",
+      "Audit SQL query plans for missing indexes on the filters table.",
+      "Rewrite hero marketing copy to sound sharper and remove vague filler adjectives.",
+      "Generate OpenGraph social preview cards at build time for every catalog route."
+    ],
+    "sibling_distractors": [
+      "Use design/anti-slop-frontend-builder to implement static HTML5 and CSS strictly from site/DESIGN.md with self-hosted fonts.",
+      "Use design/visual-signature-designer to add a subtle masked inline-SVG watermark and restrained hover micro-interactions."
+    ]
+  }
+}

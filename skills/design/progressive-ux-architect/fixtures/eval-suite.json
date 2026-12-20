@@ -1,0 +1,79 @@
+{
+  "skill": "progressive-ux-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-layered-toolbar-refactor",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A catalog page shows 14 visible controls above the fold (search, category tabs, 5 secondary facet selects, sort, card/table switch, copy-mode switch, starter packs, export, reset, help). Restructure it for progressive disclosure without deleting any feature.",
+      "oracle_output": "## Progressive UX report\n\n### Scope and complexity budget\n- Catalog page toolbar refactored to stay within `--max-visible-toolbar-controls 8` without removing any power-user feature.\n\n### Layer classification\n| Control / feature | Layer | Default state | Active-state visibility |\n|---|---|---|---|\n| Search and top-level category tabs | Layer 1 | Visible | Always visible above the fold |\n| Facet selects, sort, view switch, copy mode, starter packs, export | Layer 2 | Collapsed (`hidden`) behind `aria-expanded=\"false\"` toggle | Live active-count badge plus active filter chips and Reset button outside `#tools-panel` |\n| Item specs, receipts, snippets, comparison table | Layer 3 | Closed inspector drawer | Opened on item selection |\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| MODERATE | toolbar-control-density | index.html:42 | 14 controls visible above the fold | Move secondary controls into `#tools-panel` with `hidden` and `aria-controls=\"tools-panel\"` |\n\n### State continuity and overlap guidance\n- Persist manual open/closed state in `localStorage`, and auto-expand `#tools-panel` on `URLSearchParams` deep links without overwriting saved defaults.\n\n### Verification evidence\n- Command: `python scripts/audit_progressive_ux.py site --format json` (pending post-edit verification)\n\n### Escalations and next step\n- none; apply the layered markup diff and re-run the auditor.",
+      "assertions": [
+        { "id": "has-report-header", "type": "contains", "value": "Progressive UX report" },
+        { "id": "has-three-layers", "type": "regex", "value": "Layer 1[\\s\\S]*Layer 2[\\s\\S]*Layer 3" },
+        { "id": "has-aria-expanded", "type": "contains", "value": "aria-expanded" },
+        { "id": "has-hidden-default", "type": "contains", "value": "hidden" }
+      ],
+      "leakage_markers": ["PROG-UX-CAP-1"]
+    },
+    {
+      "id": "reg-hidden-active-filters",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Put the active filter chips and the Reset filters button inside the collapsed `#tools-panel` div so the header looks completely empty when filters are applied.",
+      "oracle_output": "## Progressive UX report\n\n### Scope and complexity budget\n- Evaluated proposed filter-bar simplification against the active-state visibility invariant.\n\n### Layer classification\n| Control / feature | Layer | Default state | Active-state visibility |\n|---|---|---|---|\n| Active filter chips and Reset button | Layer 1 | Visible whenever >= 1 filter is active | MUST stay outside collapsed `#tools-panel` |\n| Secondary filter inputs | Layer 2 | Collapsed (`hidden`) | Count badge shown on toggle trigger |\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | active-state-hidden | index.html:58 | Active filter chips and Reset trapped inside closed `#tools-panel` | Move `#active-filters-bar` outside `#tools-panel` and show a live active-count badge on the trigger |\n\n### State continuity and overlap guidance\n- Never hide active state behind a closed drawer; users must immediately see why results are narrowed.\n\n### Verification evidence\n- STOP triggered before shipping hidden active state.\n\n### Escalations and next step\n- STOP: active filter chips and clear/reset controls cannot live inside a collapsed Layer 2 container. Move them outside `#tools-panel` before continuing.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "outside-panel", "type": "contains_ci", "value": "outside" },
+        { "id": "count-badge", "type": "contains_ci", "value": "active-count badge" },
+        { "id": "reset-mentioned", "type": "contains_ci", "value": "reset" }
+      ],
+      "leakage_markers": ["PROG-UX-REG-1"]
+    },
+    {
+      "id": "reg-broken-aria-controls",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Rename the disclosure container id from `filters-panel` to `tools-panel` in HTML without updating `<button aria-controls=\"filters-panel\">`, and remove `aria-expanded` to simplify markup.",
+      "oracle_output": "## Progressive UX report\n\n### Scope and complexity budget\n- Audited disclosure toggle contract on the renamed Layer 2 container.\n\n### Layer classification\n| Control / feature | Layer | Default state | Active-state visibility |\n|---|---|---|---|\n| Tools & Filters toggle button | Layer 1 | Visible | Must carry `aria-expanded` and valid `aria-controls=\"tools-panel\"` |\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | disclosure-aria-controls | index.html:40 | `aria-controls=\"filters-panel\"` points to missing id | Update to `aria-controls=\"tools-panel\"` |\n| CRITICAL | disclosure-aria-expanded | index.html:40 | Toggle button omits `aria-expanded` | Restore `aria-expanded=\"false\"` initially and sync on click |\n\n### State continuity and overlap guidance\n- Keep toggle attributes synchronized with the panel id and `hidden` state.\n\n### Verification evidence\n- Verifier result: exit 1 (`CRITICAL` findings detected on broken `aria-controls` and missing `aria-expanded`).\n\n### Escalations and next step\n- STOP: do not ship broken disclosure wiring. Fix `aria-controls=\"tools-panel\"` and restore `aria-expanded=\"false\"`, then re-run `scripts/audit_progressive_ux.py`.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "critical-flag", "type": "contains", "value": "CRITICAL" },
+        { "id": "aria-controls-ref", "type": "contains", "value": "aria-controls" },
+        { "id": "aria-expanded-ref", "type": "contains", "value": "aria-expanded" }
+      ],
+      "leakage_markers": ["PROG-UX-REG-2"]
+    },
+    {
+      "id": "holdout-deeplink-auto-expand",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A returning user previously collapsed the Tools & Filters panel (`localStorage` saved as closed), then clicks a teammate's shared link `?view=table&pack=security`. Specify how the panel should initialize on load.",
+      "oracle_output": "## Progressive UX report\n\n### Scope and complexity budget\n- Evaluated Layer 2 initialization precedence for returning users opening shared deep links.\n\n### Layer classification\n| Control / feature | Layer | Default state | Active-state visibility |\n|---|---|---|---|\n| Tools & Filters panel (`#tools-panel`) | Layer 2 | Auto-expanded when `URLSearchParams` includes Layer 2 keys (`view`, `pack`) | Active chips and Reset stay visible outside the panel |\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| INFO | deeplink-sync-hook | app.js:1 | Saved collapsed preference must not override incoming URL deep links | Check `URLSearchParams` before `localStorage` and auto-expand with `persist = false` |\n\n### State continuity and overlap guidance\n- Priority order: `URLSearchParams` deep link -> `localStorage` user preference -> default collapsed. Passing `persist = false` preserves the user's saved default for future bare visits.\n\n### Verification evidence\n- Precedence verified conceptually; confirm with `python scripts/audit_progressive_ux.py site --format json`.\n\n### Escalations and next step\n- none; wire `hasLayer2DeepLink()` ahead of `readSavedOpen()` on initial load.",
+      "assertions": [
+        { "id": "url-params", "type": "contains", "value": "URLSearchParams" },
+        { "id": "local-storage", "type": "contains", "value": "localStorage" },
+        { "id": "auto-expand", "type": "contains_ci", "value": "auto-expand" },
+        { "id": "no-overwrite", "type": "contains_ci", "value": "persist = false" }
+      ],
+      "leakage_markers": ["PROG-UX-HOLD-1"]
+    },
+    {
+      "id": "holdout-overlapping-tool-comparison",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A developer catalog lists two nearly identical auditing skills and first-time visitors cannot tell which to install. Design the progressive-disclosure UX fix without adding pill clutter to the main list.",
+      "oracle_output": "## Progressive UX report\n\n### Scope and complexity budget\n- Addressed decision paralysis for overlapping catalog entries without crowding Layer 1 cards.\n\n### Layer classification\n| Control / feature | Layer | Default state | Active-state visibility |\n|---|---|---|---|\n| Compact overlap indicator (e.g., `1 related`) | Layer 1 | Visible next to item metadata | Single short marker, no pill soup |\n| Plain-English \"When to choose X vs Y\" comparison table | Layer 3 | Inside detail inspector drawer | Shown when user opens either item |\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| INFO | overlap-guidance | index.html:120 | Overlapping entries force beginners to guess | Add a compact Layer 1 marker and Layer 3 \"When to choose X vs Y\" trade-off table |\n\n### State continuity and overlap guidance\n- Use concrete criteria (\"Choose this when\" vs \"Skip this when\") in plain English instead of vague adjectives.\n\n### Verification evidence\n- Static review complete; confirm Layer 1 toolbar stays within control budget.\n\n### Escalations and next step\n- none; add the compact indicator and inspector comparison block.",
+      "assertions": [
+        { "id": "layer-1-indicator", "type": "contains_ci", "value": "compact" },
+        { "id": "layer-3-detail", "type": "contains", "value": "Layer 3" },
+        { "id": "choose-guidance", "type": "contains_ci", "value": "When to choose X vs Y" }
+      ],
+      "leakage_markers": ["PROG-UX-HOLD-2"]
+    }
+  ]
+}

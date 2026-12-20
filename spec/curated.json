@@ -17,6 +17,7 @@
     "design.svg_logo": "Design scalable, grid-aligned geometric inline SVG logos, favicons, and monogram marks.",
     "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
+    "design.progressive_ux": "Design and audit progressive disclosure and simple-first UX flows that keep defaults calm while keeping power-user tools one click away.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
     "design.wcag_a11y": "Run deterministic static HTML and CSS audits against WCAG 2.2 Level A and AA accessibility criteria.",
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
@@ -178,9 +179,19 @@
       "job_id": "design.ui_architecture",
       "replaces": [],
       "complements": [
+        "design/progressive-ux-architect",
         "design/web-color-architect",
         "design/visual-signature-designer",
         "design/ux-accessibility-auditor"
+      ]
+    },
+    "design/progressive-ux-architect": {
+      "job_id": "design.progressive_ux",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/ux-accessibility-auditor",
+        "design/anti-slop-frontend-builder"
       ]
     },
     "design/ux-accessibility-auditor": {
@@ -614,6 +625,20 @@
         "code/diff-regression-auditor"
       ],
       "reason": "Repo hygiene auditor inspects whole-workspace organization, stray artifacts, and ignore boundaries; diff regression auditor analyzes git patches for broken invariants, swallowed exceptions, and missing tests."
+    },
+    {
+      "skills": [
+        "design/progressive-ux-architect",
+        "design/ui-architecture-designer"
+      ],
+      "reason": "Progressive UX architect governs staged complexity, collapsible power-user disclosure, active-filter visibility, and deep-link auto-expansion; UI architecture designer governs broader page layout grids, chrome sizing, and design token structure."
+    },
+    {
+      "skills": [
+        "design/progressive-ux-architect",
+        "design/ux-accessibility-auditor"
+      ],
+      "reason": "Progressive UX architect designs simple-first control layering and decision clarity; UX accessibility auditor verifies WCAG contrast, keyboard workflows, ARIA semantics, and mobile ergonomics across existing pages."
     }
   ],
   "packs": [
@@ -633,9 +658,10 @@
     {
       "id": "web-design-studio",
       "title": "Web Design Studio",
-      "description": "End-to-end visual design toolkit covering UI layout architecture, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
+      "description": "End-to-end visual design toolkit covering UI layout architecture, progressive simple-first UX, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
       "skills": [
         "design/ui-architecture-designer",
+        "design/progressive-ux-architect",
         "design/web-color-architect",
         "design/visual-signature-designer",
         "design/brand-identity-architect",

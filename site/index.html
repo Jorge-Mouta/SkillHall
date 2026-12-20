@@ -59,7 +59,6 @@
         </a>
 
         <nav class="nav-links" aria-label="Site navigation">
-          <a class="nav-link" id="navBundlesLink" href="?tab=bundles">Bundles</a>
           <a class="nav-link" href="#guide">Guide</a>
           <a class="nav-link" href="./verification.html">Verification</a>
           <a class="nav-link" href="./about.html">About</a>
@@ -191,19 +190,25 @@
     <div class="container content-shell">
       <section class="toolbar" id="catalogToolbar" aria-label="Filter and display controls">
         <div class="toolbar-row toolbar-row-a">
+          <div class="segmented browse-mode-switch" id="browseModeSwitch" role="tablist" aria-label="Browse mode">
+            <button class="seg-btn active" id="tabSkillsBtn" type="button" role="tab" aria-selected="true" aria-controls="grid" data-catalog-tab="skills">
+              <svg class="icon seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+              <span>Skills</span>
+            </button>
+            <button class="seg-btn" id="tabBundlesBtn" type="button" role="tab" aria-selected="false" aria-controls="bundlesSection" tabindex="-1" data-catalog-tab="bundles">
+              <svg class="icon seg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+              <span>Bundles</span>
+              <span class="tab-count" id="bundlesTabCount" hidden>0</span>
+            </button>
+          </div>
+
+          <span class="toolbar-mode-divider" aria-hidden="true"></span>
+
           <div class="domain-tabs" id="domainPills" role="tablist" aria-label="Domain filters"></div>
           <p class="bundles-toolbar-intro" id="bundlesIntro" hidden>Project bundles — grab a complete skill stack in one click.</p>
 
           <div class="toolbar-row-a-right">
             <span class="result-count result-count-inline" id="resultCount" aria-live="polite"></span>
-
-            <div class="segmented browse-mode-switch" id="browseModeSwitch" role="tablist" aria-label="Browse mode">
-              <button class="seg-btn active" id="tabSkillsBtn" type="button" role="tab" aria-selected="true" aria-controls="grid" data-catalog-tab="skills">Skills</button>
-              <button class="seg-btn" id="tabBundlesBtn" type="button" role="tab" aria-selected="false" aria-controls="bundlesSection" tabindex="-1" data-catalog-tab="bundles">
-                <span>Bundles</span>
-                <span class="tab-count" id="bundlesTabCount" hidden>0</span>
-              </button>
-            </div>
 
             <button class="tools-toggle-btn" id="advancedToolsToggle" type="button" aria-expanded="false" aria-controls="advancedToolbar">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>

@@ -3,7 +3,7 @@ name: ui-craft-details
 description: Engineer component-level tactile UI craft for developer tools and web apps across button hierarchy, single-focal-CTA discipline, specular surface highlights, six interactive states, underline tabs, self-hosted variable typography, and optically scaled SVG icon systems. Use when refining buttons, hover/active/focus-visible states, card dividers, command bar scroll fades, variable .woff2 font loading, or icon stroke alignment. Do not use for high-level page wireframing, full OKLCH brand palette creation, custom brand logo drawing, or backend API engineering.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   spec: "agentskills.io/v1"
   category: "design"
   tags: "buttons,highlights,icons,fonts,micro-interactions,ui-craft"
@@ -72,7 +72,19 @@ Use only these abstract verbs; adapters map them to runner primitives:
    - Apply smooth horizontal edge fade masks (`mask-image: linear-gradient(...)`)
      on scrollable single-line command bars so long strings never clip harshly
      against copy controls.
-4. Enforce **Self-Hosted Variable `.woff2` Typography**:
+4. Enforce **Zero-Shift View Switchers & Dual-Cue Active Signaling**:
+   - Anchor primary mode switchers (`Skills | Bundles`, `Grid | Table`) on the
+     **left** edge or inside a `flex-shrink: 0` slot so opposite-side control
+     changes cause **0px jump** (`|dx| <= 1px, |dy| <= 1px`), and keep active
+     `font-weight` constant to prevent horizontal reflow.
+   - Ban muddy gray-on-gray and `opacity`-only active states. Selected
+     segments/tabs MUST combine **>= 2 cues**: clear contrast/accent fill,
+     border, or `::after` indicator (`>= 3:1` vs. track) plus high-contrast
+     text, icon tint, checkmark, or elevated capsule shadow.
+   - Preserve a 4-tier action hierarchy: **Solid Hero Primary** ->
+     **Brand-Tinted Card Primary** (`--brand-soft`/`--brand-border`/`--brand-text`)
+     -> **Specular Secondary** -> **Ghost Icon**.
+5. Enforce **Self-Hosted Variable `.woff2` Typography**:
    - Pair a self-hosted variable UI sans (`Inter` or `Geist`) with a variable
      monospace (`JetBrains Mono`) via `@font-face` (`font-display: swap`,
      relative local paths, zero external CDNs, bundled `OFL.txt` license).
@@ -80,7 +92,7 @@ Use only these abstract verbs; adapters map them to runner primitives:
      `-0.015em` mono, `+0.02em` micro labels), `font-weight: 500`–`510` on
      dark-mode buttons to prevent optical bloom, `font-synthesis: none`, and
      `font-variant-numeric: tabular-nums` for metrics.
-5. Enforce **Iconography and Optical Alignment**:
+6. Enforce **Iconography and Optical Alignment**:
    - Commit to a single `24x24` SVG icon family (`stroke-linecap="round"`,
      `stroke-linejoin="round"`).
    - Scale stroke weight proportionally by rendered size (`1.5–1.65px` at
@@ -89,7 +101,7 @@ Use only these abstract verbs; adapters map them to runner primitives:
    - Ban mixing raw Unicode decorative symbols (`✦`, `★`, `⚙`, `⚡`) inside
      button or input icon slots alongside inline SVGs; align icons optically
      with text baselines.
-6. Run the deterministic static verifier via `run_verifier`:
+7. Run the deterministic static verifier via `run_verifier`:
    - `python scripts/audit_ui_craft.py site --dry-run --format json`
    - `python scripts/audit_ui_craft.py site --format text`
    - `python scripts/audit_ui_craft.py site --format json`
@@ -104,6 +116,9 @@ Use only these abstract verbs; adapters map them to runner primitives:
   `.woff2` binary (`<= 1000` bytes), or an external font/icon CDN.
 - `STOP` if inline button/input icon slots mix decorative Unicode glyphs with
   inline SVG icons, or if dark-mode button labels exhibit heavy optical bloom.
+- `STOP` if a primary view/mode switcher shifts horizontally or vertically when
+  toggling tabs, or relies on muddy gray-on-gray or `opacity`-only active state
+  styling without dual visual cues.
 - `ESCALATE` if external product branding forces non-monochrome competing CTAs
   or restricts replacing an external font host with self-hosted `.woff2` files.
 - Escalation payload format:

@@ -10,9 +10,10 @@ Vercel Geist, Radix UI, WCAG 2.2, Inter/JetBrains Mono, and Lucide/Tabler).
 1. [Button Hierarchy Specification](#1-button-hierarchy-specification)
 2. [Six-State Interactive Matrix](#2-six-state-interactive-matrix)
 3. [Surface Highlights and Anti-Nested-Box Patterns](#3-surface-highlights-and-anti-nested-box-patterns)
-4. [Self-Hosted Variable `.woff2` Typography](#4-self-hosted-variable-woff2-typography)
-5. [Iconography and Optical Alignment](#5-iconography-and-optical-alignment)
-6. [Reduced Motion and Verification Checklist](#6-reduced-motion-and-verification-checklist)
+4. [View Switchers, Segmented Controls & Active-State Signaling](#4-view-switchers-segmented-controls--active-state-signaling)
+5. [Self-Hosted Variable `.woff2` Typography](#5-self-hosted-variable-woff2-typography)
+6. [Iconography and Optical Alignment](#6-iconography-and-optical-alignment)
+7. [Reduced Motion and Verification Checklist](#7-reduced-motion-and-verification-checklist)
 
 ---
 
@@ -162,7 +163,82 @@ Long CLI snippets must never terminate abruptly behind a copy button:
 
 ---
 
-## 4. Self-Hosted Variable `.woff2` Typography
+## 4. View Switchers, Segmented Controls & Active-State Signaling
+
+Grounded in primary UX and accessibility standards (**Nielsen Norman Group**
+tabs/navigation heuristics, **Apple HIG** segmented controls, **Material 3**
+segmented buttons, and **WCAG 2.2 SC 1.4.11 Non-Text Contrast** `>= 3:1` for UI
+component states), mode switchers and segmented controls must stay spatially
+locked and communicate selection unmistakably without glare or muddy contrast.
+
+### Spatial Stability (Zero-Shift Anchor Rule)
+
+- Anchor primary view/mode switchers (`Skills | Bundles`, `Grid | Table`) on the
+  **left** edge of their toolbar or inside a fixed-origin slot (`flex-shrink: 0`)
+  so toggling conditionally visible controls on the opposite side causes **0px
+  horizontal or vertical jump** (`|dx| <= 1px`, `|dy| <= 1px`).
+- Keep segment `font-weight` and horizontal `padding` identical between
+  inactive and active states (`font-weight: 500` in both) so switching tabs
+  never reflows adjacent segment widths or shifts neighboring icons.
+- Reserve explicit dimensions or `tabular-nums` on inline tab counts so dynamic
+  badges never push controls sideways.
+
+### Unambiguous Active-State Color & Dual Cues
+
+- **Ban muddy gray-on-gray active segments** and `opacity`-only selection
+  states. Selected tabs and segments MUST combine **at least two visual cues**:
+  1. **Contrast/accent surface or border cue**: clear perceptual separation
+     (`>= 3:1` non-text contrast against the track) via a brand-tinted surface,
+     accent border, elevated card contrast fill, or `::after` indicator bar.
+  2. **Structural or typographic cue**: high-contrast label ink paired with an
+     accent icon tint, leading checkmark, or subtle elevated capsule shadow
+     (`inset 0 1px 0` specular highlight / hairline border).
+- Verify active state legibility in **both** dark and light themes; a subtle
+  `#1f242d` pill inside a `#181c24` track fails instant scannability.
+
+```css
+.browse-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0; /* Lock left-edge origin against opposite-side toolbar changes */
+  padding: 2px;
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+}
+
+.browse-mode-switch .seg-btn {
+  font-weight: 500; /* Constant weight prevents horizontal reflow */
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.browse-mode-switch .seg-btn.active,
+.browse-mode-switch [role="tab"][aria-selected="true"] {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  border-color: var(--brand-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+```
+
+### Cohesive Card-Level Action Signaling (4-Tier Hierarchy)
+
+When the hero holds the single solid brand CTA (`var(--brand)`), secondary-primary
+card actions must use a cohesive **brand-tinted surface** (`var(--brand-soft)` +
+`var(--brand-border)` + `var(--brand-text)`) or refined specular secondary
+button rather than jarring glare or flat invisible gray buttons:
+
+| Tier | Role | Surface & border treatment |
+|---|---|---|
+| **1. Solid Hero Primary** | Singular page conversion CTA | Solid `var(--brand)` (or monochrome primary) + overhead specular highlight |
+| **2. Brand-Tinted Card Primary** | Main action inside repeated cards / active toggle pills | `var(--brand-soft)` bg + `var(--brand-border)` + `var(--brand-text)` |
+| **3. Specular Secondary** | Peer card / toolbar controls | Translucent fill (`0.04 -> 0.08`) + `1px` specular hairline border |
+| **4. Ghost Icon** | Compact utility / dismiss / overflow actions | Transparent default, subtle tint on hover |
+
+---
+
+## 5. Self-Hosted Variable `.woff2` Typography
 
 Ship variable fonts locally with relative URLs and an open-source `OFL.txt`
 license file. Never reference `fonts.googleapis.com`, `fonts.gstatic.com`,
@@ -207,7 +283,7 @@ exist on disk and exceed `1000` bytes (rejecting empty or placeholder stubs).
 
 ---
 
-## 5. Iconography and Optical Alignment
+## 6. Iconography and Optical Alignment
 
 Commit to **one** `24x24` SVG icon family (e.g., Lucide or Tabler style) using
 consistent rounded geometry (`stroke-linecap="round"`, `stroke-linejoin="round"`).
@@ -228,7 +304,7 @@ consistent rounded geometry (`stroke-linecap="round"`, `stroke-linejoin="round"`
 
 ---
 
-## 6. Reduced Motion and Verification Checklist
+## 7. Reduced Motion and Verification Checklist
 
 1. Wrap transform-based micro-interactions (`scale(0.985)`, hover shifts) in `@media (prefers-reduced-motion: reduce)` fallbacks.
 2. Run the automated verifier before finalizing changes:

@@ -792,7 +792,6 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
     repo_esc = html.escape(repo_url, quote=True)
     sponsor_esc = html.escape(sponsor_url, quote=True)
     home_href = html.escape(f"{rel_root}index.html", quote=True)
-    bundles_href = html.escape(rel_root + "index.html?tab=bundles", quote=True)
     guide_href = html.escape(f"{rel_root}index.html#guide", quote=True)
     ver_href = html.escape(f"{rel_root}verification.html", quote=True)
     about_href = html.escape(f"{rel_root}about.html", quote=True)
@@ -805,7 +804,6 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         '          <span class="brand-name">SkillHall</span>\n'
         "        </a>\n"
         '        <nav class="nav-links" aria-label="Site navigation">\n'
-        f'          <a class="nav-link" href="{bundles_href}">Bundles</a>\n'
         f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
         f'          <a class="nav-link" href="{about_href}">About</a>\n'

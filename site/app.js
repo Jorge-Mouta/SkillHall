@@ -312,7 +312,6 @@ const state = {
 
 const els = {
   navApiBtn: document.getElementById("navApiBtn"),
-  navBundlesLink: document.getElementById("navBundlesLink"),
   suggestSkillBtn: document.getElementById("suggestSkillBtn"),
   downloadAll: document.getElementById("downloadAll"),
   copyClone: document.getElementById("copyClone"),
@@ -546,7 +545,7 @@ function flashCopiedButton(btn, labelNode, originalLabel, copiedLabel = "Copied"
     if (labelNode && originalLabel !== undefined) labelNode.textContent = originalLabel;
     btn.classList.remove("is-copied");
     delete btn.dataset.copyTimer;
-  }, 1500);
+  }, 1600);
   btn.dataset.copyTimer = String(timer);
 }
 
@@ -1274,15 +1273,6 @@ function renderControlStates() {
     els.search.setAttribute("aria-label", isBundles ? "Search bundles" : "Search skills");
   }
 
-  if (els.navBundlesLink) {
-    els.navBundlesLink.classList.toggle("active", isBundles);
-    if (isBundles) {
-      els.navBundlesLink.setAttribute("aria-current", "page");
-    } else {
-      els.navBundlesLink.removeAttribute("aria-current");
-    }
-  }
-
   if (els.tabSkillsBtn && els.tabBundlesBtn) {
     els.tabSkillsBtn.classList.toggle("active", !isBundles);
     els.tabSkillsBtn.setAttribute("aria-selected", String(!isBundles));
@@ -1405,6 +1395,14 @@ function renderActiveFiltersBar() {
   els.activeFiltersBar.hidden = !anyActive;
 }
 
+function updateDomainTabsOverflow() {
+  const el = els.domainPills;
+  if (!el || el.hidden) return;
+  const overflows = el.scrollWidth - el.clientWidth > 1;
+  const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+  el.classList.toggle("is-overflowing", overflows && !atEnd);
+}
+
 function renderDomainTabs() {
   clearNode(els.domainPills);
   const counts = new Map();
@@ -1457,6 +1455,7 @@ function renderDomainTabs() {
     els.domainCallout.hidden = true;
     els.domainCallout.removeAttribute("data-domain");
   }
+  updateDomainTabsOverflow();
 }
 
 function renderTagPopoverList() {
@@ -1618,16 +1617,30 @@ function renderBundlesView() {
     const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
     const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
 
-    const makeSkillChip = (slug) =>
-      state.skillMap.has(slug)
-        ? h("button", {
-            class: "bundle-skill-chip",
-            type: "button",
-            title: `Inspect ${slug}`,
-            text: slug,
-            onClick: () => openModal(slug),
-          })
-        : h("span", { class: "bundle-skill-chip", text: slug });
+    const makeSkillChip = (slug) => {
+      const domain = slug.includes("/") ? slug.split("/", 1)[0].trim().toLowerCase() : "";
+      const children = [
+        h("span", { class: "bundle-skill-dot", "aria-hidden": "true" }),
+        h("span", { class: "bundle-skill-slug", text: slug }),
+      ];
+      return state.skillMap.has(slug)
+        ? h(
+            "button",
+            {
+              class: "bundle-skill-chip",
+              type: "button",
+              "data-domain": domain || null,
+              title: `Inspect ${slug}`,
+              onClick: () => openModal(slug),
+            },
+            children
+          )
+        : h(
+            "span",
+            { class: "bundle-skill-chip", "data-domain": domain || null },
+            children
+          );
+    };
 
     const skillChips = visibleSkills.map(makeSkillChip);
     if (extraCount > 0) {
@@ -1665,9 +1678,14 @@ function renderBundlesView() {
               ? h("a", { class: "bundle-card-title-link", href: pageHref, text: title })
               : title
           ),
-          packStatus && packStatus !== "active"
-            ? h("span", { class: "mono-pill", text: packStatus })
-            : null
+          h(
+            "div",
+            { class: "bundle-card-badges" },
+            packStatus && packStatus !== "active"
+              ? h("span", { class: "mono-pill", text: packStatus })
+              : null,
+            makeBundleVerifiedPill()
+          )
         ),
         h(
           "div",
@@ -1714,7 +1732,7 @@ function renderBundlesView() {
           h(
             "a",
             {
-              class: "icon-btn",
+              class: "icon-btn icon-btn-download",
               href: archiveHref || "#",
               download: archiveHref ? true : null,
               "aria-disabled": archiveHref ? null : "true",
@@ -1831,6 +1849,24 @@ function makeDeprecationLineage(skill) {
 
 function makeStatusPill() {
   const tip = "Verified skill contract — checked for clarity, safety, and portability. Click for methodology.";
+  return h(
+    "a",
+    {
+      class: "status-pill is-verified",
+      href: "./verification.html",
+      "data-tooltip": tip,
+      "aria-label": tip,
+      onClick: (ev) => {
+        ev.stopPropagation();
+      },
+    },
+    h("span", { class: "status-dot", "aria-hidden": "true" }),
+    h("span", { text: "Verified" })
+  );
+}
+
+function makeBundleVerifiedPill() {
+  const tip = "Verified project bundle — every included skill contract is verified and SHA-256 pinned. Click for methodology.";
   return h(
     "a",
     {
@@ -1997,7 +2033,7 @@ function renderSkillsView() {
               ? h(
                   "a",
                   {
-                    class: "icon-btn",
+                    class: "icon-btn icon-btn-download",
                     href: archiveHref,
                     download: true,
                     "aria-label": `Download ${id}.zip`,
@@ -2162,7 +2198,7 @@ function renderSkillsView() {
             ? h(
                 "a",
                 {
-                  class: "icon-btn",
+                  class: "icon-btn icon-btn-download",
                   href: archiveHref,
                   download: true,
                   "aria-label": `Download ${id}.zip`,
@@ -3558,13 +3594,10 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   els.navApiBtn.addEventListener("click", openApiDrawer);
-  if (els.navBundlesLink) {
-    els.navBundlesLink.addEventListener("click", (ev) => {
-      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
-      ev.preventDefault();
-      switchCatalogTab("bundles", { scroll: true });
-    });
+  if (els.domainPills) {
+    els.domainPills.addEventListener("scroll", updateDomainTabsOverflow, { passive: true });
   }
+  window.addEventListener("resize", updateDomainTabsOverflow, { passive: true });
   if (els.browseModeSwitch) {
     const modeBtns = [...els.browseModeSwitch.querySelectorAll("button[data-catalog-tab]")];
     els.browseModeSwitch.addEventListener("click", (ev) => {

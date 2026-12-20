@@ -11,6 +11,8 @@ Python 3.10+ stdlib only):
   - Competing solid primary CTA buttons in <header> + .hero (> 2) (MODERATE)
   - Mixed decorative Unicode glyphs inside button/icon/glyph elements alongside
     inline <svg> (MODERATE)
+  - Segmented/tab active-state visual separation and non-opacity-only cue
+    check (`segmented_active_signal`) when segmented controls exist (MODERATE)
 
 Exit codes:
   0 = --dry-run OR zero CRITICAL findings
@@ -55,6 +57,20 @@ BOX_SHADOW_PATTERN = re.compile(r"\bbox-shadow\s*:\s*(?!none\b)[^;]+", re.IGNORE
 MIN_WOFF2_BYTES = 1000
 PRIMARY_CTA_CLASSES = {"btn-primary", "nav-btn-accent"}
 ICON_SLOT_CLASS_TOKENS = ("icon", "glyph")
+SEGMENTED_CLASS_TOKENS = {"segmented", "browse-mode-switch", "seg-btn"}
+
+CSS_RULE_BLOCK_PATTERN = re.compile(r"([^{};]+)\{([^{}]*)\}", re.DOTALL)
+SEGMENTED_ACTIVE_SELECTOR_PATTERN = re.compile(
+    r"(?:"
+    r"\.segmented\s+(?:\.seg-btn\.active|\[aria-selected\s*=\s*['\"]?true['\"]?\])"
+    r"|\.browse-mode-switch\s+(?:\.seg-btn\.active|\[aria-selected\s*=\s*['\"]?true['\"]?\])"
+    r"|\.seg-btn\.active"
+    r"|\[role\s*=\s*['\"]?tab['\"]?\]\s*\[aria-selected\s*=\s*['\"]?true['\"]?\]"
+    r")(?:::?(?:after|before))?$",
+    re.IGNORECASE,
+)
+CSS_DECL_PATTERN = re.compile(r"([a-z-]+)\s*:\s*([^;]+)", re.IGNORECASE)
+ZERO_OR_NONE_VALUES = {"none", "0", "0px", "0rem", "0em", "transparent", "initial", "unset"}
 
 
 @dataclass
@@ -79,6 +95,7 @@ class CraftHTMLParser(HTMLParser):
         self.has_inline_svg = False
         self.primary_ctas_in_top_zones: List[Tuple[int, str, str]] = []
         self.unicode_icon_hits: List[Tuple[int, str, str]] = []
+        self.segmented_first_line: Optional[int] = None
 
     def _in_top_zone(self) -> bool:
         for tag, classes in self.stack:
@@ -107,6 +124,14 @@ class CraftHTMLParser(HTMLParser):
 
         if tag_low == "svg":
             self.has_inline_svg = True
+
+        role_val = attr_map.get("role", "").strip().lower()
+        if self.segmented_first_line is None and (
+            classes.intersection(SEGMENTED_CLASS_TOKENS)
+            or role_val == "tablist"
+            or (role_val == "tab" and "aria-selected" in attr_map)
+        ):
+            self.segmented_first_line = line
 
         if tag_low == "style":
             self._in_style = True
@@ -247,11 +272,118 @@ def check_font_faces(
                 )
 
 
+def _normalize_selector(sel: str) -> str:
+    return re.sub(r"\s+", " ", sel.strip())
+
+
+def _is_non_empty_visual_value(value: str) -> bool:
+    low = value.strip().lower()
+    if not low or low in ZERO_OR_NONE_VALUES:
+        return False
+    return True
+
+
+def _is_visible_border_value(value: str) -> bool:
+    low = value.strip().lower()
+    if not low or low in ZERO_OR_NONE_VALUES:
+        return False
+    # Ignore fully transparent borders such as "1px solid transparent"
+    if re.search(r"\btransparent\b", low):
+        return False
+    return True
+
+
+def check_segmented_active_signal(
+    all_css_chunks: List[Tuple[str, int, str]],
+    segmented_html_anchor: Optional[Tuple[str, int]],
+    findings: List[Finding],
+) -> None:
+    if segmented_html_anchor is None:
+        return
+
+    has_active_visual_sep = False
+    opacity_only_hits: List[Tuple[str, int, str]] = []
+
+    for rel_file, base_line, chunk in all_css_chunks:
+        for block in CSS_RULE_BLOCK_PATTERN.finditer(chunk):
+            raw_selectors = block.group(1)
+            body = block.group(2)
+            # Skip @-rule headers such as @media / @keyframes
+            if "@" in raw_selectors:
+                continue
+
+            matched_selectors: List[str] = []
+            for part in raw_selectors.split(","):
+                norm = _normalize_selector(part)
+                if SEGMENTED_ACTIVE_SELECTOR_PATTERN.search(norm):
+                    matched_selectors.append(norm)
+            if not matched_selectors:
+                continue
+
+            has_surface_border_shadow = False
+            has_color = False
+            has_opacity = False
+            for decl in CSS_DECL_PATTERN.finditer(body):
+                prop = decl.group(1).strip().lower()
+                val = decl.group(2).strip()
+                if prop in ("background", "background-color", "background-image") and _is_non_empty_visual_value(val):
+                    has_surface_border_shadow = True
+                elif prop in (
+                    "border",
+                    "border-color",
+                    "border-top",
+                    "border-right",
+                    "border-bottom",
+                    "border-left",
+                    "border-top-color",
+                    "border-right-color",
+                    "border-bottom-color",
+                    "border-left-color",
+                ) and _is_visible_border_value(val):
+                    has_surface_border_shadow = True
+                elif prop == "box-shadow" and _is_non_empty_visual_value(val):
+                    has_surface_border_shadow = True
+                elif prop == "color" and _is_non_empty_visual_value(val):
+                    has_color = True
+                elif prop == "opacity" and val:
+                    has_opacity = True
+
+            if has_surface_border_shadow:
+                has_active_visual_sep = True
+            elif has_opacity and not has_color:
+                ln = base_line + chunk.count("\n", 0, block.start())
+                opacity_only_hits.append((rel_file, ln, matched_selectors[0]))
+
+    for rel_file, ln, sel in opacity_only_hits:
+        findings.append(
+            Finding(
+                rule="segmented_active_signal",
+                severity="MODERATE",
+                file=rel_file,
+                line=ln,
+                message=f"Active segment rule '{sel}' relies solely on opacity without a surface, border, box-shadow, or color cue.",
+            )
+        )
+
+    if not has_active_visual_sep:
+        html_file, html_line = segmented_html_anchor
+        findings.append(
+            Finding(
+                rule="segmented_active_signal",
+                severity="MODERATE",
+                file=html_file,
+                line=html_line,
+                message="Segmented control/tab switcher found in HTML without explicit active-state visual separation (background, border-color, box-shadow, or ::after indicator).",
+            )
+        )
+
+
 def run_audit(target_dir: Path) -> Tuple[List[Finding], Dict[str, int]]:
     html_files, css_files = discover_files(target_dir)
     findings: List[Finding] = []
 
     all_css_chunks: List[Tuple[str, int, str]] = []
+    segmented_html_anchor: Optional[Tuple[str, int]] = None
 
     for css_path in css_files:
         rel_file = rel_posix(css_path, target_dir)
@@ -282,6 +414,9 @@ def run_audit(target_dir: Path) -> Tuple[List[Finding], Dict[str, int]]:
             clean_style = strip_css_comments(style_text)
             all_css_chunks.append((rel_file, start_line, clean_style))
             check_font_faces(clean_style, html_path, rel_file, start_line, findings)
+
+        if segmented_html_anchor is None and parser.segmented_first_line is not None:
+            segmented_html_anchor = (rel_file, parser.segmented_first_line)
 
         cta_count = len(parser.primary_ctas_in_top_zones)
         if cta_count > 2:
@@ -360,6 +495,8 @@ def run_audit(target_dir: Path) -> Tuple[List[Finding], Dict[str, int]]:
                 message="No :active tactile press state rule found in stylesheets.",
             )
         )
+
+    check_segmented_active_signal(all_css_chunks, segmented_html_anchor, findings)
 
     counts = {
         "html_files": len(html_files),

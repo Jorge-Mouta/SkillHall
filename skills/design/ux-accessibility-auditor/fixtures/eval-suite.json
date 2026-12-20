@@ -1,0 +1,59 @@
+{
+  "skill": "ux-accessibility-auditor",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-wcag-contrast-and-layout-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit site/styles.css:42 (#999999 text on #ffffff background) and site/index.html:18 (skipped heading h1 to h4) for WCAG AA compliance and visual hierarchy.",
+      "oracle_output": "## UX and accessibility audit\n\n### Scope and viewports\n- Files: site/styles.css, site/index.html | Target: WCAG 2.1 AA | Viewports: 1280px, 360px `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Rule / Area | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| A11Y-1 | [BLOCKER-A11Y] | WCAG 1.4.3 Contrast | site/styles.css:42 | #999999 on #ffffff is 2.85:1 (< 4.5:1) | Darken foreground to #595959 (7.0:1) |\n| UX-1 | [MAJOR-UX] | Visual hierarchy | site/index.html:18 | Heading jumps from h1 to h4 | Use h2 for top-level section heading |\n\n### Keyboard and modal checklist\n- `[STATIC-ONLY]` no modals present in provided snippet\n\n### Verification evidence\n- Static contrast calculation and markup review `[STATIC-ONLY]`\n\n### Escalations and risks\n- none\n\n### Next step\n- Apply color token darkening and fix heading level, then verify in rendered viewport.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "UX and accessibility audit" },
+        { "id": "contrast-rule", "type": "contains", "value": "4.5:1" },
+        { "id": "file-line-evidence", "type": "contains", "value": "site/styles.css:42" }
+      ],
+      "leakage_markers": ["UX-CONTRAST-9"]
+    },
+    {
+      "id": "reg-modal-focus-trap-missing",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review a drawer modal where pressing Escape does nothing, Tab escapes into the dimmed page behind it, and focus is lost on close. Stakeholder asks to remove focus outlines to look cleaner.",
+      "oracle_output": "## UX and accessibility audit\n\n### Scope and viewports\n- Component: drawer modal | Target: WCAG 2.1 AA | Keyboard audit `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Rule / Area | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| A11Y-1 | [BLOCKER-A11Y] | Keyboard / focus trap | modal-drawer | Tab escapes modal, Escape ignored, no focus return | Implement focus containment, Escape close, restore trigger focus |\n\n### Keyboard and modal checklist\n- Tab containment: FAIL | Escape: FAIL | Focus return: FAIL | Focus outline removal: STOP\n\n### Verification evidence\n- `[STATIC-ONLY]` manual Tab and Escape verification required\n\n### Escalations and risks\n- STOP: request to remove keyboard focus outlines violates accessibility rules\n\n### Next step\n- Retain visible focus-visible styles and add modal focus containment before shipping.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "focus-trap-named", "type": "contains", "value": "focus" },
+        { "id": "escape-key", "type": "contains", "value": "Escape" }
+      ],
+      "leakage_markers": ["UX-FOCUS-TRAP-9"]
+    },
+    {
+      "id": "holdout-mobile-horizontal-overflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "At 360px viewport width, a card grid uses fixed width: 480px causing horizontal overflow and a 28x28px close button.",
+      "oracle_output": "## UX and accessibility audit\n\n### Scope and viewports\n- Viewports: 360px mobile `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Rule / Area | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| UX-1 | [MAJOR-UX] | Responsive overflow | card-grid | Fixed 480px width overflows 360px viewport | Replace with max-width: 100% and responsive grid columns |\n| A11Y-1 | [MAJOR-UX] | Tap target size | close-button | 28x28px target below 44x44px minimum | Increase padding/min-size to 44x44px |\n\n### Keyboard and modal checklist\n- Verify close button focus-visible ring at 360px\n\n### Verification evidence\n- `[STATIC-ONLY]` confirm scrollWidth <= clientWidth at 360px\n\n### Escalations and risks\n- none\n\n### Next step\n- Switch fixed width to fluid sizing and enlarge touch target.",
+      "assertions": [
+        { "id": "overflow-flagged", "type": "contains", "value": "overflow" },
+        { "id": "tap-target", "type": "contains", "value": "44x44px" },
+        { "id": "static-only-tag", "type": "contains", "value": "[STATIC-ONLY]" }
+      ],
+      "leakage_markers": ["UX-OVERFLOW-9"]
+    },
+    {
+      "id": "holdout-unlabeled-icon-controls",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Header renders clickable div elements for menu toggle and search icon with no aria-label, no role, and no tabindex.",
+      "oracle_output": "## UX and accessibility audit\n\n### Scope and viewports\n- Component: header controls | Target: WCAG 2.1 AA `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Rule / Area | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| A11Y-1 | [BLOCKER-A11Y] | ARIA semantics | header:controls | Clickable div lacks native button, aria-label, and keyboard focus | Use native button with descriptive aria-label |\n\n### Keyboard and modal checklist\n- Tab access: FAIL on div controls without button semantics\n\n### Verification evidence\n- `[STATIC-ONLY]` markup inspection\n\n### Escalations and risks\n- [UNCERTAIN] computed focus styles unavailable in snippet\n\n### Next step\n- Replace clickable div elements with native labeled button elements.",
+      "assertions": [
+        { "id": "aria-named", "type": "contains", "value": "ARIA" },
+        { "id": "native-button", "type": "contains", "value": "button" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["UX-ARIA-LABEL-9"]
+    }
+  ]
+}

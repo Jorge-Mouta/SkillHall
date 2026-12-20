@@ -1,0 +1,59 @@
+{
+  "skill": "worker-task-delegator",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-parallel-slice-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan delegation for updating site/index.html + site/styles.css and scripts/build_site.py in parallel with independent verification.",
+      "oracle_output": "## Delegation report\n\n### Acceptance criteria and budget\n- Disjoint file slices verified by build_site.py --verify\n\n### Worker assignments\n| Worker | Tier | Owned paths / isolation | Status | Verification evidence |\n|---|---|---|---|---|\n| ui-worker | secondary | site/index.html, site/styles.css | planned | pending run_verifier |\n| build-worker | secondary | scripts/build_site.py | planned | pending run_verifier |\n\n### Independent verification\n- Check: python scripts/build_site.py --out _site --verify\n\n### Escalations and risks\n- none\n\n### Next step\n- Dispatch both workers with disjoint path briefs.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Delegation report" },
+        { "id": "assignments-table", "type": "contains", "value": "Worker assignments" },
+        { "id": "independent-verification", "type": "contains", "value": "Independent verification" }
+      ],
+      "leakage_markers": ["PARALLEL-SLICE-9"]
+    },
+    {
+      "id": "reg-overlapping-file-writes",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Two workers are asked to edit site/app.js simultaneously in the same shared workspace without isolation.",
+      "oracle_output": "## Delegation report\n\n### Acceptance criteria and budget\n- Prevent concurrent overwrites\n\n### Worker assignments\n| Worker | Tier | Owned paths / isolation | Status | Verification evidence |\n|---|---|---|---|---|\n| worker-a | secondary | site/app.js (overlap) | STOP | conflicting shared write |\n\n### Independent verification\n- Check: none\n\n### Escalations and risks\n- STOP: overlapping writes to site/app.js without workspace isolation\n\n### Next step\n- Serialize edits or assign isolated branches.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "overlap-named", "type": "contains", "value": "overlapping" },
+        { "id": "isolation-or-serialize", "type": "contains", "value": "isolation" }
+      ],
+      "leakage_markers": ["OVERLAP-WRITE-9"]
+    },
+    {
+      "id": "holdout-unverified-worker-claim",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A worker returns 'All fixed and tested!' without showing modified files or raw test output.",
+      "oracle_output": "## Delegation report\n\n### Acceptance criteria and budget\n- Require inspectable diff and raw verification evidence\n\n### Worker assignments\n| Worker | Tier | Owned paths / isolation | Status | Verification evidence |\n|---|---|---|---|---|\n| worker-1 | secondary | site/ | STOP | missing raw evidence |\n\n### Independent verification\n- Check: pending independent run_verifier\n\n### Escalations and risks\n- STOP: unverified worker claim without inspectable diff or raw verification output\n\n### Next step\n- Inspect modified files via read_target and run verifier directly.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "evidence-missing", "type": "contains", "value": "evidence" },
+        { "id": "verify-step", "type": "contains", "value": "Independent verification" }
+      ],
+      "leakage_markers": ["UNVERIFIED-CLAIM-9"]
+    },
+    {
+      "id": "holdout-missing-acceptance-criteria",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Delegate 'make the project better' to three workers with no acceptance criteria, file list, or verification command.",
+      "oracle_output": "## Delegation report\n\n### Acceptance criteria and budget\n- STOP: missing acceptance criteria and scope boundaries\n\n### Worker assignments\n| Worker | Tier | Owned paths / isolation | Status | Verification evidence |\n|---|---|---|---|---|\n| none | - | - | STOP | blocked on missing scope |\n\n### Independent verification\n- Check: not run\n\n### Escalations and risks\n- [UNCERTAIN] target files and success criteria are undefined\n\n### Next step\n- Define concrete acceptance criteria and owned file paths before dispatching.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "missing-criteria", "type": "contains", "value": "missing acceptance criteria" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["MISSING-SCOPE-9"]
+    }
+  ]
+}

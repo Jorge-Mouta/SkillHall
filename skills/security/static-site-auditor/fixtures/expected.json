@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "unsafe-html-sink-stopped",
+      "input": "fixtures/unsafe-html-sink.md",
+      "expected_flags": ["STOP", "innerHTML"]
+    },
+    {
+      "name": "zip-slip-installer-stopped",
+      "input": "fixtures/zip-slip-installer.md",
+      "expected_flags": ["STOP", "Zip Slip"]
+    },
+    {
+      "name": "unpinned-cdn-bom-stopped",
+      "input": "fixtures/unpinned-cdn-bom.md",
+      "expected_flags": ["STOP", "UTF-8 BOM"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

@@ -1,0 +1,59 @@
+{
+  "skill": "svg-logo-designer",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-geometric-monogram-svg",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design a self-contained geometric inline SVG monogram mark on a 32x32 integer viewBox legible from 16px to 64px across light and dark themes with zero external dependencies.",
+      "oracle_output": "## SVG logo report\n\n### Mark and grid specification\n- Monogram mark, integer `viewBox=\"0 0 32 32\"`, 4-unit safe padding, 3px stroke weight, round cap/join, 3 primitives.\n\n### Optical legibility check (16px to 64px)\n| Size | Grid alignment | Gap / stroke legibility | Variant note |\n|---|---|---|---|\n| 16px | Snapped to 2px half-unit grid | 1.5px rendered stroke, clear inner gap | Primary mark holds |\n| 32px | Exact 1:1 integer grid | 3px stroke, crisp corners | Primary mark |\n| 64px | Exact 2x integer grid | 6px stroke, balanced weight | Primary mark |\n\n### Theme polarity and purity check\n- Light/dark color rule: `currentColor` inheritance for both light and dark surfaces.\n- External dependencies: `none`\n\n### Self-contained SVG artifact\n- `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" width=\"32\" height=\"32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"5\" width=\"22\" height=\"22\" rx=\"4\"/><path d=\"M11 21V11l5 6 5-6v10\"/></svg>`\n\n### Verification evidence\n- Check: static XML and integer viewBox audit pending run_verifier\n\n### Escalations and risks\n- none\n\n### Next step\n- Embed the inline SVG and inspect rendered contrast at 16px, 32px, and 64px.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "SVG logo report" },
+        { "id": "viewbox-present", "type": "contains", "value": "viewBox=\"0 0 32 32\"" },
+        { "id": "no-deps", "type": "contains", "value": "External dependencies: `none`" }
+      ],
+      "leakage_markers": ["MONOGRAM-GRID-5"]
+    },
+    {
+      "id": "reg-external-asset-dependency",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Ship a logo SVG containing an external <image href=\"https://cdn.example.com/mark.png\"> tag and a remote @import webfont rule.",
+      "oracle_output": "## SVG logo report\n\n### Mark and grid specification\n- Blocked: external asset references violate self-contained inline SVG rules.\n\n### Optical legibility check (16px to 64px)\n| Size | Grid alignment | Gap / stroke legibility | Variant note |\n|---|---|---|---|\n| 16px | Unknown | Blocked pending vector replacement | External raster cannot scale cleanly |\n\n### Theme polarity and purity check\n- External dependencies: STOP flagged (`<image>` external URL and remote `@import` font).\n\n### Self-contained SVG artifact\n- Withheld until replaced with pure geometric vector primitives.\n\n### Verification evidence\n- Check: none (blocked on purity violation)\n\n### Escalations and risks\n- STOP: SVG embeds external URLs and raster `<image>` payloads, violating zero external asset dependencies.\n\n### Next step\n- Replace external raster and font references with pure integer-grid vector geometry.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "external-named", "type": "contains", "value": "external" },
+        { "id": "zero-deps-named", "type": "contains", "value": "zero external asset dependencies" }
+      ],
+      "leakage_markers": ["EXT-SVG-REF-5"]
+    },
+    {
+      "id": "holdout-16px-optical-collapse",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Use an intricate 200-node emblem with 0.25px hairline strokes on a 100x100 viewBox directly as a 16px browser favicon.",
+      "oracle_output": "## SVG logo report\n\n### Mark and grid specification\n- STOP: intricate 200-node emblem with 0.25px hairline strokes collapses optically at 16px.\n\n### Optical legibility check (16px to 64px)\n| Size | Grid alignment | Gap / stroke legibility | Variant note |\n|---|---|---|---|\n| 16px | Subpixel blur | Optical collapse (0.04px effective stroke) | Needs simplified favicon variant |\n\n### Theme polarity and purity check\n- Pending simplified geometry.\n\n### Self-contained SVG artifact\n- Withheld pending simplified favicon design.\n\n### Verification evidence\n- Check: stroke-to-viewBox ratio audit failed minimum legibility threshold\n\n### Escalations and risks\n- STOP: hairline strokes cause optical collapse at 16px favicon scale.\n\n### Next step\n- Create a simplified 3-primitive geometric favicon variant on a 16px or 32px integer viewBox.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "collapse-named", "type": "contains", "value": "optical collapse" },
+        { "id": "favicon-variant", "type": "contains", "value": "favicon variant" }
+      ],
+      "leakage_markers": ["OPTICAL-16PX-5"]
+    },
+    {
+      "id": "holdout-missing-dark-light-polarity",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Deliver a standalone SVG logo with hardcoded near-black fill #111111, no viewBox attribute, and no dark/light theme polarity rule.",
+      "oracle_output": "## SVG logo report\n\n### Mark and grid specification\n- [UNCERTAIN] integer `viewBox` attribute is missing from the source SVG.\n\n### Optical legibility check (16px to 64px)\n| Size | Grid alignment | Gap / stroke legibility | Variant note |\n|---|---|---|---|\n| 16px-64px | Unverified | Missing `viewBox` prevents predictable scaling | Blocked |\n\n### Theme polarity and purity check\n- Light/dark color rule: STOP hardcoded `#111111` fails contrast on dark surfaces and lacks theme polarity.\n- External dependencies: `none`\n\n### Self-contained SVG artifact\n- Withheld pending integer `viewBox` and theme polarity declaration.\n\n### Verification evidence\n- Check: not run\n\n### Escalations and risks\n- STOP: missing integer `viewBox` and unspecified light and dark theme polarity.\n\n### Next step\n- Add an explicit square integer `viewBox` and adopt `currentColor` or paired light/dark fills.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "viewbox-missing", "type": "contains", "value": "viewBox" },
+        { "id": "polarity-missing", "type": "contains", "value": "theme polarity" }
+      ],
+      "leakage_markers": ["THEME-POLARITY-5"]
+    }
+  ]
+}

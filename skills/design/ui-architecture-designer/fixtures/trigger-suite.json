@@ -1,0 +1,44 @@
+{
+  "skill": "ui-architecture-designer",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Restructure our dashboard layout so the primary table stays above the fold.",
+      "Audit this web UI for sticky header bloat, pill soup, and horizontal overflow.",
+      "Design a dark and light monochrome token palette with restrained semantic accents.",
+      "Improve responsive grid and data table ergonomics on tablet and mobile viewports.",
+      "Reorganize control placement and remove decorative card nesting on the catalog page."
+    ],
+    "near_miss_negatives": [
+      "Design a REST API pagination contract for the orders endpoint.",
+      "Write marketing headline copy for the homepage hero section.",
+      "Draft a legal trademark usage policy for the product name.",
+      "Optimize this SQL query to reduce database read latency.",
+      "Configure CI caching rules for the build pipeline."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to define product voice, typography pairing, and OpenGraph rules.",
+      "Use svg-logo-designer to create a grid-aligned geometric favicon and monogram mark."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Eliminate horizontal overflow and excessive status badges in the admin table layout.",
+      "Define surface, border, ink, and accent CSS token roles for both light and dark modes.",
+      "Reduce persistent header chrome height to improve above-the-fold visual hierarchy."
+    ],
+    "near_miss_negatives": [
+      "Implement server-side session expiration in the auth middleware.",
+      "Translate onboarding email copy into Spanish.",
+      "Write unit tests for the date formatting utility."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to specify naming hierarchy and social preview metadata.",
+      "Use svg-logo-designer to craft a 16px-to-64px stroke-consistent icon set."
+    ]
+  }
+}

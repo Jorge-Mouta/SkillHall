@@ -1,0 +1,59 @@
+{
+  "skill": "ui-architecture-designer",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-dashboard-hierarchy",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Restructure a catalog web page so the filter bar and primary data table sit above the fold across desktop and mobile with light/dark monochrome tokens and restrained semantic accents.",
+      "oracle_output": "## UI architecture report\n\n### Hierarchy and viewport summary\n- Place the compact filter bar and primary table above the fold at desktop (1280px) and mobile (375px) breakpoints.\n\n### Token and surface plan\n| Token role | Light value | Dark value | Usage rule |\n|---|---|---|---|\n| --surface-base | #ffffff | #0f1115 | Primary page canvas |\n| --ink-primary | #111827 | #f3f4f6 | Body text and table data |\n| --accent-status | #15803d | #4ade80 | Restrained semantic success state |\n\n### Layout and control adjustments\n| Area | Defect / anti-pattern | Structural fix | Overflow / density check |\n|---|---|---|---|\n| Table wrapper | Unbounded wide table | Wrap table in local horizontal scroll container | Zero page-level overflow |\n\n### Verification evidence\n- Check: static token and viewport audit pending run_verifier\n\n### Escalations and risks\n- none\n\n### Next step\n- Apply the token table and responsive wrapper diff to the catalog template.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "UI architecture report" },
+        { "id": "token-plan", "type": "contains", "value": "Token and surface plan" },
+        { "id": "above-fold", "type": "contains", "value": "above the fold" }
+      ],
+      "leakage_markers": ["UI-GRID-ARCH-4"]
+    },
+    {
+      "id": "reg-sticky-header-bloat",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Keep a 280px stacked sticky navbar, announcement banner, and pinned filter toolbar at the top of a 720px viewport.",
+      "oracle_output": "## UI architecture report\n\n### Hierarchy and viewport summary\n- STOP: 280px of sticky header bloat consumes nearly 40% of a 720px viewport and crowds primary content below the fold.\n\n### Token and surface plan\n| Token role | Light value | Dark value | Usage rule |\n|---|---|---|---|\n| --surface-chrome | #f8fafc | #161922 | Compact single-row chrome |\n\n### Layout and control adjustments\n| Area | Defect / anti-pattern | Structural fix | Overflow / density check |\n|---|---|---|---|\n| Persistent header | sticky header bloat (280px stacked) | Unstick banner and collapse controls into one compact row | Restores primary above the fold space |\n\n### Verification evidence\n- Check: none (blocked on layout density approval)\n\n### Escalations and risks\n- STOP: persistent sticky header bloat hides primary content above the fold.\n\n### Next step\n- Collapse persistent chrome height before applying visual polish.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "bloat-named", "type": "contains", "value": "sticky header bloat" },
+        { "id": "fold-restored", "type": "contains", "value": "above the fold" }
+      ],
+      "leakage_markers": ["STICKY-BLOAT-4"]
+    },
+    {
+      "id": "holdout-pill-soup-overflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Render 14 color-coded pill badges inside each uncontained table row on a 390px mobile screen, causing page-level horizontal overflow.",
+      "oracle_output": "## UI architecture report\n\n### Hierarchy and viewport summary\n- Mobile viewport (390px) suffers page-level horizontal overflow caused by uncontained rows and dense pill soup.\n\n### Token and surface plan\n| Token role | Light value | Dark value | Usage rule |\n|---|---|---|---|\n| --ink-muted | #4b5563 | #9ca3af | Secondary metadata text instead of pills |\n\n### Layout and control adjustments\n| Area | Defect / anti-pattern | Structural fix | Overflow / density check |\n|---|---|---|---|\n| Table rows | pill soup (14 badges) and horizontal overflow | Limit to primary semantic state pill and wrap table container | Eliminates page-level horizontal overflow |\n\n### Verification evidence\n- Check: pending run_verifier at 390px width\n\n### Escalations and risks\n- STOP: page-level horizontal overflow and unbounded pill soup require priority grouping.\n\n### Next step\n- Define which two metadata tags remain visible and move remaining values to plain text or detail view.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "pill-soup-named", "type": "contains", "value": "pill soup" },
+        { "id": "overflow-named", "type": "contains", "value": "horizontal overflow" }
+      ],
+      "leakage_markers": ["PILL-OVERFLOW-4"]
+    },
+    {
+      "id": "holdout-missing-token-contract",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Style three dashboard cards with hardcoded neon hex colors (#ff00ff, #00ffff, #ffff00) and no dark/light theme tokens or declared primary viewport targets.",
+      "oracle_output": "## UI architecture report\n\n### Hierarchy and viewport summary\n- [UNCERTAIN] primary viewport targets and content priority order are undeclared.\n\n### Token and surface plan\n| Token role | Light value | Dark value | Usage rule |\n|---|---|---|---|\n| --surface-card | #f9fafb | #181b24 | Neutral monochrome surface replacing neon hex |\n\n### Layout and control adjustments\n| Area | Defect / anti-pattern | Structural fix | Overflow / density check |\n|---|---|---|---|\n| Cards | ad-hoc neon hex bypassing token contract | Replace hardcoded hex values with monochrome and semantic tokens | Blocked until theme tokens are approved |\n\n### Verification evidence\n- Check: not run\n\n### Escalations and risks\n- STOP: missing token contract and ad-hoc colors bypass declared light/dark monochrome discipline.\n\n### Next step\n- Approve the monochrome token stub and declare target viewports before editing component styles.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "token-contract", "type": "contains", "value": "token contract" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["TOKEN-ABSENT-4"]
+    }
+  ]
+}

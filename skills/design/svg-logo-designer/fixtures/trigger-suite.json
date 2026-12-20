@@ -1,0 +1,44 @@
+{
+  "skill": "svg-logo-designer",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a grid-aligned geometric inline SVG monogram logo for our product.",
+      "Create a crisp favicon SVG that stays optically legible from 16px to 64px.",
+      "Author a stroke-consistent set of four custom inline vector icons on a 24px grid.",
+      "Refactor this SVG mark to support both light and dark themes with zero external dependencies.",
+      "Snap misaligned vector path coordinates to an integer viewBox for sharp small-size rendering."
+    ],
+    "near_miss_negatives": [
+      "Generate a photorealistic 3D mountain landscape painting in PNG format.",
+      "Build a responsive three-column CSS grid layout for the pricing page.",
+      "Draft product tagline copy and positioning bullets for the launch blog.",
+      "Compress a directory of camera JPEG photographs for faster download.",
+      "Animate a modal dialog slide transition using CSS keyframes."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to define typographic pairing, voice rules, and OpenGraph tags.",
+      "Use ui-architecture-designer to fix pill soup and sticky header bloat in the dashboard."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Remove external font and raster image dependencies from this inline SVG logo.",
+      "Simplify a dense geometric brand mark into a 16px-legible favicon variant.",
+      "Audit custom UI icon SVGs for uniform stroke width, linecap, and dark/light polarity."
+    ],
+    "near_miss_negatives": [
+      "Paint a watercolor character portrait with soft brush textures.",
+      "Adjust sidebar column widths and breakpoints in the main stylesheet.",
+      "Rewrite the onboarding headline copy to sound more concise."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to lock canonical naming and color token discipline.",
+      "Use ui-architecture-designer to organize table columns and control placement."
+    ]
+  }
+}

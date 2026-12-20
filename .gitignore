@@ -3,5 +3,5 @@ __pycache__/
 *.pyc
 dist/
 eval_runs/
-scratch/test-install/
+scratch/
 .DS_Store

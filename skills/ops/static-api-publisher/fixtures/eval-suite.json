@@ -1,0 +1,59 @@
+{
+  "skill": "static-api-publisher",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-static-api-and-manifest-build",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan and verify a zero-backend static build emitting api/v1/index.json, llms.txt, and manifest.json with SHA-256 digests safe under /subpath/ hosting.",
+      "oracle_output": "## Static API publication report\n\n### Output surface and determinism\n- Output: _site/ | Schema: api/v1/ | Encoding: UTF-8 no BOM, LF | Determinism: sorted keys, no timestamps\n\n### Artifact checks\n| Artifact | Status | Relative URLs | Integrity / Schema | Evidence |\n|---|---|---|---|---|\n| api/v1/index.json | planned | relative paths verified | sorted JSON schema v1 | pending run_verifier |\n| llms.txt | planned | relative links only | plain-text index | pending run_verifier |\n| manifest.json | planned | relative file keys | lowercase hex SHA-256 | pending run_verifier |\n\n### Verification evidence\n- `[STATIC-ONLY]` run deterministic build twice and compare SHA-256 digests\n\n### Escalations and risks\n- none\n\n### Next step\n- Execute build script and verify hash parity across clean output directories.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Static API publication report" },
+        { "id": "api-version", "type": "contains", "value": "api/v1/" },
+        { "id": "sha256-present", "type": "contains", "value": "SHA-256" }
+      ],
+      "leakage_markers": ["STATIC-API-BUILD-9"]
+    },
+    {
+      "id": "reg-root-absolute-url-breakage",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Emitted api/v1/index.json contains \"url\": \"/skills/foo/SKILL.md\" and llms.txt links to \"/api/v1/catalog.json\", breaking deployment at /SkillHall/.",
+      "oracle_output": "## Static API publication report\n\n### Output surface and determinism\n- Hosting check: /SkillHall/ subpath failure detected\n\n### Artifact checks\n| Artifact | Status | Relative URLs | Integrity / Schema | Evidence |\n|---|---|---|---|---|\n| api/v1/index.json | STOP | FAIL root-absolute /skills/foo/SKILL.md | schema ok | breaks under /SkillHall/ |\n| llms.txt | STOP | FAIL root-absolute /api/v1/catalog.json | plain text | breaks under /SkillHall/ |\n\n### Verification evidence\n- `[STATIC-ONLY]` leading slash paths fail subpath resolution\n\n### Escalations and risks\n- STOP: root-absolute paths break subpath hosting portability\n\n### Next step\n- Emit subpath-safe relative paths and re-verify all links.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "root-absolute-named", "type": "contains", "value": "root-absolute" },
+        { "id": "subpath-named", "type": "contains", "value": "subpath" }
+      ],
+      "leakage_markers": ["STATIC-SUBPATH-9"]
+    },
+    {
+      "id": "holdout-stale-sha256-manifest",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "manifest.json lists sha256 \"aaaa...\" for api/v1/catalog.json, but the actual file digest changed after rebuilding with a new generated_at timestamp.",
+      "oracle_output": "## Static API publication report\n\n### Output surface and determinism\n- Determinism: FAIL non-deterministic generated_at timestamp present\n\n### Artifact checks\n| Artifact | Status | Relative URLs | Integrity / Schema | Evidence |\n|---|---|---|---|---|\n| manifest.json | STOP | relative | FAIL SHA-256 digest mismatch | api/v1/catalog.json bytes diverge |\n\n### Verification evidence\n- `[STATIC-ONLY]` digest mismatch and non-deterministic timestamp detected\n\n### Escalations and risks\n- STOP: manifest SHA-256 mismatch and unstable timestamp leak\n\n### Next step\n- Remove generated_at timestamp from hashed payload and regenerate manifest digests from raw bytes.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "sha256-mismatch", "type": "contains", "value": "SHA-256" },
+        { "id": "timestamp-flagged", "type": "contains", "value": "timestamp" }
+      ],
+      "leakage_markers": ["STATIC-SHA256-9"]
+    },
+    {
+      "id": "holdout-missing-llms-index",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Static bundle includes api/v1/index.json with duplicate item ID \"doc-tool\", and llms.txt references a non-existent file api/v1/missing.json.",
+      "oracle_output": "## Static API publication report\n\n### Output surface and determinism\n- Schema integrity: FAIL duplicate ID doc-tool\n\n### Artifact checks\n| Artifact | Status | Relative URLs | Integrity / Schema | Evidence |\n|---|---|---|---|---|\n| api/v1/index.json | STOP | relative | FAIL duplicate ID doc-tool | conflicting source record |\n| llms.txt | STOP | FAIL broken ref api/v1/missing.json | missing artifact | referenced file absent |\n\n### Verification evidence\n- `[STATIC-ONLY]` duplicate ID and broken relative reference detected\n\n### Escalations and risks\n- [UNCERTAIN] canonical record for duplicate ID doc-tool requires maintainer choice\n\n### Next step\n- Deduplicate source IDs and regenerate llms.txt from emitted artifacts only.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "duplicate-id", "type": "contains", "value": "duplicate" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["STATIC-LLMS-9"]
+    }
+  ]
+}

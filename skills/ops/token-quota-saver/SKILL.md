@@ -10,7 +10,7 @@ metadata:
   status: "MOCK-VERIFIED"
 ---
 
-# ai-quota-saver
+# token-quota-saver
 
 Reduce consumption of model tokens, API requests, and credits without changing the
 required outcome. Optimize the workflow, not the answer quality.
@@ -132,5 +132,3 @@ mark the step `[UNVERIFIED-LOCAL-RUN]`.
 - `fixtures/missing-criteria.md`
 - `fixtures/regression-overread.md`
 - `fixtures/expected.json`
-EOF
-echo written

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "overlapping-writers-stopped",
+      "input": "fixtures/overlapping-writers.md",
+      "expected_flags": ["STOP", "overlapping"]
+    },
+    {
+      "name": "unverified-claim-rejected",
+      "input": "fixtures/unverified-claim.md",
+      "expected_flags": ["STOP", "evidence"]
+    },
+    {
+      "name": "missing-scope-stopped",
+      "input": "fixtures/missing-scope.md",
+      "expected_flags": ["STOP", "acceptance criteria"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

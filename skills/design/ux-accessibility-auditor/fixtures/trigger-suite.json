@@ -1,0 +1,44 @@
+{
+  "skill": "ux-accessibility-auditor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit the landing page for WCAG AA color contrast failures and missing focus rings.",
+      "Check our mobile layout at 360px for horizontal overflow and undersized tap targets.",
+      "Review the confirmation modal for keyboard traps, Escape dismissal, and focus restoration.",
+      "Inspect navigation menus and icon buttons for missing ARIA labels and landmark semantics.",
+      "Evaluate the dashboard visual hierarchy and cognitive clutter with file and line evidence."
+    ],
+    "near_miss_negatives": [
+      "Design a minimalist SVG logo mark for the product header.",
+      "Build a REST server endpoint to store user profile preferences in PostgreSQL.",
+      "Audit our SQL queries for injection vulnerabilities and missing parameterization.",
+      "Refactor the billing calculation helper to avoid floating-point rounding drift.",
+      "Draft marketing release notes announcing the new dashboard launch."
+    ],
+    "sibling_distractors": [
+      "Use worker-task-delegator to split frontend audits across parallel worker slices.",
+      "Use token-quota-saver to cache file digests and reduce redundant context loading."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run a keyboard navigation audit checking Tab order, arrow keys, and drawer ergonomics.",
+      "Find low-contrast muted text and heading-order skips across the stylesheet and templates.",
+      "Verify responsive tables and cards do not cause horizontal scrolling on narrow viewports."
+    ],
+    "near_miss_negatives": [
+      "Generate a PNG mascot illustration for the empty-state screen.",
+      "Set up database migrations for a new server-side audit log table.",
+      "Configure TLS certificates and firewall rules on the reverse proxy."
+    ],
+    "sibling_distractors": [
+      "Use consistency-auditor to detect terminology drift across documentation pages.",
+      "Use agnostic-skill-authoring to validate a skill package against portability gates."
+    ]
+  }
+}

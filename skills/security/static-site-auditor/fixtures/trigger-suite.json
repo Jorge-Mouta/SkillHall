@@ -1,0 +1,44 @@
+{
+  "skill": "static-site-auditor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our static frontend renderer for XSS and unsafe innerHTML injection sinks.",
+      "Check the package installer script for Zip Slip path traversal during archive extraction.",
+      "Scan templates and JS files for unpinned CDN scripts missing integrity hashes.",
+      "Verify emitted site assets for UTF-8 BOM corruption and root-absolute path leaks.",
+      "Review our downloader to ensure dual-hash SHA-256 verification runs before extraction."
+    ],
+    "near_miss_negatives": [
+      "Adjust typography scale and card spacing in the marketing stylesheet.",
+      "Run an active network port scan and penetration test against staging servers.",
+      "Rewrite the FAQ answers for clearer tone and shorter sentences.",
+      "Configure autoscaling thresholds on the production container cluster.",
+      "Design a color palette for dark mode dashboard charts."
+    ],
+    "sibling_distractors": [
+      "Use worker-task-delegator to distribute security review slices across parallel workers.",
+      "Use token-quota-saver to reduce redundant context when inspecting large repositories."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect client-side search highlighting for DOM XSS and javascript: URL injection.",
+      "Harden the static zip installer against symlink escapes and missing SHA-256 checks.",
+      "Find unpinned external font or script CDN links and UTF-8 BOM bytes in build output."
+    ],
+    "near_miss_negatives": [
+      "Tweak the hero gradient background and border radius on buttons.",
+      "Perform wireless network penetration testing on the office firewall.",
+      "Proofread the contributor guide for grammar and spelling mistakes."
+    ],
+    "sibling_distractors": [
+      "Use consistency-auditor to detect glossary drift across engineering documents.",
+      "Use agnostic-skill-authoring to validate skill frontmatter and fixtures."
+    ]
+  }
+}

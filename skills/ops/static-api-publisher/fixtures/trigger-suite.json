@@ -1,0 +1,44 @@
+{
+  "skill": "static-api-publisher",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build a pre-baked static JSON API under api/v1/ for our zero-backend documentation site.",
+      "Generate a deterministic llms.txt discovery index with relative links for static hosting.",
+      "Verify that all SHA-256 manifest hashes match the exact emitted archive and JSON bytes.",
+      "Audit emitted static API links to ensure they work under a /project-subpath/ deployment.",
+      "Package our catalog as immutable static JSON files with sorted keys and integrity digests."
+    ],
+    "near_miss_negatives": [
+      "Design a PostgreSQL schema and Express controller for user authentication tokens.",
+      "Adjust the hero banner padding and font weights in styles.css.",
+      "Proofread and tighten the opening paragraph of the product announcement blog post.",
+      "Configure horizontal autoscaling rules for a Kubernetes REST deployment.",
+      "Add pagination cursors to a live GraphQL resolver querying Redis."
+    ],
+    "sibling_distractors": [
+      "Use worker-task-delegator to assign build and audit tasks to parallel workers.",
+      "Use token-quota-saver to summarize long logs and minimize repeated context loading."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our static site output for root-absolute URLs breaking api/v1/ under subpath hosting.",
+      "Rebuild the static registry manifest and confirm reproducible SHA-256 hashes across two runs.",
+      "Publish a clean plain-text llms.txt index listing every static catalog item with relative paths."
+    ],
+    "near_miss_negatives": [
+      "Author SQLAlchemy migrations for a dynamic multi-tenant billing API.",
+      "Refine button hover colors and card drop shadows for the landing page.",
+      "Rewrite marketing copy to sound more conversational and concise."
+    ],
+    "sibling_distractors": [
+      "Use consistency-auditor to catch naming mismatches across specification chapters.",
+      "Use agnostic-skill-authoring to check a skill package for vendor-neutral compliance."
+    ]
+  }
+}

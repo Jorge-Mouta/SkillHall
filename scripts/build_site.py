@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble a deploy-ready static site for GitHub Pages.
+"""Assemble a deploy-ready static site and pre-baked v1 Agent API for GitHub Pages.
 
 Zero external dependencies (Python 3.10+ stdlib only).
 """
@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
+import re
 import shutil
 import sys
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = REPO_ROOT / "scripts"
@@ -22,6 +23,158 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import lint_skill  # noqa: E402
+
+API_SCHEMA_VERSION = "1.0.0"
+SITE_NAME = "SkillHall"
+SITE_SUBTITLE = "Contract-tested agent skills \u2014 linted, benchmarked, and vendor-free."
+SECURITY_NOTE = (
+    "Verify skill_md_sha256 or archive_sha256 before loading; "
+    "never silently execute mutable remote instructions."
+)
+FORBIDDEN_ROOT_PREFIXES = ("/api/", "/catalog.json", "/dist/", "/archives/")
+NEGATIVE_BOUNDARY_RE = re.compile(r"(?i)\b(?:do not use|not for)\b")
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_text_utf8(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+
+
+def write_json(path: Path, payload: Any) -> None:
+    write_text_utf8(path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+
+
+def normalize_relative_url(raw: str) -> str:
+    val = str(raw).replace("\\", "/").strip()
+    while val.startswith("./"):
+        val = val[2:]
+    if val.startswith("/"):
+        raise ValueError(f"Root-absolute URL is forbidden: {raw!r}")
+    return val
+
+
+def is_safe_relative_url(raw: Any) -> bool:
+    if not isinstance(raw, str) or not raw:
+        return False
+    if raw.startswith("/") or "\\" in raw:
+        return False
+    if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", raw):
+        return False
+    parts = raw.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        return False
+    return True
+
+
+def slugify_tag(tag: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", tag.lower()).strip("-")
+
+
+def parse_use_boundaries(description: str) -> Tuple[Optional[str], Optional[str]]:
+    if not description:
+        return None, None
+    match = NEGATIVE_BOUNDARY_RE.search(description)
+    if not match:
+        return None, None
+    left = description[: match.start()].strip().rstrip(" \t\r\n.;:,-\u2013\u2014")
+    right = description[match.start() :].strip()
+    return (left or None), (right or None)
+
+
+def is_real_number(val: Any) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _contains_mock_marker(obj: Any) -> bool:
+    if isinstance(obj, str):
+        return "mock" in obj.lower()
+    if isinstance(obj, list):
+        return any(_contains_mock_marker(item) for item in obj)
+    if isinstance(obj, dict):
+        for key in ("stack", "harness", "harnesses", "provider", "model", "name", "id", "runner"):
+            if key in obj and _contains_mock_marker(obj[key]):
+                return True
+        if obj.get("mock") is True:
+            return True
+    return False
+
+
+def evaluate_verification(
+    skill_dir: Path,
+    skill_md_sha256: str,
+    policy: Dict[str, Any],
+) -> Tuple[Dict[str, Any], Optional[List[Any]]]:
+    findings = lint_skill.lint_skill_dir(skill_dir, policy=policy)
+    blockers = [f for f in findings if f.severity.startswith("[BLOCKER")]
+    lint_status = "PASS" if not blockers else "FAIL"
+
+    tier = "LAYER1_ONLY"
+    delta_discriminating: Optional[float] = None
+    pass_k: Optional[float] = None
+    k_val: Optional[int] = None
+    gate7_matrix: Optional[List[Any]] = None
+
+    receipt_path = skill_dir / "promotion-receipt.json"
+    if receipt_path.is_file():
+        try:
+            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            receipt = None
+
+        if isinstance(receipt, dict):
+            decision = receipt.get("decision")
+            receipt_sha = receipt.get("skill_md_sha256")
+            matrix = receipt.get("matrix")
+            harnesses = receipt.get("harnesses")
+            is_mock = bool(receipt.get("mock"))
+            has_mock_entry = _contains_mock_marker(matrix) or _contains_mock_marker(harnesses)
+
+            if (
+                decision == "APPROVE"
+                and isinstance(receipt_sha, str)
+                and receipt_sha.lower() == skill_md_sha256
+                and not is_mock
+                and isinstance(matrix, list)
+                and len(matrix) > 0
+                and not has_mock_entry
+            ):
+                tier = "VERIFIED_2X2"
+                gate7_matrix = matrix
+                raw_delta = receipt.get("delta_discriminating")
+                if is_real_number(raw_delta):
+                    delta_discriminating = raw_delta
+                raw_pass_k = receipt.get("pass_k")
+                if is_real_number(raw_pass_k):
+                    pass_k = raw_pass_k
+                raw_k = receipt.get("k")
+                if isinstance(raw_k, int) and not isinstance(raw_k, bool):
+                    k_val = raw_k
+
+    verification = {
+        "tier": tier,
+        "lint_status": lint_status,
+        "delta_discriminating": delta_discriminating,
+        "pass_k": pass_k,
+        "k": k_val,
+    }
+    return verification, gate7_matrix
 
 
 def run_build_catalog() -> None:
@@ -60,14 +213,30 @@ def make_all_skills_zip(skills_root: Path, out_path: Path) -> None:
                 zf.write(item, arcname)
 
 
-def status_for(skill_dir: Path) -> str:
-    skill_md = skill_dir / "SKILL.md"
-    if not skill_md.is_file():
-        return "UNVERIFIED"
-    text = lint_skill.check_encoding(skill_md, [], skill_md.relative_to(REPO_ROOT).as_posix())
-    if text is None:
-        return "UNVERIFIED"
-    fm, _body, _errs = lint_skill.parse_frontmatter(text)
+def list_skill_files(skill_dir: Path) -> List[str]:
+    files: List[str] = []
+    for item in sorted(skill_dir.rglob("*")):
+        if item.is_dir() or "__pycache__" in item.parts or item.suffix == ".pyc":
+            continue
+        files.append(item.relative_to(skill_dir).as_posix())
+    return files
+
+
+def load_domain_descriptions() -> Dict[str, str]:
+    domains_path = REPO_ROOT / "spec" / "domains.json"
+    if not domains_path.is_file():
+        return {}
+    try:
+        data = json.loads(domains_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    domains = data.get("domains") if isinstance(data, dict) else None
+    if not isinstance(domains, dict):
+        return {}
+    return {str(k): str(v) for k, v in domains.items()}
+
+
+def _status_from_frontmatter(fm: Dict[str, Any]) -> str:
     metadata = fm.get("metadata", {})
     if isinstance(metadata, dict) and metadata.get("status"):
         status = str(metadata["status"]).upper()
@@ -78,48 +247,349 @@ def status_for(skill_dir: Path) -> str:
     return "UNVERIFIED"
 
 
-def assemble(out_dir: Path) -> Dict[str, Any]:
-    if not (REPO_ROOT / "dist" / "catalog.json").is_file():
+def _skill_legacy_metadata(skill_dir: Path, fm: Dict[str, Any], line_count: int) -> Dict[str, Any]:
+    raw_license = fm.get("license")
+    license_val = str(raw_license).strip() if raw_license is not None else ""
+
+    fixtures_dir = skill_dir / "fixtures"
+    if fixtures_dir.is_dir():
+        fixture_count = sum(
+            1
+            for item in fixtures_dir.rglob("*")
+            if item.is_file() and "__pycache__" not in item.parts and item.suffix != ".pyc"
+        )
+    else:
+        fixture_count = 0
+
+    scripts_dir = skill_dir / "scripts"
+    has_scripts = scripts_dir.is_dir() and any(
+        item.is_file() and item.suffix == ".py" and "__pycache__" not in item.parts
+        for item in scripts_dir.rglob("*")
+    )
+
+    refs_dir = skill_dir / "references"
+    has_references = refs_dir.is_dir() and any(
+        item.is_file() and item.suffix == ".md"
+        for item in refs_dir.rglob("*")
+    )
+
+    return {
+        "status": _status_from_frontmatter(fm),
+        "license": license_val,
+        "line_count": line_count,
+        "fixture_count": fixture_count,
+        "has_eval_suite": (fixtures_dir / "eval-suite.json").is_file(),
+        "has_trigger_suite": (fixtures_dir / "trigger-suite.json").is_file(),
+        "has_scripts": has_scripts,
+        "has_references": has_references,
+    }
+
+
+def _runtime_footprint(skill_dir: Path) -> str:
+    scripts_dir = skill_dir / "scripts"
+    if scripts_dir.is_dir() and any(
+        item.is_file() and "__pycache__" not in item.parts and item.suffix != ".pyc"
+        for item in scripts_dir.rglob("*")
+    ):
+        return "Offline / Stdlib"
+    return "Prompt-only"
+
+
+def build_llms_txt(skills: List[Dict[str, Any]]) -> str:
+    lines = [
+        f"# {SITE_NAME}",
+        "",
+        f"> {SITE_SUBTITLE}",
+        "",
+        f"Security pinning warning: {SECURITY_NOTE}",
+        "",
+        "## API Entrypoints",
+        "",
+        "- Catalog index: api/v1/index.json",
+        "- Domains index: api/v1/domains.json",
+        "- Tags index: api/v1/tags.json",
+        "- Bulk archive: archives/all-skills.zip",
+        "",
+        "## Skills",
+        "",
+    ]
+    for skill in skills:
+        summary_single_line = " ".join(str(skill["summary"]).split())
+        tier = skill["verification"]["tier"]
+        lines.append(
+            f"- {skill['domain']}/{skill['name']} "
+            f"(v{skill['version']}, ~{skill['token_estimate']} tok, {tier}) "
+            f"\u2014 {summary_single_line} "
+            f"| manifest: {skill['manifest_url']} "
+            f"| raw: {skill['skill_url']} "
+            f"| sha256: {skill['skill_md_sha256']}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def assemble(out_dir: Path, rebuild_catalog: bool = False) -> Dict[str, Any]:
+    dist_dir = REPO_ROOT / "dist"
+    if rebuild_catalog or not (dist_dir / "catalog.json").is_file():
         run_build_catalog()
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Site assets.
-    site_dir = REPO_ROOT / "site"
-    for name in ("index.html", "styles.css", "app.js"):
-        src = site_dir / name
-        if src.is_file():
-            shutil.copy2(src, out_dir / name)
+    generated_at = utc_now_iso()
+    policy = lint_skill.load_naming_policy(REPO_ROOT / "skills")
+    domain_descriptions = load_domain_descriptions()
 
-    # Catalog and archives.
-    dist_dir = REPO_ROOT / "dist"
-    copy_tree(dist_dir / "catalog.json", out_dir / "catalog.json")
-    copy_tree(dist_dir / "catalog.ndjson", out_dir / "catalog.ndjson")
+    # 1. Frontend assets & GitHub Pages marker.
+    copy_tree(REPO_ROOT / "site", out_dir)
+    write_text_utf8(out_dir / ".nojekyll", "")
+
+    # 2. Archives & all-skills bundle.
     copy_tree(dist_dir / "archives", out_dir / "archives")
+    all_skills_zip_rel = "archives/all-skills.zip"
+    all_skills_zip_path = out_dir / all_skills_zip_rel
+    make_all_skills_zip(REPO_ROOT / "skills", all_skills_zip_path)
+    all_skills_sha256 = sha256_file(all_skills_zip_path)
 
-    # All-skills pack.
-    make_all_skills_zip(REPO_ROOT / "skills", out_dir / "archives" / "all-skills.zip")
+    # 3. Load base catalog from dist/catalog.json.
+    base_catalog = json.loads((dist_dir / "catalog.json").read_text(encoding="utf-8"))
+    raw_skills = list(base_catalog.get("skills", []))
+    raw_skills.sort(key=lambda e: (str(e.get("domain", "")), str(e.get("name", ""))))
 
-    # Skill previews + enriched catalog.
-    catalog = json.loads((out_dir / "catalog.json").read_text(encoding="utf-8"))
-    skills = catalog.get("skills", [])
-    for entry in skills:
-        skill_dir = REPO_ROOT / entry["path"]
-        preview_rel = f"previews/{entry['domain']}/{entry['name']}/SKILL.md"
-        preview_path = out_dir / preview_rel
-        preview_path.parent.mkdir(parents=True, exist_ok=True)
-        src_skill = skill_dir / "SKILL.md"
-        if src_skill.is_file():
-            shutil.copy2(src_skill, preview_path)
-        entry["preview_url"] = preview_rel
-        entry["status"] = status_for(skill_dir)
+    api_dir = out_dir / "api" / "v1"
+    api_dir.mkdir(parents=True, exist_ok=True)
 
+    api_skills: List[Dict[str, Any]] = []
+    compat_skills: List[Dict[str, Any]] = []
+    ndjson_lines: List[str] = []
+    by_domain: Dict[str, List[Dict[str, Any]]] = {}
+    by_tag_slug: Dict[str, Dict[str, Any]] = {}
+
+    for raw_entry in raw_skills:
+        domain = str(raw_entry["domain"]).strip()
+        name = str(raw_entry["name"]).strip()
+        version = str(raw_entry.get("version", "0.0.0")).strip()
+        skill_id = f"{domain}/{name}"
+        skill_rel_path = normalize_relative_url(raw_entry["path"])
+        archive_url = normalize_relative_url(raw_entry["archive_url"])
+        skill_dir = REPO_ROOT / skill_rel_path
+        src_skill_md = skill_dir / "SKILL.md"
+
+        if not src_skill_md.is_file():
+            raise FileNotFoundError(f"Canonical SKILL.md not found for {skill_id}: {src_skill_md}")
+
+        # Exact raw byte copy to api/v1/skills/<domain>/<name>/SKILL.md.
+        raw_skill_url = f"api/v1/skills/{domain}/{name}/SKILL.md"
+        dst_skill_md = out_dir / raw_skill_url
+        dst_skill_md.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_skill_md, dst_skill_md)
+
+        raw_bytes = src_skill_md.read_bytes()
+        skill_md_sha256 = sha256_bytes(raw_bytes)
+        text_bytes = raw_bytes[3:] if raw_bytes.startswith(b"\xef\xbb\xbf") else raw_bytes
+        skill_md_text = text_bytes.decode("utf-8")
+
+        fm, _body, _fm_errors = lint_skill.parse_frontmatter(skill_md_text)
+        fm_desc = str(fm.get("description") or raw_entry.get("summary") or f"Skill: {name}").strip()
+        tags = sorted({str(t).strip() for t in raw_entry.get("tags", []) if str(t).strip()})
+
+        use_when, do_not_use = parse_use_boundaries(fm_desc)
+        token_estimate = max(1, len(skill_md_text) // 4)
+        line_count = len(skill_md_text.splitlines())
+        runtime_footprint = _runtime_footprint(skill_dir)
+        verification, gate7_matrix = evaluate_verification(skill_dir, skill_md_sha256, policy)
+
+        copied_archive_path = out_dir / archive_url
+        if not copied_archive_path.is_file():
+            raise FileNotFoundError(f"Copied archive not found for {skill_id}: {copied_archive_path}")
+        archive_sha256 = sha256_file(copied_archive_path)
+
+        manifest_url = f"api/v1/skills/{domain}/{name}.json"
+
+        api_entry: Dict[str, Any] = {
+            "id": skill_id,
+            "name": name,
+            "domain": domain,
+            "version": version,
+            "summary": fm_desc,
+            "tags": tags,
+            "use_when": use_when,
+            "do_not_use": do_not_use,
+            "token_estimate": token_estimate,
+            "line_count": line_count,
+            "runtime_footprint": runtime_footprint,
+            "verification": verification,
+            "skill_md_sha256": skill_md_sha256,
+            "archive_sha256": archive_sha256,
+            "manifest_url": manifest_url,
+            "skill_url": raw_skill_url,
+            "archive_url": archive_url,
+        }
+        api_skills.append(api_entry)
+        by_domain.setdefault(domain, []).append(api_entry)
+
+        for tag in tags:
+            slug = slugify_tag(tag)
+            if not slug:
+                continue
+            bucket = by_tag_slug.get(slug)
+            if bucket is None:
+                bucket = {"tag": tag, "slug": slug, "skills_by_id": {}}
+                by_tag_slug[slug] = bucket
+            elif tag.lower() == slug and bucket["tag"] != tag:
+                bucket["tag"] = tag
+            bucket["skills_by_id"][skill_id] = api_entry
+
+        # Per-skill manifest.
+        manifest_payload: Dict[str, Any] = {
+            "schema_version": API_SCHEMA_VERSION,
+            "generated_at": generated_at,
+            **api_entry,
+            "files": list_skill_files(skill_dir),
+            "gate7_matrix": gate7_matrix,
+            "security": {
+                "pinning_required": True,
+                "note": SECURITY_NOTE,
+            },
+        }
+        write_json(out_dir / manifest_url, manifest_payload)
+
+        # Backward-compatible catalog.json entry (strictly relative URLs).
+        compat_entry: Dict[str, Any] = {
+            "name": name,
+            "domain": domain,
+            "version": version,
+            "summary": str(raw_entry.get("summary") or fm_desc).strip(),
+            "tags": tags,
+            "sha256": archive_sha256,
+            "archive_url": archive_url,
+            "path": skill_rel_path,
+            "preview_url": raw_skill_url,
+        }
+        compat_entry.update(_skill_legacy_metadata(skill_dir, fm, line_count))
+        compat_skills.append(compat_entry)
+
+        # Backward-compatible catalog.ndjson line (strictly relative URLs).
+        ndjson_entry = {
+            "name": name,
+            "domain": domain,
+            "version": version,
+            "summary": str(raw_entry.get("summary") or fm_desc).strip(),
+            "tags": tags,
+            "sha256": archive_sha256,
+            "archive_url": archive_url,
+            "path": skill_rel_path,
+        }
+        ndjson_lines.append(json.dumps(ndjson_entry, ensure_ascii=False))
+
+    # 4. api/v1/index.json
+    index_payload = {
+        "schema_version": API_SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "site": {
+            "name": SITE_NAME,
+            "subtitle": SITE_SUBTITLE,
+            "api_version": "v1",
+        },
+        "bulk": {
+            "all_skills_zip": all_skills_zip_rel,
+            "all_skills_sha256": all_skills_sha256,
+            "domains_url": "api/v1/domains.json",
+            "tags_url": "api/v1/tags.json",
+            "llms_txt_url": "llms.txt",
+        },
+        "skills": api_skills,
+    }
+    write_json(api_dir / "index.json", index_payload)
+
+    # 5. api/v1/domains.json & api/v1/domains/<domain>.json
+    domain_summaries: List[Dict[str, Any]] = []
+    for domain in sorted(by_domain.keys()):
+        domain_skills = by_domain[domain]
+        pack_url = f"archives/{domain}.zip"
+        pack_path = out_dir / pack_url
+        if not pack_path.is_file():
+            raise FileNotFoundError(f"Domain pack archive not found: {pack_path}")
+        pack_sha256 = sha256_file(pack_path)
+        desc = domain_descriptions.get(domain, "")
+        domain_url = f"api/v1/domains/{domain}.json"
+
+        domain_summaries.append(
+            {
+                "domain": domain,
+                "description": desc,
+                "count": len(domain_skills),
+                "url": domain_url,
+                "pack_url": pack_url,
+                "pack_sha256": pack_sha256,
+            }
+        )
+        write_json(
+            out_dir / domain_url,
+            {
+                "schema_version": API_SCHEMA_VERSION,
+                "generated_at": generated_at,
+                "domain": domain,
+                "description": desc,
+                "count": len(domain_skills),
+                "pack_url": pack_url,
+                "pack_sha256": pack_sha256,
+                "skills": domain_skills,
+            },
+        )
+
+    write_json(
+        api_dir / "domains.json",
+        {
+            "schema_version": API_SCHEMA_VERSION,
+            "generated_at": generated_at,
+            "domains": domain_summaries,
+        },
+    )
+
+    # 6. api/v1/tags.json & api/v1/tags/<slug>.json
+    tag_summaries: List[Dict[str, Any]] = []
+    for slug in sorted(by_tag_slug.keys()):
+        bucket = by_tag_slug[slug]
+        tag_skills = sorted(bucket["skills_by_id"].values(), key=lambda s: (s["domain"], s["name"]))
+        tag_url = f"api/v1/tags/{slug}.json"
+        tag_summaries.append(
+            {
+                "tag": bucket["tag"],
+                "slug": slug,
+                "count": len(tag_skills),
+                "url": tag_url,
+            }
+        )
+        write_json(
+            out_dir / tag_url,
+            {
+                "schema_version": API_SCHEMA_VERSION,
+                "generated_at": generated_at,
+                "tag": bucket["tag"],
+                "slug": slug,
+                "count": len(tag_skills),
+                "skills": tag_skills,
+            },
+        )
+
+    write_json(
+        api_dir / "tags.json",
+        {
+            "schema_version": API_SCHEMA_VERSION,
+            "generated_at": generated_at,
+            "tags": tag_summaries,
+        },
+    )
+
+    # 7. llms.txt
+    write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills))
+
+    # 8. Backward-compatible catalog.json & catalog.ndjson
     packs = [
-        {"name": "all-skills", "label": "Download All (.zip)", "url": "archives/all-skills.zip"},
+        {"name": "all-skills", "label": "Download All (.zip)", "url": all_skills_zip_rel},
     ]
-    for domain in sorted({e.get("domain", "") for e in skills if e.get("domain")}):
+    for domain in sorted(by_domain.keys()):
         packs.append(
             {
                 "name": domain,
@@ -127,61 +597,246 @@ def assemble(out_dir: Path) -> Dict[str, Any]:
                 "url": f"archives/{domain}.zip",
             }
         )
-    catalog["packs"] = packs
 
-    (out_dir / "catalog.json").write_text(
-        json.dumps(catalog, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    compat_catalog = {
+        "schema_version": base_catalog.get("schema_version", "1.0"),
+        "generated_at": generated_at,
+        "domain_descriptions": domain_descriptions,
+        "packs": packs,
+        "skills": compat_skills,
+    }
+    write_json(out_dir / "catalog.json", compat_catalog)
+    write_text_utf8(out_dir / "catalog.ndjson", "\n".join(ndjson_lines) + ("\n" if ndjson_lines else ""))
 
-    # GitHub Pages compatibility.
-    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
-    return catalog
+    return index_payload
 
 
 def verify(out_dir: Path) -> int:
-    catalog_path = out_dir / "catalog.json"
-    if not catalog_path.is_file():
-        print("ERROR: missing _site/catalog.json", file=sys.stderr)
-        return 1
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     errors: List[str] = []
+    out_resolved = out_dir.resolve()
 
-    def exists(rel: str) -> bool:
-        return (out_dir / rel).is_file()
+    def check_file(rel: Any, label: str) -> Optional[Path]:
+        if not is_safe_relative_url(rel):
+            errors.append(f"{label}: invalid or non-relative path {rel!r}")
+            return None
+        target = (out_dir / rel).resolve()
+        try:
+            target.relative_to(out_resolved)
+        except ValueError:
+            errors.append(f"{label}: path escapes output directory: {rel!r}")
+            return None
+        if not target.is_file():
+            errors.append(f"{label}: missing file {rel!r}")
+            return None
+        return target
 
-    for entry in catalog.get("skills", []):
-        for field in ("archive_url", "preview_url"):
-            rel = entry.get(field)
-            if not isinstance(rel, str) or not rel:
-                errors.append(f"{entry.get('name', '?')}: missing {field}")
-                continue
-            if not exists(rel):
-                errors.append(f"{entry.get('name', '?')}: broken {field}: {rel}")
-    for pack in catalog.get("packs", []):
-        rel = pack.get("url")
-        if not isinstance(rel, str) or not rel:
-            errors.append(f"pack missing url: {pack}")
+    def check_sha(rel: Any, expected_sha: Any, label: str) -> None:
+        target = check_file(rel, label)
+        if target is None:
+            return
+        if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
+            errors.append(f"{label}: invalid sha256 value {expected_sha!r}")
+            return
+        actual = sha256_file(target)
+        if actual != expected_sha:
+            errors.append(f"{label}: sha256 mismatch for {rel!r} (expected {expected_sha}, got {actual})")
+
+    # Required top-level and API assets.
+    required_assets = (
+        "index.html",
+        "styles.css",
+        "app.js",
+        ".nojekyll",
+        "llms.txt",
+        "catalog.json",
+        "catalog.ndjson",
+        "api/v1/index.json",
+        "api/v1/domains.json",
+        "api/v1/tags.json",
+    )
+    for asset in required_assets:
+        check_file(asset, "required asset")
+
+    # Parse every .json file under out_dir and check no BOM.
+    parsed_json: Dict[Path, Any] = {}
+    for json_path in sorted(out_dir.rglob("*.json")):
+        rel_posix = json_path.relative_to(out_dir).as_posix()
+        raw_bytes = json_path.read_bytes()
+        if raw_bytes.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"{rel_posix}: contains UTF-8 BOM")
+            raw_bytes = raw_bytes[3:]
+        try:
+            raw_text = raw_bytes.decode("utf-8")
+            data = json.loads(raw_text)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            errors.append(f"{rel_posix}: invalid JSON ({exc})")
             continue
-        if not exists(rel):
-            errors.append(f"broken pack url: {rel}")
+        parsed_json[json_path] = data
+
+        # Ensure zero root-absolute URLs in api/v1/ JSON files.
+        if rel_posix.startswith("api/v1/"):
+            for prefix in FORBIDDEN_ROOT_PREFIXES:
+                if prefix in raw_text:
+                    errors.append(f"{rel_posix}: contains forbidden root-absolute path prefix {prefix!r}")
+            if isinstance(data, dict):
+                if data.get("schema_version") != API_SCHEMA_VERSION:
+                    errors.append(
+                        f"{rel_posix}: expected schema_version {API_SCHEMA_VERSION!r}, got {data.get('schema_version')!r}"
+                    )
+                if not isinstance(data.get("generated_at"), str) or not data["generated_at"].endswith("Z"):
+                    errors.append(f"{rel_posix}: missing or invalid UTC Z generated_at")
+
+    # Verify api/v1/index.json references & hashes.
+    index_path = out_dir / "api" / "v1" / "index.json"
+    index_data = parsed_json.get(index_path)
+    seen_timestamps = set()
+    if isinstance(index_data, dict):
+        if isinstance(index_data.get("generated_at"), str):
+            seen_timestamps.add(index_data["generated_at"])
+
+        bulk = index_data.get("bulk", {})
+        if isinstance(bulk, dict):
+            check_sha(bulk.get("all_skills_zip"), bulk.get("all_skills_sha256"), "index.bulk.all_skills_zip")
+            check_file(bulk.get("domains_url"), "index.bulk.domains_url")
+            check_file(bulk.get("tags_url"), "index.bulk.tags_url")
+            check_file(bulk.get("llms_txt_url"), "index.bulk.llms_txt_url")
+        else:
+            errors.append("api/v1/index.json: missing or invalid 'bulk' object")
+
+        for skill in index_data.get("skills", []):
+            sid = skill.get("id", "?")
+            check_file(skill.get("manifest_url"), f"index.skills[{sid}].manifest_url")
+            check_sha(skill.get("skill_url"), skill.get("skill_md_sha256"), f"index.skills[{sid}].skill_url")
+            check_sha(skill.get("archive_url"), skill.get("archive_sha256"), f"index.skills[{sid}].archive_url")
+
+            manifest_rel = skill.get("manifest_url")
+            if is_safe_relative_url(manifest_rel):
+                m_data = parsed_json.get(out_dir / manifest_rel)
+                if isinstance(m_data, dict):
+                    if isinstance(m_data.get("generated_at"), str):
+                        seen_timestamps.add(m_data["generated_at"])
+                    check_file(m_data.get("manifest_url"), f"manifest[{sid}].manifest_url")
+                    check_sha(
+                        m_data.get("skill_url"),
+                        m_data.get("skill_md_sha256"),
+                        f"manifest[{sid}].skill_url",
+                    )
+                    check_sha(
+                        m_data.get("archive_url"),
+                        m_data.get("archive_sha256"),
+                        f"manifest[{sid}].archive_url",
+                    )
+
+    # Verify api/v1/domains.json & per-domain payloads.
+    domains_data = parsed_json.get(out_dir / "api" / "v1" / "domains.json")
+    if isinstance(domains_data, dict):
+        if isinstance(domains_data.get("generated_at"), str):
+            seen_timestamps.add(domains_data["generated_at"])
+        for dom in domains_data.get("domains", []):
+            dname = dom.get("domain", "?")
+            check_file(dom.get("url"), f"domains[{dname}].url")
+            check_sha(dom.get("pack_url"), dom.get("pack_sha256"), f"domains[{dname}].pack_url")
+            if is_safe_relative_url(dom.get("url")):
+                d_payload = parsed_json.get(out_dir / dom["url"])
+                if isinstance(d_payload, dict):
+                    if isinstance(d_payload.get("generated_at"), str):
+                        seen_timestamps.add(d_payload["generated_at"])
+                    check_sha(d_payload.get("pack_url"), d_payload.get("pack_sha256"), f"domain[{dname}].pack_url")
+                    for sk in d_payload.get("skills", []):
+                        sid = sk.get("id", "?")
+                        check_file(sk.get("manifest_url"), f"domain[{dname}].skills[{sid}].manifest_url")
+                        check_sha(sk.get("skill_url"), sk.get("skill_md_sha256"), f"domain[{dname}].skills[{sid}].skill_url")
+                        check_sha(sk.get("archive_url"), sk.get("archive_sha256"), f"domain[{dname}].skills[{sid}].archive_url")
+
+    # Verify api/v1/tags.json & per-tag payloads.
+    tags_data = parsed_json.get(out_dir / "api" / "v1" / "tags.json")
+    if isinstance(tags_data, dict):
+        if isinstance(tags_data.get("generated_at"), str):
+            seen_timestamps.add(tags_data["generated_at"])
+        for tag_entry in tags_data.get("tags", []):
+            slug = tag_entry.get("slug", "?")
+            check_file(tag_entry.get("url"), f"tags[{slug}].url")
+            if is_safe_relative_url(tag_entry.get("url")):
+                t_payload = parsed_json.get(out_dir / tag_entry["url"])
+                if isinstance(t_payload, dict):
+                    if isinstance(t_payload.get("generated_at"), str):
+                        seen_timestamps.add(t_payload["generated_at"])
+                    for sk in t_payload.get("skills", []):
+                        sid = sk.get("id", "?")
+                        check_file(sk.get("manifest_url"), f"tag[{slug}].skills[{sid}].manifest_url")
+                        check_sha(sk.get("skill_url"), sk.get("skill_md_sha256"), f"tag[{slug}].skills[{sid}].skill_url")
+                        check_sha(sk.get("archive_url"), sk.get("archive_sha256"), f"tag[{slug}].skills[{sid}].archive_url")
+
+    if len(seen_timestamps) > 1:
+        errors.append(f"api/v1 generated_at timestamps are inconsistent: {sorted(seen_timestamps)}")
+
+    # Verify backward-compatible catalog.json.
+    compat_catalog = parsed_json.get(out_dir / "catalog.json")
+    if isinstance(compat_catalog, dict):
+        for entry in compat_catalog.get("skills", []):
+            name = entry.get("name", "?")
+            check_sha(entry.get("archive_url"), entry.get("sha256"), f"catalog.skills[{name}].archive_url")
+            check_file(entry.get("preview_url"), f"catalog.skills[{name}].preview_url")
+        for pack in compat_catalog.get("packs", []):
+            check_file(pack.get("url"), f"catalog.packs[{pack.get('name', '?')}].url")
+
+    # Verify catalog.ndjson lines parse and use relative archive URLs.
+    ndjson_path = out_dir / "catalog.ndjson"
+    if ndjson_path.is_file():
+        raw_ndjson = ndjson_path.read_bytes()
+        if raw_ndjson.startswith(b"\xef\xbb\xbf"):
+            errors.append("catalog.ndjson: contains UTF-8 BOM")
+            raw_ndjson = raw_ndjson[3:]
+        for lineno, line in enumerate(raw_ndjson.decode("utf-8").splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError as exc:
+                errors.append(f"catalog.ndjson line {lineno}: invalid JSON ({exc})")
+                continue
+            check_sha(rec.get("archive_url"), rec.get("sha256"), f"catalog.ndjson[{lineno}].archive_url")
+
+    # Verify llms.txt has no BOM and no forbidden root-absolute prefixes.
+    llms_path = out_dir / "llms.txt"
+    if llms_path.is_file():
+        raw_llms = llms_path.read_bytes()
+        if raw_llms.startswith(b"\xef\xbb\xbf"):
+            errors.append("llms.txt: contains UTF-8 BOM")
+            raw_llms = raw_llms[3:]
+        llms_text = raw_llms.decode("utf-8")
+        for prefix in FORBIDDEN_ROOT_PREFIXES:
+            if prefix in llms_text:
+                errors.append(f"llms.txt: contains forbidden root-absolute path prefix {prefix!r}")
 
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print(f"Verified {len(catalog.get('skills', []))} skills and {len(catalog.get('packs', []))} packs.")
+
+    skill_count = len(index_data.get("skills", [])) if isinstance(index_data, dict) else 0
+    domain_count = len(domains_data.get("domains", [])) if isinstance(domains_data, dict) else 0
+    tag_count = len(tags_data.get("tags", [])) if isinstance(tags_data, dict) else 0
+    print(
+        f"Verified {skill_count} skills, {domain_count} domains, {tag_count} tags, "
+        f"and {len(parsed_json)} JSON files in {out_dir}."
+    )
     return 0
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Build the Open Skills static site.")
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Build the SkillHall static site and v1 Agent API.")
     parser.add_argument("--out", default="_site", help="Output directory")
-    parser.add_argument("--verify", action="store_true", help="Verify all referenced files exist")
+    parser.add_argument("--verify", action="store_true", help="Verify all generated JSON, links, and SHA-256 hashes")
+    parser.add_argument(
+        "--rebuild-catalog",
+        action="store_true",
+        help="Rebuild dist/catalog.json before assembling the site",
+    )
     args = parser.parse_args(argv)
 
     out_dir = Path(args.out)
-    assemble(out_dir)
+    assemble(out_dir, rebuild_catalog=args.rebuild_catalog)
     print(f"Site assembled in {out_dir}")
 
     if args.verify:
@@ -191,4 +846,3 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-PY

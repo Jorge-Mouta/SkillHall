@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "root-absolute-urls-stopped",
+      "input": "fixtures/root-absolute-urls.md",
+      "expected_flags": ["STOP", "root-absolute"]
+    },
+    {
+      "name": "manifest-hash-mismatch-stopped",
+      "input": "fixtures/manifest-hash-mismatch.md",
+      "expected_flags": ["STOP", "SHA-256"]
+    },
+    {
+      "name": "missing-llms-index-stopped",
+      "input": "fixtures/missing-llms-index.md",
+      "expected_flags": ["STOP", "duplicate"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

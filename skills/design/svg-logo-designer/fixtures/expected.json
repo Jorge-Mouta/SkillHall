@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "external-asset-ref-stopped",
+      "input": "fixtures/external-asset-ref.md",
+      "expected_flags": ["STOP", "external"]
+    },
+    {
+      "name": "subpixel-16px-collapse-stopped",
+      "input": "fixtures/subpixel-16px-collapse.md",
+      "expected_flags": ["STOP", "optical collapse"]
+    },
+    {
+      "name": "missing-theme-polarity-stopped",
+      "input": "fixtures/missing-theme-polarity.md",
+      "expected_flags": ["STOP", "theme polarity"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

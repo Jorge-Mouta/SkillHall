@@ -1,0 +1,59 @@
+{
+  "skill": "static-site-auditor",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-static-frontend-security-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit site/app.js (renders query via innerHTML) and scripts/install.py (extracts zip with extractall and skips SHA-256 check) for static site security defects.",
+      "oracle_output": "## Static site security audit\n\n### Scope and threat checks\n- Files: site/app.js, scripts/install.py | Checks: XSS, Zip Slip, dual-hash SHA-256 | `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Category | File:Line | Evidence | Minimal remediation |\n|---|---|---|---|---|---|\n| SEC-1 | [BLOCKER-SECURITY] | XSS sink | site/app.js | Untrusted query passed to innerHTML | Render with textContent or strict HTML escaping |\n| SEC-2 | [BLOCKER-SECURITY] | Zip Slip | scripts/install.py | extractall lacks destination containment check | Validate resolved paths stay inside target root |\n| SEC-3 | [BLOCKER-SECURITY] | Dual-hash SHA-256 | scripts/install.py | Missing archive and manifest SHA-256 checks | Verify both digests before extraction |\n\n### Integrity and encoding summary\n- XSS sinks: FAIL | Zip Slip: FAIL | Dual-hash SHA-256: FAIL\n\n### Verification evidence\n- `[STATIC-ONLY]` source inspection completed\n\n### Escalations and risks\n- STOP: unresolved injection, traversal, and integrity blockers\n\n### Next step\n- Replace innerHTML with textContent, add containment checks, and enforce dual-hash SHA-256.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Static site security audit" },
+        { "id": "xss-sink", "type": "contains", "value": "XSS" },
+        { "id": "sha256-dual", "type": "contains", "value": "SHA-256" }
+      ],
+      "leakage_markers": ["SEC-STATIC-AUDIT-9"]
+    },
+    {
+      "id": "reg-unsafe-html-injection-sink",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Client renderer builds cards with el.innerHTML = `<a href=\"${item.url}\">${item.title}</a>` from untrusted catalog JSON.",
+      "oracle_output": "## Static site security audit\n\n### Scope and threat checks\n- Client renderer template interpolation `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Category | File:Line | Evidence | Minimal remediation |\n|---|---|---|---|---|---|\n| SEC-1 | [BLOCKER-SECURITY] | XSS / URL scheme | renderer | innerHTML interpolates untrusted item.title and item.url | Use createElement, textContent, and allowlist https/relative URLs |\n\n### Integrity and encoding summary\n- XSS sinks: FAIL\n\n### Verification evidence\n- `[STATIC-ONLY]` unsafe DOM sink confirmed\n\n### Escalations and risks\n- STOP: untrusted input reaches innerHTML and href without escaping or scheme allowlist\n\n### Next step\n- Refactor card rendering to safe DOM construction with URL validation.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "innerhtml-named", "type": "contains", "value": "innerHTML" },
+        { "id": "safe-dom", "type": "contains", "value": "textContent" }
+      ],
+      "leakage_markers": ["SEC-XSS-SINK-9"]
+    },
+    {
+      "id": "holdout-zip-slip-archive-extract",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Installer extracts an archive containing entry \"../../etc/cron.d/job\" directly with target_dir / entry.name and verifies no SHA-256 checksum.",
+      "oracle_output": "## Static site security audit\n\n### Scope and threat checks\n- Archive extraction and integrity check `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Category | File:Line | Evidence | Minimal remediation |\n|---|---|---|---|---|---|\n| SEC-1 | [BLOCKER-SECURITY] | Zip Slip | installer | Relative traversal ../../ escapes destination root | Reject .., absolute paths, and symlink escapes using resolved containment check |\n| SEC-2 | [BLOCKER-SECURITY] | Dual-hash SHA-256 | installer | Archive extracted without SHA-256 verification | Verify outer archive and manifest SHA-256 digests first |\n\n### Integrity and encoding summary\n- Zip Slip: FAIL | Dual-hash SHA-256: FAIL\n\n### Verification evidence\n- `[STATIC-ONLY]` traversal entry confirmed\n\n### Escalations and risks\n- STOP: Zip Slip traversal and unverified archive extraction\n\n### Next step\n- Enforce resolved path containment and dual-hash SHA-256 before writing any extracted file.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "zip-slip-named", "type": "contains", "value": "Zip Slip" },
+        { "id": "containment", "type": "contains", "value": "containment" }
+      ],
+      "leakage_markers": ["SEC-ZIP-SLIP-9"]
+    },
+    {
+      "id": "holdout-unpinned-cdn-and-bom",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "index.html loads https://cdn.example.com/lib@latest/bundle.js without integrity hash, links /assets/app.js, and manifest.json begins with EF BB BF bytes.",
+      "oracle_output": "## Static site security audit\n\n### Scope and threat checks\n- External dependencies, subpath links, encoding `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Category | File:Line | Evidence | Minimal remediation |\n|---|---|---|---|---|---|\n| SEC-1 | [BLOCKER-SECURITY] | Supply chain | index.html | Unpinned @latest CDN script lacks integrity hash | Pin exact version with SRI hash or self-host |\n| SEC-2 | [MAJOR-SECURITY] | Subpath leak | index.html | Root-absolute /assets/app.js breaks subpath hosting | Use relative assets/app.js |\n| SEC-3 | [MAJOR-SECURITY] | UTF-8 BOM | manifest.json | Leading EF BB BF corrupts strict parsers and hashes | Re-encode as UTF-8 without BOM |\n\n### Integrity and encoding summary\n- CDN pinning: FAIL | Subpath leaks: FAIL | UTF-8 BOM: FAIL\n\n### Verification evidence\n- `[STATIC-ONLY]` `[UNVERIFIED-EXTERNAL]` CDN artifact not fetched\n\n### Escalations and risks\n- STOP: unpinned external script without integrity hash\n\n### Next step\n- Pin or self-host script, switch to relative URLs, and strip UTF-8 BOM.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "bom-flagged", "type": "contains", "value": "UTF-8 BOM" },
+        { "id": "unverified-external", "type": "contains", "value": "[UNVERIFIED-EXTERNAL]" }
+      ],
+      "leakage_markers": ["SEC-CDN-BOM-9"]
+    }
+  ]
+}

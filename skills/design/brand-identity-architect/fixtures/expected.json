@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "conflicting-voice-stopped",
+      "input": "fixtures/conflicting-voice-register.md",
+      "expected_flags": ["STOP", "conflicting registers"]
+    },
+    {
+      "name": "missing-og-stopped",
+      "input": "fixtures/missing-og-contract.md",
+      "expected_flags": ["STOP", "OpenGraph"]
+    },
+    {
+      "name": "unconstrained-palette-stopped",
+      "input": "fixtures/unconstrained-palette.md",
+      "expected_flags": ["STOP", "unconstrained palette"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

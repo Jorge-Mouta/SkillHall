@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "sticky-header-bloat-stopped",
+      "input": "fixtures/sticky-header-bloat.md",
+      "expected_flags": ["STOP", "sticky header bloat"]
+    },
+    {
+      "name": "pill-soup-overflow-stopped",
+      "input": "fixtures/pill-soup-overflow.md",
+      "expected_flags": ["STOP", "horizontal overflow"]
+    },
+    {
+      "name": "missing-design-tokens-stopped",
+      "input": "fixtures/missing-design-tokens.md",
+      "expected_flags": ["STOP", "token contract"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

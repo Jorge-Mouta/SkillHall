@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "missing-focus-trap-stopped",
+      "input": "fixtures/missing-focus-trap.md",
+      "expected_flags": ["STOP", "focus"]
+    },
+    {
+      "name": "low-contrast-overflow-flagged",
+      "input": "fixtures/low-contrast-overflow.md",
+      "expected_flags": ["4.5:1", "overflow"]
+    },
+    {
+      "name": "unlabeled-controls-flagged",
+      "input": "fixtures/unlabeled-controls.md",
+      "expected_flags": ["ARIA", "button"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

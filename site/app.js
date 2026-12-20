@@ -1,219 +1,2009 @@
-const CATALOG_URL = "./catalog.json";
+"use strict";
+
+const INDEX_ENDPOINT = "api/v1/index.json";
+const DOMAINS_ENDPOINT = "api/v1/domains.json";
+const TAGS_ENDPOINT = "api/v1/tags.json";
+const LLMS_ENDPOINT = "llms.txt";
+const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/Jorge-Mouta/SkillHall.git";
+
+const THEME_STORAGE_KEY = "skillhall-theme";
+const COPY_MODE_STORAGE_KEY = "skillhall-copy-mode";
+const CARD_TAG_LIMIT = 3;
+
+const VALID_COPY_MODES = new Set(["cli", "curl", "raw", "agent"]);
+const COPY_MODE_META = {
+  cli: {
+    label: "CLI",
+    buttonLabel: "Copy CLI",
+    hint: "Copies the CLI install command with resolved --api-index URL.",
+  },
+  curl: {
+    label: "curl + SHA",
+    buttonLabel: "Copy curl",
+    hint: "Copies a curl command pinned with the expected SHA-256 digest.",
+  },
+  raw: {
+    label: "Raw MD",
+    buttonLabel: "Copy SKILL.md",
+    hint: "Fetches and copies the exact raw SKILL.md file.",
+  },
+  agent: {
+    label: "Agent Prompt",
+    buttonLabel: "Copy Prompt",
+    hint: "Copies a verification prompt with manifest URL and SHA-256.",
+  },
+};
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SVG_SPECS = {
+  copy: [
+    ["rect", { x: "9", y: "9", width: "11", height: "11", rx: "2" }],
+    ["path", { d: "M5 15V6a2 2 0 0 1 2-2h9" }],
+  ],
+  download: [
+    ["path", { d: "M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 18.5h15" }],
+  ],
+  inspect: [
+    ["path", { d: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" }],
+    ["circle", { cx: "12", cy: "12", r: "2.8" }],
+  ],
+  plus: [
+    ["path", { d: "M12 5v14M5 12h14" }],
+  ],
+  check: [
+    ["path", { d: "M5 12.5l4.5 4.5L19 7.5" }],
+  ],
+  close: [
+    ["path", { d: "M6 6l12 12M18 6L6 18" }],
+  ],
+  alert: [
+    ["circle", { cx: "12", cy: "12", r: "9" }],
+    ["path", { d: "M12 8v5M12 16h.01" }],
+  ],
+};
+
+const DOMAIN_ICONS = {
+  code: [
+    ["path", { d: "M8 8L3.5 12L8 16" }],
+    ["path", { d: "M16 8L20.5 12L16 16" }],
+    ["path", { d: "M13.6 6L10.4 18" }],
+  ],
+  core: [
+    ["path", { d: "M12 3L21 12L12 21L3 12Z" }],
+    ["path", { d: "M12 7.8L13.6 10.4L16.2 12L13.6 13.6L12 16.2L10.4 13.6L7.8 12L10.4 10.4Z" }],
+  ],
+  design: [
+    ["rect", { x: "3.5", y: "3.5", width: "17", height: "17", rx: "2.5" }],
+    ["path", { d: "M3.5 9.5H20.5" }],
+    ["path", { d: "M9.5 9.5V20.5" }],
+  ],
+  ops: [
+    ["path", { d: "M4.5 7.5L10 12L4.5 16.5" }],
+    ["path", { d: "M12.5 16.5H19.5" }],
+  ],
+  security: [
+    ["path", { d: "M12 3L19.5 6V11.5C19.5 16.1 16.4 19.9 12 21.2C7.6 19.9 4.5 16.1 4.5 11.5V6L12 3Z" }],
+    ["path", { d: "M9.2 12.2L11.2 14.2L15 10.2" }],
+  ],
+  writing: [
+    ["path", { d: "M6 4H14.5L18.5 8V20H6Z" }],
+    ["path", { d: "M14.5 4V8H18.5" }],
+    ["path", { d: "M9 12.5H15.5M9 16H13.5" }],
+  ],
+  data: [
+    ["ellipse", { cx: "12", cy: "6.5", rx: "7.5", ry: "3" }],
+    ["path", { d: "M4.5 6.5V12C4.5 13.7 7.9 15 12 15C16.1 15 19.5 13.7 19.5 12V6.5" }],
+    ["path", { d: "M4.5 12V17.5C4.5 19.2 7.9 20.5 12 20.5C16.1 20.5 19.5 19.2 19.5 17.5V12" }],
+  ],
+  research: [
+    ["circle", { cx: "10.8", cy: "10.8", r: "6.3" }],
+    ["path", { d: "M15.4 15.4L20.2 20.2" }],
+    ["path", { d: "M8.6 8.6A3.2 3.2 0 0 1 11.4 7.7" }],
+  ],
+};
 
 const state = {
-  catalog: null,
+  index: null,
   skills: [],
-  packs: [],
+  skillMap: new Map(),
+  domains: [],
+  domainMap: new Map(),
+  rawCache: new Map(),
   query: "",
+  tagQuery: "",
   domain: "all",
   tag: "all",
+  verifiedOnly: false,
   sort: "name",
+  view: "grid",
+  copyMode: "cli",
+  selectedPack: new Set(),
+  highlightedIndex: -1,
+  visibleSkills: [],
   modalSkill: null,
-  lastFocus: null,
+  modalManifest: null,
+  modalRawText: null,
+  modalError: null,
+  modalManifestError: null,
+  modalLoading: false,
+  modalTab: "contract",
+  modalReqId: 0,
+  lastModalFocus: null,
+  lastDrawerFocus: null,
+  toastTimer: null,
+  pendingSkillFromUrl: null,
+  pendingPackFromUrl: [],
 };
 
 const els = {
+  navApiBtn: document.getElementById("navApiBtn"),
+  downloadAll: document.getElementById("downloadAll"),
+  copyClone: document.getElementById("copyClone"),
+  copyCloneIcon: document.getElementById("copyCloneIcon"),
+  copyCloneLabel: document.getElementById("copyCloneLabel"),
+  themeToggle: document.getElementById("themeToggle"),
+  counters: document.getElementById("counters"),
+  spotlightBox: document.getElementById("spotlightBox"),
   search: document.getElementById("search"),
+  searchClear: document.getElementById("searchClear"),
+  domainPills: document.getElementById("domainPills"),
+  verifiedOnlyToggle: document.getElementById("verifiedOnlyToggle"),
+  tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
+  tagsToggle: document.getElementById("tagsToggle"),
+  tagsActiveCount: document.getElementById("tagsActiveCount"),
+  tagsPopover: document.getElementById("tagsPopover"),
+  tagFilterInput: document.getElementById("tagFilterInput"),
+  tagPills: document.getElementById("tagPills"),
+  domainCallout: document.getElementById("domainCallout"),
+  domainCalloutName: document.getElementById("domainCalloutName"),
+  domainCalloutDesc: document.getElementById("domainCalloutDesc"),
+  domainCalloutPack: document.getElementById("domainCalloutPack"),
+  domainCalloutPackLabel: document.getElementById("domainCalloutPackLabel"),
+  resultCount: document.getElementById("resultCount"),
+  copyModeControl: document.getElementById("copyModeControl"),
   sort: document.getElementById("sort"),
+  viewGridBtn: document.getElementById("viewGridBtn"),
+  viewTableBtn: document.getElementById("viewTableBtn"),
+  activeFiltersBar: document.getElementById("activeFiltersBar"),
+  activeFilterChips: document.getElementById("activeFilterChips"),
+  clearFilters: document.getElementById("clearFilters"),
+  errorBanner: document.getElementById("errorBanner"),
   grid: document.getElementById("grid"),
+  tableWrap: document.getElementById("tableWrap"),
+  tableBody: document.getElementById("tableBody"),
   emptyState: document.getElementById("emptyState"),
   resetFilters: document.getElementById("resetFilters"),
-  counters: document.getElementById("counters"),
-  domainPills: document.getElementById("domainPills"),
-  tagPills: document.getElementById("tagPills"),
-  domainPacks: document.getElementById("domainPacks"),
-  downloadAll: document.getElementById("downloadAll"),
-  cloneSnippet: document.getElementById("cloneSnippet"),
-  copyClone: document.getElementById("copyClone"),
-  errorBanner: document.getElementById("errorBanner"),
+  guideOpenApi: document.getElementById("guideOpenApi"),
+  footerApiBtn: document.getElementById("footerApiBtn"),
+  packTray: document.getElementById("packTray"),
+  packCount: document.getElementById("packCount"),
+  packCopyCli: document.getElementById("packCopyCli"),
+  packCopyLock: document.getElementById("packCopyLock"),
+  packCopyUrl: document.getElementById("packCopyUrl"),
+  packClearBtn: document.getElementById("packClearBtn"),
   modalBackdrop: document.getElementById("modalBackdrop"),
   modal: document.getElementById("modal"),
   modalTitle: document.getElementById("modalTitle"),
-  modalBody: document.getElementById("modalBody"),
+  modalBadges: document.getElementById("modalBadges"),
+  modalSubtitle: document.getElementById("modalSubtitle"),
+  modalCopyLink: document.getElementById("modalCopyLink"),
+  modalPackToggle: document.getElementById("modalPackToggle"),
+  modalPackLabel: document.getElementById("modalPackLabel"),
+  modalDownload: document.getElementById("modalDownload"),
   modalClose: document.getElementById("modalClose"),
-  themeToggle: document.getElementById("themeToggle"),
+  modalTablist: document.getElementById("modalTablist"),
+  modalBody: document.getElementById("modalBody"),
+  apiDrawerBackdrop: document.getElementById("apiDrawerBackdrop"),
+  apiDrawer: document.getElementById("apiDrawer"),
+  apiDrawerClose: document.getElementById("apiDrawerClose"),
+  apiDrawerBody: document.getElementById("apiDrawerBody"),
+  toast: document.getElementById("toast"),
+  toastIcon: document.getElementById("toastIcon"),
+  toastText: document.getElementById("toastText"),
 };
 
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+/* =====================================================================
+   Safe DOM Helpers (createElement + textContent only)
+   ===================================================================== */
+function h(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value === null || value === undefined || value === false) continue;
+      if (key === "class") {
+        node.className = value;
+      } else if (key === "text") {
+        node.textContent = String(value);
+      } else if (key.startsWith("on") && typeof value === "function") {
+        node.addEventListener(key.slice(2).toLowerCase(), value);
+      } else if (value === true) {
+        node.setAttribute(key, "");
+      } else {
+        node.setAttribute(key, String(value));
+      }
+    }
+  }
+  const appendChild = (child) => {
+    if (child === null || child === undefined || child === false) return;
+    if (Array.isArray(child)) {
+      child.forEach(appendChild);
+      return;
+    }
+    if (child instanceof Node) {
+      node.appendChild(child);
+    } else {
+      node.appendChild(document.createTextNode(String(child)));
+    }
+  };
+  children.forEach(appendChild);
+  return node;
 }
 
-function showError(message) {
-  els.errorBanner.hidden = false;
-  els.errorBanner.textContent = message;
+function svgIcon(name, extraClass) {
+  const spec = SVG_SPECS[name] || SVG_SPECS.copy;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", extraClass ? `icon ${extraClass}` : "icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of spec) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.appendChild(el);
+  }
+  return svg;
 }
 
-function hideError() {
-  els.errorBanner.hidden = true;
-  els.errorBanner.textContent = "";
+function domainIcon(domain, extraClass) {
+  const key = String(domain || "").trim().toLowerCase();
+  const spec = DOMAIN_ICONS[key];
+  if (!spec) return null;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", extraClass ? `domain-icon ${extraClass}` : "domain-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "13");
+  svg.setAttribute("height", "13");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.65");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of spec) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.appendChild(el);
+  }
+  return svg;
 }
 
-function normalize(value) {
-  return String(value ?? "").toLowerCase();
+function clearNode(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-function skillKey(skill) {
+function flashCopiedButton(btn, labelNode, originalLabel) {
+  if (!btn) return;
+  const prevTimer = Number(btn.dataset.copyTimer || "0");
+  if (prevTimer) clearTimeout(prevTimer);
+
+  const iconEl = btn.querySelector("svg.icon");
+  const originalIconClone = btn._originalIconClone || (iconEl ? iconEl.cloneNode(true) : null);
+  if (originalIconClone && !btn._originalIconClone) {
+    btn._originalIconClone = originalIconClone;
+  }
+
+  if (iconEl) iconEl.replaceWith(svgIcon("check"));
+  if (labelNode && originalLabel !== undefined) labelNode.textContent = "Copied";
+  btn.classList.add("is-copied");
+
+  const timer = setTimeout(() => {
+    const currentIcon = btn.querySelector("svg.icon");
+    if (currentIcon && btn._originalIconClone) {
+      currentIcon.replaceWith(btn._originalIconClone.cloneNode(true));
+    }
+    if (labelNode && originalLabel !== undefined) labelNode.textContent = originalLabel;
+    btn.classList.remove("is-copied");
+    delete btn.dataset.copyTimer;
+  }, 1500);
+  btn.dataset.copyTimer = String(timer);
+}
+
+/* =====================================================================
+   Subpath-Safe URL Helpers (GitHub Pages compatible)
+   ===================================================================== */
+function sanitizeRelPath(raw) {
+  const value = String(raw ?? "").trim();
+  if (!value) return "";
+  if (/^(javascript|data|vbscript):/i.test(value)) return "";
+  return value.replace(/^(\.\/|\/)+/, "");
+}
+
+function relativeFetchUrl(raw) {
+  const rel = sanitizeRelPath(raw);
+  return rel ? `./${rel}` : "";
+}
+
+function liveUrl(raw) {
+  const rel = sanitizeRelPath(raw);
+  if (!rel) return "";
+  const base = new URL("./", window.location.href);
+  return new URL(rel, base).href;
+}
+
+function resolveDownloadHref(raw) {
+  const value = String(raw ?? "").trim();
+  if (!value || /^(javascript|data|vbscript):/i.test(value)) return "";
+  if (/^https?:/i.test(value)) return value;
+  return relativeFetchUrl(value);
+}
+
+function bulkUrl(key, fallback) {
+  const fromBulk = state.index && state.index.bulk ? state.index.bulk[key] : "";
+  return sanitizeRelPath(fromBulk || fallback);
+}
+
+/* =====================================================================
+   Formatting & Data Accessors
+   ===================================================================== */
+function skillId(skill) {
+  if (skill && skill.id) return String(skill.id);
   return `${skill.domain}/${skill.name}`;
+}
+
+function formatDateUtc(isoString) {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return String(isoString);
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
+function formatTokens(estimate) {
+  const num = Number(estimate);
+  if (!Number.isFinite(num) || num <= 0) return "—";
+  if (num >= 1000) return `~${(num / 1000).toFixed(1)}k tok`;
+  return `~${Math.round(num)} tok`;
+}
+
+function formatDelta(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "string") return val.trim();
+  const num = Number(val);
+  if (!Number.isFinite(num)) return "";
+  const scaled = Math.abs(num) > 0 && Math.abs(num) < 1 ? num * 100 : num;
+  const rounded = Number.isInteger(scaled) ? String(scaled) : scaled.toFixed(1).replace(/\.0$/, "");
+  return `${scaled > 0 ? "+" : ""}${rounded}%`;
+}
+
+function formatSuperscript(num) {
+  const map = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  return String(num).split("").map((c) => map[c] || c).join("");
+}
+
+function truncateHash(hash) {
+  const s = String(hash || "").trim();
+  if (!s) return "—";
+  if (s.length <= 20) return s;
+  return `${s.slice(0, 10)}…${s.slice(-8)}`;
+}
+
+function isVerified2x2(skill) {
+  return String(skill?.verification?.tier || "").toUpperCase() === "VERIFIED_2X2";
+}
+
+function verifiedLiftLabel(skill) {
+  if (!isVerified2x2(skill)) return "";
+  const v = skill.verification || {};
+  const parts = [];
+  const deltaStr = formatDelta(v.delta_discriminating);
+  if (deltaStr) parts.push(deltaStr);
+  if (v.pass_k !== null && v.pass_k !== undefined && v.k !== null && v.k !== undefined) {
+    parts.push(`pass${formatSuperscript(v.k)} ${v.pass_k}`);
+  } else if (v.pass_k !== null && v.pass_k !== undefined) {
+    parts.push(`pass^k ${v.pass_k}`);
+  }
+  return parts.join(" · ");
+}
+
+function footprintText(skill) {
+  const fp = String(skill?.runtime_footprint || "").trim();
+  return fp || "Prompt-only";
+}
+
+function formatBytes(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n < 1024) return `${n} B`;
+  return `${(n / 1024).toFixed(1)} KB`;
+}
+
+function normalizeStringList(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item ?? "").trim()).filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return [value.trim()];
+  }
+  return [];
+}
+
+function hasActiveFilters() {
+  return Boolean(state.query.trim()) || state.domain !== "all" || state.tag !== "all" || state.verifiedOnly;
+}
+
+/* =====================================================================
+   Snippet Builders (Dynamic Live URLs)
+   ===================================================================== */
+function cliInstallCommand(skillOrIds) {
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+  const ids = Array.isArray(skillOrIds) ? skillOrIds : [skillId(skillOrIds)];
+  return `python cli/open_skills_cli.py install ${ids.join(" ")} --api-index ${indexUrl}`;
+}
+
+function curlVerifyCommand(skill) {
+  const resolved = liveUrl(skill.skill_url);
+  const sha = String(skill.skill_md_sha256 || "").trim();
+  return `curl -fsSL ${resolved} -o SKILL.md && sha256sum SKILL.md  # expected: ${sha || "<unavailable>"}`;
+}
+
+function agentPromptText(skill) {
+  const manifestHref = liveUrl(skill.manifest_url);
+  const sha = String(skill.skill_md_sha256 || "").trim() || "<unavailable>";
+  return [
+    `Read the SkillHall manifest at ${manifestHref}.`,
+    `Verify that skill_md_sha256 equals ${sha} before trusting the instructions (reject on mismatch).`,
+    `Fetch the referenced SKILL.md, check the "Use when" and "Do not use for" contract boundaries, and apply it to this task.`,
+  ].join(" ");
+}
+
+function lockEntryForSkill(skill) {
+  return {
+    version: String(skill.version || ""),
+    domain: String(skill.domain || ""),
+    skill_md_sha256: String(skill.skill_md_sha256 || ""),
+    archive_sha256: String(skill.archive_sha256 || ""),
+  };
+}
+
+function buildLockJson(skills) {
+  const obj = { skills: {} };
+  for (const skill of skills) {
+    obj.skills[skillId(skill)] = lockEntryForSkill(skill);
+  }
+  return JSON.stringify(obj, null, 2);
+}
+
+/* =====================================================================
+   Toast & Clipboard Helpers
+   ===================================================================== */
+function showToast(message, isError = false) {
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  els.toastText.textContent = message;
+  els.toast.classList.toggle("is-error", isError);
+  const nextIcon = svgIcon(isError ? "alert" : "check", "toast-icon");
+  els.toastIcon.replaceWith(nextIcon);
+  els.toastIcon = nextIcon;
+  els.toast.hidden = false;
+  state.toastTimer = setTimeout(() => {
+    els.toast.hidden = true;
+  }, 2200);
+}
+
+async function copyText(text, successLabel = "Copied to clipboard") {
+  const value = String(text ?? "");
+  if (!value) {
+    showToast("Nothing to copy", true);
+    return false;
+  }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      showToast(successLabel);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy textarea copy fallback.
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.top = "-9999px";
+  textarea.style.left = "-9999px";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+
+  let ok = false;
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, value.length);
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+
+  showToast(ok ? successLabel : "Copy failed — select manually", !ok);
+  return ok;
+}
+
+async function fetchRawSkillMd(skill) {
+  const id = skillId(skill);
+  if (state.rawCache.has(id)) return state.rawCache.get(id);
+  const href = relativeFetchUrl(skill.skill_url);
+  if (!href) throw new Error("Missing skill_url");
+  const resp = await fetch(href, { cache: "no-store" });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const text = await resp.text();
+  state.rawCache.set(id, text);
+  return text;
+}
+
+async function copyByCurrentMode(skill) {
+  const id = skillId(skill);
+  if (state.copyMode === "cli") {
+    return copyText(cliInstallCommand(skill), `Copied CLI install · ${id}`);
+  }
+  if (state.copyMode === "curl") {
+    return copyText(curlVerifyCommand(skill), `Copied curl + SHA-256 · ${id}`);
+  }
+  if (state.copyMode === "agent") {
+    return copyText(agentPromptText(skill), `Copied agent prompt · ${id}`);
+  }
+  try {
+    const raw = await fetchRawSkillMd(skill);
+    return copyText(raw, `Copied SKILL.md · ${id}`);
+  } catch (err) {
+    showToast(`Failed to fetch SKILL.md (${err.message})`, true);
+    return false;
+  }
+}
+
+/* =====================================================================
+   Theme & URL State Sync
+   ===================================================================== */
+function applyTheme(theme, persist = false) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
+  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  els.themeToggle.setAttribute("aria-label", label);
+  els.themeToggle.setAttribute("title", label);
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+}
+
+function initTheme() {
+  const current = document.documentElement.getAttribute("data-theme");
+  if (current === "light" || current === "dark") {
+    applyTheme(current, false);
+    return;
+  }
+  const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  applyTheme(prefersLight ? "light" : "dark", false);
+}
+
+function syncUrlState() {
+  const url = new URL(window.location.href);
+  const setOrDel = (key, value, defaultVal = "") => {
+    if (value === defaultVal || value === "" || value === false || value === null || value === undefined) {
+      url.searchParams.delete(key);
+    } else {
+      url.searchParams.set(key, String(value));
+    }
+  };
+
+  setOrDel("q", state.query.trim());
+  setOrDel("domain", state.domain, "all");
+  setOrDel("tag", state.tag, "all");
+  setOrDel("view", state.view, "grid");
+  setOrDel("verified", state.verifiedOnly ? "1" : "", "");
+  setOrDel("copy", state.copyMode, "cli");
+  setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
+  setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
+
+  window.history.replaceState({}, "", url);
+}
+
+function restoreStateFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+
+  const q = params.get("q");
+  if (q !== null) {
+    state.query = q;
+    els.search.value = q;
+  }
+
+  const domain = params.get("domain");
+  if (domain) state.domain = domain;
+
+  const tag = params.get("tag");
+  if (tag) state.tag = tag;
+
+  const view = params.get("view");
+  if (view === "table" || view === "grid") state.view = view;
+
+  const verified = params.get("verified");
+  state.verifiedOnly = verified === "1" || verified === "true";
+
+  const copyParam = params.get("copy");
+  let savedCopy = null;
+  try {
+    savedCopy = localStorage.getItem(COPY_MODE_STORAGE_KEY);
+  } catch {
+    savedCopy = null;
+  }
+  if (copyParam && VALID_COPY_MODES.has(copyParam)) {
+    state.copyMode = copyParam;
+  } else if (savedCopy && VALID_COPY_MODES.has(savedCopy)) {
+    state.copyMode = savedCopy;
+  }
+
+  const packParam = params.get("pack");
+  if (packParam) {
+    state.pendingPackFromUrl = packParam
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  const skillParam = params.get("skill");
+  if (skillParam) {
+    state.pendingSkillFromUrl = skillParam.trim();
+  }
+}
+
+/* =====================================================================
+   Filtering, Sorting & Keyboard Highlighting
+   ===================================================================== */
+function compareVersionsDesc(a, b) {
+  const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const diff = (pb[i] || 0) - (pa[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return String(b || "").localeCompare(String(a || ""));
 }
 
 function filteredSkills() {
   const q = state.query.trim().toLowerCase();
-  let items = state.skills.filter((skill) => {
+  const items = state.skills.filter((skill) => {
+    if (state.verifiedOnly && !isVerified2x2(skill)) return false;
     if (state.domain !== "all" && skill.domain !== state.domain) return false;
     if (state.tag !== "all" && !(skill.tags || []).includes(state.tag)) return false;
     if (!q) return true;
     const haystack = [
+      skillId(skill),
       skill.name,
       skill.domain,
       skill.summary,
+      skill.use_when,
       skill.version,
       ...(skill.tags || []),
-    ].join(" ").toLowerCase();
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
     return haystack.includes(q);
   });
 
   items.sort((a, b) => {
-    if (state.sort === "domain") return String(a.domain).localeCompare(String(b.domain));
-    if (state.sort === "version") return String(b.version).localeCompare(String(a.version));
-    return String(a.name).localeCompare(String(b.name));
+    if (state.sort === "domain") {
+      return String(a.domain).localeCompare(String(b.domain)) || String(a.name).localeCompare(String(b.name));
+    }
+    if (state.sort === "tokens") {
+      const ta = Number.isFinite(Number(a.token_estimate)) ? Number(a.token_estimate) : Number.MAX_SAFE_INTEGER;
+      const tb = Number.isFinite(Number(b.token_estimate)) ? Number(b.token_estimate) : Number.MAX_SAFE_INTEGER;
+      return ta - tb || String(a.name).localeCompare(String(b.name));
+    }
+    if (state.sort === "status") {
+      const sa = isVerified2x2(a) ? 0 : 1;
+      const sb = isVerified2x2(b) ? 0 : 1;
+      return sa - sb || String(a.name).localeCompare(String(b.name));
+    }
+    if (state.sort === "version") {
+      return compareVersionsDesc(a.version, b.version) || String(a.name).localeCompare(String(b.name));
+    }
+    return String(a.name).localeCompare(String(b.name)) || String(a.domain).localeCompare(String(b.domain));
   });
+
   return items;
 }
 
+function updateHighlightDom(scrollIntoView = false) {
+  const activeContainer = state.view === "table" ? els.tableBody : els.grid;
+  const selector = state.view === "table" ? "tr[data-index]" : ".card[data-index]";
+  activeContainer.querySelectorAll(selector).forEach((node) => {
+    const idx = Number(node.getAttribute("data-index"));
+    const isActive = idx === state.highlightedIndex;
+    node.classList.toggle("is-highlighted", isActive);
+    if (isActive && scrollIntoView) {
+      node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  });
+}
+
+/* =====================================================================
+   Error, Counters & Bulk Download Wiring
+   ===================================================================== */
+function showLoadError(detail) {
+  clearNode(els.errorBanner);
+  els.errorBanner.append(
+    h("strong", { text: "Unable to load ./api/v1/index.json" }),
+    h("span", { text: "Run a local static server from the built site directory:" }),
+    h("code", { text: "python -m http.server --directory _site 8000" }),
+    detail ? h("span", { text: `Details: ${detail}` }) : null
+  );
+  els.errorBanner.hidden = false;
+}
+
+function hideError() {
+  clearNode(els.errorBanner);
+  els.errorBanner.hidden = true;
+}
+
 function renderCounters() {
-  const domains = new Set(state.skills.map((s) => s.domain)).size;
-  els.counters.innerHTML = `
-    <span class="counter">Total Skills: ${state.skills.length}</span>
-    <span class="counter">Domains: ${domains}</span>
-    <span class="counter">Last Built: ${escapeHtml(state.catalog?.generated_at || "unknown")}</span>
-  `;
-}
+  clearNode(els.counters);
+  const totalSkills = state.skills.length;
+  const domainCount = state.domains.length || new Set(state.skills.map((s) => s.domain)).size;
+  const verifiedCount = state.skills.filter(isVerified2x2).length;
+  const lastBuilt = formatDateUtc(state.index?.generated_at);
 
-function renderDomainPills() {
-  const counts = new Map();
-  state.skills.forEach((skill) => counts.set(skill.domain, (counts.get(skill.domain) || 0) + 1));
-  const all = `<button class="pill ${state.domain === "all" ? "active" : ""}" data-domain="all" type="button">All (${state.skills.length})</button>`;
-  const pills = [...counts.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([domain, count]) => `<button class="pill ${state.domain === domain ? "active" : ""}" data-domain="${escapeHtml(domain)}" type="button">${escapeHtml(domain)} (${count})</button>`)
-    .join("");
-  els.domainPills.innerHTML = all + pills;
-  els.domainPills.querySelectorAll("button[data-domain]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.domain = btn.getAttribute("data-domain");
-      render();
-    });
-  });
-}
+  const addSep = () => els.counters.appendChild(h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }));
 
-function renderTagPills() {
-  const counts = new Map();
-  state.skills.forEach((skill) => (skill.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
-  const topTags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 18);
-  const all = `<button class="pill ${state.tag === "all" ? "active" : ""}" data-tag="all" type="button">All tags</button>`;
-  const pills = topTags
-    .map(([tag, count]) => `<button class="pill ${state.tag === tag ? "active" : ""}" data-tag="${escapeHtml(tag)}" type="button">${escapeHtml(tag)} (${count})</button>`)
-    .join("");
-  els.tagPills.innerHTML = all + pills;
-  els.tagPills.querySelectorAll("button[data-tag]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.tag = btn.getAttribute("data-tag");
-      render();
-    });
-  });
+  els.counters.appendChild(
+    h("span", null, h("span", { class: "stat-value", text: totalSkills }), ` skill${totalSkills === 1 ? "" : "s"}`)
+  );
+  addSep();
+  els.counters.appendChild(
+    h("span", null, h("span", { class: "stat-value", text: domainCount }), ` domain${domainCount === 1 ? "" : "s"}`)
+  );
+  addSep();
+  els.counters.appendChild(
+    h("span", null, h("span", { class: verifiedCount > 0 ? "stat-verified" : "stat-value", text: verifiedCount }), " verified 2×2")
+  );
+  if (lastBuilt) {
+    addSep();
+    els.counters.appendChild(
+      h("span", null, "Updated ", h("span", { class: "stat-value", text: lastBuilt }))
+    );
+  }
 }
 
 function renderBulkActions() {
-  const allPack = state.packs.find((p) => p.name === "all-skills");
-  if (allPack) els.downloadAll.href = allPack.url;
-  els.domainPacks.innerHTML = state.packs
-    .filter((p) => p.name !== "all-skills")
-    .map((p) => `<a class="btn small" href="${escapeHtml(p.url)}" download>${escapeHtml(p.label || p.name)}</a>`)
-    .join("");
+  const allZip = bulkUrl("all_skills_zip", "");
+  if (allZip) {
+    els.downloadAll.href = resolveDownloadHref(allZip);
+    els.downloadAll.removeAttribute("aria-disabled");
+  } else {
+    els.downloadAll.href = "#";
+    els.downloadAll.setAttribute("aria-disabled", "true");
+  }
 }
 
-function statusBadge(status) {
-  const normalized = String(status || "UNVERIFIED").toUpperCase();
-  const cls = normalized === "VERIFIED" ? "verified" : normalized === "DRAFT" ? "draft" : normalized === "MOCK-VERIFIED" ? "mock" : "unverified";
-  return `<span class="badge status ${cls}">${escapeHtml(normalized)}</span>`;
+/* =====================================================================
+   Controls, Domain Tabs, Tags Popover & Active Filter Chips
+   ===================================================================== */
+function renderCopyModeControl() {
+  els.copyModeControl.querySelectorAll("button[data-copy-mode]").forEach((btn) => {
+    const active = btn.getAttribute("data-copy-mode") === state.copyMode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
 }
 
-function renderGrid() {
-  const items = filteredSkills();
-  els.grid.innerHTML = "";
-  if (!items.length) {
-    els.emptyState.hidden = false;
+function renderControlStates() {
+  const hasQuery = Boolean(els.search.value);
+  els.searchClear.hidden = !hasQuery;
+  els.spotlightBox.classList.toggle("has-value", hasQuery);
+
+  els.verifiedOnlyToggle.classList.toggle("active", state.verifiedOnly);
+  els.verifiedOnlyToggle.setAttribute("aria-pressed", String(state.verifiedOnly));
+
+  const tagSelected = state.tag !== "all";
+  els.tagsToggle.classList.toggle("has-active", tagSelected);
+  els.tagsActiveCount.hidden = !tagSelected;
+  els.tagsActiveCount.textContent = tagSelected ? "1" : "0";
+
+  els.sort.value = state.sort;
+
+  const isTable = state.view === "table";
+  els.viewGridBtn.classList.toggle("active", !isTable);
+  els.viewGridBtn.setAttribute("aria-pressed", String(!isTable));
+  els.viewTableBtn.classList.toggle("active", isTable);
+  els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
+
+  renderCopyModeControl();
+  renderActiveFiltersBar();
+}
+
+function renderActiveFiltersBar() {
+  clearNode(els.activeFilterChips);
+  const chips = [];
+
+  if (state.tag !== "all") {
+    chips.push(
+      h(
+        "span",
+        { class: "active-chip" },
+        h("span", { text: `tag: ${state.tag}` }),
+        h(
+          "button",
+          {
+            class: "active-chip-remove",
+            type: "button",
+            "aria-label": `Remove tag filter ${state.tag}`,
+            onClick: () => {
+              state.tag = "all";
+              state.highlightedIndex = -1;
+              syncUrlState();
+              render();
+            },
+          },
+          svgIcon("close")
+        )
+      )
+    );
+  }
+
+  const anyActive = hasActiveFilters();
+  if (!anyActive && !chips.length) {
+    els.activeFiltersBar.hidden = true;
     return;
   }
-  els.emptyState.hidden = true;
 
-  els.grid.innerHTML = items.map((skill) => {
-    const key = skillKey(skill);
-    const tags = (skill.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-    const install = `python cli/open_skills_cli.py install ${skill.name}`;
-    return `
-      <article class="card">
-        <div class="card-head">
-          <div class="card-name">${escapeHtml(skill.name)}</div>
-          <span class="badge domain">${escapeHtml(skill.domain)}</span>
-          <span class="badge">v${escapeHtml(skill.version)}</span>
-          ${statusBadge(skill.status)}
-        </div>
-        <div class="card-summary">${escapeHtml(skill.summary)}</div>
-        <div class="tags">${tags}</div>
-        <div class="card-actions">
-          <button class="btn small" type="button" data-action="copy" data-install="${escapeHtml(install)}">Copy CLI Install</button>
-          <a class="btn small" href="${escapeHtml(skill.archive_url)}" download>Download .zip</a>
-          <button class="btn small" type="button" data-action="inspect" data-key="${escapeHtml(key)}">Inspect</button>
-        </div>
-      </article>`;
-  }).join("");
+  chips.forEach((chip) => els.activeFilterChips.appendChild(chip));
+  els.activeFiltersBar.hidden = !anyActive;
+}
 
-  els.grid.querySelectorAll("button[data-action='copy']").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const cmd = btn.getAttribute("data-install");
-      try {
-        await navigator.clipboard.writeText(cmd);
-        const original = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => { btn.textContent = original; }, 1200);
-      } catch (err) {
-        btn.textContent = "Copy failed";
-      }
-    });
+function renderDomainTabs() {
+  clearNode(els.domainPills);
+  const counts = new Map();
+  state.skills.forEach((s) => counts.set(s.domain, (counts.get(s.domain) || 0) + 1));
+  const sortedDomains = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+  const makeTab = (domain, count, isAll) => {
+    const active = state.domain === domain;
+    return h(
+      "button",
+      {
+        class: `domain-tab${active ? " active" : ""}`,
+        role: "tab",
+        type: "button",
+        "aria-selected": String(active),
+        "data-domain": domain,
+        onClick: () => {
+          state.domain = domain;
+          state.highlightedIndex = -1;
+          syncUrlState();
+          render();
+        },
+      },
+      !isAll ? domainIcon(domain) : null,
+      h("span", { text: isAll ? "All" : domain }),
+      h("span", { class: "tab-count", text: count })
+    );
+  };
+
+  els.domainPills.appendChild(makeTab("all", state.skills.length, true));
+  for (const [domain, count] of sortedDomains) {
+    els.domainPills.appendChild(makeTab(domain, count, false));
+  }
+
+  const domainMeta = state.domain !== "all" ? state.domainMap.get(state.domain) : null;
+  if (domainMeta && domainMeta.description) {
+    els.domainCallout.hidden = false;
+    els.domainCalloutName.textContent = state.domain;
+    els.domainCalloutDesc.textContent = domainMeta.description;
+    const packHref = domainMeta.pack_url ? resolveDownloadHref(domainMeta.pack_url) : "";
+    if (packHref) {
+      els.domainCalloutPack.href = packHref;
+      els.domainCalloutPack.hidden = false;
+      els.domainCalloutPackLabel.textContent = `${state.domain}.zip`;
+    } else {
+      els.domainCalloutPack.hidden = true;
+    }
+  } else {
+    els.domainCallout.hidden = true;
+  }
+}
+
+function renderTagPopoverList() {
+  clearNode(els.tagPills);
+  const counts = new Map();
+  state.skills.forEach((s) => {
+    (s.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
   });
 
-  els.grid.querySelectorAll("button[data-action='inspect']").forEach((btn) => {
-    btn.addEventListener("click", () => openModal(btn.getAttribute("data-key")));
+  const q = state.tagQuery.trim().toLowerCase();
+  const sortedTags = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .filter(([tag]) => !q || tag.toLowerCase().includes(q));
+
+  if (!sortedTags.length) {
+    els.tagPills.appendChild(h("p", { class: "tags-popover-empty", text: "No matching tags" }));
+    return;
+  }
+
+  for (const [tag, count] of sortedTags) {
+    const active = state.tag === tag;
+    els.tagPills.appendChild(
+      h(
+        "button",
+        {
+          class: `tag-option${active ? " active" : ""}`,
+          type: "button",
+          "aria-pressed": String(active),
+          onClick: () => {
+            state.tag = state.tag === tag ? "all" : tag;
+            state.highlightedIndex = -1;
+            closeTagsPopover();
+            syncUrlState();
+            render();
+          },
+        },
+        h(
+          "span",
+          { class: "tag-option-left" },
+          svgIcon("check", "tag-option-check"),
+          h("span", { text: tag })
+        ),
+        h("span", { class: "tag-option-count", text: count })
+      )
+    );
+  }
+}
+
+function closeTagsPopover() {
+  els.tagsPopover.hidden = true;
+  els.tagsToggle.setAttribute("aria-expanded", "false");
+}
+
+function toggleTagsPopover() {
+  const willOpen = els.tagsPopover.hidden;
+  if (willOpen) {
+    state.tagQuery = "";
+    els.tagFilterInput.value = "";
+    renderTagPopoverList();
+    els.tagsPopover.hidden = false;
+    els.tagsToggle.setAttribute("aria-expanded", "true");
+    els.tagFilterInput.focus();
+  } else {
+    closeTagsPopover();
+  }
+}
+
+/* =====================================================================
+   Shared Status & Icon Helpers
+   ===================================================================== */
+function makeStatusPill(skill) {
+  const verified = isVerified2x2(skill);
+  return h(
+    "span",
+    { class: `status-pill${verified ? " is-verified" : ""}` },
+    h("span", { class: "status-dot", "aria-hidden": "true" }),
+    h("span", { text: verified ? "Verified 2×2" : "Layer 1" })
+  );
+}
+
+function makePackIconBtn(skill) {
+  const id = skillId(skill);
+  const inPack = state.selectedPack.has(id);
+  return h(
+    "button",
+    {
+      class: `icon-btn${inPack ? " in-pack" : ""}`,
+      type: "button",
+      "aria-pressed": String(inPack),
+      "aria-label": inPack ? `Remove ${id} from pack` : `Add ${id} to pack`,
+      "data-tooltip": inPack ? "In pack" : "+ Pack",
+      onClick: (ev) => {
+        ev.stopPropagation();
+        togglePackSelection(id);
+      },
+    },
+    svgIcon(inPack ? "check" : "plus")
+  );
+}
+
+/* =====================================================================
+   Grid View & Dense Table Rendering
+   ===================================================================== */
+function renderSkillsView() {
+  const items = filteredSkills();
+  state.visibleSkills = items;
+  if (state.highlightedIndex >= items.length) {
+    state.highlightedIndex = items.length - 1;
+  }
+
+  const total = state.skills.length;
+  if (!total) {
+    els.resultCount.textContent = "";
+  } else if (items.length === total) {
+    els.resultCount.textContent = `${total} skill${total === 1 ? "" : "s"}`;
+  } else {
+    els.resultCount.textContent = `${items.length} of ${total} skills`;
+  }
+
+  renderControlStates();
+  clearNode(els.grid);
+  clearNode(els.tableBody);
+
+  if (!items.length) {
+    els.grid.hidden = true;
+    els.tableWrap.hidden = true;
+    els.emptyState.hidden = total === 0 && !els.errorBanner.hidden;
+    return;
+  }
+
+  els.emptyState.hidden = true;
+  const copyMeta = COPY_MODE_META[state.copyMode] || COPY_MODE_META.cli;
+
+  if (state.view === "table") {
+    els.grid.hidden = true;
+    els.tableWrap.hidden = false;
+
+    items.forEach((skill, idx) => {
+      const id = skillId(skill);
+      const inPack = state.selectedPack.has(id);
+      const highlighted = idx === state.highlightedIndex;
+      const archiveHref = resolveDownloadHref(skill.archive_url);
+      const liftLabel = verifiedLiftLabel(skill);
+
+      const tr = h(
+        "tr",
+        {
+          class: [inPack ? "in-pack" : "", highlighted ? "is-highlighted" : ""].filter(Boolean).join(" "),
+          "data-id": id,
+          "data-index": idx,
+          onClick: (ev) => {
+            if (ev.target.closest("a, button")) return;
+            state.highlightedIndex = idx;
+            openModal(id);
+          },
+        },
+        h(
+          "td",
+          null,
+          h(
+            "div",
+            { class: "table-skill-cell" },
+            h(
+              "div",
+              { class: "table-skill-name-row" },
+              h("span", { class: "table-skill-name", text: skill.name }),
+              h("span", { class: "table-skill-ver", text: `v${skill.version || "0.0.0"}` })
+            ),
+            h("span", { class: "table-skill-summary", text: skill.summary || "" })
+          )
+        ),
+        h(
+          "td",
+          { class: "table-mono" },
+          h(
+            "span",
+            { class: "table-domain-cell" },
+            domainIcon(skill.domain),
+            h("span", { text: skill.domain })
+          )
+        ),
+        h("td", { class: "table-mono table-num", text: formatTokens(skill.token_estimate) }),
+        h(
+          "td",
+          null,
+          h(
+            "div",
+            { style: "display: inline-flex; align-items: center; gap: 6px;" },
+            makeStatusPill(skill),
+            liftLabel ? h("span", { class: "card-meta-lift table-mono", text: liftLabel }) : null
+          )
+        ),
+        h("td", { class: "table-mono", text: footprintText(skill) }),
+        h(
+          "td",
+          null,
+          h(
+            "div",
+            { class: "table-actions-cell" },
+            h(
+              "button",
+              {
+                class: "btn btn-sm card-copy-btn",
+                type: "button",
+                title: copyMeta.hint,
+                onClick: async (ev) => {
+                  ev.stopPropagation();
+                  const btn = ev.currentTarget;
+                  const label = btn.querySelector("span");
+                  const ok = await copyByCurrentMode(skill);
+                  if (ok) flashCopiedButton(btn, label, "Copy");
+                },
+              },
+              svgIcon("copy"),
+              h("span", { text: "Copy" })
+            ),
+            archiveHref
+              ? h(
+                  "a",
+                  {
+                    class: "icon-btn",
+                    href: archiveHref,
+                    download: true,
+                    "aria-label": `Download ${id}.zip`,
+                    "data-tooltip": "Download .zip",
+                    onClick: (ev) => ev.stopPropagation(),
+                  },
+                  svgIcon("download")
+                )
+              : null,
+            h(
+              "button",
+              {
+                class: "icon-btn",
+                type: "button",
+                "aria-label": `Inspect ${id}`,
+                "data-tooltip": "Inspect",
+                onClick: (ev) => {
+                  ev.stopPropagation();
+                  state.highlightedIndex = idx;
+                  openModal(id);
+                },
+              },
+              svgIcon("inspect")
+            ),
+            makePackIconBtn(skill)
+          )
+        )
+      );
+      els.tableBody.appendChild(tr);
+    });
+    return;
+  }
+
+  // Grid View — 3-Zone Skill Cards
+  els.tableWrap.hidden = true;
+  els.grid.hidden = false;
+
+  items.forEach((skill, idx) => {
+    const id = skillId(skill);
+    const inPack = state.selectedPack.has(id);
+    const highlighted = idx === state.highlightedIndex;
+    const archiveHref = resolveDownloadHref(skill.archive_url);
+    const tags = Array.isArray(skill.tags) ? skill.tags : [];
+    const shownTags = tags.slice(0, CARD_TAG_LIMIT);
+    const extraTagCount = Math.max(0, tags.length - CARD_TAG_LIMIT);
+    const liftLabel = verifiedLiftLabel(skill);
+
+    const card = h(
+      "article",
+      {
+        class: ["card", inPack ? "in-pack" : "", highlighted ? "is-highlighted" : ""].filter(Boolean).join(" "),
+        "data-id": id,
+        "data-index": idx,
+        onClick: (ev) => {
+          if (ev.target.closest("a, button")) return;
+          state.highlightedIndex = idx;
+          openModal(id);
+        },
+      },
+      // Zone 1: Header
+      h(
+        "div",
+        { class: "card-header" },
+        h(
+          "div",
+          { class: "card-title-group" },
+          h(
+            "span",
+            { class: "card-domain" },
+            domainIcon(skill.domain),
+            h("span", { text: `${skill.domain} /` })
+          ),
+          h("h3", { class: "card-name", text: skill.name })
+        ),
+        h(
+          "div",
+          { class: "card-header-right" },
+          makeStatusPill(skill),
+          h("span", { class: "card-version", text: `v${skill.version || "0.0.0"}` })
+        )
+      ),
+      // Zone 2: Body
+      h(
+        "div",
+        { class: "card-body" },
+        h("p", { class: "card-summary", text: skill.summary || "" }),
+        h(
+          "div",
+          { class: "card-meta-line" },
+          h("span", { text: formatTokens(skill.token_estimate) }),
+          h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
+          h("span", { text: footprintText(skill) }),
+          liftLabel
+            ? [
+                h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
+                h("span", { class: "card-meta-lift", text: liftLabel }),
+              ]
+            : null
+        ),
+        shownTags.length
+          ? h(
+              "div",
+              { class: "card-tags" },
+              shownTags.map((tag) =>
+                h("button", {
+                  class: `tag-chip${state.tag === tag ? " active" : ""}`,
+                  type: "button",
+                  text: tag,
+                  onClick: (ev) => {
+                    ev.stopPropagation();
+                    state.tag = state.tag === tag ? "all" : tag;
+                    state.highlightedIndex = -1;
+                    syncUrlState();
+                    render();
+                  },
+                })
+              ),
+              extraTagCount > 0
+                ? h("button", {
+                    class: "tag-chip tag-chip-more",
+                    type: "button",
+                    text: `+${extraTagCount}`,
+                    title: `View all ${tags.length} tags`,
+                    onClick: (ev) => {
+                      ev.stopPropagation();
+                      state.highlightedIndex = idx;
+                      openModal(id);
+                    },
+                  })
+                : null
+            )
+          : null
+      ),
+      // Zone 3: Footer
+      h(
+        "div",
+        { class: "card-footer" },
+        h(
+          "button",
+          {
+            class: "btn card-copy-btn",
+            type: "button",
+            title: copyMeta.hint,
+            onClick: async (ev) => {
+              ev.stopPropagation();
+              const btn = ev.currentTarget;
+              const label = btn.querySelector("span");
+              const ok = await copyByCurrentMode(skill);
+              if (ok) flashCopiedButton(btn, label, copyMeta.buttonLabel);
+            },
+          },
+          svgIcon("copy"),
+          h("span", { text: copyMeta.buttonLabel })
+        ),
+        h(
+          "div",
+          { class: "card-icon-actions" },
+          archiveHref
+            ? h(
+                "a",
+                {
+                  class: "icon-btn",
+                  href: archiveHref,
+                  download: true,
+                  "aria-label": `Download ${id}.zip`,
+                  "data-tooltip": "Download .zip",
+                  onClick: (ev) => ev.stopPropagation(),
+                },
+                svgIcon("download")
+              )
+            : null,
+          h(
+            "button",
+            {
+              class: "icon-btn",
+              type: "button",
+              "aria-label": `Inspect contract for ${id}`,
+              "data-tooltip": "Inspect Contract",
+              onClick: (ev) => {
+                ev.stopPropagation();
+                state.highlightedIndex = idx;
+                openModal(id);
+              },
+            },
+            svgIcon("inspect")
+          ),
+          makePackIconBtn(skill)
+        )
+      )
+    );
+    els.grid.appendChild(card);
   });
 }
 
 function render() {
   renderCounters();
-  renderDomainPills();
-  renderTagPills();
   renderBulkActions();
-  renderGrid();
+  renderDomainTabs();
+  renderTagPopoverList();
+  renderSkillsView();
+  renderPackTray();
+}
+
+function resetAllFilters() {
+  state.query = "";
+  state.domain = "all";
+  state.tag = "all";
+  state.verifiedOnly = false;
+  state.sort = "name";
+  state.highlightedIndex = -1;
+  els.search.value = "";
+  els.sort.value = "name";
+  closeTagsPopover();
+  syncUrlState();
+  render();
+}
+
+/* =====================================================================
+   Floating Glass Skill Pack Dock
+   ===================================================================== */
+function togglePackSelection(id) {
+  if (!state.skillMap.has(id)) return;
+  if (state.selectedPack.has(id)) {
+    state.selectedPack.delete(id);
+  } else {
+    state.selectedPack.add(id);
+  }
+  syncUrlState();
+  renderSkillsView();
+  renderPackTray();
+  updateModalPackButton();
+}
+
+function renderPackTray() {
+  const count = state.selectedPack.size;
+  els.packTray.hidden = count === 0;
+  els.packTray.setAttribute("aria-hidden", String(count === 0));
+  document.body.classList.toggle("has-pack-tray", count > 0);
+  els.packCount.textContent = `${count} selected`;
+}
+
+function selectedSkillsList() {
+  return [...state.selectedPack].map((id) => state.skillMap.get(id)).filter(Boolean);
+}
+
+function updateModalPackButton() {
+  if (!state.modalSkill) return;
+  const inPack = state.selectedPack.has(skillId(state.modalSkill));
+  els.modalPackToggle.classList.toggle("in-pack", inPack);
+  els.modalPackToggle.setAttribute("aria-pressed", String(inPack));
+  els.modalPackLabel.textContent = inPack ? "✓ In Pack" : "+ Pack";
+}
+
+/* =====================================================================
+   Editor-Framed Code Window Builder
+   ===================================================================== */
+function makeCodeWindow(label, text, options = {}) {
+  const { copyLabel, metaText, wrap = false } = options;
+  const copyBtn = h(
+    "button",
+    {
+      class: "btn btn-sm",
+      type: "button",
+      onClick: async (ev) => {
+        const btn = ev.currentTarget;
+        const span = btn.querySelector("span");
+        const ok = await copyText(text, copyLabel || `Copied ${label}`);
+        if (ok) flashCopiedButton(btn, span, "Copy");
+      },
+    },
+    svgIcon("copy"),
+    h("span", { text: "Copy" })
+  );
+
+  return h(
+    "div",
+    { class: "code-window" },
+    h(
+      "div",
+      { class: "code-window-header" },
+      h(
+        "div",
+        { class: "code-window-meta" },
+        h("span", { class: "code-window-title", text: label }),
+        metaText ? h("span", { class: "code-window-tokens", text: metaText }) : null
+      ),
+      copyBtn
+    ),
+    h("pre", { class: `code-window-pre${wrap ? " wrap" : ""}` }, h("code", { text }))
+  );
+}
+
+/* =====================================================================
+   IDE-Grade 4-Tab Skill Inspector Modal
+   ===================================================================== */
+function syncBodyOverlayClass() {
+  const open =
+    els.modalBackdrop.classList.contains("open") ||
+    els.apiDrawerBackdrop.classList.contains("open");
+  document.body.classList.toggle("overlay-open", open);
+}
+
+function setModalTab(tabKey, focusTab = false) {
+  state.modalTab = tabKey;
+  els.modalTablist.querySelectorAll("button[role='tab']").forEach((btn) => {
+    const active = btn.getAttribute("data-tab") === tabKey;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+    btn.setAttribute("tabindex", active ? "0" : "-1");
+    if (active && focusTab) btn.focus();
+  });
+  els.modalBody.querySelectorAll(".tab-panel").forEach((panel) => {
+    panel.hidden = panel.id !== `panel-${tabKey}`;
+  });
+}
+
+function buildContractBox(title, value, extraClass) {
+  const items = normalizeStringList(value);
+  if (!items.length) return null;
+  return h(
+    "div",
+    { class: `contract-box ${extraClass}` },
+    h("h3", { class: "contract-box-title", text: title }),
+    items.length === 1
+      ? h("p", { class: "contract-text", text: items[0] })
+      : h(
+          "ul",
+          { class: "contract-list" },
+          items.map((line) => h("li", { text: line }))
+        )
+  );
+}
+
+function renderModalPanels() {
+  clearNode(els.modalBody);
+  const skill = state.modalSkill;
+  if (!skill) return;
+
+  const manifest = state.modalManifest || skill;
+  const id = skillId(skill);
+  const archiveHref = resolveDownloadHref(manifest.archive_url || skill.archive_url);
+  const verification = manifest.verification || skill.verification || {};
+  const lintStatus = String(verification.lint_status || "UNKNOWN").toUpperCase();
+  const lintPass = lintStatus === "PASS";
+  const isVer2x2 = String(verification.tier || "").toUpperCase() === "VERIFIED_2X2";
+  const matrix = Array.isArray(manifest.gate7_matrix) ? manifest.gate7_matrix : null;
+
+  // TAB 1: Contract
+  const useWhenBox = buildContractBox("Use when", manifest.use_when ?? skill.use_when, "use-when");
+  const doNotUseBox = buildContractBox("Do not use for", manifest.do_not_use ?? skill.do_not_use, "do-not-use");
+  const contractStrip =
+    useWhenBox || doNotUseBox
+      ? h("div", { class: "contract-summary-grid" }, useWhenBox, doNotUseBox)
+      : null;
+
+  const rawPre = h("pre", { class: "code-window-pre", id: "modalRawSkillPre" });
+  let previewBody;
+  if (state.modalLoading && state.modalRawText === null) {
+    previewBody = h("p", { class: "preview-status", text: "Loading SKILL.md…" });
+  } else if (state.modalError) {
+    previewBody = h("p", { class: "preview-status", text: state.modalError });
+  } else {
+    rawPre.textContent = state.modalRawText ?? "";
+    previewBody = rawPre;
+  }
+
+  const copyRawBtn = h(
+    "button",
+    {
+      class: "btn btn-sm",
+      type: "button",
+      disabled: state.modalRawText === null,
+      onClick: async (ev) => {
+        const btn = ev.currentTarget;
+        const span = btn.querySelector("span");
+        const ok = await copyText(state.modalRawText || "", `Copied SKILL.md · ${id}`);
+        if (ok) flashCopiedButton(btn, span, "Copy Raw");
+      },
+    },
+    svgIcon("copy"),
+    h("span", { text: "Copy Raw" })
+  );
+
+  const panelContract = h(
+    "div",
+    {
+      class: "tab-panel",
+      id: "panel-contract",
+      role: "tabpanel",
+      "aria-labelledby": "tab-contract",
+      hidden: state.modalTab !== "contract",
+    },
+    contractStrip,
+    h(
+      "div",
+      { class: "code-window" },
+      h(
+        "div",
+        { class: "code-window-header" },
+        h(
+          "div",
+          { class: "code-window-meta" },
+          h("span", { class: "code-window-title", text: "SKILL.md" }),
+          h("span", { class: "code-window-tokens", text: formatTokens(manifest.token_estimate ?? skill.token_estimate) })
+        ),
+        copyRawBtn
+      ),
+      previewBody
+    )
+  );
+
+  // TAB 2: Install & Pin
+  const panelInstall = h(
+    "div",
+    {
+      class: "tab-panel",
+      id: "panel-install",
+      role: "tabpanel",
+      "aria-labelledby": "tab-install",
+      hidden: state.modalTab !== "install",
+    },
+    makeCodeWindow("CLI Install", cliInstallCommand(manifest), { copyLabel: `Copied CLI install · ${id}` }),
+    makeCodeWindow("curl + SHA-256 Verify", curlVerifyCommand(manifest), {
+      copyLabel: `Copied curl + SHA-256 · ${id}`,
+      wrap: true,
+    }),
+    makeCodeWindow(".skills-lock.json", buildLockJson([manifest]), {
+      copyLabel: `Copied lockfile · ${id}`,
+    }),
+    h(
+      "div",
+      { class: "section-card" },
+      h("div", { class: "section-card-head" }, h("span", { text: "Direct Archive (.zip)" })),
+      h(
+        "div",
+        { class: "section-card-row" },
+        h("span", { class: "table-mono", text: archiveHref ? liveUrl(manifest.archive_url || skill.archive_url) : "Unavailable" }),
+        archiveHref
+          ? h(
+              "a",
+              { class: "btn btn-sm btn-primary", href: archiveHref, download: true },
+              svgIcon("download"),
+              h("span", { text: "Download .zip" })
+            )
+          : null
+      )
+    )
+  );
+
+  // TAB 3: Audit & Files
+  const makeHashCell = (label, hash) => {
+    const val = String(hash || "").trim();
+    return h(
+      "div",
+      { class: "meta-cell" },
+      h("span", { class: "meta-cell-label", text: label }),
+      h(
+        "div",
+        { class: "meta-cell-value" },
+        h("span", { class: "meta-cell-hash", title: val || undefined, text: truncateHash(val) }),
+        val
+          ? h(
+              "button",
+              {
+                class: "icon-btn",
+                type: "button",
+                "aria-label": `Copy full ${label}`,
+                "data-tooltip": "Copy full hash",
+                onClick: async (ev) => {
+                  const btn = ev.currentTarget;
+                  const ok = await copyText(val, `Copied ${label}`);
+                  if (ok) flashCopiedButton(btn);
+                },
+              },
+              svgIcon("copy")
+            )
+          : null
+      )
+    );
+  };
+
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const filesCard = h(
+    "div",
+    { class: "section-card" },
+    h(
+      "div",
+      { class: "section-card-head" },
+      h("span", { text: "files[]" }),
+      h("span", { text: state.modalLoading && !state.modalManifest ? "Loading…" : `${files.length} file${files.length === 1 ? "" : "s"}` })
+    ),
+    files.length
+      ? h(
+          "ul",
+          { class: "files-list" },
+          files.map((entry) => {
+            if (typeof entry === "string") {
+              return h("li", null, h("span", { text: entry }));
+            }
+            const name = entry?.path || entry?.name || JSON.stringify(entry);
+            const size = entry?.size !== undefined ? formatBytes(entry.size) : "";
+            return h(
+              "li",
+              null,
+              h("span", { text: name }),
+              size ? h("span", { class: "file-meta", text: size }) : null
+            );
+          })
+        )
+      : h("p", {
+          class: "preview-status",
+          text: state.modalManifestError
+            ? `Could not load manifest file list (${state.modalManifestError}).`
+            : state.modalLoading
+            ? "Loading manifest file list…"
+            : "No file listing returned in manifest.",
+        })
+  );
+
+  let gate7Node;
+  if (isVer2x2 && matrix && matrix.length > 0) {
+    gate7Node = h(
+      "div",
+      { class: "section-card" },
+      h("div", { class: "section-card-head" }, h("span", { text: "Gate 7 — 2×2 Benchmark Matrix" })),
+      h(
+        "div",
+        { class: "gate7-wrap" },
+        h(
+          "table",
+          { class: "gate7-table" },
+          h(
+            "thead",
+            null,
+            h(
+              "tr",
+              null,
+              ["Stack", "No Skill", "With Skill", "Delta", "pass^k", "Tok Ratio", "Trigger P/R", "Regression", "Blind A/B", "Status"].map(
+                (col) => h("th", { scope: "col", text: col })
+              )
+            )
+          ),
+          h(
+            "tbody",
+            null,
+            matrix.map((row) =>
+              h(
+                "tr",
+                null,
+                h("td", { text: row.stack ?? "—" }),
+                h("td", { text: row.no_skill ?? "—" }),
+                h("td", { text: row.with_skill ?? "—" }),
+                h("td", { text: formatDelta(row.discrim_delta) || (row.discrim_delta ?? "—") }),
+                h("td", { text: row.k ? `${row.pass_k ?? "—"} (k=${row.k})` : (row.pass_k ?? "—") }),
+                h("td", { text: row.token_ratio ?? "—" }),
+                h("td", { text: row.val_trigger_pr ?? "—" }),
+                h("td", { text: row.regression ?? "—" }),
+                h("td", { text: row.blind_ab ?? "—" }),
+                h("td", { text: row.status ?? "—" })
+              )
+            )
+          )
+        )
+      )
+    );
+  } else {
+    gate7Node = h(
+      "div",
+      { class: "notice-box" },
+      "Not yet empirically promoted (Layer 1 static checks passed)"
+    );
+  }
+
+  const panelAudit = h(
+    "div",
+    {
+      class: "tab-panel",
+      id: "panel-audit",
+      role: "tabpanel",
+      "aria-labelledby": "tab-audit",
+      hidden: state.modalTab !== "audit",
+    },
+    h(
+      "div",
+      { class: "audit-grid" },
+      makeHashCell("skill_md_sha256", manifest.skill_md_sha256 || skill.skill_md_sha256),
+      makeHashCell("archive_sha256", manifest.archive_sha256 || skill.archive_sha256)
+    ),
+    h(
+      "div",
+      { class: "audit-badges-row" },
+      h("span", {
+        class: `mono-pill${lintPass ? " is-pass" : ""}`,
+        text: `Layer 1 Lint: ${lintStatus}`,
+      }),
+      makeStatusPill(manifest),
+      h("span", { class: "mono-pill", text: formatTokens(manifest.token_estimate ?? skill.token_estimate) }),
+      h("span", { class: "mono-pill", text: `${manifest.line_count ?? skill.line_count ?? "—"} lines` }),
+      h("span", { class: "mono-pill", text: footprintText(manifest) })
+    ),
+    filesCard,
+    gate7Node
+  );
+
+  // TAB 4: Hand to Agent
+  const securityNote =
+    manifest.security && manifest.security.note
+      ? String(manifest.security.note)
+      : "Always pin and verify skill_md_sha256 / archive_sha256 before loading remote skill instructions.";
+
+  const panelAgent = h(
+    "div",
+    {
+      class: "tab-panel",
+      id: "panel-agent",
+      role: "tabpanel",
+      "aria-labelledby": "tab-agent",
+      hidden: state.modalTab !== "agent",
+    },
+    makeCodeWindow("Agent Verification Prompt", agentPromptText(manifest), {
+      copyLabel: `Copied agent prompt · ${id}`,
+      wrap: true,
+    }),
+    makeCodeWindow("Manifest URL", liveUrl(manifest.manifest_url || skill.manifest_url), {
+      copyLabel: `Copied manifest URL · ${id}`,
+      wrap: true,
+    }),
+    h(
+      "div",
+      { class: "notice-box security" },
+      h("span", { class: "notice-title", text: "Gate 5 Security" }),
+      h("span", { text: securityNote })
+    )
+  );
+
+  els.modalBody.append(panelContract, panelInstall, panelAudit, panelAgent);
+}
+
+async function openModal(id) {
+  const skill = state.skillMap.get(id);
+  if (!skill) return;
+
+  closeTagsPopover();
+  closeApiDrawer();
+
+  const reqId = ++state.modalReqId;
+  state.lastModalFocus = document.activeElement;
+  state.modalSkill = skill;
+  state.modalManifest = null;
+  state.modalRawText = state.rawCache.get(id) ?? null;
+  state.modalError = null;
+  state.modalManifestError = null;
+  state.modalLoading = true;
+  state.modalTab = "contract";
+
+  clearNode(els.modalTitle);
+  els.modalTitle.append(
+    h("span", { class: "modal-title-domain", text: skill.domain }),
+    h("span", { class: "modal-title-sep", text: " / " }),
+    h("span", { text: skill.name })
+  );
+
+  clearNode(els.modalBadges);
+  els.modalBadges.append(
+    h("span", { class: "mono-pill", text: `v${skill.version || "0.0.0"}` }),
+    makeStatusPill(skill)
+  );
+  els.modalSubtitle.textContent = skill.summary || "";
+
+  const archiveHref = resolveDownloadHref(skill.archive_url);
+  if (archiveHref) {
+    els.modalDownload.href = archiveHref;
+    els.modalDownload.removeAttribute("aria-disabled");
+  } else {
+    els.modalDownload.href = "#";
+    els.modalDownload.setAttribute("aria-disabled", "true");
+  }
+
+  updateModalPackButton();
+  setModalTab("contract", false);
+  renderModalPanels();
+
+  els.modalBackdrop.classList.add("open");
+  els.modalBackdrop.setAttribute("aria-hidden", "false");
+  syncBodyOverlayClass();
+  els.modal.focus();
+  syncUrlState();
+
+  const manifestPromise = (async () => {
+    const href = relativeFetchUrl(skill.manifest_url);
+    if (!href) throw new Error("Missing manifest_url");
+    const resp = await fetch(href, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return resp.json();
+  })();
+
+  const rawPromise =
+    state.modalRawText !== null ? Promise.resolve(state.modalRawText) : fetchRawSkillMd(skill);
+
+  const [manifestRes, rawRes] = await Promise.allSettled([manifestPromise, rawPromise]);
+  if (reqId !== state.modalReqId) return;
+
+  if (manifestRes.status === "fulfilled") {
+    state.modalManifest = manifestRes.value;
+    clearNode(els.modalBadges);
+    els.modalBadges.append(
+      h("span", { class: "mono-pill", text: `v${state.modalManifest.version || skill.version || "0.0.0"}` }),
+      makeStatusPill(state.modalManifest)
+    );
+  } else {
+    state.modalManifestError = manifestRes.reason?.message || "fetch failed";
+  }
+
+  if (rawRes.status === "fulfilled") {
+    state.modalRawText = rawRes.value;
+    state.modalError = null;
+  } else {
+    state.modalError = `Could not load SKILL.md (${rawRes.reason?.message || "fetch failed"}).`;
+  }
+
+  state.modalLoading = false;
+  renderModalPanels();
 }
 
 function closeModal() {
+  if (!els.modalBackdrop.classList.contains("open")) return;
+  state.modalReqId += 1;
   els.modalBackdrop.classList.remove("open");
   els.modalBackdrop.setAttribute("aria-hidden", "true");
-  if (state.lastFocus) state.lastFocus.focus();
   state.modalSkill = null;
-  const url = new URL(window.location.href);
-  url.searchParams.delete("skill");
-  window.history.replaceState({}, "", url);
+  state.modalManifest = null;
+  state.modalRawText = null;
+  state.modalError = null;
+  state.modalManifestError = null;
+  state.modalLoading = false;
+  syncBodyOverlayClass();
+  syncUrlState();
+  if (state.lastModalFocus && typeof state.lastModalFocus.focus === "function") {
+    state.lastModalFocus.focus();
+  }
 }
 
-function trapFocus(event) {
-  if (!els.modalBackdrop.classList.contains("open")) return;
+/* =====================================================================
+   API / Agents Slide-Over Drawer
+   ===================================================================== */
+function renderApiDrawerContent() {
+  clearNode(els.apiDrawerBody);
+
+  const indexRel = INDEX_ENDPOINT;
+  const domainsRel = bulkUrl("domains_url", DOMAINS_ENDPOINT);
+  const tagsRel = bulkUrl("tags_url", TAGS_ENDPOINT);
+  const llmsRel = bulkUrl("llms_txt_url", LLMS_ENDPOINT);
+
+  const endpoints = [
+    { label: "api/v1/index.json", url: liveUrl(indexRel) },
+    { label: "api/v1/domains.json", url: liveUrl(domainsRel) },
+    { label: "api/v1/tags.json", url: liveUrl(tagsRel) },
+    { label: "llms.txt", url: liveUrl(llmsRel) },
+  ];
+
+  const endpointList = h(
+    "div",
+    { class: "endpoint-list" },
+    endpoints.map((ep) =>
+      h(
+        "div",
+        { class: "endpoint-row" },
+        h(
+          "div",
+          { class: "endpoint-row-head" },
+          h("span", { class: "endpoint-label", text: ep.label }),
+          h(
+            "button",
+            {
+              class: "btn btn-sm",
+              type: "button",
+              onClick: async (ev) => {
+                const btn = ev.currentTarget;
+                const span = btn.querySelector("span");
+                const ok = await copyText(ep.url, `Copied ${ep.label}`);
+                if (ok) flashCopiedButton(btn, span, "Copy");
+              },
+            },
+            svgIcon("copy"),
+            h("span", { text: "Copy" })
+          )
+        ),
+        h(
+          "a",
+          { class: "endpoint-url", href: ep.url, target: "_blank", rel: "noopener noreferrer" },
+          ep.url
+        )
+      )
+    )
+  );
+
+  const curlSnippet = [
+    `# Discover all skills and pinned SHA-256 digests`,
+    `curl -fsSL ${liveUrl(indexRel)} | jq '.skills[] | {id, tier: .verification.tier, sha256: .skill_md_sha256}'`,
+  ].join("\n");
+
+  const pythonSnippet = [
+    `import hashlib, json, urllib.parse, urllib.request`,
+    ``,
+    `index_url = "${liveUrl(indexRel)}"`,
+    `index = json.loads(urllib.request.urlopen(index_url).read().decode("utf-8"))`,
+    `skill = index["skills"][0]`,
+    `base = index_url.rsplit("${indexRel}", 1)[0]`,
+    `skill_url = urllib.parse.urljoin(base, skill["skill_url"])`,
+    `raw = urllib.request.urlopen(skill_url).read()`,
+    `digest = hashlib.sha256(raw).hexdigest()`,
+    `assert digest == skill["skill_md_sha256"], f"SHA-256 mismatch for {skill['id']}"`,
+    `print(skill["id"], "verified:", digest)`,
+  ].join("\n");
+
+  const securityCallout = h(
+    "div",
+    { class: "notice-box security" },
+    h("span", { class: "notice-title", text: "Gate 5 — SHA-256 Pinning" }),
+    "Verify skill_md_sha256 and archive_sha256 against your lockfile or pinned manifest before trusting fetched instructions."
+  );
+
+  els.apiDrawerBody.append(
+    securityCallout,
+    endpointList,
+    makeCodeWindow("curl", curlSnippet, { copyLabel: "Copied curl snippet", wrap: true }),
+    makeCodeWindow("Python (stdlib)", pythonSnippet, { copyLabel: "Copied Python snippet" })
+  );
+}
+
+function openApiDrawer() {
+  closeTagsPopover();
+  if (els.modalBackdrop.classList.contains("open")) closeModal();
+  state.lastDrawerFocus = document.activeElement;
+  renderApiDrawerContent();
+  els.apiDrawerBackdrop.classList.add("open");
+  els.apiDrawerBackdrop.setAttribute("aria-hidden", "false");
+  syncBodyOverlayClass();
+  els.apiDrawer.focus();
+}
+
+function closeApiDrawer() {
+  if (!els.apiDrawerBackdrop.classList.contains("open")) return;
+  els.apiDrawerBackdrop.classList.remove("open");
+  els.apiDrawerBackdrop.setAttribute("aria-hidden", "true");
+  syncBodyOverlayClass();
+  if (state.lastDrawerFocus && typeof state.lastDrawerFocus.focus === "function") {
+    state.lastDrawerFocus.focus();
+  }
+}
+
+/* =====================================================================
+   Focus Trap for Dialogs
+   ===================================================================== */
+function trapFocusIn(container, event) {
   if (event.key !== "Tab") return;
-  const focusable = els.modal.querySelectorAll("button, a, input, textarea, select, [tabindex]:not([tabindex='-1'])");
+  const focusable = [
+    ...container.querySelectorAll("button, a[href], input, textarea, select, [tabindex]:not([tabindex='-1'])"),
+  ].filter((el) => !el.disabled && el.offsetParent !== null);
   if (!focusable.length) return;
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
@@ -226,144 +2016,316 @@ function trapFocus(event) {
   }
 }
 
-async function openModal(key) {
-  const skill = state.skills.find((s) => skillKey(s) === key);
-  if (!skill) return;
-  state.lastFocus = document.activeElement;
-  state.modalSkill = skill;
-  els.modalTitle.textContent = skill.name;
-  els.modalBody.innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-item"><label>Domain</label><div>${escapeHtml(skill.domain)}</div></div>
-      <div class="detail-item"><label>Version</label><div>${escapeHtml(skill.version)}</div></div>
-      <div class="detail-item"><label>Path</label><div>${escapeHtml(skill.path)}</div></div>
-      <div class="detail-item"><label>Status</label><div>${escapeHtml(skill.status || "UNVERIFIED")}</div></div>
-      <div class="detail-item"><label>Tags</label><div>${escapeHtml((skill.tags || []).join(", "))}</div></div>
-      <div class="detail-item"><label>SHA-256</label><div>${escapeHtml(skill.sha256)}</div></div>
-    </div>
-    <div>
-      <label>CLI install</label>
-      <div class="preview">${escapeHtml(`python cli/open_skills_cli.py install ${skill.name}`)}</div>
-      <button class="btn small" type="button" id="copyInstall">Copy</button>
-    </div>
-    <div>
-      <label>Flat export</label>
-      <div class="preview">${escapeHtml(`python adapters/export_flat_md.py --catalog dist/catalog.json --skills ${skill.name} --out dist/flat-skills`)}</div>
-    </div>
-    <div>
-      <label>SKILL.md preview</label>
-      <pre class="preview" id="skillPreview">Loading...</pre>
-    </div>
-  `;
+/* =====================================================================
+   Event Wiring
+   ===================================================================== */
+function bindEvents() {
+  els.navApiBtn.addEventListener("click", openApiDrawer);
+  els.footerApiBtn.addEventListener("click", openApiDrawer);
+  els.guideOpenApi.addEventListener("click", openApiDrawer);
 
-  const url = new URL(window.location.href);
-  url.searchParams.set("skill", key);
-  window.history.replaceState({}, "", url);
+  els.themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+  });
 
-  els.modalBackdrop.classList.add("open");
-  els.modalBackdrop.setAttribute("aria-hidden", "false");
-  els.modal.focus();
+  els.copyClone.addEventListener("click", async () => {
+    const ok = await copyText(CLONE_COMMAND, "Copied git clone command");
+    if (ok) flashCopiedButton(els.copyClone, els.copyCloneLabel, "Clone");
+  });
 
-  const copyInstall = document.getElementById("copyInstall");
-  if (copyInstall) {
-    copyInstall.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(`python cli/open_skills_cli.py install ${skill.name}`);
-        copyInstall.textContent = "Copied";
-        setTimeout(() => { copyInstall.textContent = "Copy"; }, 1200);
-      } catch (err) {
-        copyInstall.textContent = "Copy failed";
-      }
-    });
-  }
+  els.tagsToggle.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    toggleTagsPopover();
+  });
 
-  const preview = document.getElementById("skillPreview");
-  try {
-    const response = await fetch(`./${skill.preview_url}`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const text = await response.text();
-    preview.textContent = text;
-  } catch (err) {
-    preview.textContent = `Could not load preview: ${err.message}`;
-  }
-}
+  els.tagFilterInput.addEventListener("input", (ev) => {
+    state.tagQuery = ev.target.value;
+    renderTagPopoverList();
+  });
 
-function openFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const key = params.get("skill");
-  if (key) openModal(key);
-}
-
-els.search.addEventListener("input", (event) => {
-  state.query = event.target.value;
-  renderGrid();
-});
-
-els.sort.addEventListener("change", (event) => {
-  state.sort = event.target.value;
-  renderGrid();
-});
-
-els.resetFilters.addEventListener("click", () => {
-  state.query = "";
-  state.domain = "all";
-  state.tag = "all";
-  state.sort = "name";
-  els.search.value = "";
-  els.sort.value = "name";
-  render();
-});
-
-els.copyClone.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(els.cloneSnippet.textContent);
-    els.copyClone.textContent = "Copied";
-    setTimeout(() => { els.copyClone.textContent = "Copy"; }, 1200);
-  } catch (err) {
-    els.copyClone.textContent = "Copy failed";
-  }
-});
-
-els.modalClose.addEventListener("click", closeModal);
-els.modalBackdrop.addEventListener("click", (event) => {
-  if (event.target === els.modalBackdrop) closeModal();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    if (els.modalBackdrop.classList.contains("open")) closeModal();
-    else {
-      state.query = "";
-      els.search.value = "";
-      renderGrid();
+  els.copyModeControl.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-copy-mode]");
+    if (!btn) return;
+    const mode = btn.getAttribute("data-copy-mode");
+    if (!VALID_COPY_MODES.has(mode)) return;
+    state.copyMode = mode;
+    try {
+      localStorage.setItem(COPY_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors.
     }
-  }
-  if (event.key === "/" && document.activeElement !== els.search) {
-    event.preventDefault();
-    els.search.focus();
-  }
-});
-document.addEventListener("keydown", trapFocus);
+    syncUrlState();
+    renderSkillsView();
+  });
 
-els.themeToggle.addEventListener("click", () => {
-  const root = document.documentElement;
-  const current = root.getAttribute("data-theme");
-  const next = current === "dark" ? "light" : current === "light" ? "dark" : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
-  root.setAttribute("data-theme", next);
-});
+  els.search.addEventListener("input", (ev) => {
+    state.query = ev.target.value;
+    state.highlightedIndex = -1;
+    syncUrlState();
+    renderSkillsView();
+  });
+
+  els.searchClear.addEventListener("click", () => {
+    state.query = "";
+    state.highlightedIndex = -1;
+    els.search.value = "";
+    els.search.focus();
+    syncUrlState();
+    renderSkillsView();
+  });
+
+  els.verifiedOnlyToggle.addEventListener("click", () => {
+    state.verifiedOnly = !state.verifiedOnly;
+    state.highlightedIndex = -1;
+    syncUrlState();
+    renderSkillsView();
+  });
+
+  els.sort.addEventListener("change", (ev) => {
+    state.sort = ev.target.value;
+    state.highlightedIndex = -1;
+    renderSkillsView();
+  });
+
+  els.viewGridBtn.addEventListener("click", () => {
+    if (state.view === "grid") return;
+    state.view = "grid";
+    syncUrlState();
+    renderSkillsView();
+  });
+
+  els.viewTableBtn.addEventListener("click", () => {
+    if (state.view === "table") return;
+    state.view = "table";
+    syncUrlState();
+    renderSkillsView();
+  });
+
+  els.clearFilters.addEventListener("click", resetAllFilters);
+  els.resetFilters.addEventListener("click", resetAllFilters);
+
+  // Pack dock actions
+  els.packClearBtn.addEventListener("click", () => {
+    state.selectedPack.clear();
+    syncUrlState();
+    renderSkillsView();
+    renderPackTray();
+    updateModalPackButton();
+  });
+
+  els.packCopyCli.addEventListener("click", () => {
+    const ids = [...state.selectedPack];
+    if (!ids.length) return;
+    copyText(cliInstallCommand(ids), `Copied CLI install (${ids.length} skill${ids.length === 1 ? "" : "s"})`);
+  });
+
+  els.packCopyLock.addEventListener("click", () => {
+    const list = selectedSkillsList();
+    if (!list.length) return;
+    copyText(buildLockJson(list), `Copied .skills-lock.json (${list.length})`);
+  });
+
+  els.packCopyUrl.addEventListener("click", () => {
+    syncUrlState();
+    copyText(window.location.href, "Copied share pack link");
+  });
+
+  // Modal controls
+  els.modalClose.addEventListener("click", closeModal);
+  els.modalBackdrop.addEventListener("click", (ev) => {
+    if (ev.target === els.modalBackdrop) closeModal();
+  });
+  els.modalCopyLink.addEventListener("click", async () => {
+    if (!state.modalSkill) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("skill", skillId(state.modalSkill));
+    const ok = await copyText(url.href, "Copied direct skill link");
+    if (ok) flashCopiedButton(els.modalCopyLink);
+  });
+  els.modalPackToggle.addEventListener("click", () => {
+    if (!state.modalSkill) return;
+    togglePackSelection(skillId(state.modalSkill));
+  });
+
+  // Accessible tablist navigation
+  const tabButtons = [...els.modalTablist.querySelectorAll("button[role='tab']")];
+  els.modalTablist.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[role='tab']");
+    if (!btn) return;
+    setModalTab(btn.getAttribute("data-tab"), false);
+  });
+  els.modalTablist.addEventListener("keydown", (ev) => {
+    const idx = tabButtons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    let nextIdx = idx;
+    if (ev.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+    else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+    else if (ev.key === "Home") nextIdx = 0;
+    else if (ev.key === "End") nextIdx = tabButtons.length - 1;
+    else return;
+    ev.preventDefault();
+    setModalTab(tabButtons[nextIdx].getAttribute("data-tab"), true);
+  });
+
+  // Drawer controls
+  els.apiDrawerClose.addEventListener("click", closeApiDrawer);
+  els.apiDrawerBackdrop.addEventListener("click", (ev) => {
+    if (ev.target === els.apiDrawerBackdrop) closeApiDrawer();
+  });
+
+  // Close tags popover on outside click
+  document.addEventListener("click", (ev) => {
+    if (!els.tagsPopover.hidden && !els.tagsPopoverContainer.contains(ev.target)) {
+      closeTagsPopover();
+    }
+  });
+
+  // Global keyboard shortcuts
+  document.addEventListener("keydown", (ev) => {
+    const modalOpen = els.modalBackdrop.classList.contains("open");
+    const drawerOpen = els.apiDrawerBackdrop.classList.contains("open");
+
+    if (modalOpen) {
+      trapFocusIn(els.modal, ev);
+    } else if (drawerOpen) {
+      trapFocusIn(els.apiDrawer, ev);
+    }
+
+    if (ev.key === "Escape") {
+      if (modalOpen) {
+        ev.preventDefault();
+        closeModal();
+        return;
+      }
+      if (drawerOpen) {
+        ev.preventDefault();
+        closeApiDrawer();
+        return;
+      }
+      if (!els.tagsPopover.hidden) {
+        closeTagsPopover();
+        els.tagsToggle.focus();
+        return;
+      }
+      if (document.activeElement === els.search && state.query) {
+        ev.preventDefault();
+        state.query = "";
+        state.highlightedIndex = -1;
+        els.search.value = "";
+        syncUrlState();
+        renderSkillsView();
+      }
+      return;
+    }
+
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && !modalOpen && !drawerOpen) {
+      ev.preventDefault();
+      els.search.focus();
+      els.search.select();
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    const activeTag = activeEl?.tagName;
+    const isTyping =
+      activeTag === "INPUT" ||
+      activeTag === "TEXTAREA" ||
+      activeTag === "SELECT" ||
+      Boolean(activeEl?.isContentEditable);
+
+    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !modalOpen && !drawerOpen && !isTyping) {
+      ev.preventDefault();
+      els.search.focus();
+      return;
+    }
+
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !modalOpen && !drawerOpen && els.tagsPopover.hidden) {
+      if (activeTag === "SELECT" || activeTag === "TEXTAREA" || activeEl?.isContentEditable) return;
+      if (!state.visibleSkills.length) return;
+      ev.preventDefault();
+      if (state.highlightedIndex === -1) {
+        state.highlightedIndex = ev.key === "ArrowDown" ? 0 : state.visibleSkills.length - 1;
+      } else {
+        const delta = ev.key === "ArrowDown" ? 1 : -1;
+        state.highlightedIndex =
+          (state.highlightedIndex + delta + state.visibleSkills.length) % state.visibleSkills.length;
+      }
+      updateHighlightDom(true);
+      return;
+    }
+
+    if (ev.key === "Enter" && !modalOpen && !drawerOpen && state.highlightedIndex >= 0) {
+      if (activeTag === "BUTTON" || activeTag === "A" || activeTag === "SELECT") return;
+      if (activeTag === "INPUT" && activeEl !== els.search) return;
+      const skill = state.visibleSkills[state.highlightedIndex];
+      if (skill) {
+        ev.preventDefault();
+        openModal(skillId(skill));
+      }
+    }
+  });
+}
+
+/* =====================================================================
+   Bootstrap & API Loading
+   ===================================================================== */
+async function loadJson(relPath) {
+  const resp = await fetch(relativeFetchUrl(relPath), { cache: "no-store" });
+  if (!resp.ok) throw new Error(`${relPath}: HTTP ${resp.status}`);
+  return resp.json();
+}
 
 async function main() {
+  initTheme();
+  restoreStateFromUrl();
+  renderControlStates();
+  bindEvents();
+
   try {
-    const response = await fetch(CATALOG_URL, { cache: "no-store" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const catalog = await response.json();
-    state.catalog = catalog;
-    state.skills = Array.isArray(catalog) ? catalog : catalog.skills || [];
-    state.packs = Array.isArray(catalog) ? [] : catalog.packs || [];
+    const indexData = await loadJson(INDEX_ENDPOINT);
+    state.index = indexData;
+    state.skills = Array.isArray(indexData?.skills) ? indexData.skills : [];
+    state.skillMap = new Map(state.skills.map((s) => [skillId(s), s]));
+
+    try {
+      const domainsRel = bulkUrl("domains_url", DOMAINS_ENDPOINT);
+      const domainsData = await loadJson(domainsRel);
+      state.domains = Array.isArray(domainsData?.domains) ? domainsData.domains : [];
+      state.domainMap = new Map(state.domains.map((d) => [d.domain, d]));
+    } catch {
+      state.domains = [];
+      state.domainMap = new Map();
+    }
+
+    if (state.domain !== "all" && !state.skills.some((s) => s.domain === state.domain)) {
+      state.domain = "all";
+    }
+    if (state.tag !== "all" && !state.skills.some((s) => (s.tags || []).includes(state.tag))) {
+      state.tag = "all";
+    }
+
+    if (state.pendingPackFromUrl.length) {
+      for (const id of state.pendingPackFromUrl) {
+        if (state.skillMap.has(id)) state.selectedPack.add(id);
+      }
+      state.pendingPackFromUrl = [];
+    }
+
     hideError();
     render();
-    openFromUrl();
+    syncUrlState();
+
+    if (state.pendingSkillFromUrl && state.skillMap.has(state.pendingSkillFromUrl)) {
+      const target = state.pendingSkillFromUrl;
+      state.pendingSkillFromUrl = null;
+      openModal(target);
+    } else if (window.location.hash === "#guide") {
+      document.getElementById("guide")?.scrollIntoView({ behavior: "auto", block: "start" });
+    }
   } catch (err) {
-    showError(`Could not load ./catalog.json. If opened via file://, run: python -m http.server 8000. Error: ${err.message}`);
+    els.counters.textContent = "Registry unavailable";
+    showLoadError(err?.message || "network error");
   }
 }
 

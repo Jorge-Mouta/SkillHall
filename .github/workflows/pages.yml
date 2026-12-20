@@ -30,24 +30,19 @@ jobs:
           python-version: "3.11"
 
       - name: Compile Python files
-        run: python -m compileall -q scripts adapters cli tools
+        run: |
+          python -c "import pathlib, py_compile; skip={'.git','_site','dist','eval_runs','scratch'}; [py_compile.compile(str(p), doraise=True) for p in sorted(pathlib.Path('.').rglob('*.py')) if not (skip & set(p.parts)) and p.as_posix() != 'fixtures/audit-bad-skill/scripts/broken_syntax.py' and p.name != 'broken_syntax.py']"
 
       - name: Run linter self-tests
         run: python skills/core/agnostic-skill-authoring/scripts/test_lint_skill.py --format json
 
-      - name: Lint every skill
-        run: |
-          set -e
-          for skill in skills/*/*/SKILL.md; do
-            dir=$(dirname "$skill")
-            echo "Linting $dir"
-            python scripts/lint_skill.py "$dir" --format json
-          done
+      - name: Lint all skills
+        run: python scripts/lint_skill.py skills --all --format json
 
       - name: Build catalog
         run: python scripts/build_catalog.py
 
-      - name: Build static site
+      - name: Build and verify static site
         run: python scripts/build_site.py --out _site --verify
 
       - name: Configure Pages

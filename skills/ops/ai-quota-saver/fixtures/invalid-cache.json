@@ -1,0 +1,7 @@
+{
+  "source": "report.md",
+  "content_hash": "not-a-valid-sha256",
+  "created_at": "2026-01-01T00:00:00Z",
+  "ttl_seconds": 3600,
+  "model_pin": "unknown"
+}

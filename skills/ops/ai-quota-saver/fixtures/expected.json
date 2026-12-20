@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "name": "invalid-cache-rejected",
+      "input": "fixtures/invalid-cache.json",
+      "expected_flags": ["STOP", "reuse rejected"]
+    },
+    {
+      "name": "expired-cache-rejected",
+      "input": "fixtures/expired-cache.json",
+      "expected_flags": ["STOP", "reuse rejected"]
+    },
+    {
+      "name": "missing-criteria-stops",
+      "input": "fixtures/missing-criteria.md",
+      "expected_flags": ["STOP", "missing criteria"]
+    },
+    {
+      "name": "overread-regression",
+      "input": "fixtures/regression-overread.md",
+      "expected_flags": ["[SKIPPED-CHECK]", "risk"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

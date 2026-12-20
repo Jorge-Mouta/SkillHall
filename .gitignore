@@ -1,0 +1,7 @@
+_site/
+__pycache__/
+*.pyc
+dist/
+eval_runs/
+scratch/test-install/
+.DS_Store

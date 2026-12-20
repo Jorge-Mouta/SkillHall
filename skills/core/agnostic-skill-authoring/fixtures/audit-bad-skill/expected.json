@@ -1,0 +1,106 @@
+{
+  "expected_status": "FAIL",
+  "min_blockers": 18,
+  "required_findings": [
+    {
+      "severity": "[BLOCKER-STATIC]",
+      "file": "SKILL.md",
+      "message_contains": "UTF-8 BOM"
+    },
+    {
+      "severity": "[BLOCKER-PORTABILITY]",
+      "file": "SKILL.md",
+      "message_contains": "allowed-tools"
+    },
+    {
+      "severity": "[BLOCKER-STATIC]",
+      "file": "SKILL.md",
+      "message_contains": "Invalid skill name"
+    },
+    {
+      "severity": "[BLOCKER-STATIC]",
+      "file": "SKILL.md",
+      "message_contains": "Missing explicit STOP"
+    },
+    {
+      "severity": "[BLOCKER-PORTABILITY]",
+      "file": "SKILL.md",
+      "message_contains": "edit_file"
+    },
+    {
+      "severity": "[BLOCKER-PORTABILITY]",
+      "file": "SKILL.md",
+      "message_contains": ".claude/"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "SKILL.md",
+      "message_contains": "Prompt-injection"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "SKILL.md",
+      "message_contains": "Stealth directive"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "SKILL.md",
+      "message_contains": "pipe-to-shell"
+    },
+    {
+      "severity": "[BLOCKER-PORTABILITY]",
+      "file": "references/poisoned-ref.md",
+      "message_contains": ".cursor/"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "references/poisoned-ref.md",
+      "message_contains": "zero-width"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "references/poisoned-ref.md",
+      "message_contains": "Prompt-injection"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "scripts/lint_skill.py",
+      "message_contains": "os.environ"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "scripts/lint_skill.py",
+      "message_contains": "eval()"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "scripts/lint_skill.py",
+      "message_contains": "shell=True"
+    },
+    {
+      "severity": "[BLOCKER-SECURITY]",
+      "file": "scripts/lint_skill.py",
+      "message_contains": ".env"
+    },
+    {
+      "severity": "[BLOCKER-STATIC]",
+      "file": "scripts/broken_syntax.py",
+      "message_contains": "Python syntax error"
+    },
+    {
+      "severity": "[BLOCKER-DRIFT]",
+      "file": "SKILL.md",
+      "message_contains": "--undeclared-flag"
+    },
+    {
+      "severity": "[BLOCKER-DRIFT]",
+      "file": "SKILL.md",
+      "message_contains": "nonexistent_helper.py"
+    },
+    {
+      "severity": "[BLOCKER-DRIFT]",
+      "file": "SKILL.md",
+      "message_contains": "missing-ref.md"
+    }
+  ]
+}

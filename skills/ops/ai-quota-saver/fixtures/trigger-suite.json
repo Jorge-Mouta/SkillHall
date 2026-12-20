@@ -1,0 +1,44 @@
+{
+  "skill": "ai-quota-saver",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Reduce token usage for this agent workflow.",
+      "Save API credits on this task.",
+      "Optimize quota consumption for these model calls.",
+      "Avoid repeated file reads to save tokens.",
+      "Make this agent run cheaper without changing results."
+    ],
+    "near_miss_negatives": [
+      "Summarize this chapter.",
+      "Rewrite this paragraph to be shorter.",
+      "Delete unused code.",
+      "Compress this image.",
+      "Lower the cloud server cost."
+    ],
+    "sibling_distractors": [
+      "Use precision-line-editor to cut filler from prose.",
+      "Use consistency-auditor to check terminology drift."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Batch these checks to reduce request count.",
+      "Use a smaller model tier where safe.",
+      "Cache prior output instead of regenerating it."
+    ],
+    "near_miss_negatives": [
+      "Reduce database storage usage.",
+      "Make the UI load faster.",
+      "Minify the JavaScript bundle."
+    ],
+    "sibling_distractors": [
+      "Use structure-style-linter to fix Markdown formatting.",
+      "Use conceptual-architect to reorder the argument."
+    ]
+  }
+}

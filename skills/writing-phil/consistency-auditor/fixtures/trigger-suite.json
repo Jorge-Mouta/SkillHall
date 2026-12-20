@@ -1,0 +1,44 @@
+{
+  "skill": "consistency-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check whether Chapter 8 contradicts the definition of agency in Chapter 2.",
+      "Verify the internal reference to section 4.1 in my manuscript.",
+      "Audit terminology consistency across the book.",
+      "Find semantic drift in how I use the term 'law'.",
+      "Build the book bible from the earliest definitions."
+    ],
+    "near_miss_negatives": [
+      "Rewrite this paragraph to be clearer.",
+      "Check whether my argument is logically valid.",
+      "Fix the Markdown heading hierarchy.",
+      "Tighten the prose and cut filler.",
+      "Check Chapter 6 for equivocation."
+    ],
+    "sibling_distractors": [
+      "Use conceptual-architect to check whether a term is used before it is defined.",
+      "Use adversarial-reviewer to find unstated premises."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check if this self-quote is accurate.",
+      "Audit cross-chapter coherence of my philosophical work.",
+      "Verify all internal callbacks in the manuscript."
+    ],
+    "near_miss_negatives": [
+      "Outline the argument order of the book.",
+      "Draft a new chapter in my voice.",
+      "Lint the glossary formatting."
+    ],
+    "sibling_distractors": [
+      "Use precision-line-editor to tighten this passage.",
+      "Use structure-style-linter to verify anchors."
+    ]
+  }
+}

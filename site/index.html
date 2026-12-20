@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Skills Catalog</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-row">
+        <div class="brand">Open Skills</div>
+        <div class="counters" id="counters" aria-live="polite"></div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button>
+      </div>
+      <div class="bulk-actions">
+        <a class="btn primary" id="downloadAll" href="#" download>Download All (.zip)</a>
+        <div id="domainPacks" class="bulk-actions"></div>
+        <div class="clone-snippet">
+          <code id="cloneSnippet">git clone --depth 1 --filter=blob:none https://github.com/Jorge-Mouta/SkillHall.git</code>
+          <button class="btn small" id="copyClone" type="button">Copy</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="discovery" aria-label="Discovery">
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Search skills... (press /)" aria-label="Search skills" autocomplete="off">
+        <select id="sort" class="sort-select" aria-label="Sort skills">
+          <option value="name">Name A–Z</option>
+          <option value="domain">Domain</option>
+          <option value="version">Version</option>
+        </select>
+      </div>
+      <div class="pill-row" id="domainPills" aria-label="Domain filters"></div>
+      <div class="pill-row" id="tagPills" aria-label="Tag filters"></div>
+    </section>
+
+    <div id="errorBanner" class="error-banner" hidden></div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <p>No skills match the current filters.</p>
+      <button class="btn" id="resetFilters" type="button">Reset filters</button>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modal" tabindex="-1">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="close-btn" id="modalClose" type="button" aria-label="Close skill details">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

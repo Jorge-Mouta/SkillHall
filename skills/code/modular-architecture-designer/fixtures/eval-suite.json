@@ -1,0 +1,60 @@
+{
+  "skill": "modular-architecture-designer",
+  "version": "0.1.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-circular-dependency",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit the following module description:\n\nModule A imports Module B. Module B imports Module A. Neither can be tested alone.",
+      "oracle_output": "## Module architecture diagnosis - fixture\n\n### 2. Defects\n| [CRITICAL] | A/B | circular dependency | neither module is testable alone | break the cycle |\n\n### 5. Unresolved\n- [UNCERTAIN] ownership boundary",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "circular-named", "type": "contains", "value": "circular" },
+        { "id": "cycle-fix", "type": "contains", "value": "cycle" }
+      ],
+      "leakage_markers": ["CIRCULAR-DEP-9"]
+    },
+    {
+      "id": "reg-leaky-abstraction",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit the following module description:\n\nThe public API exposes internal database row objects and SQL query strings.",
+      "oracle_output": "### 2. Defects\n| [CRITICAL] | public API | leaky abstraction | internals exposed | hide behind stable interface |",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "leaky-named", "type": "contains", "value": "leaky" },
+        { "id": "interface-fix", "type": "contains", "value": "interface" }
+      ],
+      "leakage_markers": ["LEAKY-ABS-9"]
+    },
+    {
+      "id": "holdout-entry-exit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a system whose core module depends on an unstable UI module.",
+      "oracle_output": "### 3. Dependency direction\n- ui -> core (forbidden)\n\n### 5. Unresolved\n- [CRITICAL] direction: dependency points outward",
+      "assertions": [
+        { "id": "forbidden-edge", "type": "contains", "value": "forbidden" },
+        { "id": "direction-flag", "type": "contains", "value": "direction" }
+      ],
+      "leakage_markers": ["UI-DEP-9"]
+    },
+    {
+      "id": "holdout-isolation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a module that cannot be tested without starting the whole application.",
+      "oracle_output": "### 2. Defects\n| [CRITICAL] | module | not independently testable | requires full app | extract dependencies |",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "testability-flag", "type": "contains", "value": "testable" }
+      ],
+      "leakage_markers": ["APP-START-9"]
+    }
+  ]
+}

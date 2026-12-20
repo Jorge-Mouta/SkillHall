@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "circular-dependency-detected",
+      "input": "fixtures/circular-dependency.md",
+      "expected_flags": ["[CRITICAL]", "circular"]
+    },
+    {
+      "name": "leaky-abstraction-detected",
+      "input": "fixtures/leaky-abstraction.md",
+      "expected_flags": ["[CRITICAL]", "leaky"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

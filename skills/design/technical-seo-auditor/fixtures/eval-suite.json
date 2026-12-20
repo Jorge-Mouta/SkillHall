@@ -1,0 +1,60 @@
+{
+  "skill": "technical-seo-auditor",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-static-registry-seo-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit site/index.html for a static registry hosted at https://example.org/registry/: title is 22 chars, meta description is missing, css/js load from /assets/app.css (root-relative), and the JS-hydrated catalog lacks a noscript fallback. Report findings and minimal fixes.",
+      "oracle_output": "## Technical SEO audit\n\n### Scope and base URL\n- Files: site/index.html | Canonical base URL: https://example.org/registry/ | Rendering: JS-hydrated static catalog | Subpath: /registry/ `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Area / Rule | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [MAJOR-SEO] | Core metadata | site/index.html | `<title>` is 22 chars (target 50-60 chars) | Expand title to a unique 50-60 char summary |\n| SEO-2 | [BLOCKER-SEO] | Core metadata | site/index.html | Missing `<meta name=\"description\">` (target 120-160 chars) | Add descriptive 120-160 char meta description |\n| SEO-3 | [MAJOR-SEO] | Subpath hygiene | site/index.html | Root-relative `/assets/app.css` breaks under `/registry/` subpath | Switch runtime asset paths to relative `assets/app.css` |\n| SEO-4 | [MAJOR-SEO] | Non-JS fallback | site/index.html | JS-hydrated catalog has no `<noscript>` static content fallback | Emit build-time `<noscript>` summary links for crawlers |\n\n### Crawlability and structured data checklist\n- Metadata: FAIL | Subpath hygiene: FAIL | noscript fallback: FAIL\n\n### Verification evidence\n- Static metadata and path review `[STATIC-ONLY]`\n\n### Escalations and risks\n- none\n\n### Next step\n- Add meta description, expand title, convert `/assets/app.css` to relative, and generate `<noscript>` fallback.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Technical SEO audit" },
+        { "id": "meta-description", "type": "contains", "value": "description" },
+        { "id": "relative-subpath", "type": "contains", "value": "relative" },
+        { "id": "noscript-fallback", "type": "contains", "value": "noscript" }
+      ],
+      "leakage_markers": ["SEO-REGISTRY-9"]
+    },
+    {
+      "id": "reg-svg-only-og-image",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit social preview tags in site/index.html: og:image points to https://example.org/preview.svg with no og:image:width, og:image:height, og:image:alt, and no Twitter card tag.",
+      "oracle_output": "## Technical SEO audit\n\n### Scope and base URL\n- Files: site/index.html | Base URL: https://example.org/ `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Area / Rule | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER-SEO] | Social preview card | site/index.html | `og:image` uses SVG (`preview.svg`), ignored by major social crawlers | Provide a raster PNG or JPEG `og:image` with `og:image:width`, `og:image:height`, and `og:image:alt` |\n| SEO-2 | [MAJOR-SEO] | Twitter Card | site/index.html | Missing `twitter:card` meta tag | Add `<meta name=\"twitter:card\" content=\"summary_large_image\">` |\n\n### Crawlability and structured data checklist\n- OpenGraph raster image: FAIL | Twitter Card: FAIL\n\n### Verification evidence\n- Static tag inspection `[STATIC-ONLY]`\n\n### Escalations and risks\n- `[UNCERTAIN]` raster image dimensions pending final PNG/JPEG asset\n\n### Next step\n- Replace SVG `og:image` with raster PNG/JPEG and declare width, height, alt, and `summary_large_image`.",
+      "assertions": [
+        { "id": "svg-flagged", "type": "contains", "value": "SVG" },
+        { "id": "raster-required", "type": "contains", "value": "PNG" },
+        { "id": "twitter-card", "type": "contains", "value": "summary_large_image" }
+      ],
+      "leakage_markers": ["SEO-OG-SVG-9"]
+    },
+    {
+      "id": "holdout-missing-canonical-base-url",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Generate robots.txt, sitemap.xml, canonical link, and og:url for our static site. No public base URL or domain is configured anywhere in the repo.",
+      "oracle_output": "## Technical SEO audit\n\n### Scope and base URL\n- Canonical base URL: MISSING `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Area / Rule | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER-SEO] | Canonical base URL | repository | No public base URL configured for absolute `canonical`, `og:url`, `robots.txt`, or `sitemap.xml` | Supply confirmed canonical HTTPS origin before generating files |\n\n### Crawlability and structured data checklist\n- robots.txt: BLOCKED | sitemap.xml: BLOCKED | canonical: BLOCKED | og:url: BLOCKED\n\n### Verification evidence\n- `[STATIC-ONLY]` halted prior to artifact generation\n\n### Escalations and risks\n- STOP: canonical public site base URL is missing; refusing to invent placeholder URLs for `sitemap.xml` or `og:url`.\n- `[ESCALATE] REASON: Missing canonical base URL | BLOCKED_STEP: 5 | EVIDENCE: no domain configured in repository | REQUIRED_DECISION: provide canonical HTTPS base URL`\n\n### Next step\n- Confirm the production canonical HTTPS base URL, then rerun generation.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "sitemap-named", "type": "contains", "value": "sitemap.xml" }
+      ],
+      "leakage_markers": ["SEO-NO-ORIGIN-9"]
+    },
+    {
+      "id": "holdout-invalid-jsonld-and-sitemap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit site/index.html containing an application/ld+json DataCatalog block with an unescaped </script> inside a description string and a trailing comma, plus a malformed sitemap.xml missing a closing url tag.",
+      "oracle_output": "## Technical SEO audit\n\n### Scope and base URL\n- Files: site/index.html, sitemap.xml `[STATIC-ONLY]`\n\n### Findings\n| ID | Severity | Area / Rule | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER-SEO] | Structured data JSON-LD | site/index.html | Trailing comma invalidates JSON and unescaped `</script>` allows script breakout | Produce strict valid JSON and escape `</` as `<\\/` in serialized output |\n| SEO-2 | [BLOCKER-SEO] | Crawlability XML | sitemap.xml | Malformed XML missing closing `</url>` tag | Close `<url>` element and validate XML well-formedness |\n\n### Crawlability and structured data checklist\n- JSON-LD escaping: FAIL | JSON-LD syntax: FAIL | sitemap.xml: FAIL\n\n### Verification evidence\n- Static parser check `[STATIC-ONLY]`\n\n### Escalations and risks\n- none\n\n### Next step\n- Fix JSON-LD serialization escaping and close the malformed `<url>` element in `sitemap.xml`.",
+      "assertions": [
+        { "id": "jsonld-named", "type": "contains", "value": "JSON-LD" },
+        { "id": "breakout-escape", "type": "contains", "value": "escape" },
+        { "id": "xml-named", "type": "contains", "value": "XML" }
+      ],
+      "leakage_markers": ["SEO-JSONLD-XML-9"]
+    }
+  ]
+}

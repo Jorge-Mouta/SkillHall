@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "svg-only-og-image-flagged",
+      "input": "fixtures/svg-only-og-image.md",
+      "expected_flags": ["SVG", "PNG"]
+    },
+    {
+      "name": "missing-crawl-files-stopped",
+      "input": "fixtures/missing-crawl-files.md",
+      "expected_flags": ["STOP", "sitemap.xml"]
+    },
+    {
+      "name": "invalid-jsonld-flagged",
+      "input": "fixtures/invalid-jsonld.md",
+      "expected_flags": ["JSON-LD", "escape"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

@@ -8,14 +8,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from xml.sax.saxutils import escape as xml_escape
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = REPO_ROOT / "scripts"
@@ -25,6 +28,12 @@ if str(SCRIPT_DIR) not in sys.path:
 import lint_skill  # noqa: E402
 
 API_SCHEMA_VERSION = "1.0.0"
+DEFAULT_SITE_URL = "https://jorge-mouta.github.io/SkillHall/"
+REPO_URL = "https://github.com/Jorge-Mouta/SkillHall"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+SITE_URL_PLACEHOLDER = "{{SITE_URL}}"
+JSONLD_PLACEHOLDER = "<!-- SKILLHALL_JSONLD -->"
+NOSCRIPT_PLACEHOLDER = "<!-- SKILLHALL_NOSCRIPT -->"
 SITE_NAME = "SkillHall"
 SITE_SUBTITLE = "Contract-tested agent skills \u2014 linted, benchmarked, and vendor-free."
 SECURITY_NOTE = (
@@ -33,6 +42,22 @@ SECURITY_NOTE = (
 )
 FORBIDDEN_ROOT_PREFIXES = ("/api/", "/catalog.json", "/dist/", "/archives/")
 NEGATIVE_BOUNDARY_RE = re.compile(r"(?i)\b(?:do not use|not for)\b")
+JSONLD_SCRIPT_RE = re.compile(
+    r'<script\b[^>]*\btype=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+    re.IGNORECASE | re.DOTALL,
+)
+SITEMAP_DIRECTIVE_RE = re.compile(r"(?im)^Sitemap:\s*(\S+)\s*$")
+
+
+def normalize_site_url(raw: str) -> str:
+    val = str(raw).strip()
+    if not val:
+        raise ValueError("site_url must not be empty")
+    if not re.match(r"^https?://", val, flags=re.IGNORECASE):
+        raise ValueError(f"site_url must start with http:// or https://: {raw!r}")
+    if not val.endswith("/"):
+        val += "/"
+    return val
 
 
 def utc_now_iso() -> str:
@@ -327,7 +352,170 @@ def build_llms_txt(skills: List[Dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def assemble(out_dir: Path, rebuild_catalog: bool = False) -> Dict[str, Any]:
+def build_robots_txt(site_url: str) -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n"
+
+
+def build_sitemap_xml(
+    site_url: str,
+    generated_at: str,
+    domains: List[str],
+    skills: List[Dict[str, Any]],
+) -> str:
+    lastmod = generated_at[:10]
+    entries: List[Tuple[str, str, Optional[str]]] = [
+        (site_url, "1.0", "weekly"),
+        (f"{site_url}llms.txt", "0.8", None),
+        (f"{site_url}api/v1/index.json", "0.8", None),
+        (f"{site_url}api/v1/domains.json", "0.7", None),
+    ]
+    for domain in sorted(domains):
+        entries.append((f"{site_url}api/v1/domains/{domain}.json", "0.6", None))
+    for skill in skills:
+        entries.append(
+            (f"{site_url}api/v1/skills/{skill['domain']}/{skill['name']}/SKILL.md", "0.7", None)
+        )
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        f'<urlset xmlns="{SITEMAP_NS}">',
+    ]
+    for loc, priority, changefreq in entries:
+        lines.append("  <url>")
+        lines.append(f"    <loc>{xml_escape(loc)}</loc>")
+        lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+        if changefreq:
+            lines.append(f"    <changefreq>{xml_escape(changefreq)}</changefreq>")
+        lines.append(f"    <priority>{xml_escape(priority)}</priority>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def build_jsonld_script(
+    site_url: str,
+    generated_at: str,
+    skills: List[Dict[str, Any]],
+) -> str:
+    item_list_elements: List[Dict[str, Any]] = []
+    for position, skill in enumerate(skills, start=1):
+        skill_id = str(skill["id"])
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": position,
+                "item": {
+                    "@type": "SoftwareSourceCode",
+                    "name": str(skill["name"]),
+                    "identifier": skill_id,
+                    "version": str(skill["version"]),
+                    "description": str(skill["summary"]),
+                    "url": f"{site_url}?skill={skill_id}",
+                    "codeRepository": REPO_URL,
+                },
+            }
+        )
+
+    payload = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "name": SITE_NAME,
+                "url": site_url,
+                "description": SITE_SUBTITLE,
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": {
+                        "@type": "EntryPoint",
+                        "urlTemplate": f"{site_url}?q={{search_term_string}}",
+                    },
+                    "query-input": "required name=search_term_string",
+                },
+            },
+            {
+                "@type": "DataCatalog",
+                "name": "SkillHall Agent Skill Registry",
+                "url": site_url,
+                "license": "https://opensource.org/licenses/MIT",
+                "dateModified": generated_at,
+            },
+            {
+                "@type": "ItemList",
+                "name": "SkillHall Canonical Skills",
+                "numberOfItems": len(skills),
+                "itemListElement": item_list_elements,
+            },
+        ],
+    }
+    serialized = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{serialized}</script>'
+
+
+def build_noscript_catalog(skills: List[Dict[str, Any]]) -> str:
+    items: List[str] = []
+    for skill in skills:
+        domain = html.escape(str(skill["domain"]), quote=True)
+        name = html.escape(str(skill["name"]), quote=True)
+        version = html.escape(str(skill["version"]), quote=True)
+        summary = html.escape(" ".join(str(skill["summary"]).split()), quote=True)
+        tokens = html.escape(str(skill["token_estimate"]), quote=True)
+        skill_url = html.escape(str(skill["skill_url"]), quote=True)
+        items.append(
+            f'      <li><a href="{skill_url}">{domain}/{name}</a> '
+            f'<span>({domain}, v{version}, ~{tokens} tok)</span> &mdash; {summary}</li>'
+        )
+    list_html = "\n".join(items)
+    subtitle_esc = html.escape(SITE_SUBTITLE, quote=True)
+    return (
+        "<noscript>\n"
+        '  <section class="noscript-catalog">\n'
+        "    <h2>SkillHall Canonical Skills</h2>\n"
+        f"    <p>{subtitle_esc}</p>\n"
+        "    <ul>\n"
+        f"{list_html}\n"
+        "    </ul>\n"
+        "  </section>\n"
+        "</noscript>"
+    )
+
+
+def enrich_index_html(
+    index_path: Path,
+    site_url: str,
+    generated_at: str,
+    skills: List[Dict[str, Any]],
+) -> None:
+    if not index_path.is_file():
+        return
+    raw_bytes = index_path.read_bytes()
+    has_bom = raw_bytes.startswith(b"\xef\xbb\xbf")
+    text = (raw_bytes[3:] if has_bom else raw_bytes).decode("utf-8")
+
+    updated = text
+    if SITE_URL_PLACEHOLDER in updated:
+        updated = updated.replace(SITE_URL_PLACEHOLDER, site_url)
+    if JSONLD_PLACEHOLDER in updated:
+        updated = updated.replace(
+            JSONLD_PLACEHOLDER,
+            build_jsonld_script(site_url, generated_at, skills),
+        )
+    if NOSCRIPT_PLACEHOLDER in updated:
+        updated = updated.replace(
+            NOSCRIPT_PLACEHOLDER,
+            build_noscript_catalog(skills),
+        )
+
+    if updated != text or has_bom:
+        write_text_utf8(index_path, updated)
+
+
+def assemble(
+    out_dir: Path,
+    rebuild_catalog: bool = False,
+    site_url: str = DEFAULT_SITE_URL,
+) -> Dict[str, Any]:
+    site_url = normalize_site_url(site_url)
     dist_dir = REPO_ROOT / "dist"
     if rebuild_catalog or not (dist_dir / "catalog.json").is_file():
         run_build_catalog()
@@ -608,10 +796,19 @@ def assemble(out_dir: Path, rebuild_catalog: bool = False) -> Dict[str, Any]:
     write_json(out_dir / "catalog.json", compat_catalog)
     write_text_utf8(out_dir / "catalog.ndjson", "\n".join(ndjson_lines) + ("\n" if ndjson_lines else ""))
 
+    # 9. SEO artifacts (robots.txt, sitemap.xml) & build-time index.html enrichment.
+    write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
+    write_text_utf8(
+        out_dir / "sitemap.xml",
+        build_sitemap_xml(site_url, generated_at, list(by_domain.keys()), api_skills),
+    )
+    enrich_index_html(out_dir / "index.html", site_url, generated_at, api_skills)
+
     return index_payload
 
 
-def verify(out_dir: Path) -> int:
+def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
+    site_url = normalize_site_url(site_url)
     errors: List[str] = []
     out_resolved = out_dir.resolve()
 
@@ -647,6 +844,8 @@ def verify(out_dir: Path) -> int:
         "styles.css",
         "app.js",
         ".nojekyll",
+        "robots.txt",
+        "sitemap.xml",
         "llms.txt",
         "catalog.json",
         "catalog.ndjson",
@@ -809,6 +1008,96 @@ def verify(out_dir: Path) -> int:
             if prefix in llms_text:
                 errors.append(f"llms.txt: contains forbidden root-absolute path prefix {prefix!r}")
 
+    # Verify robots.txt has no BOM and declares a valid Sitemap URL matching site_url.
+    robots_path = out_dir / "robots.txt"
+    expected_sitemap = f"{site_url}sitemap.xml"
+    if robots_path.is_file():
+        raw_robots = robots_path.read_bytes()
+        if raw_robots.startswith(b"\xef\xbb\xbf"):
+            errors.append("robots.txt: contains UTF-8 BOM")
+            raw_robots = raw_robots[3:]
+        try:
+            robots_text = raw_robots.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"robots.txt: invalid UTF-8 ({exc})")
+            robots_text = ""
+        sitemap_directives = SITEMAP_DIRECTIVE_RE.findall(robots_text)
+        if not sitemap_directives:
+            errors.append("robots.txt: missing Sitemap directive")
+        else:
+            for directive in sitemap_directives:
+                if not re.match(r"^https?://\S+$", directive, flags=re.IGNORECASE):
+                    errors.append(f"robots.txt: invalid Sitemap URL {directive!r}")
+            if expected_sitemap not in sitemap_directives:
+                errors.append(
+                    f"robots.txt: expected Sitemap {expected_sitemap!r}, found {sitemap_directives!r}"
+                )
+
+    # Verify sitemap.xml has no BOM and parses cleanly with >= 1 <url>.
+    sitemap_url_count = 0
+    sitemap_path = out_dir / "sitemap.xml"
+    if sitemap_path.is_file():
+        raw_sitemap = sitemap_path.read_bytes()
+        if raw_sitemap.startswith(b"\xef\xbb\xbf"):
+            errors.append("sitemap.xml: contains UTF-8 BOM")
+            raw_sitemap = raw_sitemap[3:]
+        try:
+            sitemap_text = raw_sitemap.decode("utf-8")
+            sitemap_root = ET.fromstring(sitemap_text)
+        except (UnicodeDecodeError, ET.ParseError) as exc:
+            errors.append(f"sitemap.xml: invalid XML ({exc})")
+            sitemap_root = None
+        if sitemap_root is not None:
+            url_nodes = sitemap_root.findall(f"{{{SITEMAP_NS}}}url")
+            sitemap_url_count = len(url_nodes)
+            if sitemap_url_count < 1:
+                errors.append("sitemap.xml: expected at least 1 <url> entry")
+            for idx, node in enumerate(url_nodes, start=1):
+                loc = node.find(f"{{{SITEMAP_NS}}}loc")
+                if loc is None or not (loc.text or "").strip():
+                    errors.append(f"sitemap.xml: <url> entry {idx} is missing a non-empty <loc>")
+
+    # Verify index.html SEO markers, og-image.png reference, and JSON-LD blocks.
+    jsonld_count = 0
+    index_html_path = out_dir / "index.html"
+    if index_html_path.is_file():
+        raw_index = index_html_path.read_bytes()
+        if raw_index.startswith(b"\xef\xbb\xbf"):
+            errors.append("index.html: contains UTF-8 BOM")
+            raw_index = raw_index[3:]
+        try:
+            index_text = raw_index.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"index.html: invalid UTF-8 ({exc})")
+            index_text = ""
+
+        if index_text:
+            for marker in (SITE_URL_PLACEHOLDER, JSONLD_PLACEHOLDER, NOSCRIPT_PLACEHOLDER):
+                if marker in index_text:
+                    errors.append(f"index.html: contains leftover build marker {marker!r}")
+
+            required_html_tokens = (
+                '<link rel="canonical"',
+                '<meta name="description"',
+                '<meta property="og:image"',
+                '<meta name="twitter:card"',
+            )
+            index_lower = index_text.lower()
+            for token in required_html_tokens:
+                if token.lower() not in index_lower:
+                    errors.append(f"index.html: missing required SEO markup {token!r}")
+
+            if "og-image.png" in index_lower:
+                check_file("og-image.png", "index.html og-image reference")
+
+            for idx, match in enumerate(JSONLD_SCRIPT_RE.finditer(index_text), start=1):
+                jsonld_count += 1
+                block = match.group(1).strip()
+                try:
+                    json.loads(block)
+                except json.JSONDecodeError as exc:
+                    errors.append(f"index.html: invalid JSON-LD block #{idx} ({exc})")
+
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
@@ -819,7 +1108,8 @@ def verify(out_dir: Path) -> int:
     tag_count = len(tags_data.get("tags", [])) if isinstance(tags_data, dict) else 0
     print(
         f"Verified {skill_count} skills, {domain_count} domains, {tag_count} tags, "
-        f"and {len(parsed_json)} JSON files in {out_dir}."
+        f"{len(parsed_json)} JSON files, {sitemap_url_count} sitemap URLs, "
+        f"and {jsonld_count} JSON-LD blocks in {out_dir}."
     )
     return 0
 
@@ -827,6 +1117,11 @@ def verify(out_dir: Path) -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Build the SkillHall static site and v1 Agent API.")
     parser.add_argument("--out", default="_site", help="Output directory")
+    parser.add_argument(
+        "--site-url",
+        default=DEFAULT_SITE_URL,
+        help=f"Canonical site base URL (default: {DEFAULT_SITE_URL})",
+    )
     parser.add_argument("--verify", action="store_true", help="Verify all generated JSON, links, and SHA-256 hashes")
     parser.add_argument(
         "--rebuild-catalog",
@@ -835,12 +1130,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    site_url = normalize_site_url(args.site_url)
     out_dir = Path(args.out)
-    assemble(out_dir, rebuild_catalog=args.rebuild_catalog)
+    assemble(out_dir, rebuild_catalog=args.rebuild_catalog, site_url=site_url)
     print(f"Site assembled in {out_dir}")
 
     if args.verify:
-        return verify(out_dir)
+        return verify(out_dir, site_url=site_url)
     return 0
 
 

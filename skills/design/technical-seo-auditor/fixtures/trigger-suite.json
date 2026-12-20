@@ -1,0 +1,44 @@
+{
+  "skill": "technical-seo-auditor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our static site HTML templates for missing canonical links, title length, and meta descriptions.",
+      "Check OpenGraph and Twitter card tags to replace an SVG og:image with a raster PNG and alt text.",
+      "Validate our application/ld+json Schema.org WebSite and ItemList blocks for syntax errors and script escaping.",
+      "Verify robots.txt declares a valid Sitemap URL and sitemap.xml parses cleanly with canonical loc entries.",
+      "Inspect a JS-hydrated catalog page for a noscript static fallback and subpath-safe relative asset URLs."
+    ],
+    "near_miss_negatives": [
+      "Brainstorm keyword-stuffed blog titles to game search rankings for our landing page.",
+      "Set up a paid search ad campaign budget and bidding strategy for Q4.",
+      "Draft cold outreach emails to request backlinks from industry newsletters.",
+      "Compose a 2,000-word promotional launch post highlighting our new product features.",
+      "Audit our PostgreSQL database indexes for slow checkout queries."
+    ],
+    "sibling_distractors": [
+      "Use ux-accessibility-auditor to check WCAG contrast ratios and modal keyboard focus traps.",
+      "Use worker-task-delegator to split repository checks across parallel worker slices."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review generated index.html for html lang, robots meta directives, single h1 hierarchy, and render-blocking CDN links.",
+      "Create robots.txt and sitemap.xml for our docs site and check that JSON-LD escapes closing script tags.",
+      "Diagnose why social media link previews fail to render images on our static catalog pages."
+    ],
+    "near_miss_negatives": [
+      "Generate a vector logo icon for the browser tab favicon artwork.",
+      "Plan a social media influencer sponsorship calendar for product awareness.",
+      "Fix a CORS policy header mismatch on our authenticated GraphQL endpoint."
+    ],
+    "sibling_distractors": [
+      "Use consistency-auditor to detect terminology drift across skill documentation.",
+      "Use agnostic-skill-authoring to verify a skill package against portability gates."
+    ]
+  }
+}

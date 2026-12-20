@@ -101,6 +101,11 @@
       "severity": "[BLOCKER-DRIFT]",
       "file": "SKILL.md",
       "message_contains": "missing-ref.md"
+    },
+    {
+      "severity": "[BLOCKER-STATIC]",
+      "file": "SKILL.md",
+      "message_contains": "must match frontmatter name"
     }
   ]
 }

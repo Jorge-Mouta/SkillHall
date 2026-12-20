@@ -1,5 +1,5 @@
 ---
-name: ai-quota-saver
+name: token-quota-saver
 description: Reduce AI token, request, and credit usage while preserving task correctness. Use when a workflow is quota-sensitive, costs are rising, or outputs are unnecessarily verbose. Do not use to skip required verification, hide errors, or weaken test coverage.
 license: MIT
 metadata:

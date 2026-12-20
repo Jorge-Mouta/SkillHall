@@ -1,0 +1,72 @@
+{
+  "schema_version": "2.3.0",
+  "domains": {
+    "core": "Meta-skills for authoring, auditing, linting, and promoting skills.",
+    "writing": "Long-form conceptual, philosophical, technical, and editorial workflows.",
+    "code": "Software architecture, static analysis, refactoring, and verification.",
+    "ops": "Workflow efficiency, token/quota budgeting, release engineering, and CI.",
+    "research": "Source verification, synthesis, comparative analysis, and literature audits.",
+    "data": "Schema design, tabular pipelines, statistical checks, and data hygiene.",
+    "security": "Threat modeling, supply-chain auditing, and static security review.",
+    "design": "UI/UX contracts, accessibility audits, and information architecture."
+  },
+  "skill_name_rules": {
+    "regex": "^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$",
+    "min_words": 2,
+    "max_words": 5,
+    "max_length": 64
+  },
+  "banned_vendor_tokens": [
+    "claude",
+    "gpt",
+    "chatgpt",
+    "openai",
+    "anthropic",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mistral",
+    "llama",
+    "cursor",
+    "windsurf",
+    "copilot",
+    "codex",
+    "opencode",
+    "cline",
+    "langchain",
+    "crewai",
+    "mcp"
+  ],
+  "banned_filler_prefixes": [
+    "ai",
+    "llm",
+    "prompt",
+    "my",
+    "new",
+    "custom",
+    "best",
+    "auto",
+    "super",
+    "smart"
+  ],
+  "banned_reference_names": [
+    "notes.md",
+    "misc.md",
+    "temp.md",
+    "draft.md",
+    "todo.md",
+    "stuff.md",
+    "doc.md",
+    "readme.md"
+  ],
+  "banned_script_names": [
+    "helper.py",
+    "utils.py",
+    "util.py",
+    "script.py",
+    "temp.py",
+    "main.py",
+    "run.py",
+    "misc.py"
+  ]
+}

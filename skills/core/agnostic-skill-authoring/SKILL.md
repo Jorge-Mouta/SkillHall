@@ -1,15 +1,15 @@
 ---
 name: agnostic-skill-authoring
-description: Use this skill to author, audit, and empirically promote harness- and model-agnostic agent skills as tested contracts. Trigger when turning observed agent failures into reusable skills, auditing a SKILL.md for portability or security risks, building train/validation trigger suites or oracle-verified eval fixtures, or evaluating promotion receipts for an open skill library. Do not use for one-off prompts, ad-hoc prose editing, or single-vendor runtime configs.
+description: Use this skill to author, audit, and empirically promote harness- and model-agnostic agent skills as tested contracts. Trigger when turning observed agent failures into reusable skills, auditing a SKILL.md for portability, naming, or security risks, building train/validation trigger suites or oracle-verified eval fixtures, or evaluating promotion receipts for an open skill library. Do not use for one-off prompts, ad-hoc prose editing, or single-vendor runtime configs.
 license: MIT
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   spec: "agentskills.io/v1"
 ---
 
 # agnostic-skill-authoring
 
-Build, audit, and empirically gate-check portable agent skills as falsifiable contracts. Every gate closes a measured failure mode: attention dilution, trigger overfitting, harness lock-in, model-tier collapse, doc-script drift, unsolvable graders, and context poisoning.
+Build, audit, and empirically gate-check portable agent skills as falsifiable contracts. Every gate closes a measured failure mode: attention dilution, trigger overfitting, naming collisions, harness lock-in, model-tier collapse, doc-script drift, unsolvable graders, and context poisoning.
 
 ## Operating Modes
 
@@ -38,11 +38,11 @@ Emit `[ESCALATE]` and halt instead of guessing or papering over defects when:
 - Ground every rule in observed no-skill baseline failures; speculative skills without failure traces underperform baselines and inflate token cost.
 - Apply the deletion test to every sentence: "Would removing this line cause a fixture failure?" Cut filler and rules the base model already obeys.
 
-### Gate 1: Spec and Capability Isolation
+### Gate 1: Spec, Naming Methodology, and Capability Isolation
 
+- Follow `references/naming-conventions.md` strictly: place skills under an approved domain from `spec/domains.json` (`<domain>/<skill-name>`), enforce globally unique 2-to-5 word `kebab-case` `<subject>-<role>` slugs starting with a letter, match the parent directory exactly, and ban numeric prefixes, vendor/model tokens, filler prefixes (`ai-`, `llm-`, `my-`), domain echoes, and vague companion filenames (`notes.md`, `helper.py`).
 - Restrict canonical frontmatter to `agentskills.io/v1` portable fields (`name`, `description`, optional `license`, `compatibility`, `metadata`). Ban vendor-only keys in canonical source; generate runner wrappers via thin adapters.
-- Replace runner tool names, CLI hooks, and vendor paths with abstract capability verbs in `references/capability-vocabulary.md` (`read_target`, `propose_diff`, `run_verifier`, `verify_state`, `emit_report`).
-- Enforce UTF-8 without BOM and `name` matching the parent directory (`a-z`, `0-9`, single hyphens, 1-64 chars).
+- Replace runner tool names, CLI hooks, and vendor paths with abstract capability verbs in `references/capability-vocabulary.md` (`read_target`, `propose_diff`, `run_verifier`, `verify_state`, `emit_report`), and enforce UTF-8 without BOM.
 
 ### Gate 2: Trigger Engineering (Train / Validation Split)
 
@@ -70,8 +70,9 @@ Emit `[ESCALATE]` and halt instead of guessing or papering over defects when:
 
 - Run deterministic checks first via `run_verifier`:
   - `python scripts/lint_skill.py <skill-dir> --format json`
+  - `python scripts/lint_skill.py <skills-root> --all --format json`
   - `python scripts/test_lint_skill.py --format json`
-- Pair every skill with `fixtures/eval-suite.json` separating `capability` tasks (baseline fails, measuring lift) from `regression` tasks (previously solved, must stay near 100%). Every task must include a verified `oracle_output` and deterministic assertions.
+- Pair every skill with `fixtures/eval-suite.json` separating `capability` (`cap-*`), `regression` (`reg-*`), and `holdout` (`holdout-*`) tasks. Every task must include a verified `oracle_output` and deterministic assertions.
 - Append a minimal regression fixture from every non-zero authoring exit before marking work done.
 - Verify all cited `scripts/`, CLI flags (AST-extracted), `references/`, and `fixtures/` exist with zero drift.
 
@@ -79,11 +80,11 @@ Emit `[ESCALATE]` and halt instead of guessing or papering over defects when:
 
 Load `references/eval-methodology.md` and `references/promotion-gate.md` before issuing `APPROVE`. Require a minimum **2x2 matrix** (>= 2 model tiers including one local/quantized tier x >= 2 harnesses):
 
-1. Zero static, portability, security, or drift blockers.
+1. Zero static, naming, portability, security, eval, or drift blockers.
 2. Validation trigger precision and recall >= 0.90 on `fixtures/trigger-suite.json`.
 3. Positive Skill Lift (`delta > 0`) on **discriminating** assertions (excluding always-pass/always-fail checks) with verified oracles and zero leakage.
 4. Repeatability reported as `pass^k` (`k >= 3`), plus blind randomized A/B judging for subjective domains.
-5. Transcript autopsy completed on failed or slow runs; token and latency overhead within declared ceiling; dual-hash integrity verified (`archive_sha256` and installed `SKILL.md` hash).
+5. Transcript autopsy completed on failed or slow runs; completion token overhead within declared ceiling; dual-hash integrity verified (`archive_sha256` and installed `SKILL.md` hash).
 
 ## Degraded-Mode Fallbacks
 
@@ -113,6 +114,7 @@ Load `references/eval-methodology.md` and `references/promotion-gate.md` before 
 ## Gotchas
 
 - Self-generated skills without failure traces degrade accuracy and increase token cost.
+- Prefixing skill slugs with numbers (`03-*`), filler (`ai-*`), or vendor names (`claude-*`) breaks portability and forces painful renames later.
 - Optimizing `description` against a single unsplit trigger list overfits keywords and fails on real user phrasings.
 - Assertions that pass in both baseline and with-skill inflate scores without proving skill lift.
 - Evaluating without verified oracle outputs hides broken graders behind false 0% scores.

@@ -1,6 +1,6 @@
 {
   "skill": "agnostic-skill-authoring",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "thresholds": {
     "precision_min": 0.9,
     "recall_min": 0.9

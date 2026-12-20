@@ -1,0 +1,48 @@
+{
+  "skill": "oss-launch-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our open-source CLI repository README and draft a Show HN title and Maker First Comment.",
+      "Plan an ethical, anti-hype launch across GitHub, Hacker News, and technical Reddit communities for our static tool registry.",
+      "Run launch readiness checks on this repo and _site directory to verify quickstart, license, OpenGraph tags, robots.txt, and sitemap.xml.",
+      "Review our release announcement for hype buzzwords, placeholder text, and unverified benchmark claims before publishing.",
+      "Package a short social announcement and engineering-first Reddit breakdown for our v1.0 open-source launch.",
+      "Check above-the-fold README conversion including live demo link, 30-second install block, and explicit current limitations."
+    ],
+    "near_miss_negatives": [
+      "Set up a paid Google Search and LinkedIn ad campaign with daily bidding budgets.",
+      "Build an automated bot to cross-post links and upvote our submission across twenty subreddits.",
+      "Refactor a Python database migration script to reduce lock contention.",
+      "Design a dark-mode CSS grid layout and responsive navigation bar for a marketing site.",
+      "Draft an enterprise MSA contract and SLA liability indemnity clause.",
+      "Configure a GitHub Actions workflow to build and publish Docker images to a registry."
+    ],
+    "sibling_distractors": [
+      "Use developer-copy-editor to trim hero headings under 70 chars and remove filler words across UI button labels.",
+      "Use oss-monetization-strategist to compare dual licensing, open-core boundaries, and enterprise SLA pricing tiers."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Prepare an honest Show HN post under 80 characters and verify GitHub description and topic tags for our OSS linter.",
+      "Audit our repository README for missing quickstart, license stance, TBD placeholders, and og:image tags before launch day.",
+      "Draft a technical release note and Maker First Comment explaining architecture, limitations, and requested feedback.",
+      "Verify whether our static developer catalog is ready for a Hacker News launch without fabricated metrics or hype language."
+    ],
+    "near_miss_negatives": [
+      "Buy sponsored newsletter placements and negotiate CPM rates for Q3 user acquisition.",
+      "Write a script that rotates accounts to post promotional comments on trending threads.",
+      "Audit a Postgres schema for missing foreign-key indexes and slow joins.",
+      "Pick OKLCH surface elevation tokens and verify 4.5:1 WCAG text contrast."
+    ],
+    "sibling_distractors": [
+      "Use programmatic-seo-architect to generate pre-rendered directory pages, canonical tags, and SoftwareSourceCode JSON-LD.",
+      "Use docs-code-drift-auditor to check whether CLI flag tables in docs match argparse definitions in Python scripts."
+    ]
+  }
+}

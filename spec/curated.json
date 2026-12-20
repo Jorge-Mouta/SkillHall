@@ -32,6 +32,7 @@
     "ops.ci_triage": "Diagnose intermittent CI failures and isolate root causes from transient noise.",
     "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
     "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
+    "ops.oss_launch": "Plan, audit, and package anti-hype open-source developer tool launches across README conversion, repo discoverability, Show HN, and community channels.",
     "security.static_site_audit": "Audit static frontends and installers for XSS, supply-chain pins, traversal, and hash integrity.",
     "security.code_boundary": "Audit application source code across trust boundaries for OWASP sinks, authz gaps, and exploitable taint paths.",
     "security.secret_scanning": "Detect leaked credentials, tokens, keys, and sensitive literals across source and build artifacts.",
@@ -302,6 +303,15 @@
         "ops/agent-governance-auditor"
       ]
     },
+    "ops/oss-launch-planner": {
+      "job_id": "ops.oss_launch",
+      "replaces": [],
+      "complements": [
+        "ops/programmatic-seo-architect",
+        "writing/developer-copy-editor",
+        "research/oss-monetization-strategist"
+      ]
+    },
     "research/citation-scope-verifier": {
       "job_id": "research.citation_verification",
       "replaces": [],
@@ -508,12 +518,13 @@
     {
       "id": "research-and-oss-strategy",
       "title": "Research & OSS Strategy",
-      "description": "Evidence-grounded research and open-source sustainability stack covering contradiction checks, citation verification, competitor audits, and ethical OSS monetization.",
+      "description": "Evidence-grounded research, ethical open-source monetization, and developer launch planning stack.",
       "skills": [
         "research/source-contradiction-checker",
         "research/citation-scope-verifier",
         "research/competitor-landscape-auditor",
-        "research/oss-monetization-strategist"
+        "research/oss-monetization-strategist",
+        "ops/oss-launch-planner"
       ],
       "status": "active"
     },

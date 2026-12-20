@@ -45,6 +45,43 @@ SECURITY_NOTE = (
     "never silently execute mutable remote instructions."
 )
 FORBIDDEN_ROOT_PREFIXES = ("/api/", "/catalog.json", "/dist/", "/archives/")
+DEPRECATED_SCHEMA_TYPES = frozenset({"FAQPage", "HowTo"})
+HTML_ATTR_ROOT_ABS_RE = re.compile(
+    r'\b(?:href|src)\s*=\s*["\'](/[^/"\'][^"\']*)["\']',
+    re.IGNORECASE,
+)
+DOMAIN_TITLES: Dict[str, str] = {
+    "core": "Core",
+    "writing": "Writing",
+    "code": "Code",
+    "ops": "Ops",
+    "research": "Research",
+    "data": "Data",
+    "security": "Security",
+    "design": "Design",
+}
+SPLIT_S_LOGO_SVG = (
+    '<svg viewBox="0 0 32 32" width="22" height="22" fill="none">'
+    '<path d="M11 4H26L21.5 9.5H12.5L10.5 11.5V13H18L12.5 18.5H8.5L5 15V10L11 4Z" fill="var(--brand)"/>'
+    '<path d="M19.5 13.5H23.5L27 17V22L21 28H6L10.5 22.5H19.5L21.5 20.5V19H14L19.5 13.5Z" fill="currentColor"/>'
+    "</svg>"
+)
+THEME_BOOTSTRAP_SCRIPT = (
+    "<script>\n"
+    "    (function () {\n"
+    "      try {\n"
+    '        var saved = localStorage.getItem("skillhall-theme");\n'
+    '        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;\n'
+    '        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");\n'
+    '        document.documentElement.setAttribute("data-theme", theme);\n'
+    '        var meta = document.querySelector(\'meta[name="theme-color"]\');\n'
+    '        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");\n'
+    "      } catch (e) {\n"
+    '        document.documentElement.setAttribute("data-theme", "dark");\n'
+    "      }\n"
+    "    })();\n"
+    "  </script>"
+)
 EXCLUDED_SITE_FILES = frozenset({"DESIGN.md", "fonts/README.md"})
 NEGATIVE_BOUNDARY_RE = re.compile(r"(?i)\b(?:do not use|not for)\b")
 JSONLD_SCRIPT_RE = re.compile(
@@ -549,6 +586,7 @@ def build_sitemap_xml(
     generated_at: str,
     domains: List[str],
     skills: List[Dict[str, Any]],
+    packs: Optional[List[Dict[str, Any]]] = None,
     include_verification: bool = False,
     include_about: bool = False,
 ) -> str:
@@ -563,19 +601,16 @@ def build_sitemap_xml(
     for page_name, priority, changefreq in SECONDARY_HTML_PAGES:
         if include_flags.get(page_name):
             entries.append((f"{site_url}{page_name}", priority, changefreq))
-    entries.extend(
-        [
-            (f"{site_url}llms.txt", "0.8", None),
-            (f"{site_url}api/v1/index.json", "0.8", None),
-            (f"{site_url}api/v1/curated.json", "0.7", None),
-            (f"{site_url}api/v1/domains.json", "0.7", None),
-        ]
-    )
     for domain in sorted(domains):
-        entries.append((f"{site_url}api/v1/domains/{domain}.json", "0.6", None))
+        entries.append((f"{site_url}domains/{domain}/", "0.8", "weekly"))
+    for pack in packs or []:
+        pack_id = str(pack.get("id", "")).strip()
+        if not pack_id or str(pack.get("status", "active")).strip().lower() == "draft":
+            continue
+        entries.append((f"{site_url}packs/{pack_id}/", "0.8", "weekly"))
     for skill in skills:
         entries.append(
-            (f"{site_url}api/v1/skills/{skill['domain']}/{skill['name']}/SKILL.md", "0.7", None)
+            (f"{site_url}skills/{skill['domain']}/{skill['name']}/", "0.9", "weekly")
         )
 
     lines = [
@@ -592,6 +627,874 @@ def build_sitemap_xml(
         lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
+
+
+def format_domain_title(domain: str) -> str:
+    return DOMAIN_TITLES.get(domain, domain.replace("-", " ").title())
+
+
+def _collapse_ws(text: str) -> str:
+    return " ".join(str(text or "").split())
+
+
+def _trim_at_word(text: str, max_len: int) -> str:
+    cleaned = _collapse_ws(text)
+    if len(cleaned) <= max_len:
+        return cleaned
+    cut = max(0, max_len - 1)
+    head = cleaned[:cut].rstrip(" ,.;:-—–")
+    if " " in head and len(head) > int(max_len * 0.6):
+        head = head.rsplit(" ", 1)[0].rstrip(" ,.;:-—–")
+    return head + "…"
+
+
+def _ensure_unique_meta_description(
+    base_text: str,
+    suffix: str,
+    pad: str,
+    used: Set[str],
+    min_len: int = 110,
+    max_len: int = 160,
+    unique_tag: str = "",
+) -> str:
+    clean_base = _collapse_ws(base_text)
+    clean_suffix = _collapse_ws(suffix)
+    if clean_suffix:
+        lead_budget = max(32, max_len - len(clean_suffix) - 1)
+        desc = f"{_trim_at_word(clean_base, lead_budget)} {clean_suffix}"
+    else:
+        desc = _trim_at_word(clean_base, max_len)
+
+    if len(desc) < min_len and pad:
+        extra = f" {_collapse_ws(pad)}"
+        if len(desc) + len(extra) <= max_len:
+            desc += extra
+        else:
+            desc = _trim_at_word(desc + extra, max_len)
+
+    if len(desc) > max_len:
+        desc = _trim_at_word(desc, max_len)
+
+    if desc in used and unique_tag:
+        tag_part = f" ({unique_tag})"
+        desc = _trim_at_word(desc, max_len - len(tag_part)) + tag_part
+    used.add(desc)
+    return desc
+
+
+def _collect_schema_types(node: Any) -> List[str]:
+    found: List[str] = []
+    if isinstance(node, dict):
+        tval = node.get("@type")
+        if isinstance(tval, str):
+            found.append(tval)
+        elif isinstance(tval, list):
+            for item in tval:
+                if isinstance(item, str):
+                    found.append(item)
+        for v in node.values():
+            found.extend(_collect_schema_types(v))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_collect_schema_types(item))
+    return found
+
+
+def _render_jsonld_tag(payload: Dict[str, Any]) -> str:
+    serialized = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{serialized}</script>'
+
+
+def _render_static_head(
+    *,
+    title: str,
+    description: str,
+    canonical_url: str,
+    site_url: str,
+    rel_root: str,
+    css_ver: str,
+    og_type: str,
+    og_image_alt: str,
+    jsonld_payload: Dict[str, Any],
+) -> str:
+    title_esc = html.escape(title, quote=True)
+    desc_esc = html.escape(description, quote=True)
+    canon_esc = html.escape(canonical_url, quote=True)
+    og_image_esc = html.escape(f"{site_url}og-image.png", quote=True)
+    og_alt_esc = html.escape(og_image_alt, quote=True)
+    css_href = f"{rel_root}styles.css?v={css_ver}" if css_ver else f"{rel_root}styles.css"
+    favicon_href = f"{rel_root}favicon.svg"
+    jsonld_tag = _render_jsonld_tag(jsonld_payload)
+    return (
+        "<head>\n"
+        '  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"  <title>{title_esc}</title>\n"
+        f'  <meta name="description" content="{desc_esc}">\n'
+        '  <meta name="robots" content="index, follow">\n'
+        '  <meta name="author" content="SkillHall Contributors">\n'
+        '  <meta name="theme-color" content="#090c12">\n'
+        f'  <link rel="canonical" href="{canon_esc}">\n'
+        '  <meta property="og:site_name" content="SkillHall">\n'
+        f'  <meta property="og:title" content="{title_esc}">\n'
+        f'  <meta property="og:description" content="{desc_esc}">\n'
+        f'  <meta property="og:type" content="{html.escape(og_type, quote=True)}">\n'
+        f'  <meta property="og:url" content="{canon_esc}">\n'
+        f'  <meta property="og:image" content="{og_image_esc}">\n'
+        '  <meta property="og:image:type" content="image/png">\n'
+        '  <meta property="og:image:width" content="1200">\n'
+        '  <meta property="og:image:height" content="630">\n'
+        f'  <meta property="og:image:alt" content="{og_alt_esc}">\n'
+        '  <meta name="twitter:card" content="summary_large_image">\n'
+        f'  <meta name="twitter:title" content="{title_esc}">\n'
+        f'  <meta name="twitter:description" content="{desc_esc}">\n'
+        f'  <meta name="twitter:image" content="{og_image_esc}">\n'
+        f'  <meta name="twitter:image:alt" content="{og_alt_esc}">\n'
+        f"  {jsonld_tag}\n"
+        f'  <link rel="icon" type="image/svg+xml" href="{html.escape(favicon_href, quote=True)}">\n'
+        f"  {THEME_BOOTSTRAP_SCRIPT}\n"
+        f'  <link rel="stylesheet" href="{html.escape(css_href, quote=True)}">\n'
+        "</head>"
+    )
+
+
+def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str:
+    repo_esc = html.escape(repo_url, quote=True)
+    sponsor_esc = html.escape(sponsor_url, quote=True)
+    home_href = html.escape(f"{rel_root}index.html", quote=True)
+    guide_href = html.escape(f"{rel_root}index.html#guide", quote=True)
+    ver_href = html.escape(f"{rel_root}verification.html", quote=True)
+    about_href = html.escape(f"{rel_root}about.html", quote=True)
+    return (
+        '  <header class="navbar">\n'
+        '    <div class="container navbar-inner">\n'
+        '      <div class="navbar-left">\n'
+        f'        <a class="brand" href="{home_href}" aria-label="SkillHall home">\n'
+        f'          <span class="brand-mark" aria-hidden="true">{SPLIT_S_LOGO_SVG}</span>\n'
+        '          <span class="brand-name">SkillHall</span>\n'
+        "        </a>\n"
+        '        <nav class="nav-links" aria-label="Site navigation">\n'
+        f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
+        f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
+        f'          <a class="nav-link" href="{about_href}">About</a>\n'
+        "        </nav>\n"
+        "      </div>\n"
+        '      <nav class="navbar-actions" aria-label="Primary actions">\n'
+        f'        <a class="nav-btn nav-btn-star" href="{repo_esc}" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">\n'
+        '          <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>\n'
+        '          <span class="nav-label">Star</span>\n'
+        "        </a>\n"
+        f'        <a class="nav-btn nav-btn-sponsor" href="{sponsor_esc}" target="_blank" rel="noopener noreferrer" aria-label="Support SkillHall via GitHub Sponsors" title="Support SkillHall on GitHub Sponsors">\n'
+        '          <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>\n'
+        '          <span class="nav-label">Support</span>\n'
+        "        </a>\n"
+        f'        <a class="nav-btn nav-btn-ghost ver-back-nav" href="{home_href}">\n'
+        '          <span aria-hidden="true">\u2190</span>\n'
+        "          <span>All Skills</span>\n"
+        "        </a>\n"
+        '        <button class="nav-icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" data-tooltip="Toggle theme" title="Toggle color theme">\n'
+        '          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>\n'
+        '          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/></svg>\n'
+        "        </button>\n"
+        "      </nav>\n"
+        "    </div>\n"
+        "  </header>"
+    )
+
+
+def _render_static_footer(
+    rel_root: str,
+    repo_url: str,
+    sponsor_url: str,
+    domain: Optional[str] = None,
+) -> str:
+    links: List[str] = [
+        f'<a href="{html.escape(rel_root + "index.html", quote=True)}">Registry</a>'
+    ]
+    if domain:
+        links.append(
+            f'<a href="{html.escape(rel_root + f"domains/{domain}/index.html", quote=True)}">'
+            f"{html.escape(format_domain_title(domain))}</a>"
+        )
+    links.extend(
+        [
+            f'<a href="{html.escape(rel_root + "llms.txt", quote=True)}">llms.txt</a>',
+            f'<a href="{html.escape(rel_root + "api/v1/index.json", quote=True)}">API v1</a>',
+            f'<a href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener noreferrer">GitHub</a>',
+            f'<a href="{html.escape(sponsor_url, quote=True)}" target="_blank" rel="noopener noreferrer">Sponsor</a>',
+        ]
+    )
+    return (
+        '  <footer class="footer">\n'
+        '    <div class="container footer-inner">\n'
+        '      <div class="footer-left">\n'
+        '        <span class="footer-brand">SkillHall</span>\n'
+        '        <span class="meta-sep" aria-hidden="true">\u00b7</span>\n'
+        "        <span>MIT License</span>\n"
+        '        <span class="meta-sep" aria-hidden="true">\u00b7</span>\n'
+        "        <span>Contract-verified, SHA-256 pinned agent skills</span>\n"
+        "      </div>\n"
+        f'      <div class="footer-links">{"".join(links)}</div>\n'
+        "    </div>\n"
+        "  </footer>"
+    )
+
+
+def _render_static_script() -> str:
+    return (
+        "  <script>\n"
+        "    (function () {\n"
+        '      var THEME_KEY = "skillhall-theme";\n'
+        '      var themeBtn = document.getElementById("themeToggle");\n'
+        "      function applyTheme(theme, persist) {\n"
+        '        document.documentElement.setAttribute("data-theme", theme);\n'
+        '        var meta = document.querySelector(\'meta[name="theme-color"]\');\n'
+        '        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");\n'
+        "        if (themeBtn) {\n"
+        '          var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";\n'
+        '          themeBtn.setAttribute("aria-label", label);\n'
+        '          themeBtn.setAttribute("title", label);\n'
+        "        }\n"
+        "        if (persist) {\n"
+        "          try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}\n"
+        "        }\n"
+        "      }\n"
+        '      var initial = document.documentElement.getAttribute("data-theme");\n'
+        '      if (initial === "light" || initial === "dark") applyTheme(initial, false);\n'
+        "      if (themeBtn) {\n"
+        '        themeBtn.addEventListener("click", function () {\n'
+        '          var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";\n'
+        "          applyTheme(next, true);\n"
+        "        });\n"
+        "      }\n"
+        '      var copyBtns = document.querySelectorAll("[data-copy-target]");\n'
+        "      copyBtns.forEach(function (btn) {\n"
+        '        btn.addEventListener("click", function () {\n'
+        '          var target = document.getElementById(btn.getAttribute("data-copy-target"));\n'
+        '          var label = btn.querySelector("[data-copy-label]");\n'
+        "          if (!target) return;\n"
+        '          var text = target.textContent || "";\n'
+        "          var done = function (ok) {\n"
+        "            if (!ok) return;\n"
+        '            btn.classList.add("is-copied");\n'
+        '            if (label) label.textContent = "Copied";\n'
+        "            setTimeout(function () {\n"
+        '              btn.classList.remove("is-copied");\n'
+        '              if (label) label.textContent = "Copy";\n'
+        "            }, 1500);\n"
+        "          };\n"
+        "          if (navigator.clipboard && window.isSecureContext) {\n"
+        "            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });\n"
+        "            return;\n"
+        "          }\n"
+        '          var ta = document.createElement("textarea");\n'
+        "          ta.value = text;\n"
+        '          ta.setAttribute("readonly", "");\n'
+        '          ta.style.position = "fixed";\n'
+        '          ta.style.top = "-9999px";\n'
+        "          document.body.appendChild(ta);\n"
+        "          var ok = false;\n"
+        "          try { ta.select(); ok = document.execCommand(\"copy\"); } catch (e) { ok = false; }\n"
+        "          document.body.removeChild(ta);\n"
+        "          done(ok);\n"
+        "        });\n"
+        "      });\n"
+        "    })();\n"
+        "  </script>"
+    )
+
+
+def _render_skill_card(skill: Dict[str, Any], rel_root: str) -> str:
+    domain = str(skill["domain"])
+    name = str(skill["name"])
+    version = str(skill["version"])
+    tokens = skill["token_estimate"]
+    runtime = str(skill["runtime_footprint"])
+    summary = _collapse_ws(str(skill["summary"]))
+    verified = skill["verification"].get("lint_status") == "PASS"
+    href = f"{rel_root}skills/{domain}/{name}/index.html"
+    badge = (
+        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
+        if verified
+        else '<span class="mono-pill">Check</span>'
+    )
+    return (
+        f'          <a class="dir-skill-card" data-domain="{html.escape(domain, quote=True)}" href="{html.escape(href, quote=True)}">\n'
+        '            <div class="dir-skill-card-head">\n'
+        f'              <h3 class="dir-skill-card-title">{html.escape(name)}</h3>\n'
+        f"              {badge}\n"
+        "            </div>\n"
+        f'            <p class="dir-skill-card-desc">{html.escape(summary)}</p>\n'
+        '            <div class="dir-skill-card-meta">\n'
+        f'              <span>{html.escape(domain)}</span>\n'
+        '              <span class="meta-sep" aria-hidden="true">\u00b7</span>\n'
+        f'              <span>v{html.escape(version)}</span>\n'
+        '              <span class="meta-sep" aria-hidden="true">\u00b7</span>\n'
+        f"              <span>~{html.escape(str(tokens))} tok</span>\n"
+        '              <span class="meta-sep" aria-hidden="true">\u00b7</span>\n'
+        f"              <span>{html.escape(runtime)}</span>\n"
+        "            </div>\n"
+        "          </a>"
+    )
+
+
+def render_skill_page(
+    *,
+    skill: Dict[str, Any],
+    skill_md_text: str,
+    files: List[str],
+    license_val: str,
+    site_url: str,
+    repo_url: str,
+    sponsor_url: str,
+    css_ver: str,
+    known_skill_ids: Set[str],
+    used_descriptions: Set[str],
+) -> str:
+    rel_root = "../../../"
+    domain = str(skill["domain"])
+    name = str(skill["name"])
+    skill_id = f"{domain}/{name}"
+    version = str(skill["version"])
+    summary = _collapse_ws(str(skill["summary"]))
+    tokens = skill["token_estimate"]
+    runtime = str(skill["runtime_footprint"])
+    verified = skill["verification"].get("lint_status") == "PASS"
+    canonical_url = f"{site_url}skills/{domain}/{name}/"
+
+    title = f"{name} ({domain}) \u2014 SkillHall"
+    if len(title) > 70:
+        title = _trim_at_word(f"{name} ({domain})", 57) + " \u2014 SkillHall"
+
+    description = _ensure_unique_meta_description(
+        summary,
+        suffix=f"({domain}, {runtime})",
+        pad="Contract-verified and SHA-256 pinned in SkillHall.",
+        used=used_descriptions,
+        unique_tag=skill_id,
+    )
+
+    software_node: Dict[str, Any] = {
+        "@type": "SoftwareSourceCode",
+        "name": skill_id,
+        "description": summary,
+        "version": version,
+        "codeRepository": repo_url,
+        "url": canonical_url,
+        "runtimePlatform": runtime,
+    }
+    if license_val:
+        software_node["license"] = license_val
+
+    jsonld_payload = {
+        "@context": "https://schema.org",
+        "@graph": [
+            software_node,
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "SkillHall",
+                        "item": site_url,
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": domain,
+                        "item": f"{site_url}domains/{domain}/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": name,
+                        "item": canonical_url,
+                    },
+                ],
+            },
+        ],
+    }
+
+    head = _render_static_head(
+        title=title,
+        description=description,
+        canonical_url=canonical_url,
+        site_url=site_url,
+        rel_root=rel_root,
+        css_ver=css_ver,
+        og_type="article",
+        og_image_alt=f"{skill_id} \u2014 SkillHall contract-verified agent skill",
+        jsonld_payload=jsonld_payload,
+    )
+    navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
+    footer = _render_static_footer(rel_root, repo_url, sponsor_url, domain=domain)
+
+    status_pill = (
+        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
+        if verified
+        else '<span class="mono-pill">Check</span>'
+    )
+    license_pill = (
+        f'<span class="mono-pill">{html.escape(license_val)}</span>'
+        if license_val
+        else ""
+    )
+
+    boundaries_html = ""
+    use_when = skill.get("use_when")
+    do_not_use = skill.get("do_not_use")
+    if use_when or do_not_use:
+        cards: List[str] = []
+        if use_when:
+            cards.append(
+                '          <div class="dir-callout is-use">\n'
+                '            <span class="notice-title">Use when</span>\n'
+                f"            <p>{html.escape(_collapse_ws(str(use_when)))}</p>\n"
+                "          </div>"
+            )
+        if do_not_use:
+            cards.append(
+                '          <div class="dir-callout is-avoid">\n'
+                '            <span class="notice-title">Do not use for</span>\n'
+                f"            <p>{html.escape(_collapse_ws(str(do_not_use)))}</p>\n"
+                "          </div>"
+            )
+        boundaries_html = (
+            '      <section class="dir-section" aria-label="Trigger boundaries">\n'
+            '        <div class="dir-boundary-grid">\n'
+            + "\n".join(cards)
+            + "\n        </div>\n"
+            "      </section>\n"
+        )
+
+    install_cmd = (
+        f"python cli/open_skills_cli.py install {skill_id}\n"
+        f"curl -fsSLO {site_url}{skill['skill_url']}"
+    )
+    files_items = "\n".join(f"          <li>{html.escape(f)}</li>" for f in files)
+
+    related_ids: List[str] = []
+    for rid in list(skill.get("related", [])):
+        if rid in known_skill_ids and rid != skill_id and rid not in related_ids:
+            related_ids.append(rid)
+    for ov in list(skill.get("overlaps", [])):
+        oid = ov.get("skill") if isinstance(ov, dict) else None
+        if oid in known_skill_ids and oid != skill_id and oid not in related_ids:
+            related_ids.append(oid)
+    related_html = ""
+    if related_ids:
+        rel_links = "\n".join(
+            f'          <a class="dir-related-link" data-domain="{html.escape(rid.split("/", 1)[0], quote=True)}" '
+            f'href="{html.escape(f"{rel_root}skills/{rid}/index.html", quote=True)}">{html.escape(rid)}</a>'
+            for rid in related_ids
+        )
+        related_html = (
+            '      <section class="dir-section" aria-labelledby="relatedHeading">\n'
+            '        <h2 class="dir-h2" id="relatedHeading">Related skills</h2>\n'
+            '        <div class="dir-related-list">\n'
+            f"{rel_links}\n"
+            "        </div>\n"
+            "      </section>\n"
+        )
+
+    escaped_contract = html.escape(skill_md_text)
+    explorer_href = html.escape(f"{rel_root}?skill={skill_id}", quote=True)
+    zip_href = html.escape(f"{rel_root}{skill['archive_url']}", quote=True)
+    raw_href = html.escape(f"{rel_root}{skill['skill_url']}", quote=True)
+    manifest_href = html.escape(f"{rel_root}{skill['manifest_url']}", quote=True)
+    domain_href = html.escape(f"{rel_root}domains/{domain}/index.html", quote=True)
+    repo_link_html = (
+        f'<a class="btn btn-secondary" href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener noreferrer">Source Repository</a>'
+    )
+
+    return (
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        f"{head}\n"
+        '<body id="top">\n'
+        f"{navbar}\n"
+        f'  <main data-domain="{html.escape(domain, quote=True)}">\n'
+        '    <section class="hero dir-hero" aria-labelledby="skillTitle">\n'
+        '      <div class="hero-grid-bg" aria-hidden="true"></div>\n'
+        '      <div class="container dir-container">\n'
+        '        <nav class="dir-breadcrumb" aria-label="Breadcrumb">\n'
+        f'          <a href="{html.escape(rel_root + "index.html", quote=True)}">Registry</a>\n'
+        '          <span aria-hidden="true">/</span>\n'
+        f'          <a href="{domain_href}">{html.escape(domain)}</a>\n'
+        '          <span aria-hidden="true">/</span>\n'
+        f'          <span aria-current="page">{html.escape(name)}</span>\n'
+        "        </nav>\n"
+        f'        <h1 class="dir-title" id="skillTitle"><span class="dir-domain-slash">{html.escape(domain)}/</span>{html.escape(name)}</h1>\n'
+        f'        <p class="dir-summary">{html.escape(summary)}</p>\n'
+        '        <div class="dir-meta-row">\n'
+        f"          {status_pill}\n"
+        f'          <span class="dir-domain-pill">{html.escape(domain)}</span>\n'
+        f'          <span class="mono-pill">v{html.escape(version)}</span>\n'
+        f'          <span class="mono-pill">~{html.escape(str(tokens))} tok</span>\n'
+        f'          <span class="mono-pill">{html.escape(runtime)}</span>\n'
+        f"          {license_pill}\n"
+        "        </div>\n"
+        '        <div class="dir-action-strip">\n'
+        f'          <a class="btn btn-primary" href="{explorer_href}">Open in Interactive Explorer</a>\n'
+        f'          <a class="btn btn-secondary" href="{zip_href}" download>Download .zip</a>\n'
+        f'          <a class="btn btn-secondary" href="{raw_href}">Raw SKILL.md</a>\n'
+        f'          <a class="btn btn-secondary" href="{manifest_href}">JSON Manifest</a>\n'
+        f"          {repo_link_html}\n"
+        "        </div>\n"
+        "      </div>\n"
+        "    </section>\n"
+        '    <div class="container dir-container dir-content">\n'
+        f"{boundaries_html}"
+        '      <section class="dir-section" aria-labelledby="installHeading">\n'
+        '        <h2 class="dir-h2" id="installHeading">Install &amp; pin</h2>\n'
+        '        <div class="code-window">\n'
+        '          <div class="code-window-header">\n'
+        '            <div class="code-window-meta">\n'
+        '              <span class="code-window-title">CLI &amp; direct download</span>\n'
+        '              <span class="code-window-tokens">shell</span>\n'
+        "            </div>\n"
+        '            <button class="btn btn-sm" type="button" data-copy-target="installCmd">\n'
+        '              <span data-copy-label>Copy</span>\n'
+        "            </button>\n"
+        "          </div>\n"
+        f'          <pre class="code-window-pre wrap"><code id="installCmd">{html.escape(install_cmd)}</code></pre>\n'
+        "        </div>\n"
+        '        <div class="dir-hash-list" aria-label="SHA-256 verification digests">\n'
+        '          <div class="dir-hash-row">\n'
+        '            <span class="dir-hash-label">skill_md_sha256</span>\n'
+        f'            <span class="dir-hash-value">{html.escape(str(skill["skill_md_sha256"]))}</span>\n'
+        "          </div>\n"
+        '          <div class="dir-hash-row">\n'
+        '            <span class="dir-hash-label">archive_sha256</span>\n'
+        f'            <span class="dir-hash-value">{html.escape(str(skill["archive_sha256"]))}</span>\n'
+        "          </div>\n"
+        "        </div>\n"
+        "      </section>\n"
+        '      <section class="dir-section" aria-labelledby="filesHeading">\n'
+        '        <div class="dir-section-head">\n'
+        '          <h2 class="dir-h2" id="filesHeading">Package files</h2>\n'
+        f'          <span class="mono-pill">{len(files)} files</span>\n'
+        "        </div>\n"
+        '        <ul class="dir-file-list">\n'
+        f"{files_items}\n"
+        "        </ul>\n"
+        "      </section>\n"
+        f"{related_html}"
+        '      <section class="dir-section" aria-labelledby="contractHeading">\n'
+        '        <div class="dir-section-head">\n'
+        '          <h2 class="dir-h2" id="contractHeading">Contract preview (SKILL.md)</h2>\n'
+        f'          <span class="mono-pill">{html.escape(str(skill["line_count"]))} lines</span>\n'
+        "        </div>\n"
+        f'        <pre class="dir-contract-pre"><code>{escaped_contract}</code></pre>\n'
+        "      </section>\n"
+        "    </div>\n"
+        "  </main>\n"
+        f"{footer}\n"
+        f"{_render_static_script()}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def render_domain_page(
+    *,
+    domain: str,
+    domain_description: str,
+    domain_skills: List[Dict[str, Any]],
+    all_domains: List[str],
+    pack_url: str,
+    site_url: str,
+    repo_url: str,
+    sponsor_url: str,
+    css_ver: str,
+    used_descriptions: Set[str],
+) -> str:
+    rel_root = "../../"
+    domain_title = format_domain_title(domain)
+    count = len(domain_skills)
+    canonical_url = f"{site_url}domains/{domain}/"
+    title = f"{domain_title} Agent Skills ({count}) \u2014 SkillHall"
+    base_desc = domain_description or f"Contract-verified {domain_title.lower()} agent skills."
+    description = _ensure_unique_meta_description(
+        base_desc,
+        suffix=f"{count} verified {domain} skills in SkillHall.",
+        pad="Vendor-free, linted, and SHA-256 pinned for agent workflows.",
+        used=used_descriptions,
+        unique_tag=domain,
+    )
+
+    jsonld_payload = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": f"{domain_title} Agent Skills",
+                "description": base_desc,
+                "url": canonical_url,
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "numberOfItems": count,
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": idx,
+                            "name": str(s["name"]),
+                            "url": f"{site_url}skills/{s['domain']}/{s['name']}/",
+                        }
+                        for idx, s in enumerate(domain_skills, start=1)
+                    ],
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "SkillHall",
+                        "item": site_url,
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": domain,
+                        "item": canonical_url,
+                    },
+                ],
+            },
+        ],
+    }
+
+    head = _render_static_head(
+        title=title,
+        description=description,
+        canonical_url=canonical_url,
+        site_url=site_url,
+        rel_root=rel_root,
+        css_ver=css_ver,
+        og_type="website",
+        og_image_alt=f"{domain_title} Agent Skills ({count}) \u2014 SkillHall",
+        jsonld_payload=jsonld_payload,
+    )
+    navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
+    footer = _render_static_footer(rel_root, repo_url, sponsor_url, domain=domain)
+    cards_html = "\n".join(_render_skill_card(s, rel_root) for s in domain_skills)
+    other_links = "\n".join(
+        f'          <a class="dir-related-link" data-domain="{html.escape(d, quote=True)}" '
+        f'href="{html.escape(f"{rel_root}domains/{d}/index.html", quote=True)}">{html.escape(format_domain_title(d))}</a>'
+        for d in sorted(all_domains)
+        if d != domain
+    )
+    noun = "skill" if count == 1 else "skills"
+
+    return (
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        f"{head}\n"
+        '<body id="top">\n'
+        f"{navbar}\n"
+        f'  <main data-domain="{html.escape(domain, quote=True)}">\n'
+        '    <section class="hero dir-hero" aria-labelledby="domainTitle">\n'
+        '      <div class="hero-grid-bg" aria-hidden="true"></div>\n'
+        '      <div class="container dir-container">\n'
+        '        <nav class="dir-breadcrumb" aria-label="Breadcrumb">\n'
+        f'          <a href="{html.escape(rel_root + "index.html", quote=True)}">Registry</a>\n'
+        '          <span aria-hidden="true">/</span>\n'
+        f'          <span aria-current="page">{html.escape(domain)}</span>\n'
+        "        </nav>\n"
+        f'        <h1 class="dir-title" id="domainTitle">{html.escape(domain_title)} Agent Skills</h1>\n'
+        f'        <p class="dir-summary">{html.escape(base_desc)}</p>\n'
+        '        <div class="dir-meta-row">\n'
+        f'          <span class="dir-domain-pill">{html.escape(domain)}</span>\n'
+        f'          <span class="mono-pill">{count} {noun}</span>\n'
+        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>All Verified</span></span>\n'
+        "        </div>\n"
+        '        <div class="dir-action-strip">\n'
+        f'          <a class="btn btn-primary" href="{html.escape(f"{rel_root}?domain={domain}", quote=True)}">Filter in Interactive Explorer</a>\n'
+        f'          <a class="btn btn-secondary" href="{html.escape(f"{rel_root}{pack_url}", quote=True)}" download>Download Domain Pack (.zip)</a>\n'
+        "        </div>\n"
+        "      </div>\n"
+        "    </section>\n"
+        '    <div class="container dir-container dir-content">\n'
+        '      <section class="dir-section" aria-labelledby="domainSkillsHeading">\n'
+        f'        <h2 class="dir-h2" id="domainSkillsHeading">Published {html.escape(domain)} skills</h2>\n'
+        '        <div class="dir-card-grid">\n'
+        f"{cards_html}\n"
+        "        </div>\n"
+        "      </section>\n"
+        '      <section class="dir-section" aria-labelledby="otherDomainsHeading">\n'
+        '        <h2 class="dir-h2" id="otherDomainsHeading">Browse other domains</h2>\n'
+        '        <div class="dir-crosslinks">\n'
+        f"{other_links}\n"
+        "        </div>\n"
+        "      </section>\n"
+        "    </div>\n"
+        "  </main>\n"
+        f"{footer}\n"
+        f"{_render_static_script()}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def render_pack_page(
+    *,
+    pack: Dict[str, Any],
+    pack_skills: List[Dict[str, Any]],
+    all_packs: List[Dict[str, Any]],
+    site_url: str,
+    repo_url: str,
+    sponsor_url: str,
+    css_ver: str,
+    used_descriptions: Set[str],
+) -> str:
+    rel_root = "../../"
+    pack_id = str(pack["id"]).strip()
+    pack_title = str(pack["title"]).strip()
+    pack_desc = _collapse_ws(str(pack.get("description", "")))
+    count = len(pack_skills)
+    total_tokens = int(pack.get("total_token_estimate", sum(int(s["token_estimate"]) for s in pack_skills)))
+    canonical_url = f"{site_url}packs/{pack_id}/"
+    title = f"{pack_title} Starter Pack \u2014 SkillHall"
+    description = _ensure_unique_meta_description(
+        pack_desc or f"Curated {pack_title} starter pack of portable agent skills.",
+        suffix=f"({count} skills, ~{total_tokens} tok).",
+        pad="Contract-verified and SHA-256 pinned in SkillHall.",
+        used=used_descriptions,
+        unique_tag=pack_id,
+    )
+
+    jsonld_payload = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": f"{pack_title} Starter Pack",
+                "description": pack_desc,
+                "url": canonical_url,
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "numberOfItems": count,
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": idx,
+                            "name": str(s["id"]),
+                            "url": f"{site_url}skills/{s['domain']}/{s['name']}/",
+                        }
+                        for idx, s in enumerate(pack_skills, start=1)
+                    ],
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "SkillHall",
+                        "item": site_url,
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": pack_title,
+                        "item": canonical_url,
+                    },
+                ],
+            },
+        ],
+    }
+
+    head = _render_static_head(
+        title=title,
+        description=description,
+        canonical_url=canonical_url,
+        site_url=site_url,
+        rel_root=rel_root,
+        css_ver=css_ver,
+        og_type="website",
+        og_image_alt=f"{pack_title} Starter Pack \u2014 SkillHall",
+        jsonld_payload=jsonld_payload,
+    )
+    navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
+    footer = _render_static_footer(rel_root, repo_url, sponsor_url)
+
+    skill_ids = [str(s["id"]) for s in pack_skills]
+    explorer_pack_href = f"{rel_root}?pack={','.join(skill_ids)}"
+    combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids)
+    cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
+    other_packs = "\n".join(
+        f'          <a class="dir-related-link" href="{html.escape(f"{rel_root}packs/{p["id"]}/index.html", quote=True)}">'
+        f'{html.escape(str(p["title"]))}</a>'
+        for p in all_packs
+        if str(p.get("id", "")).strip() != pack_id
+    )
+    noun = "skill" if count == 1 else "skills"
+
+    return (
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        f"{head}\n"
+        '<body id="top">\n'
+        f"{navbar}\n"
+        "  <main>\n"
+        '    <section class="hero dir-hero" aria-labelledby="packTitle">\n'
+        '      <div class="hero-grid-bg" aria-hidden="true"></div>\n'
+        '      <div class="container dir-container">\n'
+        '        <nav class="dir-breadcrumb" aria-label="Breadcrumb">\n'
+        f'          <a href="{html.escape(rel_root + "index.html", quote=True)}">Registry</a>\n'
+        '          <span aria-hidden="true">/</span>\n'
+        f'          <span aria-current="page">{html.escape(pack_title)}</span>\n'
+        "        </nav>\n"
+        f'        <h1 class="dir-title" id="packTitle">{html.escape(pack_title)} Starter Pack</h1>\n'
+        f'        <p class="dir-summary">{html.escape(pack_desc)}</p>\n'
+        '        <div class="dir-meta-row">\n'
+        f'          <span class="mono-pill">{count} {noun}</span>\n'
+        f'          <span class="mono-pill">~{total_tokens} tok total</span>\n'
+        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Pack</span></span>\n'
+        "        </div>\n"
+        '        <div class="dir-action-strip">\n'
+        f'          <a class="btn btn-primary" href="{html.escape(explorer_pack_href, quote=True)}">Load Pack in Interactive Explorer</a>\n'
+        "        </div>\n"
+        "      </div>\n"
+        "    </section>\n"
+        '    <div class="container dir-container dir-content">\n'
+        '      <section class="dir-section" aria-labelledby="packInstallHeading">\n'
+        '        <h2 class="dir-h2" id="packInstallHeading">Install entire pack</h2>\n'
+        '        <div class="code-window">\n'
+        '          <div class="code-window-header">\n'
+        '            <div class="code-window-meta">\n'
+        '              <span class="code-window-title">One-line CLI install</span>\n'
+        '              <span class="code-window-tokens">shell</span>\n'
+        "            </div>\n"
+        '            <button class="btn btn-sm" type="button" data-copy-target="packInstallCmd">\n'
+        '              <span data-copy-label>Copy</span>\n'
+        "            </button>\n"
+        "          </div>\n"
+        f'          <pre class="code-window-pre wrap"><code id="packInstallCmd">{html.escape(combined_cli)}</code></pre>\n'
+        "        </div>\n"
+        "      </section>\n"
+        '      <section class="dir-section" aria-labelledby="packSkillsHeading">\n'
+        f'        <h2 class="dir-h2" id="packSkillsHeading">Included skills ({count})</h2>\n'
+        '        <div class="dir-card-grid">\n'
+        f"{cards_html}\n"
+        "        </div>\n"
+        "      </section>\n"
+        '      <section class="dir-section" aria-labelledby="otherPacksHeading">\n'
+        '        <h2 class="dir-h2" id="otherPacksHeading">More starter packs</h2>\n'
+        '        <div class="dir-crosslinks">\n'
+        f"{other_packs}\n"
+        "        </div>\n"
+        "      </section>\n"
+        "    </div>\n"
+        "  </main>\n"
+        f"{footer}\n"
+        f"{_render_static_script()}\n"
+        "</body>\n"
+        "</html>\n"
+    )
 
 
 def build_jsonld_script(
@@ -612,7 +1515,7 @@ def build_jsonld_script(
                     "identifier": skill_id,
                     "version": str(skill["version"]),
                     "description": str(skill["summary"]),
-                    "url": f"{site_url}?skill={skill_id}",
+                    "url": f"{site_url}skills/{skill['domain']}/{skill['name']}/",
                     "codeRepository": REPO_URL,
                 },
             }
@@ -654,7 +1557,27 @@ def build_jsonld_script(
     return f'<script type="application/ld+json">{serialized}</script>'
 
 
-def build_noscript_catalog(skills: List[Dict[str, Any]]) -> str:
+def build_noscript_catalog(
+    skills: List[Dict[str, Any]],
+    domains: Optional[List[str]] = None,
+    packs: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    sections: List[str] = []
+    if domains:
+        domain_items = "\n".join(
+            f'      <li><a href="domains/{html.escape(d, quote=True)}/index.html">{html.escape(format_domain_title(d))}</a></li>'
+            for d in sorted(domains)
+        )
+        sections.append("    <h3>Domains</h3>\n    <ul>\n" + domain_items + "\n    </ul>")
+    if packs:
+        pack_items = "\n".join(
+            f'      <li><a href="packs/{html.escape(str(p["id"]), quote=True)}/index.html">{html.escape(str(p["title"]))}</a></li>'
+            for p in packs
+            if str(p.get("id", "")).strip() and str(p.get("status", "active")).strip().lower() != "draft"
+        )
+        if pack_items:
+            sections.append("    <h3>Starter Packs</h3>\n    <ul>\n" + pack_items + "\n    </ul>")
+
     items: List[str] = []
     for skill in skills:
         domain = html.escape(str(skill["domain"]), quote=True)
@@ -662,22 +1585,21 @@ def build_noscript_catalog(skills: List[Dict[str, Any]]) -> str:
         version = html.escape(str(skill["version"]), quote=True)
         summary = html.escape(" ".join(str(skill["summary"]).split()), quote=True)
         tokens = html.escape(str(skill["token_estimate"]), quote=True)
-        skill_url = html.escape(str(skill["skill_url"]), quote=True)
+        page_url = html.escape(f"skills/{skill['domain']}/{skill['name']}/index.html", quote=True)
         items.append(
-            f'      <li><a href="{skill_url}">{domain}/{name}</a> '
+            f'      <li><a href="{page_url}">{domain}/{name}</a> '
             f'<span>({domain}, v{version}, ~{tokens} tok)</span> &mdash; {summary}</li>'
         )
     list_html = "\n".join(items)
+    sections.append("    <h3>All Skills</h3>\n    <ul>\n" + list_html + "\n    </ul>")
     subtitle_esc = html.escape(SITE_SUBTITLE, quote=True)
     return (
         "<noscript>\n"
         '  <section class="noscript-catalog">\n'
         "    <h2>SkillHall Canonical Skills</h2>\n"
         f"    <p>{subtitle_esc}</p>\n"
-        "    <ul>\n"
-        f"{list_html}\n"
-        "    </ul>\n"
-        "  </section>\n"
+        + "\n".join(sections)
+        + "\n  </section>\n"
         "</noscript>"
     )
 
@@ -687,6 +1609,8 @@ def enrich_index_html(
     site_url: str,
     generated_at: str,
     skills: List[Dict[str, Any]],
+    domains: Optional[List[str]] = None,
+    packs: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     if not index_path.is_file():
         return
@@ -705,7 +1629,7 @@ def enrich_index_html(
     if NOSCRIPT_PLACEHOLDER in updated:
         updated = updated.replace(
             NOSCRIPT_PLACEHOLDER,
-            build_noscript_catalog(skills),
+            build_noscript_catalog(skills, domains=domains, packs=packs),
         )
 
     if updated != text or has_bom:
@@ -781,6 +1705,7 @@ def assemble(
 
     api_skills: List[Dict[str, Any]] = []
     compat_skills: List[Dict[str, Any]] = []
+    skill_render_data: Dict[str, Dict[str, Any]] = {}
     ndjson_lines: List[str] = []
     by_domain: Dict[str, List[Dict[str, Any]]] = {}
     by_tag_slug: Dict[str, Dict[str, Any]] = {}
@@ -901,6 +1826,11 @@ def assemble(
             )
         )
         compat_skills.append(compat_entry)
+        skill_render_data[skill_id] = {
+            "skill_md_text": skill_md_text,
+            "files": list_skill_files(skill_dir),
+            "license": str(compat_entry.get("license", "")).strip(),
+        }
 
         # Backward-compatible catalog.ndjson line (strictly relative URLs).
         ndjson_entry = {
@@ -1059,27 +1989,44 @@ def assemble(
     write_json(out_dir / "catalog.json", compat_catalog)
     write_text_utf8(out_dir / "catalog.ndjson", "\n".join(ndjson_lines) + ("\n" if ndjson_lines else ""))
 
-    # 9. SEO artifacts (robots.txt, sitemap.xml) & build-time HTML enrichment.
+    # 9. SEO artifacts (robots.txt, sitemap.xml), programmatic static pages & HTML enrichment.
     present_secondary_pages = [
         page_name
         for page_name, _priority, _changefreq in SECONDARY_HTML_PAGES
         if (out_dir / page_name).is_file()
     ]
+    active_packs = [
+        pack
+        for pack in curated_payload["packs"]
+        if str(pack.get("id", "")).strip()
+        and str(pack.get("status", "active")).strip().lower() != "draft"
+    ]
+    all_domains_sorted = sorted(by_domain.keys())
+    css_ver = sha256_file(out_dir / "styles.css")[:10] if (out_dir / "styles.css").is_file() else ""
+    js_ver = sha256_file(out_dir / "app.js")[:10] if (out_dir / "app.js").is_file() else ""
+    sponsor_url = f"https://github.com/sponsors/{repo_owner}"
+
     write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
     write_text_utf8(
         out_dir / "sitemap.xml",
         build_sitemap_xml(
             site_url,
             generated_at,
-            list(by_domain.keys()),
+            all_domains_sorted,
             api_skills,
+            packs=active_packs,
             include_verification="verification.html" in present_secondary_pages,
             include_about="about.html" in present_secondary_pages,
         ),
     )
-    enrich_index_html(out_dir / "index.html", site_url, generated_at, api_skills)
-    css_ver = sha256_file(out_dir / "styles.css")[:10] if (out_dir / "styles.css").is_file() else ""
-    js_ver = sha256_file(out_dir / "app.js")[:10] if (out_dir / "app.js").is_file() else ""
+    enrich_index_html(
+        out_dir / "index.html",
+        site_url,
+        generated_at,
+        api_skills,
+        domains=all_domains_sorted,
+        packs=active_packs,
+    )
     html_pages = ["index.html"] + list(present_secondary_pages)
     for page_name in html_pages:
         page_path = out_dir / page_name
@@ -1095,6 +2042,66 @@ def assemble(
             page_updated = page_updated.replace('src="./app.js"', f'src="./app.js?v={js_ver}"')
         if page_updated != page_text or page_has_bom:
             write_text_utf8(page_path, page_updated)
+
+    # Seed uniqueness tracker with top-level HTML page meta descriptions.
+    used_descriptions: Set[str] = set()
+    meta_desc_re = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']*)["\']', re.I)
+    for page_name in html_pages:
+        page_path = out_dir / page_name
+        if page_path.is_file():
+            m = meta_desc_re.search(page_path.read_text(encoding="utf-8"))
+            if m:
+                used_descriptions.add(html.unescape(m.group(1)).strip())
+
+    # 9a. Per-skill static pages: _site/skills/<domain>/<name>/index.html
+    for skill in api_skills:
+        sid = str(skill["id"])
+        rdata = skill_render_data[sid]
+        skill_html = render_skill_page(
+            skill=skill,
+            skill_md_text=rdata["skill_md_text"],
+            files=rdata["files"],
+            license_val=rdata["license"],
+            site_url=site_url,
+            repo_url=repo_url,
+            sponsor_url=sponsor_url,
+            css_ver=css_ver,
+            known_skill_ids=set(api_skills_by_id.keys()),
+            used_descriptions=used_descriptions,
+        )
+        write_text_utf8(out_dir / "skills" / skill["domain"] / skill["name"] / "index.html", skill_html)
+
+    # 9b. Per-domain hub pages: _site/domains/<domain>/index.html
+    for domain in all_domains_sorted:
+        domain_html = render_domain_page(
+            domain=domain,
+            domain_description=domain_descriptions.get(domain, ""),
+            domain_skills=by_domain[domain],
+            all_domains=all_domains_sorted,
+            pack_url=f"archives/{domain}.zip",
+            site_url=site_url,
+            repo_url=repo_url,
+            sponsor_url=sponsor_url,
+            css_ver=css_ver,
+            used_descriptions=used_descriptions,
+        )
+        write_text_utf8(out_dir / "domains" / domain / "index.html", domain_html)
+
+    # 9c. Per-curated-pack pages: _site/packs/<pack-id>/index.html
+    for pack in active_packs:
+        pack_id = str(pack["id"]).strip()
+        pack_skills = [api_skills_by_id[sid] for sid in pack.get("skills", []) if sid in api_skills_by_id]
+        pack_html = render_pack_page(
+            pack=pack,
+            pack_skills=pack_skills,
+            all_packs=active_packs,
+            site_url=site_url,
+            repo_url=repo_url,
+            sponsor_url=sponsor_url,
+            css_ver=css_ver,
+            used_descriptions=used_descriptions,
+        )
+        write_text_utf8(out_dir / "packs" / pack_id / "index.html", pack_html)
 
     return index_payload
 
@@ -1494,6 +2501,61 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                 if token.lower() not in page_lower:
                     errors.append(f"{page_name}: missing required SEO markup {token!r}")
 
+    # Verify generated programmatic static directory HTML pages.
+    static_expected_pages: List[str] = []
+    if isinstance(index_data, dict):
+        for sk in index_data.get("skills", []):
+            if isinstance(sk, dict) and sk.get("domain") and sk.get("name"):
+                static_expected_pages.append(f"skills/{sk['domain']}/{sk['name']}/index.html")
+    if isinstance(domains_data, dict):
+        for dom in domains_data.get("domains", []):
+            if isinstance(dom, dict) and dom.get("domain"):
+                static_expected_pages.append(f"domains/{dom['domain']}/index.html")
+    if isinstance(curated_data, dict) and isinstance(curated_data.get("packs"), list):
+        for pack in curated_data["packs"]:
+            if (
+                isinstance(pack, dict)
+                and str(pack.get("id", "")).strip()
+                and str(pack.get("status", "active")).strip().lower() != "draft"
+            ):
+                static_expected_pages.append(f"packs/{str(pack['id']).strip()}/index.html")
+
+    static_page_count = 0
+    for rel_page in static_expected_pages:
+        target_page = check_file(rel_page, "programmatic static page")
+        if target_page is None:
+            continue
+        static_page_count += 1
+        raw_page = target_page.read_bytes()
+        if raw_page.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"{rel_page}: contains UTF-8 BOM")
+            raw_page = raw_page[3:]
+        try:
+            page_text = raw_page.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{rel_page}: invalid UTF-8 ({exc})")
+            continue
+        if SITE_URL_PLACEHOLDER in page_text:
+            errors.append(f"{rel_page}: contains leftover build marker {SITE_URL_PLACEHOLDER!r}")
+        page_lower = page_text.lower()
+        for token in ('<link rel="canonical"', '<meta name="description"'):
+            if token not in page_lower:
+                errors.append(f"{rel_page}: missing required SEO markup {token!r}")
+        for match in HTML_ATTR_ROOT_ABS_RE.finditer(page_text):
+            errors.append(f"{rel_page}: contains forbidden root-absolute HTML path {match.group(1)!r}")
+        ld_blocks = list(JSONLD_SCRIPT_RE.finditer(page_text))
+        if not ld_blocks:
+            errors.append(f"{rel_page}: missing JSON-LD block")
+        for idx, ld_match in enumerate(ld_blocks, start=1):
+            try:
+                parsed_ld = json.loads(ld_match.group(1).strip())
+            except json.JSONDecodeError as exc:
+                errors.append(f"{rel_page}: invalid JSON-LD block #{idx} ({exc})")
+                continue
+            for stype in _collect_schema_types(parsed_ld):
+                if stype in DEPRECATED_SCHEMA_TYPES:
+                    errors.append(f"{rel_page}: forbidden deprecated schema @type {stype!r}")
+
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
@@ -1506,8 +2568,8 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
     backlog_count = len(curated_data.get("backlog", [])) if isinstance(curated_data, dict) and isinstance(curated_data.get("backlog"), list) else 0
     print(
         f"Verified {skill_count} skills, {domain_count} domains, {tag_count} tags, {pack_count} curated packs, "
-        f"{backlog_count} backlog items, {len(parsed_json)} JSON files, {sitemap_url_count} sitemap URLs, "
-        f"and {jsonld_count} JSON-LD blocks in {out_dir}."
+        f"{backlog_count} backlog items, {static_page_count} static directory pages, {len(parsed_json)} JSON files, "
+        f"{sitemap_url_count} sitemap URLs, and {jsonld_count} JSON-LD blocks in {out_dir}."
     )
     return 0
 

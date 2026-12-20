@@ -165,6 +165,92 @@ def run_naming_methodology_tests() -> Dict[str, Any]:
     return {"name": "naming-methodology-suite", "passed": len(errors) == 0, "errors": errors}
 
 
+def run_context_contract_tests() -> Dict[str, Any]:
+    errors: List[str] = []
+
+    with tempfile.TemporaryDirectory() as tmp:
+        troot = Path(tmp)
+        skill_dir = troot / "skills" / "ops" / "stateful-cache-runner"
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        skill_md = skill_dir / "SKILL.md"
+
+        # 1. Fail path: STOP + caching/reuse + inline "fallback" without dedicated heading
+        fail_body = (
+            "---\n"
+            "name: stateful-cache-runner\n"
+            "description: Use this skill to run stateful cached checks. Do not use for unrelated prose.\n"
+            "---\n\n"
+            "# stateful-cache-runner\n\n"
+            "## STOP Rules\n\n"
+            "STOP and emit [ESCALATE] when lockfile validation fails. "
+            "If caching reuse fails, use a plain fallback summary.\n\n"
+            "## Output Contract\n\n"
+            "Emit PASS or FAIL.\n"
+        )
+        skill_md.write_text(fail_body, encoding="utf-8", newline="\n")
+        fail_findings = lint_skill.lint_skill_dir(skill_dir)
+        expected_msg = "Degraded-Mode or Post-Compaction Re-Anchoring"
+        if not any(f.severity == "[WARN]" and expected_msg in f.message for f in fail_findings):
+            errors.append(
+                f"[context-contract-fail] Missing expected [WARN] containing {expected_msg!r}; "
+                f"got {[(f.severity, f.message) for f in fail_findings]}"
+            )
+
+        # 2. Pass path: dedicated Degraded-Mode heading
+        pass_degraded_body = (
+            "---\n"
+            "name: stateful-cache-runner\n"
+            "description: Use this skill to run stateful cached checks. Do not use for unrelated prose.\n"
+            "---\n\n"
+            "# stateful-cache-runner\n\n"
+            "## STOP Rules\n\n"
+            "STOP and emit [ESCALATE] when lockfile validation fails. "
+            "Reuse cached outputs only when fresh.\n\n"
+            "## Degraded-Mode Fallbacks\n\n"
+            "Emit plain lines when optional tools are unavailable.\n\n"
+            "## Output Contract\n\n"
+            "Emit PASS or FAIL.\n"
+        )
+        skill_md.write_text(pass_degraded_body, encoding="utf-8", newline="\n")
+        pd_findings = lint_skill.lint_skill_dir(skill_dir)
+        pd_blockers = [f for f in pd_findings if f.severity.startswith("[BLOCKER")]
+        pd_warnings = [f for f in pd_findings if f.severity == "[WARN]"]
+        if pd_blockers or pd_warnings:
+            errors.append(
+                f"[context-contract-degraded-pass] Expected 0 blockers and 0 warnings; "
+                f"got {len(pd_blockers)} blocker(s) and {len(pd_warnings)} warning(s): "
+                f"{[(f.severity, f.message) for f in pd_findings]}"
+            )
+
+        # 3. Pass path: dedicated Post-Compaction Re-Anchoring heading (with fallback guidance)
+        pass_reanchor_body = (
+            "---\n"
+            "name: stateful-cache-runner\n"
+            "description: Use this skill to run stateful cached checks. Do not use for unrelated prose.\n"
+            "---\n\n"
+            "# stateful-cache-runner\n\n"
+            "## STOP Rules\n\n"
+            "STOP and emit [ESCALATE] when lockfile validation fails. "
+            "Reuse cached outputs only when fresh.\n\n"
+            "## Post-Compaction Re-Anchoring\n\n"
+            "Re-read the lockfile and checkpoint state. If unavailable, emit a plain fallback summary.\n\n"
+            "## Output Contract\n\n"
+            "Emit PASS or FAIL.\n"
+        )
+        skill_md.write_text(pass_reanchor_body, encoding="utf-8", newline="\n")
+        pr_findings = lint_skill.lint_skill_dir(skill_dir)
+        pr_blockers = [f for f in pr_findings if f.severity.startswith("[BLOCKER")]
+        pr_warnings = [f for f in pr_findings if f.severity == "[WARN]"]
+        if pr_blockers or pr_warnings:
+            errors.append(
+                f"[context-contract-reanchor-pass] Expected 0 blockers and 0 warnings; "
+                f"got {len(pr_blockers)} blocker(s) and {len(pr_warnings)} warning(s): "
+                f"{[(f.severity, f.message) for f in pr_findings]}"
+            )
+
+    return {"name": "context-contract-suite", "passed": len(errors) == 0, "errors": errors}
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Run deterministic self-tests for agnostic-skill-authoring.")
     parser.add_argument("--format", choices=("text", "json"), default="text", help="Output format")
@@ -197,6 +283,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     # 3. Naming Methodology enforcement tests
     results.append(run_naming_methodology_tests())
+
+    # 4. Stateful/STOP context contract tests
+    results.append(run_context_contract_tests())
 
     all_passed = all(r["passed"] for r in results)
 

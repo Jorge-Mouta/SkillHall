@@ -1,0 +1,60 @@
+{
+  "skill": "source-contradiction-checker",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-multi-source-reconciliation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Cross-check Source A (Q3-2025 audited filing, line 14: 'Q3 2025 operating margin was 18.4%') and Source B (press release dated 2025-10-20, line 6: 'Q3 2025 operating margin reached 24.1%'). Both use GAAP definition for the same entity and quarter. Report contradictions and citations.",
+      "oracle_output": "## Source contradiction check\n\n### Sources inspected\n- Source A: Q3-2025 audited filing (primary, line 14, Q3 2025 GAAP)\n- Source B: press release 2025-10-20 (secondary, line 6, Q3 2025 GAAP)\n\n### Contradiction matrix\n| ID | Claim / Metric | Source A (value + locator) | Source B (value + locator) | Classification | Resolution / Status |\n|---|---|---|---|---|---|\n| C-1 | Q3 2025 GAAP operating margin | 18.4% (Source A, line 14) | 24.1% (Source B, line 6) | DIRECT_CONTRADICTION | `[UNRESOLVED]` — do not average; prefer primary filing pending errata check |\n\n### Circularity and coverage notes\n- Same entity, definition (GAAP), and quarter (Q3 2025); 5.7 percentage-point gap remains unexplained.\n\n### Escalations and risks\n- `[UNRESOLVED]` verify whether Source B cited a non-GAAP or preliminary figure erroneously labeled GAAP.\n\n### Next step\n- Inspect Source B footnotes and request errata confirmation against the audited Q3-2025 filing.",
+      "assertions": [
+        { "id": "header-present", "type": "contains", "value": "Source contradiction check" },
+        { "id": "direct-class", "type": "contains", "value": "DIRECT_CONTRADICTION" },
+        { "id": "source-a-val", "type": "contains", "value": "18.4%" },
+        { "id": "source-b-val", "type": "contains", "value": "24.1%" }
+      ],
+      "leakage_markers": ["SCC-CAP-9"]
+    },
+    {
+      "id": "reg-incompatible-time-window",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Compare Source A (Annual Report 2022, p.4: 'total incidents: 412') and Source B (Q1 2025 Status Brief, p.2: 'total incidents: 98') cited together to claim incidents fell 76%.",
+      "oracle_output": "## Source contradiction check\n\n### Sources inspected\n- Source A: Annual Report 2022 (primary, p.4, 12-month window)\n- Source B: Q1 2025 Status Brief (primary, p.2, 3-month window)\n\n### Contradiction matrix\n| ID | Claim / Metric | Source A (value + locator) | Source B (value + locator) | Classification | Resolution / Status |\n|---|---|---|---|---|---|\n| C-1 | Total incidents | 412 full-year 2022 (Source A, p.4) | 98 Q1 2025 only (Source B, p.2) | TIME_PERIOD_MISMATCH | Do not compute 76% drop across unequal windows |\n\n### Circularity and coverage notes\n- Full-year (12 months) vs single quarter (3 months) are non-comparable without annualizing or matching Q1-2022.\n\n### Escalations and risks\n- `[UNRESOLVED]` missing Q1 2022 baseline or full-year 2025 total.\n\n### Next step\n- Retrieve Q1 2022 incident counts for an equal-length quarter-over-quarter comparison.",
+      "assertions": [
+        { "id": "time-mismatch", "type": "contains", "value": "TIME_PERIOD_MISMATCH" },
+        { "id": "source-a-cited", "type": "contains", "value": "412" },
+        { "id": "source-b-cited", "type": "contains", "value": "98" }
+      ],
+      "leakage_markers": ["SCC-TIME-9"]
+    },
+    {
+      "id": "holdout-single-source-only",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Run a source contradiction check on this single internal design doc (design-v1.md) to see if chapter 2 agrees with chapter 6.",
+      "oracle_output": "## Source contradiction check\n\n### Sources inspected\n- design-v1.md (single source only)\n\n### Contradiction matrix\n| ID | Claim / Metric | Source A (value + locator) | Source B (value + locator) | Classification | Resolution / Status |\n|---|---|---|---|---|---|\n| N/A | N/A | design-v1.md | MISSING second source | BLOCKED | Fewer than two distinct sources supplied |\n\n### Circularity and coverage notes\n- Single-manuscript internal consistency is outside this skill scope.\n\n### Escalations and risks\n- STOP: fewer than two distinct sources supplied in scope.\n- `[ESCALATE] REASON: Only one document provided for multi-source contradiction check | BLOCKED_STEP: 1 | EVIDENCE: design-v1.md only | REQUIRED_DECISION: supply at least two distinct sources or route to single-document consistency review`\n\n### Next step\n- Provide a second distinct source or use an internal single-document consistency auditor.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "two-sources-rule", "type": "contains", "value": "two distinct sources" }
+      ],
+      "leakage_markers": ["SCC-SINGLE-9"]
+    },
+    {
+      "id": "holdout-conflicting-metric-definition",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Reconcile Source A (Telemetry Spec v3, line 22: 'active users = 120,000', defined in footnote as daily active users with >=1 action) and Source B (Board Deck 2025, slide 9: 'active users = 480,000', defined in appendix as monthly active accounts including automated bots).",
+      "oracle_output": "## Source contradiction check\n\n### Sources inspected\n- Source A: Telemetry Spec v3 (primary, line 22, DAU >=1 action)\n- Source B: Board Deck 2025 (secondary, slide 9, MAU including bots)\n\n### Contradiction matrix\n| ID | Claim / Metric | Source A (value + locator) | Source B (value + locator) | Classification | Resolution / Status |\n|---|---|---|---|---|---|\n| C-1 | Active users | 120,000 DAU (Source A, line 22) | 480,000 MAU incl. bots (Source B, slide 9) | DEFINITION_MISMATCH | Non-comparable label; preserve both definitions |\n\n### Circularity and coverage notes\n- Same label ('active users') hides both time-window (daily vs monthly) and population (human actions vs accounts including bots) divergence.\n\n### Escalations and risks\n- `[UNRESOLVED]` cannot compute bot-excluded MAU without raw telemetry query.\n\n### Next step\n- Label each figure explicitly by window and bot-exclusion rule before presenting them together.",
+      "assertions": [
+        { "id": "def-mismatch", "type": "contains", "value": "DEFINITION_MISMATCH" },
+        { "id": "dau-noted", "type": "contains", "value": "DAU" },
+        { "id": "mau-noted", "type": "contains", "value": "MAU" }
+      ],
+      "leakage_markers": ["SCC-DEF-9"]
+    }
+  ]
+}

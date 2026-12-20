@@ -1,0 +1,50 @@
+{
+  "skill": "skill-proposal-filer",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "File a new skill proposal after our baseline failed to verify changelog drift.",
+      "Check if a proposed citation-gap skill already exists in the catalog or backlog.",
+      "Build a pre-filled issue URL for proposing data/outlier-triage-auditor.",
+      "Draft a gh issue create command to submit a validated skill proposal with maintainer review.",
+      "Deduplicate this candidate skill against api/v1/curated.json and spec/backlog.json before filing.",
+      "Validate this new skill ID and job_id and prepare a quarantined proposal link."
+    ],
+    "near_miss_negatives": [
+      "Author a full SKILL.md package and eval fixtures for our new security skill.",
+      "Auto-merge this community skill pull request into main right now.",
+      "Create a Python script to strip UTF-8 BOM headers from Markdown files.",
+      "Fix a broken CSS link on the catalog homepage.",
+      "Explain what the Gate 7 promotion matrix requires.",
+      "Store a personal access token so this workflow can open issues silently."
+    ],
+    "sibling_distractors": [
+      "Use agnostic-skill-authoring to author and lint a complete SKILL.md package.",
+      "Use worker-task-delegator to split the backlog audit across two worker slices.",
+      "Use token-quota-saver to reduce prompt size before running reviews."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We hit an observed failure trace on API version diffs; prepare a pre-filled proposal URL.",
+      "Verify whether ops/incident-timeline-builder duplicates any published skill or planned backlog item.",
+      "Package these proposal fields into a credential-free issue link and dry-run CLI command.",
+      "Screen this skill idea against the deterministic-substitute test before filing an issue."
+    ],
+    "near_miss_negatives": [
+      "Sort this JSON array alphabetically by key name.",
+      "Run static lint checks on skills/core/hello-contract.",
+      "Approve and merge open skill proposals automatically in CI.",
+      "Draft a blog post announcing our new catalog release."
+    ],
+    "sibling_distractors": [
+      "Use agnostic-skill-authoring to audit an existing SKILL.md for Gate 1 naming defects.",
+      "Use static-api-publisher to rebuild api/v1/index.json and SHA-256 manifests.",
+      "Use consistency-auditor to check terminology drift across documentation chapters."
+    ]
+  }
+}

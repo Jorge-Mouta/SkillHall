@@ -82,6 +82,24 @@ python tools/test_eval_suite.py
 
 See `tools/matrix-config.example.json` for the 2x2 evaluation matrix layout, along with `tools/eval_skill.py` and `tools/merge_matrix.py`.
 
+## Suggest a Skill
+
+Have a recurring agent failure mode that isn't covered by the catalog yet? Check for duplicates against `api/v1/index.json`, `spec/curated.json`, and `spec/backlog.json`, then submit a proposal using any of these three paths:
+
+1. **Web UI**: Click **Suggest Skill** in the top navbar (or open `?suggest=1`) to run live duplicate detection and open a pre-filled GitHub Issue using `.github/ISSUE_TEMPLATE/skill-proposal.yml`.
+2. **GitHub CLI (`gh`)**: After checking duplicates, create a proposal directly from your terminal:
+
+```sh
+gh issue create --repo Jorge-Mouta/SkillHall \
+  --label skill-proposal \
+  --title "[Skill Proposal]: <domain>/<subject>-<role>" \
+  --body-file proposal.md
+```
+
+3. **Agent Prompt (`core/skill-proposal-filer`)**: Ask any agent to load `core/skill-proposal-filer`, check `api/v1/index.json` and `api/v1/curated.json` for duplicates, and draft a structured proposal as a pre-filled GitHub Issue URL or confirmed `gh` command. Never store credentials or tokens in a skill.
+
+All proposals are **quarantined under the `skill-proposal` label** for maintainer review and **Gate 7 empirical verification** before entering the catalog.
+
 ## Contributing
 
 1. Place canonical skills at `skills/<domain>/<skill-name>/SKILL.md`.

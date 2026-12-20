@@ -694,6 +694,17 @@ def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> 
         findings.append(Finding("Gate 4", "[WARN]", "SKILL.md", "Missing explicit Output Contract section."))
     if not re.search(r"(?i)(degraded[- ]mode|fallback)", body):
         findings.append(Finding("Gate 4", "[WARN]", "SKILL.md", "Missing explicit degraded-mode fallback guidance."))
+    if re.search(r"(?i)\b(stop|cache|caching|reuse|lockfile|checkpoint|stateful)\b", body) and not re.search(
+        r"(?im)^#{1,4}\s+.*(degraded[- ]mode|compaction|re-?anchor)", body
+    ):
+        findings.append(
+            Finding(
+                "Gate 4",
+                "[WARN]",
+                "SKILL.md",
+                "Stateful or STOP/caching skill is missing a dedicated Degraded-Mode or Post-Compaction Re-Anchoring section.",
+            )
+        )
 
     scan_markdown_patterns(text, "SKILL.md", findings)
 

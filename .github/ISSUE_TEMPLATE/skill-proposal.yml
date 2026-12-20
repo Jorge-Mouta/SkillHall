@@ -1,0 +1,78 @@
+name: Skill Proposal
+description: Propose a new portable, contract-tested skill for SkillHall (quarantined for maintainer review and Gate 7 verification).
+title: "[Skill Proposal]: "
+labels: ["skill-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing a new SkillHall skill.
+
+        Before submitting, check for existing skills and planned work in `api/v1/index.json`, `spec/curated.json`, and `spec/backlog.json` to avoid duplicates.
+
+        All proposals are **quarantined under the `skill-proposal` label** for maintainer review, contract design, and **Gate 7 empirical verification** before entering the catalog. Do not paste secrets, tokens, API keys, or private data into this issue.
+
+  - type: input
+    id: proposed_id
+    attributes:
+      label: Proposed Skill ID
+      description: "Canonical `<domain>/<subject>-<role>` ID (2–5 hyphenated lowercase words under an approved `spec/domains.json` domain: `code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`; no vendor tokens or filler prefixes such as `ai-`, `llm-`, `prompt-`, `auto-`, or `smart-`)."
+      placeholder: "e.g. code/diff-regression-auditor"
+    validations:
+      required: true
+
+  - type: input
+    id: job_id
+    attributes:
+      label: Canonical Job ID
+      description: Existing `job_id` from `spec/curated.json`, or a proposed `new.<domain>.<job>` identifier.
+      placeholder: "e.g. code.diff_regression or new.code.migration_audit"
+    validations:
+      required: true
+
+  - type: textarea
+    id: failure_trace
+    attributes:
+      label: Observed Failure Trace / Problem Statement
+      description: Concrete example or trace showing how and why the no-skill baseline fails on this task.
+      placeholder: "Describe the task, observed baseline failure, impact, and why repeated prompting falls short..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_when
+    attributes:
+      label: Positive Trigger Scope (Use when...)
+      description: Specific situations, inputs, and user intents that should activate this skill.
+      placeholder: "Use when..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: do_not_use
+    attributes:
+      label: Negative Trigger Boundary (Do not use for...)
+      description: Adjacent tasks, overlapping skills, or out-of-scope requests that must NOT trigger this skill.
+      placeholder: "Do not use for..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: mechanical_check
+    attributes:
+      label: Pre-submission Verification
+      description: Confirm both requirements before opening this proposal.
+      options:
+        - label: This task cannot be solved cleanly by a standalone deterministic script alone.
+          required: true
+        - label: I checked `api/v1/index.json`, `spec/curated.json`, and `spec/backlog.json` for duplicates.
+          required: true
+
+  - type: textarea
+    id: package_notes
+    attributes:
+      label: Package & Evaluation Notes (Optional)
+      description: Proposed `references/`, `scripts/`, `fixtures/` layout, and target 2×2 evaluation matrix notes (model tiers + harnesses).
+      placeholder: "Optional: list planned references, deterministic scripts, seeded negative/trigger fixtures, and target 2×2 matrix combinations..."
+    validations:
+      required: false

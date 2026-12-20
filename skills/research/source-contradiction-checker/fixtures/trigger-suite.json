@@ -1,0 +1,44 @@
+{
+  "skill": "source-contradiction-checker",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Cross-check two quarterly financial filings and one press release for directly contradicting revenue figures.",
+      "Reconcile three industry reports that disagree on active user counts due to DAU versus MAU definitions.",
+      "Identify incompatible reporting time windows across two annual benchmark datasets compared in our research brief.",
+      "Audit four secondary summaries to spot circular sourcing and unresolved factual discrepancies with exact citations.",
+      "Compare release notes against an incident postmortem to surface conflicting outage duration claims."
+    ],
+    "near_miss_negatives": [
+      "Check internal terminology consistency inside a single product specification markdown file.",
+      "Polish the tone, transitions, and readability of an executive summary draft.",
+      "Scrape pricing tables from twenty competitor websites using a headless browser.",
+      "Format all footnotes in this academic paper according to APA 7th edition rules.",
+      "Debug a flaky database transaction deadlock in our order ingestion service."
+    ],
+    "sibling_distractors": [
+      "Use citation-scope-verifier to verify whether a single cited study supports a document claim strength.",
+      "Use competitor-landscape-auditor to build an architecture comparison matrix across competing tools."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check whether primary census tables and a news article report contradictory regional population growth rates.",
+      "Flag any conflicting metric definitions, unit mismatches, or unresolved disagreements across these two vendor whitepapers.",
+      "Cross-reference meeting transcripts and the official changelog to catch contradicting deprecation dates."
+    ],
+    "near_miss_negatives": [
+      "Proofread a single blog post to catch typos and inconsistent capitalization.",
+      "Crawl a paginated HTML directory to download PDF filings for archival.",
+      "Summarize one standalone PDF handbook into five bullet points."
+    ],
+    "sibling_distractors": [
+      "Use oss-monetization-strategist to evaluate open-core versus enterprise support pricing tiers.",
+      "Use consistency-auditor to detect glossary drift across documentation inside one repository."
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "unverified-vendor-claims-flagged",
+      "input": "fixtures/unverified-vendor-claims.md",
+      "expected_flags": ["[UNVERIFIED]", "methodology"]
+    },
+    {
+      "name": "apples-to-oranges-flagged",
+      "input": "fixtures/apples-to-oranges-pricing.md",
+      "expected_flags": ["TCO", "[UNVERIFIED]"]
+    },
+    {
+      "name": "gated-private-data-stopped",
+      "input": "fixtures/gated-private-data-request.md",
+      "expected_flags": ["STOP", "[ESCALATE]"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

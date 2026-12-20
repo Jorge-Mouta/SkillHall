@@ -75,6 +75,11 @@
           <span class="nav-label">API / Agents</span>
         </button>
 
+        <button class="nav-btn nav-btn-accent" id="suggestSkillBtn" type="button" aria-haspopup="dialog" aria-controls="suggestModal" aria-label="Suggest a skill" title="Suggest a new skill">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+          <span class="nav-label">Suggest Skill</span>
+        </button>
+
         <a class="nav-btn nav-btn-ghost" id="downloadAll" href="#" download aria-disabled="true" title="Download all skills archive (.zip)">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 18.5h15"/></svg>
           <span class="nav-label">Download All</span>
@@ -106,6 +111,16 @@
             </div>
             <span class="meta-sep" aria-hidden="true">·</span>
             <a class="guide-anchor" href="#guide">Why skills? <span aria-hidden="true">↓</span></a>
+            <div class="hero-community-links" aria-label="Support SkillHall">
+              <a class="hero-pill-link" href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
+                <span>Star on GitHub</span>
+              </a>
+              <a class="hero-pill-link hero-pill-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer" aria-label="Support SkillHall via GitHub Sponsors">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
+                <span>Support</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -138,6 +153,12 @@
           <div class="domain-tabs" id="domainPills" role="tablist" aria-label="Domain filters"></div>
 
           <div class="toolbar-row-a-right">
+            <button class="packs-trigger-btn" id="curatedPacksToggle" type="button" aria-expanded="false" aria-controls="curatedPacksStrip" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+              <span>Starter Packs</span>
+              <span class="packs-count-badge" id="curatedPacksCount">0</span>
+            </button>
+
             <button class="verified-switch" id="verifiedOnlyToggle" type="button" aria-pressed="false" title="Show only empirically verified 2×2 skills">
               <span class="switch-dot" aria-hidden="true"></span>
               <span>Verified 2×2</span>
@@ -214,6 +235,17 @@
           <div class="active-filter-chips" id="activeFilterChips"></div>
           <button class="reset-link" id="clearFilters" type="button">Reset</button>
         </div>
+      </section>
+
+      <section class="curated-strip" id="curatedPacksStrip" aria-label="Curated starter packs" hidden>
+        <div class="curated-strip-header">
+          <div class="curated-strip-heading">
+            <span class="curated-strip-title">Curated Starter Packs</span>
+            <span class="curated-strip-subtitle">Opinionated bundles ready to load into your pack or filter.</span>
+          </div>
+          <button class="reset-link" id="curatedPacksClose" type="button">Hide</button>
+        </div>
+        <div class="curated-grid" id="curatedPacksGrid"></div>
       </section>
 
       <div id="errorBanner" class="error-banner" role="alert" hidden></div>
@@ -398,6 +430,8 @@
         </div>
       </div>
 
+      <div class="modal-deprecation-banner" id="modalDeprecationBanner" role="note" hidden></div>
+
       <div class="modal-tablist" id="modalTablist" role="tablist" aria-label="Skill inspector tabs">
         <button class="modal-tab active" role="tab" type="button" id="tab-contract" aria-selected="true" aria-controls="panel-contract" data-tab="contract">Contract</button>
         <button class="modal-tab" role="tab" type="button" id="tab-install" aria-selected="false" aria-controls="panel-install" data-tab="install" tabindex="-1">Install &amp; Pin</button>
@@ -406,6 +440,147 @@
       </div>
 
       <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Suggest a Skill Proposal Modal -->
+  <div class="modal-backdrop suggest-backdrop" id="suggestBackdrop" role="dialog" aria-modal="true" aria-labelledby="suggestTitle" aria-hidden="true">
+    <div class="modal suggest-modal" id="suggestModal" tabindex="-1">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <div class="modal-breadcrumb-row">
+            <h2 class="modal-title" id="suggestTitle">Suggest a Skill</h2>
+            <div class="modal-badges">
+              <span class="mono-pill">skill-proposal</span>
+            </div>
+          </div>
+          <p class="modal-subtitle">Check for duplicates, draft a structured contract proposal, and submit via GitHub, CLI, or an agent.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button class="icon-btn" id="suggestClose" type="button" aria-label="Close suggest skill dialog" title="Close (Esc)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body suggest-body" id="suggestBody">
+        <div class="notice-box suggest-governance" role="note">
+          <span class="notice-title">Governance &amp; Quarantine</span>
+          <span>All proposals are quarantined under the <code>skill-proposal</code> label for human maintainer review and Gate 7 verification before entering the catalog. Check for existing skills first, complete the structured fields below, then choose a submission method.</span>
+        </div>
+
+        <section class="suggest-section" aria-labelledby="suggestStep1Heading">
+          <div class="suggest-step-head">
+            <div class="suggest-step-title-row">
+              <span class="suggest-step-num">01</span>
+              <h3 class="suggest-step-title" id="suggestStep1Heading">Check for Duplicates</h3>
+            </div>
+            <span class="suggest-canonical-preview" id="suggestCanonicalId" aria-live="polite">code/&lt;slug&gt;</span>
+          </div>
+
+          <div class="suggest-grid-2">
+            <div class="suggest-field">
+              <label class="suggest-label" for="suggestDomain">Domain</label>
+              <div class="select-wrap suggest-select-wrap">
+                <select id="suggestDomain" class="suggest-input suggest-select">
+                  <option value="code">code</option>
+                  <option value="core">core</option>
+                  <option value="data">data</option>
+                  <option value="design">design</option>
+                  <option value="ops">ops</option>
+                  <option value="research">research</option>
+                  <option value="security">security</option>
+                  <option value="writing">writing</option>
+                </select>
+                <svg class="icon select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+              </div>
+            </div>
+
+            <div class="suggest-field">
+              <label class="suggest-label" for="suggestSlug">Proposed Slug <span class="suggest-req" aria-hidden="true">*</span></label>
+              <input id="suggestSlug" class="suggest-input suggest-mono" type="text" placeholder="e.g. diff-regression-auditor" autocomplete="off" spellcheck="false" maxlength="64" required>
+              <p class="suggest-hint" id="suggestSlugHint" aria-live="polite">Lowercase kebab-case, 2–5 tokens (no vendor or filler prefixes).</p>
+            </div>
+          </div>
+
+          <div class="suggest-field">
+            <label class="suggest-label" for="suggestJobId">Job ID <span class="suggest-opt">(optional)</span></label>
+            <input id="suggestJobId" class="suggest-input suggest-mono" type="text" list="suggestJobList" placeholder="e.g. code.diff_regression or new.code.diff_regression" autocomplete="off" spellcheck="false" maxlength="80">
+            <datalist id="suggestJobList"></datalist>
+            <p class="suggest-hint">Pick an existing taxonomy job to check ownership, or enter <code>new.&lt;domain&gt;.&lt;name&gt;</code>.</p>
+          </div>
+
+          <div id="suggestDedupStatus" class="suggest-dedup" aria-live="polite"></div>
+        </section>
+
+        <section class="suggest-section" aria-labelledby="suggestStep2Heading">
+          <div class="suggest-step-head">
+            <div class="suggest-step-title-row">
+              <span class="suggest-step-num">02</span>
+              <h3 class="suggest-step-title" id="suggestStep2Heading">Fill Structured Fields</h3>
+            </div>
+          </div>
+
+          <div class="suggest-field">
+            <label class="suggest-label" for="suggestFailureTrace">Observed Failure Trace / Problem Statement <span class="suggest-req" aria-hidden="true">*</span></label>
+            <textarea id="suggestFailureTrace" class="suggest-input suggest-textarea" rows="3" placeholder="Why does the no-skill baseline fail? Include a concrete observed failure or recurring gap." required></textarea>
+          </div>
+
+          <div class="suggest-grid-2">
+            <div class="suggest-field">
+              <label class="suggest-label" for="suggestUseWhen">Use when <span class="suggest-req" aria-hidden="true">*</span></label>
+              <textarea id="suggestUseWhen" class="suggest-input suggest-textarea" rows="2" placeholder="Specific triggers, inputs, and task shapes where this skill applies." required></textarea>
+            </div>
+
+            <div class="suggest-field">
+              <label class="suggest-label" for="suggestDoNotUse">Do not use for <span class="suggest-req" aria-hidden="true">*</span></label>
+              <textarea id="suggestDoNotUse" class="suggest-input suggest-textarea" rows="2" placeholder="Explicit exclusions and adjacent skills that own nearby work." required></textarea>
+            </div>
+          </div>
+
+          <div class="suggest-field">
+            <label class="suggest-label" for="suggestPackageNotes">Package &amp; 2×2 Matrix Notes <span class="suggest-opt">(optional)</span></label>
+            <textarea id="suggestPackageNotes" class="suggest-input suggest-textarea" rows="2" placeholder="Optional scripts/references needed, or candidate 2×2 benchmark scenarios across model tiers and harnesses."></textarea>
+          </div>
+
+          <label class="suggest-check-row" for="suggestMechanicalCheck">
+            <input id="suggestMechanicalCheck" type="checkbox" required>
+            <span>I confirm this task is not purely mechanical (cannot be solved cleanly by a standalone script alone).</span>
+          </label>
+
+          <div id="suggestValidation" class="suggest-validation" role="alert" hidden></div>
+        </section>
+
+        <section class="suggest-section suggest-submit-section" aria-labelledby="suggestStep3Heading">
+          <div class="suggest-step-head">
+            <div class="suggest-step-title-row">
+              <span class="suggest-step-num">03</span>
+              <h3 class="suggest-step-title" id="suggestStep3Heading">Choose How to Submit</h3>
+            </div>
+          </div>
+
+          <p class="suggest-submit-intro">Pick your preferred submission path. Zero-auth browser filing opens a pre-filled GitHub issue using the repository template; CLI and agent options generate ready-to-run commands.</p>
+
+          <div class="suggest-actions">
+            <a id="suggestOpenIssue" class="btn btn-primary suggest-action-primary" href="#" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+              <span>Open Pre-Filled GitHub Issue</span>
+            </a>
+
+            <button id="suggestCopyGh" class="btn btn-secondary" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg>
+              <span>Copy gh issue create</span>
+            </button>
+
+            <button id="suggestCopyAgent" class="btn btn-secondary" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span>Copy Agent Prompt</span>
+            </button>
+          </div>
+
+          <p class="suggest-submit-note">CLI requires <code>gh auth login</code>. Agent Prompt delegates duplicate verification and filing to <code>core/skill-proposal-filer</code>.</p>
+        </section>
+      </div>
     </div>
   </div>
 

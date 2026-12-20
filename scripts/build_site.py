@@ -25,11 +25,15 @@ SCRIPT_DIR = REPO_ROOT / "scripts"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import build_catalog  # noqa: E402
 import lint_skill  # noqa: E402
 
 API_SCHEMA_VERSION = "1.0.0"
 DEFAULT_SITE_URL = "https://jorge-mouta.github.io/SkillHall/"
-REPO_URL = "https://github.com/Jorge-Mouta/SkillHall"
+DEFAULT_REPO_OWNER = "Jorge-Mouta"
+DEFAULT_REPO_NAME = "SkillHall"
+REPO_URL = f"https://github.com/{DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}"
+DEFAULT_ISSUE_TEMPLATE = "skill-proposal.yml"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SITE_URL_PLACEHOLDER = "{{SITE_URL}}"
 JSONLD_PLACEHOLDER = "<!-- SKILLHALL_JSONLD -->"
@@ -206,10 +210,13 @@ def evaluate_verification(
     return verification, gate7_matrix
 
 
-def run_build_catalog() -> None:
-    import build_catalog
-
-    build_catalog.build_catalog(REPO_ROOT / "skills", REPO_ROOT / "dist", dry_run=False)
+def run_build_catalog(curated_path: Optional[Path] = None) -> None:
+    build_catalog.build_catalog(
+        REPO_ROOT / "skills",
+        REPO_ROOT / "dist",
+        dry_run=False,
+        curated_path=curated_path,
+    )
 
 
 def copy_tree(src: Path, dst: Path) -> None:
@@ -263,6 +270,18 @@ def load_domain_descriptions() -> Dict[str, str]:
     if not isinstance(domains, dict):
         return {}
     return {str(k): str(v) for k, v in domains.items()}
+
+
+def load_backlog_items() -> List[Dict[str, Any]]:
+    backlog_path = REPO_ROOT / "spec" / "backlog.json"
+    if not backlog_path.is_file():
+        return []
+    try:
+        data = json.loads(backlog_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    items = data.get("items", []) if isinstance(data, dict) else []
+    return items if isinstance(items, list) else []
 
 
 def _status_from_frontmatter(fm: Dict[str, Any]) -> str:
@@ -324,7 +343,83 @@ def _runtime_footprint(skill_dir: Path) -> str:
     return "Prompt-only"
 
 
-def build_llms_txt(skills: List[Dict[str, Any]]) -> str:
+def build_curated_payload(
+    generated_at: str,
+    dedup: Dict[str, Any],
+    api_skills_by_id: Dict[str, Dict[str, Any]],
+    backlog: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    curated = dedup.get("curated") if isinstance(dedup.get("curated"), dict) else {}
+    raw_taxonomy = curated.get("job_taxonomy", {})
+    job_taxonomy = (
+        {str(k): str(v) for k, v in raw_taxonomy.items()}
+        if isinstance(raw_taxonomy, dict)
+        else {}
+    )
+
+    enriched_packs: List[Dict[str, Any]] = []
+    raw_packs = curated.get("packs", [])
+    if isinstance(raw_packs, list):
+        for pack in raw_packs:
+            if not isinstance(pack, dict):
+                continue
+            pack_skills = [
+                str(s).strip()
+                for s in (pack.get("skills") if isinstance(pack.get("skills"), list) else [])
+                if isinstance(s, str) and s.strip()
+            ]
+            skill_urls = {
+                sid: api_skills_by_id[sid]["manifest_url"]
+                for sid in pack_skills
+                if sid in api_skills_by_id
+            }
+            total_tokens = sum(
+                int(api_skills_by_id[sid]["token_estimate"])
+                for sid in pack_skills
+                if sid in api_skills_by_id
+            )
+            verified_2x2 = sum(
+                1
+                for sid in pack_skills
+                if sid in api_skills_by_id
+                and api_skills_by_id[sid]["verification"]["tier"] == "VERIFIED_2X2"
+            )
+            status = str(pack.get("status", "active")).strip().lower() or "active"
+            enriched_packs.append(
+                {
+                    "id": str(pack.get("id", "")).strip(),
+                    "title": str(pack.get("title", "")).strip(),
+                    "description": str(pack.get("description", "")).strip(),
+                    "status": status,
+                    "skills": pack_skills,
+                    "skill_count": len(pack_skills),
+                    "total_token_estimate": total_tokens,
+                    "verified_2x2_count": verified_2x2,
+                    "skill_urls": skill_urls,
+                }
+            )
+
+    raw_overlap = dedup.get("overlap_map", {})
+    overlap_map = {
+        sid: raw_overlap[sid]
+        for sid in sorted(api_skills_by_id.keys())
+        if sid in raw_overlap
+    }
+
+    return {
+        "schema_version": API_SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "job_taxonomy": job_taxonomy,
+        "packs": enriched_packs,
+        "overlap_map": overlap_map,
+        "backlog": list(backlog) if isinstance(backlog, list) else [],
+    }
+
+
+def build_llms_txt(
+    skills: List[Dict[str, Any]],
+    curated_packs: Optional[List[Dict[str, Any]]] = None,
+) -> str:
     lines = [
         f"# {SITE_NAME}",
         "",
@@ -335,13 +430,32 @@ def build_llms_txt(skills: List[Dict[str, Any]]) -> str:
         "## API Entrypoints",
         "",
         "- Catalog index: api/v1/index.json",
+        "- Curated packs: api/v1/curated.json",
         "- Domains index: api/v1/domains.json",
         "- Tags index: api/v1/tags.json",
         "- Bulk archive: archives/all-skills.zip",
         "",
-        "## Skills",
-        "",
     ]
+    active_packs = [
+        pack
+        for pack in (curated_packs or [])
+        if str(pack.get("status", "active")).strip().lower() != "draft"
+    ]
+    if active_packs:
+        lines.extend(["## Curated Packs", ""])
+        for pack in active_packs:
+            desc_single_line = " ".join(str(pack.get("description", "")).split())
+            skills_csv = ", ".join(str(s) for s in pack.get("skills", []))
+            lines.append(
+                f"- {pack['id']} ({pack['title']}, {pack['skill_count']} skills, "
+                f"~{pack['total_token_estimate']} tok) "
+                f"\u2014 {desc_single_line} "
+                f"| skills: {skills_csv} "
+                f"| curated: api/v1/curated.json"
+            )
+        lines.append("")
+
+    lines.extend(["## Skills", ""])
     for skill in skills:
         summary_single_line = " ".join(str(skill["summary"]).split())
         tier = skill["verification"]["tier"]
@@ -383,6 +497,7 @@ def build_sitemap_xml(
         [
             (f"{site_url}llms.txt", "0.8", None),
             (f"{site_url}api/v1/index.json", "0.8", None),
+            (f"{site_url}api/v1/curated.json", "0.7", None),
             (f"{site_url}api/v1/domains.json", "0.7", None),
         ]
     )
@@ -531,11 +646,35 @@ def assemble(
     out_dir: Path,
     rebuild_catalog: bool = False,
     site_url: str = DEFAULT_SITE_URL,
+    curated_path: Optional[Path] = None,
+    repo_owner: str = DEFAULT_REPO_OWNER,
+    repo_name: str = DEFAULT_REPO_NAME,
 ) -> Dict[str, Any]:
     site_url = normalize_site_url(site_url)
+    repo_owner = str(repo_owner).strip()
+    repo_name = str(repo_name).strip()
+    if not repo_owner:
+        raise ValueError("repo_owner must not be empty")
+    if not repo_name:
+        raise ValueError("repo_name must not be empty")
+    repo_url = f"https://github.com/{repo_owner}/{repo_name}"
     dist_dir = REPO_ROOT / "dist"
+    skills_root = REPO_ROOT / "skills"
+
+    # Run deduplication & lineage validation before modifying dist/ or out_dir.
+    # Print warnings/blockers exactly once.
     if rebuild_catalog or not (dist_dir / "catalog.json").is_file():
-        run_build_catalog()
+        run_build_catalog(curated_path=curated_path)
+        scanned = build_catalog.scan_skills(skills_root)
+        dedup = build_catalog.validate_curation_and_dedup(skills_root, scanned, curated_path=curated_path)
+    else:
+        scanned = build_catalog.scan_skills(skills_root)
+        dedup = build_catalog.validate_curation_and_dedup(skills_root, scanned, curated_path=curated_path)
+        build_catalog.emit_validation_messages(dedup)
+        if dedup["blockers"]:
+            raise build_catalog.CurationValidationError(dedup["blockers"], dedup["warnings"])
+
+    overlap_map = dedup.get("overlap_map", {})
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -610,6 +749,7 @@ def assemble(
         archive_sha256 = sha256_file(copied_archive_path)
 
         manifest_url = f"api/v1/skills/{domain}/{name}.json"
+        lineage_meta = overlap_map.get(skill_id, {})
 
         api_entry: Dict[str, Any] = {
             "id": skill_id,
@@ -624,6 +764,10 @@ def assemble(
             "line_count": line_count,
             "runtime_footprint": runtime_footprint,
             "verification": verification,
+            "job_id": lineage_meta.get("job_id"),
+            "related": list(lineage_meta.get("related", [])),
+            "deprecated": bool(lineage_meta.get("deprecated", False)),
+            "replaced_by": lineage_meta.get("replaced_by"),
             "skill_md_sha256": skill_md_sha256,
             "archive_sha256": archive_sha256,
             "manifest_url": manifest_url,
@@ -687,7 +831,17 @@ def assemble(
         }
         ndjson_lines.append(json.dumps(ndjson_entry, ensure_ascii=False))
 
-    # 4. api/v1/index.json
+    # 4. api/v1/index.json & api/v1/curated.json
+    api_skills_by_id = {str(s["id"]): s for s in api_skills}
+    backlog_items = load_backlog_items()
+    curated_payload = build_curated_payload(
+        generated_at,
+        dedup,
+        api_skills_by_id,
+        backlog=backlog_items,
+    )
+    write_json(api_dir / "curated.json", curated_payload)
+
     index_payload = {
         "schema_version": API_SCHEMA_VERSION,
         "generated_at": generated_at,
@@ -695,10 +849,18 @@ def assemble(
             "name": SITE_NAME,
             "subtitle": SITE_SUBTITLE,
             "api_version": "v1",
+            "repo": {
+                "owner": repo_owner,
+                "name": repo_name,
+                "url": repo_url,
+                "issues_url": f"{repo_url}/issues/new",
+                "issue_template": DEFAULT_ISSUE_TEMPLATE,
+            },
         },
         "bulk": {
             "all_skills_zip": all_skills_zip_rel,
             "all_skills_sha256": all_skills_sha256,
+            "curated_url": "api/v1/curated.json",
             "domains_url": "api/v1/domains.json",
             "tags_url": "api/v1/tags.json",
             "llms_txt_url": "llms.txt",
@@ -788,7 +950,7 @@ def assemble(
     )
 
     # 7. llms.txt
-    write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills))
+    write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills, curated_payload["packs"]))
 
     # 8. Backward-compatible catalog.json & catalog.ndjson
     packs = [
@@ -887,6 +1049,7 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
         "catalog.json",
         "catalog.ndjson",
         "api/v1/index.json",
+        "api/v1/curated.json",
         "api/v1/domains.json",
         "api/v1/tags.json",
     )
@@ -930,9 +1093,25 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
         if isinstance(index_data.get("generated_at"), str):
             seen_timestamps.add(index_data["generated_at"])
 
+        site_obj = index_data.get("site")
+        if not isinstance(site_obj, dict):
+            errors.append("api/v1/index.json: missing or invalid 'site' object")
+        else:
+            repo_obj = site_obj.get("repo")
+            if not isinstance(repo_obj, dict):
+                errors.append("api/v1/index.json: missing or invalid 'site.repo' object")
+            else:
+                for field in ("owner", "name", "url", "issues_url", "issue_template"):
+                    val = repo_obj.get(field)
+                    if not isinstance(val, str) or not val.strip():
+                        errors.append(
+                            f"api/v1/index.json: 'site.repo.{field}' must be a non-empty string"
+                        )
+
         bulk = index_data.get("bulk", {})
         if isinstance(bulk, dict):
             check_sha(bulk.get("all_skills_zip"), bulk.get("all_skills_sha256"), "index.bulk.all_skills_zip")
+            check_file(bulk.get("curated_url"), "index.bulk.curated_url")
             check_file(bulk.get("domains_url"), "index.bulk.domains_url")
             check_file(bulk.get("tags_url"), "index.bulk.tags_url")
             check_file(bulk.get("llms_txt_url"), "index.bulk.llms_txt_url")
@@ -962,6 +1141,54 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                         m_data.get("archive_sha256"),
                         f"manifest[{sid}].archive_url",
                     )
+
+    # Verify api/v1/curated.json.
+    curated_data = parsed_json.get(out_dir / "api" / "v1" / "curated.json")
+    index_skill_ids = {
+        s.get("id")
+        for s in (index_data.get("skills", []) if isinstance(index_data, dict) else [])
+        if isinstance(s, dict) and isinstance(s.get("id"), str)
+    }
+    if isinstance(curated_data, dict):
+        if isinstance(curated_data.get("generated_at"), str):
+            seen_timestamps.add(curated_data["generated_at"])
+        if curated_data.get("schema_version") != API_SCHEMA_VERSION:
+            errors.append(
+                f"api/v1/curated.json: expected schema_version {API_SCHEMA_VERSION!r}, "
+                f"got {curated_data.get('schema_version')!r}"
+            )
+        if not isinstance(curated_data.get("job_taxonomy"), dict):
+            errors.append("api/v1/curated.json: 'job_taxonomy' must be an object")
+        if not isinstance(curated_data.get("overlap_map"), dict):
+            errors.append("api/v1/curated.json: 'overlap_map' must be an object")
+        if not isinstance(curated_data.get("backlog"), list):
+            errors.append("api/v1/curated.json: 'backlog' must be a list")
+        packs_list = curated_data.get("packs")
+        if not isinstance(packs_list, list):
+            errors.append("api/v1/curated.json: 'packs' must be a list")
+        else:
+            for idx, pack in enumerate(packs_list):
+                if not isinstance(pack, dict):
+                    errors.append(f"curated.packs[{idx}]: expected object")
+                    continue
+                pack_id = pack.get("id", f"packs[{idx}]")
+                status = str(pack.get("status", "active")).strip().lower()
+                pack_skills = pack.get("skills", [])
+                if not isinstance(pack_skills, list):
+                    errors.append(f"curated.packs[{pack_id}].skills: expected list")
+                    pack_skills = []
+                if status != "draft":
+                    for sid in pack_skills:
+                        if sid not in index_skill_ids:
+                            errors.append(
+                                f"curated.packs[{pack_id}]: active pack skill {sid!r} not found in api/v1/index.json"
+                            )
+                skill_urls = pack.get("skill_urls", {})
+                if not isinstance(skill_urls, dict):
+                    errors.append(f"curated.packs[{pack_id}].skill_urls: expected object")
+                else:
+                    for sid, rel_url in skill_urls.items():
+                        check_file(rel_url, f"curated.packs[{pack_id}].skill_urls[{sid}]")
 
     # Verify api/v1/domains.json & per-domain payloads.
     domains_data = parsed_json.get(out_dir / "api" / "v1" / "domains.json")
@@ -1166,9 +1393,11 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
     skill_count = len(index_data.get("skills", [])) if isinstance(index_data, dict) else 0
     domain_count = len(domains_data.get("domains", [])) if isinstance(domains_data, dict) else 0
     tag_count = len(tags_data.get("tags", [])) if isinstance(tags_data, dict) else 0
+    pack_count = len(curated_data.get("packs", [])) if isinstance(curated_data, dict) and isinstance(curated_data.get("packs"), list) else 0
+    backlog_count = len(curated_data.get("backlog", [])) if isinstance(curated_data, dict) and isinstance(curated_data.get("backlog"), list) else 0
     print(
-        f"Verified {skill_count} skills, {domain_count} domains, {tag_count} tags, "
-        f"{len(parsed_json)} JSON files, {sitemap_url_count} sitemap URLs, "
+        f"Verified {skill_count} skills, {domain_count} domains, {tag_count} tags, {pack_count} curated packs, "
+        f"{backlog_count} backlog items, {len(parsed_json)} JSON files, {sitemap_url_count} sitemap URLs, "
         f"and {jsonld_count} JSON-LD blocks in {out_dir}."
     )
     return 0
@@ -1182,17 +1411,43 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=DEFAULT_SITE_URL,
         help=f"Canonical site base URL (default: {DEFAULT_SITE_URL})",
     )
+    parser.add_argument(
+        "--repo-owner",
+        default=DEFAULT_REPO_OWNER,
+        help=f"GitHub repository owner (default: {DEFAULT_REPO_OWNER})",
+    )
+    parser.add_argument(
+        "--repo-name",
+        default=DEFAULT_REPO_NAME,
+        help=f"GitHub repository name (default: {DEFAULT_REPO_NAME})",
+    )
     parser.add_argument("--verify", action="store_true", help="Verify all generated JSON, links, and SHA-256 hashes")
     parser.add_argument(
         "--rebuild-catalog",
         action="store_true",
         help="Rebuild dist/catalog.json before assembling the site",
     )
+    parser.add_argument(
+        "--curated",
+        default=None,
+        help="Path to curated.json (default: spec/curated.json)",
+    )
     args = parser.parse_args(argv)
 
     site_url = normalize_site_url(args.site_url)
     out_dir = Path(args.out)
-    assemble(out_dir, rebuild_catalog=args.rebuild_catalog, site_url=site_url)
+    curated_path = Path(args.curated) if args.curated else None
+    try:
+        assemble(
+            out_dir,
+            rebuild_catalog=args.rebuild_catalog,
+            site_url=site_url,
+            curated_path=curated_path,
+            repo_owner=args.repo_owner,
+            repo_name=args.repo_name,
+        )
+    except build_catalog.CurationValidationError:
+        return 1
     print(f"Site assembled in {out_dir}")
 
     if args.verify:

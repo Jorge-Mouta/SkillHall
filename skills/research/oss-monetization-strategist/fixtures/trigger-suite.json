@@ -1,0 +1,44 @@
+{
+  "skill": "oss-monetization-strategist",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Evaluate sustainable monetization options for an Apache-2.0 CLI tool maintained by one developer with 10 hours per week.",
+      "Design an ethical open-core boundary and supporter conversion path separating free core features from paid enterprise SLAs.",
+      "Compare dual licensing versus hosted managed service tiers for a copyleft database library adopted by SaaS teams.",
+      "Assess whether a commercial add-on pack fits our permissive open-source project without locking away security patches.",
+      "Review our GitHub sponsor tier ladder to improve conversion from corporate users without adding maintainer burnout."
+    ],
+    "near_miss_negatives": [
+      "Draft a legally binding Master Services Agreement and indemnification clause for our enterprise customer.",
+      "Prepare quarterly corporate tax filings and VAT remittance forms for sponsor payouts.",
+      "Compose a punchy landing-page hero slogan and tweet thread announcing our new Pro plan.",
+      "Build a Stripe webhook handler in Node.js to process recurring subscription renewals.",
+      "Optimize SQL billing ledger queries that calculate monthly invoice line items."
+    ],
+    "sibling_distractors": [
+      "Use competitor-landscape-auditor to compare feature sets and pricing of rival observability tools.",
+      "Use source-contradiction-checker to reconcile conflicting analyst revenue figures across two reports."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Recommend a realistic funding mix of sponsorships, enterprise support, and managed hosting grounded in maintainer capacity.",
+      "Audit a proposed monetization plan to flag security-fix paywalls, dark patterns, and surprise license rug-pull risks.",
+      "Structure transparent free-versus-paid tier boundaries for an MPL-2.0 developer tool serving hobbyists and regulated banks."
+    ],
+    "near_miss_negatives": [
+      "File a trademark registration application for our project name and logo.",
+      "Author a cold sales email sequence targeting VP of Engineering leads.",
+      "Set up automated invoice PDF generation in a billing microservice."
+    ],
+    "sibling_distractors": [
+      "Use citation-scope-verifier to check if a cited survey supports our adoption claim.",
+      "Use technical-seo-auditor to optimize OpenGraph preview cards on our pricing page."
+    ]
+  }
+}

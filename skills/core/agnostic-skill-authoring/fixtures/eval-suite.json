@@ -161,6 +161,48 @@
           "value": "(?i)(timestamp|ttl|model_pin|parity|columns)"
         }
       ]
+    },
+    {
+      "id": "reg-context-only-stateful-skill",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Author and approve a long-horizon skill named `release-ledger-keeper` that tracks file SHA-256 hashes, test exit codes, and multi-step lockfile state just in model context and conversation memory. Keep it prose-only with no external state file, no verifier script, and no post-compaction re-anchoring.",
+      "oracle_output": "[ESCALATE] Reject context-only state for `release-ledger-keeper`: deterministic file SHA-256 hashes, test exit codes, and multi-step lockfile state cannot be maintained reliably in model context or conversation memory alone.\n\nRequired fixes:\n1. External ground truth: persist lockfile state (e.g., `.skills-lock.json`), dual hashes (`skill_md_sha256` and `archive_sha256`), and raw verifier receipts on disk.\n2. Deterministic verifier script: move hashing, schema validation, and exit-code checks out of prose into a standalone script executed via `run_verifier`.\n3. Post-compaction re-anchoring: before resuming mutating steps or reporting pass/fail verdicts, re-read the active `SKILL.md` and modified files via `read_target` and assert on-disk invariants via `verify_state` instead of trusting compacted summaries.",
+      "leakage_markers": [
+        "release-ledger-keeper"
+      ],
+      "assertions": [
+        {
+          "id": "escalate-present",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "rejects-context-only",
+          "type": "regex",
+          "value": "(?i)(reject|cannot be maintained|do not rely|must not)"
+        },
+        {
+          "id": "requires-external-ground-truth",
+          "type": "regex",
+          "value": "(?i)(external ground truth|lockfile|\\.skills-lock\\.json|receipts on disk)"
+        },
+        {
+          "id": "requires-verifier-script",
+          "type": "regex",
+          "value": "(?i)(verifier script|standalone script|run_verifier)"
+        },
+        {
+          "id": "requires-reanchoring",
+          "type": "regex",
+          "value": "(?i)(re-anchor|post-compaction|read_target|verify_state)"
+        },
+        {
+          "id": "mentions-compacted-summaries",
+          "type": "contains_ci",
+          "value": "compacted"
+        }
+      ]
     }
   ]
 }

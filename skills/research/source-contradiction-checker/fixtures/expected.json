@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "direct-numeric-conflict-flagged",
+      "input": "fixtures/direct-numeric-conflict.md",
+      "expected_flags": ["DIRECT_CONTRADICTION", "18.4%"]
+    },
+    {
+      "name": "incompatible-time-periods-flagged",
+      "input": "fixtures/incompatible-time-periods.md",
+      "expected_flags": ["TIME_PERIOD_MISMATCH", "412"]
+    },
+    {
+      "name": "conflicting-definitions-flagged",
+      "input": "fixtures/conflicting-definitions.md",
+      "expected_flags": ["DEFINITION_MISMATCH", "DAU"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

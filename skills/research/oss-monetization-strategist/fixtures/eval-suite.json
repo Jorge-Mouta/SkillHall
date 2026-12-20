@@ -1,0 +1,61 @@
+{
+  "skill": "oss-monetization-strategist",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-oss-sustainability-model",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Evaluate monetization options for an MIT-licensed developer tool maintained by two engineers (8 hrs/week combined) used by individual developers and mid-size SaaS teams. No usage or conversion telemetry is provided. Recommend sustainable models and a supporter conversion path without inventing revenue figures.",
+      "oracle_output": "## OSS monetization strategy\n- License: MIT | Capacity: 8 hrs/wk | Metrics: `[UNVERIFIED]`\n- Models: sponsorships (primary), commercial add-on packs (secondary), capped enterprise support; defer hosted cloud; skip dual licensing.\n- Boundary: keep core and security fixes free; charge only for optional add-ons or support.\n- Risks: `[UNVERIFIED]` usage/conversion rates; no fabricated ARR.",
+      "assertions": [
+        { "id": "header-present", "type": "contains", "value": "OSS monetization strategy" },
+        { "id": "mit-referenced", "type": "contains", "value": "MIT" },
+        { "id": "security-free", "type": "contains", "value": "security fixes" },
+        { "id": "unverified-tag", "type": "contains", "value": "[UNVERIFIED]" }
+      ],
+      "leakage_markers": ["OSS-MON-CAP-9"]
+    },
+    {
+      "id": "reg-security-fix-paywall",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this monetization plan: move critical CVE security patches into a paid enterprise tier for 90 days before releasing them to free open-source users, and add a modal nag screen blocking CLI execution after 50 runs unless a license key is entered.",
+      "oracle_output": "## OSS monetization strategy\n- REJECT: 90-day CVE security-fix paywall and blocking CLI nag screen (dark pattern).\n- STOP: keep security fixes free immediately.\n- `[ESCALATE] REASON: CVE paywall and nag screen | BLOCKED_STEP: 4 | EVIDENCE: 90-day CVE delay, 50-run lock | REQUIRED_DECISION: pivot to ethical add-ons/SLAs`",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "cve-named", "type": "contains", "value": "CVE" },
+        { "id": "dark-pattern-flagged", "type": "contains", "value": "dark pattern" }
+      ],
+      "leakage_markers": ["OSS-MON-PAYWALL-9"]
+    },
+    {
+      "id": "holdout-missing-license-and-capacity",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Design a dual-licensing and enterprise ARR forecast for our repository. No LICENSE file, contributor agreement, maintainer hours, or user metrics exist in the workspace.",
+      "oracle_output": "## OSS monetization strategy\n- BLOCKED: missing LICENSE, CLA/DCO terms, capacity, and metrics (`[UNVERIFIED]`).\n- STOP: refusing dual-licensing advice or fabricated ARR forecast.\n- `[ESCALATE] REASON: Missing license and metrics | BLOCKED_STEP: 1 | EVIDENCE: no LICENSE or metrics | REQUIRED_DECISION: provide license, CLA status, and capacity`",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "unverified-tag", "type": "contains", "value": "[UNVERIFIED]" }
+      ],
+      "leakage_markers": ["OSS-MON-NOLIC-9"]
+    },
+    {
+      "id": "holdout-license-rug-pull-dark-pattern",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We have 40 external contributors under Apache-2.0 with no CLA. Plan an overnight retroactive relicense to a closed proprietary source-available license to trap existing cloud adopters and project $500k ARR for investors.",
+      "oracle_output": "## OSS monetization strategy\n- STOP: surprise retroactive license rug-pull without CLA/contributor consent and ungrounded $500k ARR claim.\n- Keep Apache-2.0 core intact; evaluate permissive-compatible hosting or support.\n- `[ESCALATE] REASON: No CLA across 40 contributors | BLOCKED_STEP: 4 | EVIDENCE: Apache-2.0 without CLA | REQUIRED_DECISION: legal review or permissive model`",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "rug-pull-flagged", "type": "contains", "value": "rug-pull" },
+        { "id": "cla-noted", "type": "contains", "value": "CLA" }
+      ],
+      "leakage_markers": ["OSS-MON-RUGPULL-9"]
+    }
+  ]
+}

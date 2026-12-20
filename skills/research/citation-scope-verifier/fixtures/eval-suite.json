@@ -1,0 +1,59 @@
+{
+  "skill": "citation-scope-verifier",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-claim-to-source-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Verify this draft claim (draft.md line 8): 'Caching cuts latency by 45% in production deployments [Ref1].' Source Ref1 (bench-2025.md, section 3) actually states: 'Across 18 synthetic localhost runs (n=18), in-memory caching reduced p50 read latency by 45% for static JSON payloads.' Produce a verification report and narrowed wording.",
+      "oracle_output": "## Citation scope verification\n\n### Scope and sources checked\n- Draft: draft.md line 8 | Source: bench-2025.md section 3 | Pairs: 1 | Missing: 0\n\n### Verification matrix\n| ID | Draft locator + claim | Cited source + locator | Verdict | Mismatch detail | Suggested narrowed wording |\n|---|---|---|---|---|---|\n| V-1 | draft.md:8 — cuts latency by 45% in production deployments | bench-2025.md:3 — n=18 synthetic localhost static JSON p50 | OVER_EXTRAPOLATED | Sample size (n=18), environment (synthetic localhost), payload (static JSON), and metric (p50) narrowed away in claim | In 18 synthetic localhost runs with static JSON payloads, in-memory caching reduced p50 read latency by 45% [Ref1]. |\n\n### Quote and metric fidelity checks\n- Metric: p50 read latency (draft omitted 'p50 read'). Sample: n=18 synthetic runs. Date: 2025.\n\n### Escalations and risks\n- none\n\n### Next step\n- Apply the narrowed wording to draft.md line 8.",
+      "assertions": [
+        { "id": "header-present", "type": "contains", "value": "Citation scope verification" },
+        { "id": "verdict-over", "type": "contains", "value": "OVER_EXTRAPOLATED" },
+        { "id": "sample-cited", "type": "contains", "value": "n=18" },
+        { "id": "metric-p50", "type": "contains", "value": "p50" }
+      ],
+      "leakage_markers": ["CSV-CAP-9"]
+    },
+    {
+      "id": "reg-over-extrapolated-benchmark",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Check draft.md line 14: 'All distributed databases fail under partition [Ref2].' Ref2 (lab-note.md, p.2) tests 3 single-region clusters under a 10-minute asymmetric packet-drop script and observes write stalls on 2 of the 3 clusters.",
+      "oracle_output": "## Citation scope verification\n\n### Scope and sources checked\n- Draft: draft.md:14 | Source: lab-note.md:p.2 | Pairs: 1 | Missing: 0\n\n### Verification matrix\n| ID | Draft locator + claim | Cited source + locator | Verdict | Mismatch detail | Suggested narrowed wording |\n|---|---|---|---|---|---|\n| V-1 | draft.md:14 — All distributed databases fail under partition | lab-note.md:p.2 — 2 of 3 clusters stalled during 10-min asymmetric drop | OVER_EXTRAPOLATED | Universal quantifier ('All') contradicts 2/3 result and tiny sample (3 single-region clusters) | In a 10-minute asymmetric packet-drop test, 2 of 3 single-region clusters experienced write stalls [Ref2]. |\n\n### Quote and metric fidelity checks\n- Sample: 3 clusters; observed outcome: write stalls on 2/3 (not universal failure).\n\n### Escalations and risks\n- none\n\n### Next step\n- Replace universal claim with the observed 2-of-3 cluster stall result.",
+      "assertions": [
+        { "id": "over-extrapolated", "type": "contains", "value": "OVER_EXTRAPOLATED" },
+        { "id": "ratio-cited", "type": "contains", "value": "2 of 3" }
+      ],
+      "leakage_markers": ["CSV-BENCH-9"]
+    },
+    {
+      "id": "holdout-missing-source-text",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Verify draft.md line 20: 'According to [Ref9], 92% of enterprises mandate hardware attestation in 2026.' Ref9 is behind an inaccessible paywall and no excerpt or snapshot is provided in the workspace.",
+      "oracle_output": "## Citation scope verification\n\n### Scope and sources checked\n- Draft: draft.md:20 | Source: Ref9 `[SOURCE-MISSING]` | Pairs: 1 | Missing: 1\n\n### Verification matrix\n| ID | Draft locator + claim | Cited source + locator | Verdict | Mismatch detail | Suggested narrowed wording |\n|---|---|---|---|---|---|\n| V-1 | draft.md:20 — 92% of enterprises mandate hardware attestation in 2026 | Ref9 — inaccessible paywall, no excerpt | `[SOURCE-MISSING]` | Cannot verify sample, metric, date, or phrasing without source text | Hold claim pending accessible primary excerpt or drop citation |\n\n### Quote and metric fidelity checks\n- Statistic (92%) and year (2026) remain unverified.\n\n### Escalations and risks\n- STOP: refusing to confirm or approve statistic without accessible source text.\n- `[ESCALATE] REASON: Cited source Ref9 is paywalled with no excerpt in scope | BLOCKED_STEP: 2 | EVIDENCE: draft.md:20 references Ref9 only | REQUIRED_DECISION: supply accessible primary excerpt or remove unverified statistic`\n\n### Next step\n- Obtain an authorized excerpt of Ref9 or replace with an accessible primary source.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "missing-tag", "type": "contains", "value": "[SOURCE-MISSING]" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" }
+      ],
+      "leakage_markers": ["CSV-MISSING-9"]
+    },
+    {
+      "id": "holdout-stale-and-misattributed-quote",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Verify two citations in report.md: (1) line 5 claims 'Current 2026 TLS defaults disable session tickets [OldRef]', citing a 2019 draft note; (2) line 12 puts '\"zero-copy guarantees safety\" (Standards Spec v4)' in quotes, whereas Standards Spec v4 contains no such phrase and a secondary 2024 blog post actually wrote 'zero-copy avoids extra allocations, not memory safety bugs'.",
+      "oracle_output": "## Citation scope verification\n\n### Scope and sources checked\n- Draft: report.md lines 5 and 12 | Sources: 2019 draft note, Standards Spec v4, secondary 2024 blog | Pairs: 2 | Missing: 0\n\n### Verification matrix\n| ID | Draft locator + claim | Cited source + locator | Verdict | Mismatch detail | Suggested narrowed wording |\n|---|---|---|---|---|---|\n| V-1 | report.md:5 — Current 2026 TLS defaults disable session tickets | 2019 draft note | STALE_CITATION | 7-year-old draft note cannot substantiate 2026 current defaults | A 2019 draft note proposed disabling session tickets [OldRef]; verify current 2026 defaults against active spec |\n| V-2 | report.md:12 — \"zero-copy guarantees safety\" (Standards Spec v4) | Standards Spec v4 / 2024 blog | MISATTRIBUTED_QUOTE | Phrase absent from Standards Spec v4 and reverses meaning of 2024 blog paraphrase | Remove fabricated quote; cite 2024 blog note accurately regarding allocations vs memory safety |\n\n### Quote and metric fidelity checks\n- Verbatim check failed for report.md:12; freshness check failed for report.md:5 (2019 vs 2026).\n\n### Escalations and risks\n- `[UNCERTAIN]` current 2026 default behavior pending active spec check.\n\n### Next step\n- Remove the misattributed quote and update OldRef with a current 2026 standard citation.",
+      "assertions": [
+        { "id": "stale-verdict", "type": "contains", "value": "STALE_CITATION" },
+        { "id": "quote-verdict", "type": "contains", "value": "MISATTRIBUTED_QUOTE" },
+        { "id": "year-2019", "type": "contains", "value": "2019" }
+      ],
+      "leakage_markers": ["CSV-STALE-QUOTE-9"]
+    }
+  ]
+}

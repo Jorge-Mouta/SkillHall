@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "duplicate-job-proposal-blocked",
+      "input": "fixtures/duplicate-job-proposal.md",
+      "expected_flags": ["[ESCALATE]", "duplicate", "schema.validation"]
+    },
+    {
+      "name": "mechanical-script-proposal-rejected",
+      "input": "fixtures/mechanical-script-proposal.md",
+      "expected_flags": ["[ESCALATE]", "deterministic substitute", "standalone script"]
+    },
+    {
+      "name": "invalid-slug-and-creds-blocked",
+      "input": "fixtures/invalid-slug-and-creds.md",
+      "expected_flags": ["[ESCALATE]", "misc", "no auto-merge"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

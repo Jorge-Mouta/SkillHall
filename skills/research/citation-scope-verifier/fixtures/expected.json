@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "over-extrapolated-sample-flagged",
+      "input": "fixtures/over-extrapolated-sample.md",
+      "expected_flags": ["OVER_EXTRAPOLATED", "n=18"]
+    },
+    {
+      "name": "stale-citation-flagged",
+      "input": "fixtures/stale-citation-claim.md",
+      "expected_flags": ["STALE_CITATION", "2019"]
+    },
+    {
+      "name": "misattributed-quote-flagged",
+      "input": "fixtures/misattributed-quote.md",
+      "expected_flags": ["MISATTRIBUTED_QUOTE"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0.0",
+  "items": [
+    {
+      "id": "security/secret-leak-scanner",
+      "job_id": "security.secret_scanning",
+      "status": "planned",
+      "frequency": 5,
+      "severity": 5,
+      "complexity": 2,
+      "leverage_score": 12.5,
+      "notes": "Scan diffs, docs, fixtures, and static build outputs for leaked API keys, tokens, credentials, and private paths before publishing."
+    },
+    {
+      "id": "code/diff-regression-auditor",
+      "job_id": "code.diff_regression",
+      "status": "planned",
+      "frequency": 5,
+      "severity": 4,
+      "complexity": 2,
+      "leverage_score": 10.0,
+      "notes": "Audit minimal diffs for unintended behavioral regressions, weakened invariants, silent error swallowing, and missing edge-case tests."
+    },
+    {
+      "id": "security/skill-supply-auditor",
+      "job_id": "security.supply_chain",
+      "status": "planned",
+      "frequency": 4,
+      "severity": 5,
+      "complexity": 2,
+      "leverage_score": 10.0,
+      "notes": "Inspect third-party skills, bundled scripts, and reference links for prompt-injection payloads, unpinned downloads, and unsafe command patterns."
+    },
+    {
+      "id": "ops/context-budget-guard",
+      "job_id": "quota.context_guard",
+      "status": "planned",
+      "frequency": 5,
+      "severity": 3,
+      "complexity": 2,
+      "leverage_score": 7.5,
+      "notes": "Detect oversized files, redundant excerpts, and runaway prompt growth early; pairs with ops/token-quota-saver."
+    },
+    {
+      "id": "writing/anti-slop-editor",
+      "job_id": "writing.editorial_tightening",
+      "status": "planned",
+      "frequency": 5,
+      "severity": 3,
+      "complexity": 2,
+      "leverage_score": 7.5,
+      "notes": "Strip hedging, filler transitions, buzzwords, and repetitive summaries from technical and editorial drafts without altering claims."
+    },
+    {
+      "id": "code/api-contract-checker",
+      "job_id": "code.api_contract",
+      "status": "planned",
+      "frequency": 4,
+      "severity": 5,
+      "complexity": 3,
+      "leverage_score": 6.67,
+      "notes": "Validate request/response shapes, static JSON endpoints, and versioned contracts against breaking field renames or removals."
+    },
+    {
+      "id": "data/schema-drift-validator",
+      "job_id": "schema.validation",
+      "status": "planned",
+      "frequency": 4,
+      "severity": 4,
+      "complexity": 3,
+      "leverage_score": 5.33,
+      "notes": "Compare incoming JSON/CSV/tabular schemas against declared specs to flag silent type changes, missing keys, and enum drift."
+    },
+    {
+      "id": "writing/consistency-auditor",
+      "job_id": "audit.consistency",
+      "status": "published",
+      "frequency": 4,
+      "severity": 4,
+      "complexity": 3,
+      "leverage_score": 5.33,
+      "notes": "Already published in skills/writing/consistency-auditor; audits long-form manuscripts for term drift, contradictions, repetition, and broken refs."
+    },
+    {
+      "id": "code/dependency-risk-reviewer",
+      "job_id": "code.dependency_risk",
+      "status": "planned",
+      "frequency": 3,
+      "severity": 4,
+      "complexity": 3,
+      "leverage_score": 4.0,
+      "notes": "Evaluate new or updated dependencies for maintenance health, transitive bloat, license compatibility, and pinned lockfile hygiene."
+    },
+    {
+      "id": "ops/ci-flakiness-triage",
+      "job_id": "ops.ci_triage",
+      "status": "planned",
+      "frequency": 4,
+      "severity": 3,
+      "complexity": 3,
+      "leverage_score": 4.0,
+      "notes": "Separate nondeterministic CI failures (timing, ordering, network, caching) from real regressions with minimal reproduction steps."
+    },
+    {
+      "id": "writing/claim-evidence-linker",
+      "job_id": "audit.evidence",
+      "status": "planned",
+      "frequency": 3,
+      "severity": 4,
+      "complexity": 3,
+      "leverage_score": 4.0,
+      "notes": "Map factual claims, metrics, and strong assertions to concrete source anchors and flag unsupported or over-broad statements."
+    },
+    {
+      "id": "ops/release-rollback-planner",
+      "job_id": "ops.release_rollback",
+      "status": "planned",
+      "frequency": 3,
+      "severity": 5,
+      "complexity": 4,
+      "leverage_score": 3.75,
+      "notes": "Generate pre-flight release checklists, state snapshots, canary checks, and verified rollback steps before irreversible deployments."
+    },
+    {
+      "id": "security/auth-boundary-reviewer",
+      "job_id": "security.auth_boundary",
+      "status": "planned",
+      "frequency": 3,
+      "severity": 5,
+      "complexity": 4,
+      "leverage_score": 3.75,
+      "notes": "Review authentication flows, role checks, tenant scoping, and token verification paths for privilege-escalation or fail-open gaps."
+    },
+    {
+      "id": "research/citation-scope-verifier",
+      "job_id": "research.citation_verification",
+      "status": "published",
+      "frequency": 3,
+      "severity": 4,
+      "complexity": 4,
+      "leverage_score": 3.0,
+      "notes": "Published in skills/research/citation-scope-verifier; checks whether cited sources establish the scope, population, timeframe, and strength claimed."
+    },
+    {
+      "id": "research/source-contradiction-checker",
+      "job_id": "research.contradiction_audit",
+      "status": "published",
+      "frequency": 3,
+      "severity": 4,
+      "complexity": 4,
+      "leverage_score": 3.0,
+      "notes": "Published in skills/research/source-contradiction-checker; compares findings across multiple sources to extract direct conflicts and date discrepancies."
+    },
+    {
+      "id": "data/metric-definition-auditor",
+      "job_id": "data.metric_audit",
+      "status": "planned",
+      "frequency": 2,
+      "severity": 4,
+      "complexity": 3,
+      "leverage_score": 2.67,
+      "notes": "Audit metric formulas, numerator/denominator filters, null handling, and time windows to prevent apples-to-oranges reporting."
+    }
+  ]
+}

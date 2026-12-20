@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0.0",
+  "job_taxonomy": {
+    "skill.authoring": "Author, audit, and empirically promote portable agent skills as tested contracts.",
+    "skill.contract_demo": "Demonstrate a minimal portable skill contract for catalog, CI, and adapter validation.",
+    "skill.proposal_filing": "Deduplicate, validate, and draft structured skill proposals as pre-filled GitHub Issues or confirmed CLI commands.",
+    "code.module_design": "Design and review a single module's internal structure, public API, state, errors, and tests.",
+    "code.architecture_design": "Design and review multi-module system boundaries, interfaces, coupling, and dependency direction.",
+    "code.implementation_quality": "Apply disciplined coding standards for clarity, minimal changes, safety, and maintainability.",
+    "code.diff_regression": "Inspect code diffs for behavioral regressions, broken invariants, and missing tests.",
+    "code.api_contract": "Verify backward compatibility and schema conformance across public API boundaries.",
+    "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
+    "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
+    "design.svg_logo": "Design scalable, grid-aligned geometric inline SVG logos, favicons, and monogram marks.",
+    "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
+    "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
+    "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
+    "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
+    "design.web_color": "Architect dark and light CSS color token systems with deterministic contrast and polarity safety.",
+    "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
+    "quota.budgeting": "Reduce AI token, request, and credit consumption while preserving correctness and verification.",
+    "quota.context_guard": "Monitor and cap prompt and artifact context windows to prevent drift and token blowups.",
+    "ops.task_delegation": "Delegate bounded tasks to worker agents with disjoint ownership and independent verification.",
+    "ops.release_rollback": "Plan reversible releases with staged rollouts, checkpoints, and deterministic rollback procedures.",
+    "ops.ci_triage": "Diagnose intermittent CI failures and isolate root causes from transient noise.",
+    "security.static_site_audit": "Audit static frontends and installers for XSS, supply-chain pins, traversal, and hash integrity.",
+    "security.secret_scanning": "Detect leaked credentials, tokens, keys, and sensitive literals across source and build artifacts.",
+    "security.supply_chain": "Audit skills, scripts, and external dependencies for provenance, injection, and execution risk.",
+    "security.auth_boundary": "Review authentication, authorization, and privilege-isolation boundaries for bypass flaws.",
+    "audit.consistency": "Audit long-form manuscripts for term drift, contradictions, repetition, and broken references.",
+    "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
+    "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
+    "writing.editorial_tightening": "Trim filler phrasing, clichés, and redundant prose while preserving factual meaning.",
+    "research.contradiction_audit": "Cross-check multiple sources to surface conflicting claims, assumptions, and dates.",
+    "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
+    "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
+    "research.competitor_landscape": "Conduct evidence-backed comparative analysis of competing tools across features, licensing, and friction.",
+    "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
+    "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias."
+  },
+  "skill_jobs": {
+    "code/individual-module-designer": {
+      "job_id": "code.module_design",
+      "replaces": [],
+      "complements": [
+        "code/modular-architecture-designer",
+        "code/programming-best-practices"
+      ]
+    },
+    "code/modular-architecture-designer": {
+      "job_id": "code.architecture_design",
+      "replaces": [],
+      "complements": [
+        "code/individual-module-designer",
+        "code/programming-best-practices",
+        "writing/technical-document-architect"
+      ]
+    },
+    "code/programming-best-practices": {
+      "job_id": "code.implementation_quality",
+      "replaces": [],
+      "complements": [
+        "code/individual-module-designer",
+        "code/modular-architecture-designer"
+      ]
+    },
+    "core/agnostic-skill-authoring": {
+      "job_id": "skill.authoring",
+      "replaces": [],
+      "complements": [
+        "core/hello-contract",
+        "ops/worker-task-delegator",
+        "ops/token-quota-saver",
+        "writing/consistency-auditor"
+      ]
+    },
+    "core/hello-contract": {
+      "job_id": "skill.contract_demo",
+      "replaces": [],
+      "complements": [
+        "core/agnostic-skill-authoring",
+        "ops/static-api-publisher"
+      ]
+    },
+    "core/skill-proposal-filer": {
+      "job_id": "skill.proposal_filing",
+      "replaces": [],
+      "complements": [
+        "core/agnostic-skill-authoring",
+        "ops/static-api-publisher"
+      ]
+    },
+    "design/brand-identity-architect": {
+      "job_id": "design.brand_identity",
+      "replaces": [],
+      "complements": [
+        "design/svg-logo-designer",
+        "design/visual-signature-designer",
+        "design/web-color-architect",
+        "design/technical-seo-auditor"
+      ]
+    },
+    "design/svg-logo-designer": {
+      "job_id": "design.svg_logo",
+      "replaces": [],
+      "complements": [
+        "design/brand-identity-architect",
+        "design/visual-signature-designer"
+      ]
+    },
+    "design/technical-seo-auditor": {
+      "job_id": "design.technical_seo",
+      "replaces": [],
+      "complements": [
+        "design/brand-identity-architect",
+        "design/ux-accessibility-auditor",
+        "ops/static-api-publisher",
+        "security/static-site-auditor"
+      ]
+    },
+    "design/ui-architecture-designer": {
+      "job_id": "design.ui_architecture",
+      "replaces": [],
+      "complements": [
+        "design/web-color-architect",
+        "design/visual-signature-designer",
+        "design/ux-accessibility-auditor"
+      ]
+    },
+    "design/ux-accessibility-auditor": {
+      "job_id": "design.ux_accessibility",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/web-color-architect",
+        "design/technical-seo-auditor",
+        "security/static-site-auditor"
+      ]
+    },
+    "design/visual-signature-designer": {
+      "job_id": "design.visual_signature",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/brand-identity-architect",
+        "design/svg-logo-designer",
+        "design/web-color-architect"
+      ]
+    },
+    "design/web-color-architect": {
+      "job_id": "design.web_color",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/ux-accessibility-auditor",
+        "design/visual-signature-designer",
+        "design/brand-identity-architect"
+      ]
+    },
+    "ops/static-api-publisher": {
+      "job_id": "ops.static_api_publishing",
+      "replaces": [],
+      "complements": [
+        "security/static-site-auditor",
+        "design/technical-seo-auditor",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "ops/token-quota-saver": {
+      "job_id": "quota.budgeting",
+      "replaces": [],
+      "complements": [
+        "ops/worker-task-delegator",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "ops/worker-task-delegator": {
+      "job_id": "ops.task_delegation",
+      "replaces": [],
+      "complements": [
+        "ops/token-quota-saver",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "research/citation-scope-verifier": {
+      "job_id": "research.citation_verification",
+      "replaces": [],
+      "complements": [
+        "research/source-contradiction-checker",
+        "writing/consistency-auditor"
+      ]
+    },
+    "research/competitor-landscape-auditor": {
+      "job_id": "research.competitor_landscape",
+      "replaces": [],
+      "complements": [
+        "research/oss-monetization-strategist",
+        "research/citation-scope-verifier"
+      ]
+    },
+    "research/oss-monetization-strategist": {
+      "job_id": "research.oss_monetization",
+      "replaces": [],
+      "complements": [
+        "research/competitor-landscape-auditor",
+        "design/brand-identity-architect"
+      ]
+    },
+    "research/source-contradiction-checker": {
+      "job_id": "research.contradiction_audit",
+      "replaces": [],
+      "complements": [
+        "research/citation-scope-verifier",
+        "writing/consistency-auditor"
+      ]
+    },
+    "security/static-site-auditor": {
+      "job_id": "security.static_site_audit",
+      "replaces": [],
+      "complements": [
+        "ops/static-api-publisher",
+        "design/technical-seo-auditor",
+        "design/ux-accessibility-auditor"
+      ]
+    },
+    "writing/consistency-auditor": {
+      "job_id": "audit.consistency",
+      "replaces": [],
+      "complements": [
+        "writing/technical-document-architect",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "writing/technical-document-architect": {
+      "job_id": "writing.technical_architecture",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor",
+        "code/modular-architecture-designer"
+      ]
+    }
+  },
+  "allowed_overlaps": [
+    {
+      "skills": [
+        "code/modular-architecture-designer",
+        "code/individual-module-designer"
+      ],
+      "reason": "Modular architecture governs inter-module boundaries and dependency direction, while individual module design governs a single module's internal structure and API contract."
+    },
+    {
+      "skills": [
+        "code/individual-module-designer",
+        "code/programming-best-practices"
+      ],
+      "reason": "Module design defines API, state, and test shape before coding; programming best practices enforces line-level implementation hygiene during authoring and review."
+    },
+    {
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/visual-signature-designer"
+      ],
+      "reason": "UI architecture controls layout structure, hierarchy, and anti-clutter ergonomics; visual signature adds subtle domain motifs, elevation, and reduced-motion polish on top."
+    },
+    {
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/web-color-architect"
+      ],
+      "reason": "UI architecture places chrome and surface roles at the layout level; web color architect specifies the exact CSS token ramps, semantic palettes, and WCAG contrast thresholds."
+    },
+    {
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/ux-accessibility-auditor"
+      ],
+      "reason": "UI architecture is prescriptive for designing new layouts, whereas UX accessibility auditor is diagnostic for verifying existing UIs with file-and-line evidence."
+    },
+    {
+      "skills": [
+        "design/brand-identity-architect",
+        "design/svg-logo-designer"
+      ],
+      "reason": "Brand identity establishes naming, visual voice, and iconography language rules; SVG logo designer produces the geometric inline vector marks that satisfy those rules."
+    },
+    {
+      "skills": [
+        "design/brand-identity-architect",
+        "design/visual-signature-designer"
+      ],
+      "reason": "Brand identity sets cross-surface strategic direction and social preview contracts; visual signature translates character into restrained UI surface craft and micro-interactions."
+    },
+    {
+      "skills": [
+        "design/web-color-architect",
+        "design/ux-accessibility-auditor"
+      ],
+      "reason": "Web color architect designs dark/light token scales and polarity switching; UX accessibility auditor checks rendered contrast alongside keyboard, ARIA, and responsive layout defects."
+    },
+    {
+      "skills": [
+        "design/technical-seo-auditor",
+        "security/static-site-auditor"
+      ],
+      "reason": "Both inspect static HTML and JSON-LD/asset hygiene, with SEO focused on crawler discoverability and social previews while static-site security focuses on XSS and supply-chain integrity."
+    },
+    {
+      "skills": [
+        "ops/token-quota-saver",
+        "ops/worker-task-delegator"
+      ],
+      "reason": "Quota saver budgets tokens and trims verbosity broadly; worker task delegator specifically structures bounded parallel delegation and tier routing with disjoint ownership."
+    },
+    {
+      "skills": [
+        "research/source-contradiction-checker",
+        "research/citation-scope-verifier"
+      ],
+      "reason": "Source contradiction checker compares claims across multiple independent sources; citation scope verifier checks whether a single cited source supports the scope and wording claimed."
+    }
+  ],
+  "packs": [
+    {
+      "id": "core-maintainer",
+      "title": "Core Maintainer",
+      "description": "Essential skills for authoring portable skill contracts, delegating bounded slices, managing token budgets, and publishing static catalog APIs.",
+      "skills": [
+        "core/agnostic-skill-authoring",
+        "ops/worker-task-delegator",
+        "ops/token-quota-saver",
+        "ops/static-api-publisher",
+        "core/skill-proposal-filer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "web-design-studio",
+      "title": "Web Design Studio",
+      "description": "End-to-end visual design toolkit covering UI layout architecture, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/web-color-architect",
+        "design/visual-signature-designer",
+        "design/brand-identity-architect",
+        "design/svg-logo-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "frontend-launch-audit",
+      "title": "Frontend Launch Audit",
+      "description": "Pre-release verification stack for UX accessibility compliance, technical SEO and social metadata hygiene, and static-site security hardening.",
+      "skills": [
+        "design/ux-accessibility-auditor",
+        "design/technical-seo-auditor",
+        "security/static-site-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "code-architecture-kit",
+      "title": "Code Architecture Kit",
+      "description": "Layered engineering workflow from system boundary design down to single-module contracts and disciplined implementation quality.",
+      "skills": [
+        "code/modular-architecture-designer",
+        "code/individual-module-designer",
+        "code/programming-best-practices"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "longform-editor",
+      "title": "Longform Editor",
+      "description": "Structural and editorial auditing pair for organizing technical documents and verifying terminology, callbacks, and reference consistency.",
+      "skills": [
+        "writing/technical-document-architect",
+        "writing/consistency-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "research-and-oss-strategy",
+      "title": "Research & OSS Strategy",
+      "description": "Evidence-grounded research and open-source sustainability stack covering contradiction checks, citation verification, competitor audits, and ethical OSS monetization.",
+      "skills": [
+        "research/source-contradiction-checker",
+        "research/citation-scope-verifier",
+        "research/competitor-landscape-auditor",
+        "research/oss-monetization-strategist"
+      ],
+      "status": "active"
+    }
+  ]
+}

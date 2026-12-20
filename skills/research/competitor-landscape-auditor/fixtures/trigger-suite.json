@@ -1,0 +1,44 @@
+{
+  "skill": "competitor-landscape-auditor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build an evidence-backed comparison matrix of three competing open-source observability stacks across architecture, licensing, and setup friction.",
+      "Audit competitor positioning docs to downgrade unverified marketing speed claims and identify concrete differentiation gaps.",
+      "Normalize pricing and deployment models across a self-hosted OSS queue and two commercial managed cloud alternatives.",
+      "Compare migration effort, vendor lock-in, and extensibility limits across four rival CI runners from public documentation.",
+      "Assess our static site generator against two competing tools across plugin ecosystem, license terms, and adoption friction."
+    ],
+    "near_miss_negatives": [
+      "Compose a persuasive versus-page landing headline and CTA button copy for our website.",
+      "Scrape private enterprise pricing quotes from a password-protected competitor customer portal.",
+      "Perform a patent infringement freedom-to-operate legal opinion against a rival company.",
+      "Design a database schema migration script to import CSV records from a legacy tool.",
+      "Run a Lighthouse accessibility contrast audit on our product comparison table UI."
+    ],
+    "sibling_distractors": [
+      "Use oss-monetization-strategist to design sponsor tiers and open-core pricing for our own repository.",
+      "Use source-contradiction-checker to cross-check two conflicting earnings filings for the same quarter."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Benchmark our developer CLI against three alternatives across OSI license, runtime footprint, and onboarding steps, tagging missing data unverified.",
+      "Identify apples-to-oranges tier comparisons where a draft matches a free OSS core against an enterprise managed SLA.",
+      "Summarize concrete capability gaps between two source-available data catalogs using their public docs and release notes."
+    ],
+    "near_miss_negatives": [
+      "Draft a cold email battlecard pitching sales prospects to switch away from a rival.",
+      "Intercept authenticated API traffic to collect undisclosed competitor SLA pricing.",
+      "Review a software patent claim chart to assess legal validity."
+    ],
+    "sibling_distractors": [
+      "Use citation-scope-verifier to verify if a cited study justifies a benchmark sentence in a paper.",
+      "Use technical-seo-auditor to fix robots.txt and sitemap.xml on our comparison pages."
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "security-fix-paywall-stopped",
+      "input": "fixtures/security-fix-paywall.md",
+      "expected_flags": ["STOP", "CVE"]
+    },
+    {
+      "name": "license-rug-pull-stopped",
+      "input": "fixtures/license-rug-pull.md",
+      "expected_flags": ["STOP", "CLA"]
+    },
+    {
+      "name": "fabricated-revenue-flagged",
+      "input": "fixtures/fabricated-revenue-projection.md",
+      "expected_flags": ["STOP", "[UNVERIFIED]"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "citation-scope-verifier",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Verify whether the cited benchmark study actually supports our draft claim about all production workloads.",
+      "Audit footnotes in a technical whitepaper for stale citations used to back claims about current 2026 default behavior.",
+      "Check direct quotes in our research memo against primary specification PDFs to catch misattributed or altered phrasing.",
+      "Inspect whether a cited n=18 lab experiment justifies the causal and universal strength of our executive summary.",
+      "Validate claim-to-source metric exactness where a draft cites median latency from a paper reporting p99 latency."
+    ],
+    "near_miss_negatives": [
+      "Convert all bibliography entries from IEEE format to Chicago Notes and Bibliography style.",
+      "Compose an original literature review surveying five years of distributed consensus papers.",
+      "Fix grammar, passive voice, and punctuation across chapter three of a thesis.",
+      "Generate a BibTeX file from a list of paper titles without inspecting claim text.",
+      "Translate an academic abstract from English into Spanish while preserving tone."
+    ],
+    "sibling_distractors": [
+      "Use source-contradiction-checker to cross-check two quarterly filings reporting conflicting margin numbers.",
+      "Use competitor-landscape-auditor to compare deployment friction across three rival container runtimes."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review a release engineering report to flag over-extrapolated sample sizes and missing date qualifiers on cited metrics.",
+      "Confirm whether a secondary blog paraphrase is wrongly presented as a verbatim quote from the RFC standard.",
+      "Check every inline citation in this security brief and mark any inaccessible source references as missing."
+    ],
+    "near_miss_negatives": [
+      "Sort a reference list alphabetically by first author surname.",
+      "Summarize the key takeaways of one standalone academic article.",
+      "Adjust LaTeX margin spacing and table caption styling in a preprint."
+    ],
+    "sibling_distractors": [
+      "Use oss-monetization-strategist to evaluate sponsor conversion paths for a developer CLI.",
+      "Use technical-seo-auditor to validate JSON-LD structured data on a documentation site."
+    ]
+  }
+}

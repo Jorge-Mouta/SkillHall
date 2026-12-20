@@ -3,12 +3,45 @@
 const INDEX_ENDPOINT = "api/v1/index.json";
 const DOMAINS_ENDPOINT = "api/v1/domains.json";
 const TAGS_ENDPOINT = "api/v1/tags.json";
+const CURATED_ENDPOINT = "api/v1/curated.json";
 const LLMS_ENDPOINT = "llms.txt";
 const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/Jorge-Mouta/SkillHall.git";
 
 const THEME_STORAGE_KEY = "skillhall-theme";
 const COPY_MODE_STORAGE_KEY = "skillhall-copy-mode";
 const CARD_TAG_LIMIT = 3;
+
+const APPROVED_DOMAINS = ["code", "core", "data", "design", "ops", "research", "security", "writing"];
+const DEFAULT_REPO_META = {
+  owner: "Jorge-Mouta",
+  name: "SkillHall",
+  url: "https://github.com/Jorge-Mouta/SkillHall",
+  issues_url: "https://github.com/Jorge-Mouta/SkillHall/issues/new",
+  issue_template: "skill-proposal.yml",
+};
+const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$/;
+const BANNED_SLUG_PREFIXES = [
+  "claude-",
+  "openai-",
+  "anthropic-",
+  "gpt-",
+  "gemini-",
+  "cursor-",
+  "codex-",
+  "copilot-",
+  "langchain-",
+  "windsurf-",
+  "my-",
+  "new-",
+  "custom-",
+  "auto-",
+  "best-",
+  "helper-",
+  "misc-",
+  "temp-",
+  "test-",
+];
+const OVERLAP_STOPWORDS = new Set(["and", "for", "the", "with", "from", "into", "new", "tool", "skill", "helper"]);
 
 const VALID_COPY_MODES = new Set(["cli", "curl", "raw", "agent"]);
 const COPY_MODE_META = {
@@ -220,6 +253,13 @@ const state = {
   skillMap: new Map(),
   domains: [],
   domainMap: new Map(),
+  curatedPacks: [],
+  curatedPackMap: new Map(),
+  curatedJobTaxonomy: new Map(),
+  curatedOverlapMap: new Map(),
+  curatedBacklog: [],
+  curatedFilter: "all",
+  curatedStripOpen: false,
   rawCache: new Map(),
   query: "",
   tagQuery: "",
@@ -242,13 +282,16 @@ const state = {
   modalReqId: 0,
   lastModalFocus: null,
   lastDrawerFocus: null,
+  lastSuggestFocus: null,
   toastTimer: null,
   pendingSkillFromUrl: null,
   pendingPackFromUrl: [],
+  pendingSuggestFromUrl: false,
 };
 
 const els = {
   navApiBtn: document.getElementById("navApiBtn"),
+  suggestSkillBtn: document.getElementById("suggestSkillBtn"),
   downloadAll: document.getElementById("downloadAll"),
   copyClone: document.getElementById("copyClone"),
   copyCloneIcon: document.getElementById("copyCloneIcon"),
@@ -259,6 +302,11 @@ const els = {
   search: document.getElementById("search"),
   searchClear: document.getElementById("searchClear"),
   domainPills: document.getElementById("domainPills"),
+  curatedPacksToggle: document.getElementById("curatedPacksToggle"),
+  curatedPacksCount: document.getElementById("curatedPacksCount"),
+  curatedPacksStrip: document.getElementById("curatedPacksStrip"),
+  curatedPacksClose: document.getElementById("curatedPacksClose"),
+  curatedPacksGrid: document.getElementById("curatedPacksGrid"),
   verifiedOnlyToggle: document.getElementById("verifiedOnlyToggle"),
   tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
   tagsToggle: document.getElementById("tagsToggle"),
@@ -304,12 +352,32 @@ const els = {
   modalPackLabel: document.getElementById("modalPackLabel"),
   modalDownload: document.getElementById("modalDownload"),
   modalClose: document.getElementById("modalClose"),
+  modalDeprecationBanner: document.getElementById("modalDeprecationBanner"),
   modalTablist: document.getElementById("modalTablist"),
   modalBody: document.getElementById("modalBody"),
   apiDrawerBackdrop: document.getElementById("apiDrawerBackdrop"),
   apiDrawer: document.getElementById("apiDrawer"),
   apiDrawerClose: document.getElementById("apiDrawerClose"),
   apiDrawerBody: document.getElementById("apiDrawerBody"),
+  suggestBackdrop: document.getElementById("suggestBackdrop"),
+  suggestModal: document.getElementById("suggestModal"),
+  suggestClose: document.getElementById("suggestClose"),
+  suggestCanonicalId: document.getElementById("suggestCanonicalId"),
+  suggestDomain: document.getElementById("suggestDomain"),
+  suggestSlug: document.getElementById("suggestSlug"),
+  suggestSlugHint: document.getElementById("suggestSlugHint"),
+  suggestJobId: document.getElementById("suggestJobId"),
+  suggestJobList: document.getElementById("suggestJobList"),
+  suggestDedupStatus: document.getElementById("suggestDedupStatus"),
+  suggestFailureTrace: document.getElementById("suggestFailureTrace"),
+  suggestUseWhen: document.getElementById("suggestUseWhen"),
+  suggestDoNotUse: document.getElementById("suggestDoNotUse"),
+  suggestPackageNotes: document.getElementById("suggestPackageNotes"),
+  suggestMechanicalCheck: document.getElementById("suggestMechanicalCheck"),
+  suggestValidation: document.getElementById("suggestValidation"),
+  suggestOpenIssue: document.getElementById("suggestOpenIssue"),
+  suggestCopyGh: document.getElementById("suggestCopyGh"),
+  suggestCopyAgent: document.getElementById("suggestCopyAgent"),
   toast: document.getElementById("toast"),
   toastIcon: document.getElementById("toastIcon"),
   toastText: document.getElementById("toastText"),
@@ -573,7 +641,38 @@ function normalizeStringList(value) {
 }
 
 function hasActiveFilters() {
-  return Boolean(state.query.trim()) || state.domain !== "all" || state.tag !== "all" || state.verifiedOnly;
+  return (
+    Boolean(state.query.trim()) ||
+    state.domain !== "all" ||
+    state.tag !== "all" ||
+    state.curatedFilter !== "all" ||
+    state.verifiedOnly
+  );
+}
+
+function getSkillOverlapMeta(id, skill, manifest) {
+  const mapEntry = state.curatedOverlapMap.get(id) || {};
+  const jobId = String(manifest?.job_id || skill?.job_id || mapEntry.job_id || "").trim();
+  const rawRelated =
+    Array.isArray(manifest?.related) && manifest.related.length
+      ? manifest.related
+      : Array.isArray(skill?.related) && skill.related.length
+        ? skill.related
+        : Array.isArray(mapEntry.related)
+          ? mapEntry.related
+          : [];
+  const seen = new Set([id]);
+  const related = [];
+  for (const rel of rawRelated) {
+    const rid = String(rel || "").trim();
+    if (!rid || seen.has(rid)) continue;
+    seen.add(rid);
+    related.push(rid);
+  }
+  const deprecated = Boolean(manifest?.deprecated ?? skill?.deprecated ?? mapEntry.deprecated);
+  const replacedByRaw = manifest?.replaced_by ?? skill?.replaced_by ?? mapEntry.replaced_by ?? null;
+  const replacedBy = replacedByRaw ? String(replacedByRaw).trim() : "";
+  return { jobId, related, deprecated, replacedBy };
 }
 
 /* =====================================================================
@@ -753,8 +852,10 @@ function syncUrlState() {
   setOrDel("view", state.view, "grid");
   setOrDel("verified", state.verifiedOnly ? "1" : "", "");
   setOrDel("copy", state.copyMode, "cli");
+  setOrDel("curated", state.curatedFilter, "all");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
+  setOrDel("suggest", els.suggestBackdrop?.classList.contains("open") ? "1" : "", "");
 
   window.history.replaceState({}, "", url);
 }
@@ -779,6 +880,9 @@ function restoreStateFromUrl() {
 
   const verified = params.get("verified");
   state.verifiedOnly = verified === "1" || verified === "true";
+
+  const curatedParam = params.get("curated");
+  if (curatedParam) state.curatedFilter = curatedParam.trim();
 
   const copyParam = params.get("copy");
   let savedCopy = null;
@@ -805,6 +909,11 @@ function restoreStateFromUrl() {
   if (skillParam) {
     state.pendingSkillFromUrl = skillParam.trim();
   }
+
+  const suggestParam = params.get("suggest");
+  if (suggestParam === "1" || suggestParam === "true") {
+    state.pendingSuggestFromUrl = true;
+  }
 }
 
 /* =====================================================================
@@ -823,18 +932,26 @@ function compareVersionsDesc(a, b) {
 
 function filteredSkills() {
   const q = state.query.trim().toLowerCase();
+  const activePack = state.curatedFilter !== "all" ? state.curatedPackMap.get(state.curatedFilter) : null;
+  const activePackSet = activePack ? new Set(Array.isArray(activePack.skills) ? activePack.skills : []) : null;
+
   const items = state.skills.filter((skill) => {
+    const id = skillId(skill);
+    if (activePackSet && !activePackSet.has(id)) return false;
     if (state.verifiedOnly && !isVerified2x2(skill)) return false;
     if (state.domain !== "all" && skill.domain !== state.domain) return false;
     if (state.tag !== "all" && !(skill.tags || []).includes(state.tag)) return false;
     if (!q) return true;
+    const meta = getSkillOverlapMeta(id, skill, null);
     const haystack = [
-      skillId(skill),
+      id,
       skill.name,
       skill.domain,
       skill.summary,
       skill.use_when,
       skill.version,
+      meta.jobId,
+      meta.replacedBy,
       ...(skill.tags || []),
     ]
       .filter(Boolean)
@@ -953,6 +1070,13 @@ function renderControlStates() {
   els.searchClear.hidden = !hasQuery;
   els.spotlightBox.classList.toggle("has-value", hasQuery);
 
+  const hasPacks = state.curatedPacks.length > 0;
+  els.curatedPacksToggle.hidden = !hasPacks;
+  els.curatedPacksCount.textContent = String(state.curatedPacks.length);
+  els.curatedPacksToggle.setAttribute("aria-expanded", String(hasPacks && state.curatedStripOpen));
+  els.curatedPacksToggle.classList.toggle("has-active", state.curatedFilter !== "all");
+  els.curatedPacksStrip.hidden = !hasPacks || !state.curatedStripOpen;
+
   els.verifiedOnlyToggle.classList.toggle("active", state.verifiedOnly);
   els.verifiedOnlyToggle.setAttribute("aria-pressed", String(state.verifiedOnly));
 
@@ -976,6 +1100,33 @@ function renderControlStates() {
 function renderActiveFiltersBar() {
   clearNode(els.activeFilterChips);
   const chips = [];
+
+  if (state.curatedFilter !== "all") {
+    const activePack = state.curatedPackMap.get(state.curatedFilter);
+    const packLabel = activePack ? activePack.title || activePack.id : state.curatedFilter;
+    chips.push(
+      h(
+        "span",
+        { class: "active-chip" },
+        h("span", { text: `Pack: ${packLabel}` }),
+        h(
+          "button",
+          {
+            class: "active-chip-remove",
+            type: "button",
+            "aria-label": `Remove pack filter ${packLabel}`,
+            onClick: () => {
+              state.curatedFilter = "all";
+              state.highlightedIndex = -1;
+              syncUrlState();
+              render();
+            },
+          },
+          svgIcon("close")
+        )
+      )
+    );
+  }
 
   if (state.tag !== "all") {
     chips.push(
@@ -1129,9 +1280,166 @@ function toggleTagsPopover() {
   }
 }
 
+function renderCuratedPacks() {
+  clearNode(els.curatedPacksGrid);
+  if (!state.curatedPacks.length) {
+    els.curatedPacksStrip.hidden = true;
+    els.curatedPacksToggle.hidden = true;
+    return;
+  }
+
+  for (const pack of state.curatedPacks) {
+    const packId = String(pack.id || "").trim();
+    if (!packId) continue;
+    const title = String(pack.title || packId);
+    const skills = Array.isArray(pack.skills) ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean) : [];
+    const skillCount = Number.isFinite(Number(pack.skill_count)) ? Number(pack.skill_count) : skills.length;
+    const tokenText = formatTokens(pack.total_token_estimate);
+    const verifiedCount = Number(pack.verified_2x2_count || 0);
+    const isFiltered = state.curatedFilter === packId;
+    const packStatus = String(pack.status || "active").toLowerCase();
+
+    const card = h(
+      "article",
+      { class: `curated-card${isFiltered ? " is-filtered" : ""}` },
+      h(
+        "div",
+        { class: "curated-card-head" },
+        h(
+          "div",
+          { class: "curated-card-title-row" },
+          h("h3", { class: "curated-card-title", text: title }),
+          packStatus && packStatus !== "active"
+            ? h("span", { class: "mono-pill", text: packStatus })
+            : null
+        ),
+        h(
+          "div",
+          { class: "curated-card-meta" },
+          h("span", { text: `${skillCount} skill${skillCount === 1 ? "" : "s"}` }),
+          tokenText !== "—"
+            ? [
+                h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
+                h("span", { text: tokenText }),
+              ]
+            : null,
+          verifiedCount > 0
+            ? [
+                h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
+                h("span", { class: "curated-card-verified", text: `${verifiedCount} verified` }),
+              ]
+            : null
+        )
+      ),
+      pack.description ? h("p", { class: "curated-card-desc", text: pack.description }) : null,
+      skills.length
+        ? h(
+            "div",
+            { class: "curated-card-skills" },
+            skills.map((slug) =>
+              state.skillMap.has(slug)
+                ? h("button", {
+                    class: "curated-skill-pill",
+                    type: "button",
+                    title: `Inspect ${slug}`,
+                    text: slug,
+                    onClick: () => openModal(slug),
+                  })
+                : h("span", { class: "curated-skill-pill", text: slug })
+            )
+          )
+        : null,
+      h(
+        "div",
+        { class: "curated-card-actions" },
+        h(
+          "button",
+          {
+            class: "btn btn-sm btn-primary",
+            type: "button",
+            onClick: () => {
+              const validIds = skills.filter((slug) => state.skillMap.has(slug));
+              if (!validIds.length) {
+                showToast(`No matching skills found for ${title}`, true);
+                return;
+              }
+              validIds.forEach((slug) => state.selectedPack.add(slug));
+              syncUrlState();
+              renderSkillsView();
+              renderPackTray();
+              updateModalPackButton();
+              showToast(`Loaded ${validIds.length} skill${validIds.length === 1 ? "" : "s"} from ${title} into Pack`);
+            },
+          },
+          svgIcon("plus"),
+          h("span", { text: "Load into Pack" })
+        ),
+        h(
+          "button",
+          {
+            class: `btn btn-sm curated-filter-btn${isFiltered ? " active" : ""}`,
+            type: "button",
+            "aria-pressed": String(isFiltered),
+            onClick: () => {
+              state.curatedFilter = isFiltered ? "all" : packId;
+              state.highlightedIndex = -1;
+              syncUrlState();
+              render();
+            },
+          },
+          h("span", { text: isFiltered ? "Filtered" : "Filter" })
+        )
+      )
+    );
+    els.curatedPacksGrid.appendChild(card);
+  }
+}
+
 /* =====================================================================
    Shared Status & Icon Helpers
    ===================================================================== */
+function makeDeprecationLineage(skill) {
+  const id = skillId(skill);
+  const meta = getSkillOverlapMeta(id, skill, null);
+  if (!meta.deprecated && !meta.replacedBy) return null;
+
+  let replacementNode = null;
+  if (meta.replacedBy) {
+    if (state.skillMap.has(meta.replacedBy)) {
+      replacementNode = h(
+        "button",
+        {
+          class: "replaced-by-link",
+          type: "button",
+          title: `Open ${meta.replacedBy} in inspector`,
+          onClick: (ev) => {
+            ev.stopPropagation();
+            openModal(meta.replacedBy);
+          },
+        },
+        h("span", { text: `Replaced by ${meta.replacedBy}` })
+      );
+    } else {
+      replacementNode = h(
+        "span",
+        { class: "replaced-by-link is-static", text: `Replaced by ${meta.replacedBy}` }
+      );
+    }
+  }
+
+  return h(
+    "div",
+    { class: "lineage-row" },
+    h(
+      "span",
+      { class: "deprecated-pill" },
+      h("span", { class: "deprecated-dot", "aria-hidden": "true" }),
+      h("span", { text: "Deprecated" })
+    ),
+    replacementNode
+  );
+}
+
 function makeStatusPill(skill) {
   const verified = isVerified2x2(skill);
   const href = verified ? "./verification.html#verified-2x2" : "./verification.html#layer-1";
@@ -1242,7 +1550,8 @@ function renderSkillsView() {
               h("span", { class: "table-skill-name", text: skill.name }),
               h("span", { class: "table-skill-ver", text: `v${skill.version || "0.0.0"}` })
             ),
-            h("span", { class: "table-skill-summary", text: skill.summary || "" })
+            h("span", { class: "table-skill-summary", text: skill.summary || "" }),
+            makeDeprecationLineage(skill)
           )
         ),
         h(
@@ -1395,6 +1704,7 @@ function renderSkillsView() {
               ]
             : null
         ),
+        makeDeprecationLineage(skill),
         shownTags.length
           ? h(
               "div",
@@ -1494,6 +1804,7 @@ function render() {
   renderCounters();
   renderBulkActions();
   renderDomainTabs();
+  renderCuratedPacks();
   renderTagPopoverList();
   renderSkillsView();
   renderPackTray();
@@ -1503,6 +1814,7 @@ function resetAllFilters() {
   state.query = "";
   state.domain = "all";
   state.tag = "all";
+  state.curatedFilter = "all";
   state.verifiedOnly = false;
   state.sort = "name";
   state.highlightedIndex = -1;
@@ -1594,7 +1906,8 @@ function makeCodeWindow(label, text, options = {}) {
 function syncBodyOverlayClass() {
   const open =
     els.modalBackdrop.classList.contains("open") ||
-    els.apiDrawerBackdrop.classList.contains("open");
+    els.apiDrawerBackdrop.classList.contains("open") ||
+    els.suggestBackdrop.classList.contains("open");
   document.body.classList.toggle("overlay-open", open);
 }
 
@@ -1629,6 +1942,81 @@ function buildContractBox(title, value, extraClass) {
   );
 }
 
+function renderModalHeaderMeta(skill, manifest) {
+  const id = skillId(skill);
+  const src = manifest || skill;
+  const meta = getSkillOverlapMeta(id, skill, manifest);
+
+  clearNode(els.modalBadges);
+  els.modalBadges.append(
+    h("span", { class: "mono-pill", text: `v${src.version || skill.version || "0.0.0"}` }),
+    makeStatusPill(src)
+  );
+  if (meta.deprecated || meta.replacedBy) {
+    els.modalBadges.append(
+      h(
+        "span",
+        { class: "deprecated-pill" },
+        h("span", { class: "deprecated-dot", "aria-hidden": "true" }),
+        h("span", { text: "Deprecated" })
+      )
+    );
+  }
+  if (meta.jobId) {
+    const jobDesc = state.curatedJobTaxonomy.get(meta.jobId) || "";
+    els.modalBadges.append(
+      h("span", {
+        class: "mono-pill",
+        title: jobDesc || undefined,
+        text: `job: ${meta.jobId}`,
+      })
+    );
+  }
+
+  clearNode(els.modalDeprecationBanner);
+  if (!meta.deprecated && !meta.replacedBy) {
+    els.modalDeprecationBanner.hidden = true;
+    return;
+  }
+
+  const canJump = Boolean(meta.replacedBy && state.skillMap.has(meta.replacedBy));
+  els.modalDeprecationBanner.append(
+    h(
+      "div",
+      { class: "modal-deprecation-text" },
+      h(
+        "span",
+        { class: "modal-deprecation-label" },
+        h("span", { class: "deprecated-dot", "aria-hidden": "true" }),
+        h("span", { text: "Deprecated" })
+      ),
+      h(
+        "span",
+        { class: "modal-deprecation-msg" },
+        meta.replacedBy
+          ? [
+              "This skill is deprecated and superseded by ",
+              h("code", { text: meta.replacedBy }),
+              ".",
+            ]
+          : "This skill is deprecated and may be removed in a future release."
+      )
+    ),
+    canJump
+      ? h(
+          "button",
+          {
+            class: "btn btn-sm modal-deprecation-btn",
+            type: "button",
+            onClick: () => openModal(meta.replacedBy),
+          },
+          h("span", { text: `Open ${meta.replacedBy} →` })
+        )
+      : null
+  );
+  els.modalDeprecationBanner.hidden = false;
+}
+
 function renderModalPanels() {
   clearNode(els.modalBody);
   const skill = state.modalSkill;
@@ -1636,6 +2024,8 @@ function renderModalPanels() {
 
   const manifest = state.modalManifest || skill;
   const id = skillId(skill);
+  const overlapMeta = getSkillOverlapMeta(id, skill, state.modalManifest);
+  const jobDesc = overlapMeta.jobId ? state.curatedJobTaxonomy.get(overlapMeta.jobId) || "" : "";
   const archiveHref = resolveDownloadHref(manifest.archive_url || skill.archive_url);
   const verification = manifest.verification || skill.verification || {};
   const lintStatus = String(verification.lint_status || "UNKNOWN").toUpperCase();
@@ -1869,6 +2259,58 @@ function renderModalPanels() {
     );
   }
 
+  const jobIdCard = overlapMeta.jobId
+    ? h(
+        "div",
+        { class: "job-id-card" },
+        h(
+          "div",
+          { class: "job-id-main" },
+          h("span", { class: "job-id-label", text: "Job ID" }),
+          h("code", { class: "job-id-value", text: overlapMeta.jobId })
+        ),
+        jobDesc ? h("p", { class: "job-id-desc", text: jobDesc }) : null
+      )
+    : null;
+
+  const relatedCard = overlapMeta.related.length
+    ? h(
+        "div",
+        { class: "section-card" },
+        h(
+          "div",
+          { class: "section-card-head" },
+          h("span", { text: "Related / Overlapping" }),
+          h("span", { text: `${overlapMeta.related.length} skill${overlapMeta.related.length === 1 ? "" : "s"}` })
+        ),
+        h(
+          "div",
+          { class: "related-chips" },
+          overlapMeta.related.map((relId) => {
+            const relSkill = state.skillMap.get(relId);
+            if (relSkill) {
+              return h(
+                "button",
+                {
+                  class: "related-chip",
+                  type: "button",
+                  title: relSkill.summary || `Open ${relId}`,
+                  onClick: () => openModal(relId),
+                },
+                domainIcon(relSkill.domain),
+                h("span", { text: relId })
+              );
+            }
+            return h(
+              "span",
+              { class: "related-chip is-missing", title: "Not present in current index" },
+              h("span", { text: relId })
+            );
+          })
+        )
+      )
+    : null;
+
   const panelAudit = h(
     "div",
     {
@@ -1878,6 +2320,7 @@ function renderModalPanels() {
       "aria-labelledby": "tab-audit",
       hidden: state.modalTab !== "audit",
     },
+    jobIdCard,
     h(
       "div",
       { class: "audit-grid" },
@@ -1896,6 +2339,7 @@ function renderModalPanels() {
       h("span", { class: "mono-pill", text: `${manifest.line_count ?? skill.line_count ?? "—"} lines` }),
       h("span", { class: "mono-pill", text: footprintText(manifest) })
     ),
+    relatedCard,
     filesCard,
     gate7Node
   );
@@ -1939,10 +2383,14 @@ async function openModal(id) {
   if (!skill) return;
 
   closeTagsPopover();
-  closeApiDrawer();
+  closeApiDrawer({ restoreFocus: false });
+  closeSuggestModal({ restoreFocus: false });
 
   const reqId = ++state.modalReqId;
-  state.lastModalFocus = document.activeElement;
+  const alreadyOpen = els.modalBackdrop.classList.contains("open");
+  if (!alreadyOpen) {
+    state.lastModalFocus = document.activeElement;
+  }
   state.modalSkill = skill;
   state.modalManifest = null;
   state.modalRawText = state.rawCache.get(id) ?? null;
@@ -1963,11 +2411,7 @@ async function openModal(id) {
     h("span", { text: skill.name })
   );
 
-  clearNode(els.modalBadges);
-  els.modalBadges.append(
-    h("span", { class: "mono-pill", text: `v${skill.version || "0.0.0"}` }),
-    makeStatusPill(skill)
-  );
+  renderModalHeaderMeta(skill, null);
   els.modalSubtitle.textContent = skill.summary || "";
 
   const archiveHref = resolveDownloadHref(skill.archive_url);
@@ -1982,6 +2426,7 @@ async function openModal(id) {
   updateModalPackButton();
   setModalTab("contract", false);
   renderModalPanels();
+  els.modalBody.scrollTop = 0;
 
   els.modalBackdrop.classList.add("open");
   els.modalBackdrop.setAttribute("aria-hidden", "false");
@@ -2005,11 +2450,7 @@ async function openModal(id) {
 
   if (manifestRes.status === "fulfilled") {
     state.modalManifest = manifestRes.value;
-    clearNode(els.modalBadges);
-    els.modalBadges.append(
-      h("span", { class: "mono-pill", text: `v${state.modalManifest.version || skill.version || "0.0.0"}` }),
-      makeStatusPill(state.modalManifest)
-    );
+    renderModalHeaderMeta(skill, state.modalManifest);
   } else {
     state.modalManifestError = manifestRes.reason?.message || "fetch failed";
   }
@@ -2037,6 +2478,10 @@ function closeModal() {
   state.modalManifestError = null;
   state.modalLoading = false;
   if (els.modalMotif) clearNode(els.modalMotif);
+  if (els.modalDeprecationBanner) {
+    clearNode(els.modalDeprecationBanner);
+    els.modalDeprecationBanner.hidden = true;
+  }
   syncBodyOverlayClass();
   syncUrlState();
   if (state.lastModalFocus && typeof state.lastModalFocus.focus === "function") {
@@ -2053,12 +2498,14 @@ function renderApiDrawerContent() {
   const indexRel = INDEX_ENDPOINT;
   const domainsRel = bulkUrl("domains_url", DOMAINS_ENDPOINT);
   const tagsRel = bulkUrl("tags_url", TAGS_ENDPOINT);
+  const curatedRel = bulkUrl("curated_url", CURATED_ENDPOINT);
   const llmsRel = bulkUrl("llms_txt_url", LLMS_ENDPOINT);
 
   const endpoints = [
     { label: "api/v1/index.json", url: liveUrl(indexRel) },
     { label: "api/v1/domains.json", url: liveUrl(domainsRel) },
     { label: "api/v1/tags.json", url: liveUrl(tagsRel) },
+    { label: "api/v1/curated.json", url: liveUrl(curatedRel) },
     { label: "llms.txt", url: liveUrl(llmsRel) },
   ];
 
@@ -2124,8 +2571,59 @@ function renderApiDrawerContent() {
     "Verify skill_md_sha256 and archive_sha256 against your lockfile or pinned manifest before trusting fetched instructions."
   );
 
+  const suggestAgentPrompt = buildProposalAgentPrompt({
+    domain: "",
+    slug: "",
+    jobId: "",
+    failureTrace: "",
+    useWhen: "",
+    doNotUse: "",
+    packageNotes: "",
+  });
+
+  const suggestSection = h(
+    "div",
+    { class: "drawer-suggest-card" },
+    h(
+      "div",
+      { class: "drawer-suggest-head" },
+      h("h3", { class: "drawer-suggest-title", text: "Suggest a New Skill" }),
+      h("span", { class: "mono-pill", text: "skill-proposal" })
+    ),
+    h(
+      "p",
+      { class: "drawer-suggest-steps" },
+      h("span", { class: "drawer-suggest-step-num", text: "1." }),
+      " Dedup check ",
+      h("span", { class: "drawer-suggest-arrow", "aria-hidden": "true", text: "→" }),
+      h("span", { class: "drawer-suggest-step-num", text: "2." }),
+      " Structured proposal ",
+      h("span", { class: "drawer-suggest-arrow", "aria-hidden": "true", text: "→" }),
+      h("span", { class: "drawer-suggest-step-num", text: "3." }),
+      " Maintainer review & Gate 7"
+    ),
+    h(
+      "button",
+      {
+        class: "btn btn-sm btn-primary",
+        type: "button",
+        onClick: () => {
+          closeApiDrawer({ restoreFocus: false });
+          openSuggestModal();
+        },
+      },
+      svgIcon("plus"),
+      h("span", { text: "Open Suggest Skill Form" })
+    ),
+    makeCodeWindow("Agent Prompt (core/skill-proposal-filer)", suggestAgentPrompt, {
+      copyLabel: "Copied proposal agent prompt",
+      wrap: true,
+    })
+  );
+
   els.apiDrawerBody.append(
     securityCallout,
+    suggestSection,
     endpointList,
     makeCodeWindow("curl", curlSnippet, { copyLabel: "Copied curl snippet", wrap: true }),
     makeCodeWindow("Python (stdlib)", pythonSnippet, { copyLabel: "Copied Python snippet" })
@@ -2135,6 +2633,7 @@ function renderApiDrawerContent() {
 function openApiDrawer() {
   closeTagsPopover();
   if (els.modalBackdrop.classList.contains("open")) closeModal();
+  if (els.suggestBackdrop.classList.contains("open")) closeSuggestModal({ restoreFocus: false });
   state.lastDrawerFocus = document.activeElement;
   renderApiDrawerContent();
   els.apiDrawerBackdrop.classList.add("open");
@@ -2143,13 +2642,513 @@ function openApiDrawer() {
   els.apiDrawer.focus();
 }
 
-function closeApiDrawer() {
+function closeApiDrawer(options = {}) {
+  const { restoreFocus = true } = options;
   if (!els.apiDrawerBackdrop.classList.contains("open")) return;
   els.apiDrawerBackdrop.classList.remove("open");
   els.apiDrawerBackdrop.setAttribute("aria-hidden", "true");
   syncBodyOverlayClass();
-  if (state.lastDrawerFocus && typeof state.lastDrawerFocus.focus === "function") {
+  if (restoreFocus && state.lastDrawerFocus && typeof state.lastDrawerFocus.focus === "function") {
     state.lastDrawerFocus.focus();
+  }
+}
+
+/* =====================================================================
+   Suggest a Skill Proposal Modal (?suggest=1)
+   ===================================================================== */
+function getRepoMeta() {
+  const raw = state.index?.site?.repo;
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_REPO_META };
+  const owner = String(raw.owner || DEFAULT_REPO_META.owner).trim() || DEFAULT_REPO_META.owner;
+  const name = String(raw.name || DEFAULT_REPO_META.name).trim() || DEFAULT_REPO_META.name;
+  const url = String(raw.url || `https://github.com/${owner}/${name}`).trim();
+  const issuesUrl = String(raw.issues_url || `${url.replace(/\/+$/, "")}/issues/new`).trim();
+  const issueTemplate = String(raw.issue_template || DEFAULT_REPO_META.issue_template).trim();
+  return {
+    owner,
+    name,
+    url: /^https?:/i.test(url) ? url : DEFAULT_REPO_META.url,
+    issues_url: /^https?:/i.test(issuesUrl) ? issuesUrl : DEFAULT_REPO_META.issues_url,
+    issue_template: issueTemplate || DEFAULT_REPO_META.issue_template,
+  };
+}
+
+function populateSuggestOptions() {
+  const domainSet = new Set(APPROVED_DOMAINS);
+  for (const d of state.domains) {
+    if (d && d.domain) domainSet.add(String(d.domain).trim().toLowerCase());
+  }
+  const sortedDomains = [...domainSet].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  const currentDomain = els.suggestDomain.value;
+
+  clearNode(els.suggestDomain);
+  for (const domain of sortedDomains) {
+    els.suggestDomain.appendChild(h("option", { value: domain, text: domain }));
+  }
+  if (domainSet.has(currentDomain)) {
+    els.suggestDomain.value = currentDomain;
+  } else if (sortedDomains.includes("code")) {
+    els.suggestDomain.value = "code";
+  }
+
+  clearNode(els.suggestJobList);
+  const jobIds = [...state.curatedJobTaxonomy.keys()].sort((a, b) => a.localeCompare(b));
+  for (const jobId of jobIds) {
+    const desc = state.curatedJobTaxonomy.get(jobId) || "";
+    els.suggestJobList.appendChild(
+      h("option", {
+        value: jobId,
+        label: desc ? `${jobId} — ${desc}` : jobId,
+      })
+    );
+  }
+}
+
+function validateSuggestSlug(slug) {
+  const value = String(slug || "").trim();
+  if (!value) {
+    return { status: "empty", message: "Lowercase kebab-case, 2–5 tokens (no vendor or filler prefixes)." };
+  }
+  const banned = BANNED_SLUG_PREFIXES.find((prefix) => value.startsWith(prefix));
+  if (banned) {
+    return {
+      status: "invalid",
+      message: `Avoid vendor or filler prefix "${banned}". Name the capability neutrally.`,
+    };
+  }
+  if (!SLUG_PATTERN.test(value)) {
+    return {
+      status: "invalid",
+      message: "Use lowercase kebab-case with 2–5 tokens (^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$).",
+    };
+  }
+  return { status: "valid", message: "Valid canonical slug format." };
+}
+
+function extractMatchTokens(slug, jobId) {
+  const raw = `${slug} ${jobId}`.toLowerCase();
+  const parts = raw
+    .split(/[^a-z0-9]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3 && !OVERLAP_STOPWORDS.has(t));
+  return [...new Set(parts)];
+}
+
+function findSuggestMatches(domain, slug, jobId) {
+  const proposedId = slug ? `${domain}/${slug}` : "";
+  const exactCatalog = proposedId && state.skillMap.has(proposedId) ? state.skillMap.get(proposedId) : null;
+
+  const normalizedJob = jobId.trim().toLowerCase();
+  const jobCatalogMatches = [];
+  if (normalizedJob) {
+    for (const skill of state.skills) {
+      const id = skillId(skill);
+      const meta = getSkillOverlapMeta(id, skill, null);
+      if (meta.jobId && meta.jobId.toLowerCase() === normalizedJob) {
+        jobCatalogMatches.push(skill);
+      }
+    }
+  }
+
+  const backlogMatches = [];
+  for (const item of state.curatedBacklog) {
+    if (!item || typeof item !== "object") continue;
+    const itemId = String(item.id || "").trim();
+    const itemJob = String(item.job_id || "").trim();
+    const idHit = Boolean(proposedId && itemId && itemId.toLowerCase() === proposedId.toLowerCase());
+    const jobHit = Boolean(normalizedJob && itemJob && itemJob.toLowerCase() === normalizedJob);
+    if (idHit || jobHit) {
+      backlogMatches.push({
+        id: itemId,
+        job_id: itemJob,
+        status: String(item.status || "planned"),
+        leverage_score: item.leverage_score,
+        notes: String(item.notes || "").trim(),
+        reason: idHit && jobHit ? "ID & job_id" : idHit ? "ID match" : "job_id match",
+      });
+    }
+  }
+
+  const tokens = extractMatchTokens(slug, jobId);
+  const keywordMatches = [];
+  if (tokens.length) {
+    for (const skill of state.skills) {
+      const id = skillId(skill);
+      if (exactCatalog && id === skillId(exactCatalog)) continue;
+      if (jobCatalogMatches.some((s) => skillId(s) === id)) continue;
+      const meta = getSkillOverlapMeta(id, skill, null);
+      const haystack = [id, skill.name, skill.summary, meta.jobId, ...(skill.tags || [])]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (haystack.includes(tok)) score += 1;
+      }
+      if (score > 0) {
+        keywordMatches.push({ skill, score });
+      }
+    }
+    keywordMatches.sort((a, b) => b.score - a.score || skillId(a.skill).localeCompare(skillId(b.skill)));
+  }
+
+  return {
+    exactCatalog,
+    jobCatalogMatches,
+    backlogMatches,
+    keywordMatches: keywordMatches.slice(0, 4).map((m) => m.skill),
+  };
+}
+
+function makeInspectMatchButton(id) {
+  return h(
+    "button",
+    {
+      class: "btn btn-sm btn-secondary",
+      type: "button",
+      onClick: () => {
+        closeSuggestModal({ restoreFocus: false });
+        openModal(id);
+      },
+    },
+    svgIcon("inspect"),
+    h("span", { text: "Inspect" })
+  );
+}
+
+function renderSuggestDedup() {
+  const domain = els.suggestDomain.value || "code";
+  const slug = els.suggestSlug.value.trim().toLowerCase();
+  const jobId = els.suggestJobId.value.trim();
+  const proposedId = slug ? `${domain}/${slug}` : `${domain}/<slug>`;
+
+  els.suggestCanonicalId.textContent = proposedId;
+  const slugCheck = validateSuggestSlug(slug);
+  els.suggestCanonicalId.classList.toggle("is-valid", slugCheck.status === "valid");
+  els.suggestCanonicalId.classList.toggle("is-invalid", slugCheck.status === "invalid");
+  els.suggestSlug.classList.toggle("is-invalid", slugCheck.status === "invalid");
+  els.suggestSlugHint.textContent = slugCheck.message;
+  els.suggestSlugHint.classList.toggle("is-error", slugCheck.status === "invalid");
+  els.suggestSlugHint.classList.toggle("is-ok", slugCheck.status === "valid");
+
+  clearNode(els.suggestDedupStatus);
+  els.suggestDedupStatus.className = "suggest-dedup";
+
+  if (!slug && !jobId) {
+    els.suggestDedupStatus.append(
+      h("span", { text: "Enter a proposed slug or job_id above to check live catalog, overlap map, and backlog duplicates." })
+    );
+    return;
+  }
+
+  const matches = findSuggestMatches(domain, slug, jobId);
+  const hasExactCatalog = Boolean(matches.exactCatalog);
+  const hasJobCatalog = matches.jobCatalogMatches.length > 0;
+  const hasBacklog = matches.backlogMatches.length > 0;
+  const hasKeyword = matches.keywordMatches.length > 0;
+
+  if (hasExactCatalog) {
+    els.suggestDedupStatus.classList.add("is-error");
+  } else if (hasJobCatalog || hasBacklog) {
+    els.suggestDedupStatus.classList.add("is-warn");
+  } else {
+    els.suggestDedupStatus.classList.add("is-clear");
+  }
+
+  if (!hasExactCatalog && !hasJobCatalog && !hasBacklog) {
+    els.suggestDedupStatus.append(
+      h(
+        "div",
+        { class: "suggest-dedup-head" },
+        svgIcon("check"),
+        h("span", { text: "No exact duplicates found in catalog or backlog" })
+      )
+    );
+  } else {
+    const headline = hasExactCatalog
+      ? "Exact ID collision found in catalog"
+      : hasJobCatalog
+      ? "Existing catalog skill owns this job_id"
+      : "Already tracked in spec/backlog.json";
+    els.suggestDedupStatus.append(
+      h(
+        "div",
+        { class: "suggest-dedup-head" },
+        svgIcon("alert"),
+        h("span", { text: headline })
+      )
+    );
+  }
+
+  if (hasExactCatalog || hasJobCatalog || hasBacklog) {
+    const list = h("div", { class: "suggest-dedup-list" });
+
+    if (hasExactCatalog) {
+      const id = skillId(matches.exactCatalog);
+      list.appendChild(
+        h(
+          "div",
+          { class: "suggest-match-row" },
+          h(
+            "div",
+            { class: "suggest-match-meta" },
+            h(
+              "div",
+              { class: "suggest-match-title-row" },
+              h("span", { class: "suggest-match-id", text: id }),
+              h("span", { class: "mono-pill", text: "Catalog ID" })
+            ),
+            matches.exactCatalog.summary
+              ? h("span", { class: "suggest-match-note", text: matches.exactCatalog.summary })
+              : null
+          ),
+          makeInspectMatchButton(id)
+        )
+      );
+    }
+
+    for (const skill of matches.jobCatalogMatches) {
+      const id = skillId(skill);
+      const meta = getSkillOverlapMeta(id, skill, null);
+      list.appendChild(
+        h(
+          "div",
+          { class: "suggest-match-row" },
+          h(
+            "div",
+            { class: "suggest-match-meta" },
+            h(
+              "div",
+              { class: "suggest-match-title-row" },
+              h("span", { class: "suggest-match-id", text: id }),
+              h("span", { class: "mono-pill", text: `job: ${meta.jobId}` })
+            ),
+            h("span", { class: "suggest-match-note", text: "Consider expanding this existing skill or proposing a distinct job_id." })
+          ),
+          makeInspectMatchButton(id)
+        )
+      );
+    }
+
+    for (const item of matches.backlogMatches) {
+      const lev = item.leverage_score !== undefined && item.leverage_score !== null ? `leverage ${item.leverage_score}` : "";
+      list.appendChild(
+        h(
+          "div",
+          { class: "suggest-match-row" },
+          h(
+            "div",
+            { class: "suggest-match-meta" },
+            h(
+              "div",
+              { class: "suggest-match-title-row" },
+              h("span", { class: "suggest-match-id", text: item.id || item.job_id }),
+              h("span", { class: "mono-pill", text: `backlog: ${item.status}` }),
+              lev ? h("span", { class: "mono-pill", text: lev }) : null
+            ),
+            item.notes ? h("span", { class: "suggest-match-note", text: item.notes }) : null
+          ),
+          state.skillMap.has(item.id) ? makeInspectMatchButton(item.id) : null
+        )
+      );
+    }
+
+    els.suggestDedupStatus.appendChild(list);
+  }
+
+  if (hasKeyword) {
+    els.suggestDedupStatus.append(
+      h("span", { class: "suggest-match-note", text: "Potentially related existing skills:" }),
+      h(
+        "div",
+        { class: "suggest-overlap-chips" },
+        matches.keywordMatches.map((skill) => {
+          const id = skillId(skill);
+          return h(
+            "button",
+            {
+              class: "related-chip",
+              type: "button",
+              title: skill.summary || `Inspect ${id}`,
+              onClick: () => {
+                closeSuggestModal({ restoreFocus: false });
+                openModal(id);
+              },
+            },
+            domainIcon(skill.domain),
+            h("span", { text: id })
+          );
+        })
+      )
+    );
+  }
+}
+
+function getProposalFormValues() {
+  return {
+    domain: (els.suggestDomain.value || "code").trim().toLowerCase(),
+    slug: els.suggestSlug.value.trim().toLowerCase(),
+    jobId: els.suggestJobId.value.trim(),
+    failureTrace: els.suggestFailureTrace.value.trim(),
+    useWhen: els.suggestUseWhen.value.trim(),
+    doNotUse: els.suggestDoNotUse.value.trim(),
+    packageNotes: els.suggestPackageNotes.value.trim(),
+    mechanicalConfirmed: Boolean(els.suggestMechanicalCheck.checked),
+  };
+}
+
+function escapeDoubleQuoted(value) {
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/`/g, "\\`")
+    .replace(/\$/g, "\\$");
+}
+
+function buildProposalBody(values) {
+  const proposedId = `${values.domain}/${values.slug || "<slug>"}`;
+  const lines = [
+    `### Proposed Skill ID`,
+    proposedId,
+    ``,
+    `### Job ID`,
+    values.jobId || `new.${values.domain}.${(values.slug || "capability").replace(/-/g, "_")}`,
+    ``,
+    `### Observed Failure Trace / Problem Statement`,
+    values.failureTrace || "<describe the no-skill baseline failure>",
+    ``,
+    `### Use when`,
+    values.useWhen || "<triggers and scope>",
+    ``,
+    `### Do not use for`,
+    values.doNotUse || "<exclusions and adjacent skills>",
+  ];
+  if (values.packageNotes) {
+    lines.push(``, `### Package & 2×2 Matrix Notes`, values.packageNotes);
+  }
+  lines.push(
+    ``,
+    `### Checklist`,
+    `- [${values.mechanicalConfirmed ? "x" : " "}] Confirmed this task is not purely mechanical (cannot be solved cleanly by a standalone script alone).`
+  );
+  return lines.join("\n");
+}
+
+function buildProposalAgentPrompt(values) {
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+  const curatedUrl = liveUrl(bulkUrl("curated_url", CURATED_ENDPOINT));
+  const proposedId = values.slug ? `${values.domain}/${values.slug}` : "<domain>/<slug>";
+  const parts = [
+    `Load the core/skill-proposal-filer skill.`,
+    `Verify there are no duplicates or job_id collisions against the live SkillHall index (${indexUrl}) and curated catalog/backlog (${curatedUrl}).`,
+    `Draft and file a structured skill-proposal issue for "${proposedId}"${values.jobId ? ` (job_id: ${values.jobId})` : ""}.`,
+  ];
+  if (values.failureTrace) parts.push(`Failure trace: ${values.failureTrace}`);
+  if (values.useWhen) parts.push(`Use when: ${values.useWhen}`);
+  if (values.doNotUse) parts.push(`Do not use for: ${values.doNotUse}`);
+  if (values.packageNotes) parts.push(`Package/2x2 notes: ${values.packageNotes}`);
+  parts.push(`Quarantine under the "skill-proposal" label for human maintainer review and Gate 7 verification.`);
+  return parts.join(" ");
+}
+
+function buildProposalIssueUrl(values) {
+  const repo = getRepoMeta();
+  const proposedId = values.slug ? `${values.domain}/${values.slug}` : `${values.domain}/`;
+  const title = `[Skill Proposal] ${values.slug ? proposedId : values.domain}`;
+  const params = new URLSearchParams();
+  params.set("template", repo.issue_template);
+  params.set("labels", "skill-proposal");
+  params.set("title", title);
+  params.set("proposed_id", proposedId);
+  if (values.jobId) params.set("job_id", values.jobId);
+  if (values.failureTrace) params.set("failure_trace", values.failureTrace);
+  if (values.useWhen) params.set("use_when", values.useWhen);
+  if (values.doNotUse) params.set("do_not_use", values.doNotUse);
+  if (values.packageNotes) params.set("package_notes", values.packageNotes);
+  const sep = repo.issues_url.includes("?") ? "&" : "?";
+  return `${repo.issues_url}${sep}${params.toString()}`;
+}
+
+function buildProposalGhCommand(values) {
+  const repo = getRepoMeta();
+  const proposedId = `${values.domain}/${values.slug}`;
+  const title = `[Skill Proposal] ${proposedId}`;
+  const body = buildProposalBody(values);
+  return `gh issue create --repo ${repo.owner}/${repo.name} --label skill-proposal --title "${escapeDoubleQuoted(title)}" --body "${escapeDoubleQuoted(body)}"`;
+}
+
+function validateSuggestForm(showErrors = false) {
+  const values = getProposalFormValues();
+  const errors = [];
+
+  const slugCheck = validateSuggestSlug(values.slug);
+  if (slugCheck.status !== "valid") {
+    errors.push(slugCheck.status === "empty" ? "Enter a valid lowercase kebab-case slug (2–5 tokens)." : slugCheck.message);
+  }
+  if (!values.failureTrace) {
+    errors.push("Add an observed failure trace or problem statement.");
+  }
+  if (!values.useWhen) {
+    errors.push("Specify \"Use when\" triggers and scope.");
+  }
+  if (!values.doNotUse) {
+    errors.push("Specify \"Do not use for\" exclusions.");
+  }
+  if (!values.mechanicalConfirmed) {
+    errors.push("Confirm the task is not purely mechanical.");
+  }
+
+  if (showErrors && errors.length) {
+    clearNode(els.suggestValidation);
+    els.suggestValidation.append(
+      h("strong", { text: "Complete these fields before submitting:" }),
+      h("ul", null, errors.map((msg) => h("li", { text: msg })))
+    );
+    els.suggestValidation.hidden = false;
+  } else if (errors.length === 0) {
+    clearNode(els.suggestValidation);
+    els.suggestValidation.hidden = true;
+  }
+
+  return { valid: errors.length === 0, errors, values };
+}
+
+function updateSuggestLinksAndState() {
+  const values = getProposalFormValues();
+  els.suggestOpenIssue.href = buildProposalIssueUrl(values);
+  if (!els.suggestValidation.hidden) {
+    validateSuggestForm(true);
+  }
+}
+
+function openSuggestModal() {
+  closeTagsPopover();
+  closeApiDrawer({ restoreFocus: false });
+  if (els.modalBackdrop.classList.contains("open")) closeModal();
+
+  if (!els.suggestBackdrop.classList.contains("open")) {
+    state.lastSuggestFocus = document.activeElement;
+  }
+  populateSuggestOptions();
+  renderSuggestDedup();
+  updateSuggestLinksAndState();
+
+  els.suggestBackdrop.classList.add("open");
+  els.suggestBackdrop.setAttribute("aria-hidden", "false");
+  syncBodyOverlayClass();
+  syncUrlState();
+  els.suggestSlug.focus();
+}
+
+function closeSuggestModal(options = {}) {
+  const { restoreFocus = true } = options;
+  if (!els.suggestBackdrop.classList.contains("open")) return;
+  els.suggestBackdrop.classList.remove("open");
+  els.suggestBackdrop.setAttribute("aria-hidden", "true");
+  syncBodyOverlayClass();
+  syncUrlState();
+  if (restoreFocus && state.lastSuggestFocus && typeof state.lastSuggestFocus.focus === "function") {
+    state.lastSuggestFocus.focus();
   }
 }
 
@@ -2178,6 +3177,7 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   els.navApiBtn.addEventListener("click", openApiDrawer);
+  els.suggestSkillBtn.addEventListener("click", openSuggestModal);
   els.footerApiBtn.addEventListener("click", openApiDrawer);
   els.guideOpenApi.addEventListener("click", openApiDrawer);
 
@@ -2230,6 +3230,18 @@ function bindEvents() {
     els.search.focus();
     syncUrlState();
     renderSkillsView();
+  });
+
+  els.curatedPacksToggle.addEventListener("click", () => {
+    if (!state.curatedPacks.length) return;
+    state.curatedStripOpen = !state.curatedStripOpen;
+    renderControlStates();
+  });
+
+  els.curatedPacksClose.addEventListener("click", () => {
+    state.curatedStripOpen = false;
+    renderControlStates();
+    els.curatedPacksToggle.focus();
   });
 
   els.verifiedOnlyToggle.addEventListener("click", () => {
@@ -2331,6 +3343,56 @@ function bindEvents() {
     if (ev.target === els.apiDrawerBackdrop) closeApiDrawer();
   });
 
+  // Suggest a Skill modal controls
+  els.suggestClose.addEventListener("click", () => closeSuggestModal());
+  els.suggestBackdrop.addEventListener("click", (ev) => {
+    if (ev.target === els.suggestBackdrop) closeSuggestModal();
+  });
+
+  const handleSuggestDedupInput = () => {
+    renderSuggestDedup();
+    updateSuggestLinksAndState();
+  };
+  els.suggestDomain.addEventListener("change", handleSuggestDedupInput);
+  els.suggestSlug.addEventListener("input", handleSuggestDedupInput);
+  els.suggestJobId.addEventListener("input", handleSuggestDedupInput);
+
+  [
+    els.suggestFailureTrace,
+    els.suggestUseWhen,
+    els.suggestDoNotUse,
+    els.suggestPackageNotes,
+  ].forEach((el) => el.addEventListener("input", updateSuggestLinksAndState));
+  els.suggestMechanicalCheck.addEventListener("change", updateSuggestLinksAndState);
+
+  els.suggestOpenIssue.addEventListener("click", (ev) => {
+    const check = validateSuggestForm(true);
+    if (!check.valid) {
+      ev.preventDefault();
+      els.suggestValidation.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      showToast("Please complete required proposal fields", true);
+      return;
+    }
+    els.suggestOpenIssue.href = buildProposalIssueUrl(check.values);
+  });
+
+  els.suggestCopyGh.addEventListener("click", async () => {
+    const check = validateSuggestForm(true);
+    if (!check.valid) {
+      els.suggestValidation.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      showToast("Complete required fields before copying gh command", true);
+      return;
+    }
+    const ok = await copyText(buildProposalGhCommand(check.values), "Copied gh issue create command");
+    if (ok) flashCopiedButton(els.suggestCopyGh, els.suggestCopyGh.querySelector("span"), "Copy gh issue create");
+  });
+
+  els.suggestCopyAgent.addEventListener("click", async () => {
+    const values = getProposalFormValues();
+    const ok = await copyText(buildProposalAgentPrompt(values), "Copied proposal agent prompt");
+    if (ok) flashCopiedButton(els.suggestCopyAgent, els.suggestCopyAgent.querySelector("span"), "Copy Agent Prompt");
+  });
+
   // Close tags popover on outside click
   document.addEventListener("click", (ev) => {
     if (!els.tagsPopover.hidden && !els.tagsPopoverContainer.contains(ev.target)) {
@@ -2342,14 +3404,23 @@ function bindEvents() {
   document.addEventListener("keydown", (ev) => {
     const modalOpen = els.modalBackdrop.classList.contains("open");
     const drawerOpen = els.apiDrawerBackdrop.classList.contains("open");
+    const suggestOpen = els.suggestBackdrop.classList.contains("open");
+    const anyOverlayOpen = modalOpen || drawerOpen || suggestOpen;
 
     if (modalOpen) {
       trapFocusIn(els.modal, ev);
     } else if (drawerOpen) {
       trapFocusIn(els.apiDrawer, ev);
+    } else if (suggestOpen) {
+      trapFocusIn(els.suggestModal, ev);
     }
 
     if (ev.key === "Escape") {
+      if (suggestOpen) {
+        ev.preventDefault();
+        closeSuggestModal();
+        return;
+      }
       if (modalOpen) {
         ev.preventDefault();
         closeModal();
@@ -2376,7 +3447,7 @@ function bindEvents() {
       return;
     }
 
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && !modalOpen && !drawerOpen) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && !anyOverlayOpen) {
       ev.preventDefault();
       els.search.focus();
       els.search.select();
@@ -2391,13 +3462,13 @@ function bindEvents() {
       activeTag === "SELECT" ||
       Boolean(activeEl?.isContentEditable);
 
-    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !modalOpen && !drawerOpen && !isTyping) {
+    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !anyOverlayOpen && !isTyping) {
       ev.preventDefault();
       els.search.focus();
       return;
     }
 
-    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !modalOpen && !drawerOpen && els.tagsPopover.hidden) {
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !anyOverlayOpen && els.tagsPopover.hidden) {
       if (activeTag === "SELECT" || activeTag === "TEXTAREA" || activeEl?.isContentEditable) return;
       if (!state.visibleSkills.length) return;
       ev.preventDefault();
@@ -2412,7 +3483,7 @@ function bindEvents() {
       return;
     }
 
-    if (ev.key === "Enter" && !modalOpen && !drawerOpen && state.highlightedIndex >= 0) {
+    if (ev.key === "Enter" && !anyOverlayOpen && state.highlightedIndex >= 0) {
       if (activeTag === "BUTTON" || activeTag === "A" || activeTag === "SELECT") return;
       if (activeTag === "INPUT" && activeEl !== els.search) return;
       const skill = state.visibleSkills[state.highlightedIndex];
@@ -2445,14 +3516,51 @@ async function main() {
     state.skills = Array.isArray(indexData?.skills) ? indexData.skills : [];
     state.skillMap = new Map(state.skills.map((s) => [skillId(s), s]));
 
-    try {
-      const domainsRel = bulkUrl("domains_url", DOMAINS_ENDPOINT);
-      const domainsData = await loadJson(domainsRel);
+    const domainsRel = bulkUrl("domains_url", DOMAINS_ENDPOINT);
+    const curatedRel = bulkUrl("curated_url", CURATED_ENDPOINT);
+    const [domainsRes, curatedRes] = await Promise.allSettled([
+      loadJson(domainsRel),
+      loadJson(curatedRel),
+    ]);
+
+    if (domainsRes.status === "fulfilled") {
+      const domainsData = domainsRes.value;
       state.domains = Array.isArray(domainsData?.domains) ? domainsData.domains : [];
       state.domainMap = new Map(state.domains.map((d) => [d.domain, d]));
-    } catch {
+    } else {
       state.domains = [];
       state.domainMap = new Map();
+    }
+
+    if (curatedRes.status === "fulfilled" && curatedRes.value && typeof curatedRes.value === "object") {
+      const curatedData = curatedRes.value;
+      state.curatedPacks = Array.isArray(curatedData.packs)
+        ? curatedData.packs.filter((p) => p && p.id)
+        : [];
+      state.curatedPackMap = new Map(state.curatedPacks.map((p) => [String(p.id), p]));
+      const taxObj =
+        curatedData.job_taxonomy && typeof curatedData.job_taxonomy === "object"
+          ? curatedData.job_taxonomy
+          : {};
+      state.curatedJobTaxonomy = new Map(
+        Object.entries(taxObj).map(([k, v]) => [String(k), String(v ?? "")])
+      );
+      const overlapObj =
+        curatedData.overlap_map && typeof curatedData.overlap_map === "object"
+          ? curatedData.overlap_map
+          : {};
+      state.curatedOverlapMap = new Map(Object.entries(overlapObj));
+      state.curatedBacklog = Array.isArray(curatedData.backlog) ? curatedData.backlog : [];
+    } else {
+      state.curatedPacks = [];
+      state.curatedPackMap = new Map();
+      state.curatedJobTaxonomy = new Map();
+      state.curatedOverlapMap = new Map();
+      state.curatedBacklog = [];
+    }
+
+    if (state.curatedFilter !== "all" && !state.curatedPackMap.has(state.curatedFilter)) {
+      state.curatedFilter = "all";
     }
 
     if (state.domain !== "all" && !state.skills.some((s) => s.domain === state.domain)) {
@@ -2476,7 +3584,11 @@ async function main() {
     if (state.pendingSkillFromUrl && state.skillMap.has(state.pendingSkillFromUrl)) {
       const target = state.pendingSkillFromUrl;
       state.pendingSkillFromUrl = null;
+      state.pendingSuggestFromUrl = false;
       openModal(target);
+    } else if (state.pendingSuggestFromUrl) {
+      state.pendingSuggestFromUrl = false;
+      openSuggestModal();
     } else if (window.location.hash === "#guide") {
       document.getElementById("guide")?.scrollIntoView({ behavior: "auto", block: "start" });
     }

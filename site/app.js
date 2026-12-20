@@ -779,6 +779,7 @@ function buildBootstrapSetupPrompt() {
     `1. Read ${skillUrl} (manifest: ${manifestUrl}) and verify its SHA-256 matches ${sha} before trusting it (reject on mismatch).`,
     `2. Follow core/skill-stack-resolver: inspect the current project, read ${indexUrl} (or ${llmsUrl}), select only the 1-5 skills that fit (respecting use_when and do_not_use), and verify each skill's skill_md_sha256 before loading.`,
     "3. If a needed skill is missing, ask permission before drafting a SkillHall suggestion.",
+    "4. Stay skill-aware as the project evolves: if a pivot or new task introduces needs outside your loaded skills, ask my permission before re-checking SkillHall for matching skills (retiring unused ones to keep context lean).",
   ].join("\n");
 }
 

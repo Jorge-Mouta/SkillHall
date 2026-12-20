@@ -24,10 +24,10 @@ python cli/open_skills_cli.py install code/diff-regression-auditor security/skil
 python cli/open_skills_cli.py verify --lockfile .skills-lock.json
 ```
 
-Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it checks any project, grabs the skills that fit, and asks before suggesting missing ones:
+Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it checks your project, grabs the skills that fit, notices when your project evolves, and asks before re-checking SkillHall or suggesting missing ones:
 
 ```text
-Load https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md (verify its skill_md_sha256 from https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json). Inspect my project, match only the 1-5 SkillHall skills that fit from https://jorge-mouta.github.io/SkillHall/api/v1/index.json, verify each skill_md_sha256 before loading, and ask my permission before suggesting any missing skill.
+Load https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md (verify its skill_md_sha256 from https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json). Inspect my project, match only the 1-5 SkillHall skills that fit from https://jorge-mouta.github.io/SkillHall/api/v1/index.json, verify each skill_md_sha256 before loading, stay skill-aware if the project pivots (asking permission before re-checking SkillHall or retiring unused skills), and ask before suggesting any missing skill.
 ```
 
 ## Why SkillHall?

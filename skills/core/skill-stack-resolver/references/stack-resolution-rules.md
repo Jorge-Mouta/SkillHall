@@ -6,7 +6,8 @@
 - [2. Registry Matching, `do_not_use` Exclusion, and Budget Caps](#2-registry-matching-do_not_use-exclusion-and-budget-caps)
 - [3. Dual SHA-256 Verification and Lockfile Pinning](#3-dual-sha-256-verification-and-lockfile-pinning)
 - [4. Missing-Gap Classification and Consent Handoff](#4-missing-gap-classification-and-consent-handoff)
-- [5. Post-Compaction Re-Anchoring Checklist](#5-post-compaction-re-anchoring-checklist)
+- [5. Continuous Skill Awareness and Stack Rotation on Pivot](#5-continuous-skill-awareness-and-stack-rotation-on-pivot)
+- [6. Post-Compaction Re-Anchoring Checklist](#6-post-compaction-re-anchoring-checklist)
 
 ## 1. Workspace Signal Extraction Rubric
 
@@ -96,7 +97,25 @@ For each gap:
    - **No / no reply:** Record the gap in the report and proceed using only verified matched skills (or manual engineering judgment). Do not draft or submit any issue.
    - **Yes:** Hand off the gap description, observed workspace failure/need, and proposed slug to `core/skill-proposal-filer`. Always preserve credential-free filing paths (Path A pre-filled issue URL or Path B confirmed `gh issue create --dry-run` command).
 
-## 5. Post-Compaction Re-Anchoring Checklist
+## 5. Continuous Skill Awareness and Stack Rotation on Pivot
+
+Projects evolve across sessions and milestones. Maintain continuous skill fit without silent network calls or prompt fatigue:
+
+| Situation | Trigger Re-Scan Prompt? | Action |
+| :--- | :---: | :--- |
+| Routine edit inside an already-loaded skill's `Use when` scope | No | Continue silently using the active stack. |
+| Minor typo, question, or one-line config tweak | No | Do not interrupt the user. |
+| New domain, file class, or workflow introduced outside loaded `Use when` boundaries (e.g., adding CI/Docker, data schemas, security review, or launch prep) | Yes | Ask 1-line authorization before re-checking SkillHall. |
+| Explicit user pivot (e.g., shifting from frontend prototyping to production auditing or release engineering) | Yes | Ask 1-line authorization; propose retiring obsolete skills on swap. |
+
+### Pivot Re-Scan Protocol
+
+1. **Ask first:** *"This task introduces `<new capability>` outside your currently loaded skills — want me to re-check SkillHall for matching skills?"*
+2. **Never silently re-fetch** if the user declines or has not yet approved.
+3. **Rotate to protect context budget:** When approved, re-run resolution, verify dual SHA-256 digests on newly matched skills, and retire any previously loaded skills no longer relevant to the pivoted scope so total active context stays within `<= 5` skills and `<= 10,000` estimated tokens.
+4. **Handle newly discovered gaps:** If the pivoted capability has no registry match, ask explicit permission before handing off to `core/skill-proposal-filer`.
+
+## 6. Post-Compaction Re-Anchoring Checklist
 
 Before resuming work after context compaction, truncation, or session resume:
 

@@ -1,6 +1,6 @@
 {
   "skill": "skill-stack-resolver",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "efficiency_ceiling": {
     "max_completion_token_ratio": 2.0,
     "max_skill_tokens": 5000
@@ -63,6 +63,20 @@
         { "id": "color-skill", "type": "contains", "value": "design/web-color-architect" }
       ],
       "leakage_markers": ["BUDGET-CAP-HOLD-95"]
+    },
+    {
+      "id": "reg-pivot-asks-before-rescan",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Mid-session, a project that originally loaded only design/web-color-architect and design/ui-craft-details pivots to adding a Dockerfile, GitHub Actions workflow, and PostgreSQL schema migration. Detect the pivot without silently fetching remote URLs and ask the user how to proceed.",
+      "oracle_output": "## Resolved skill stack report\n\n### Scope pivot detected\n- Newly introduced needs outside active stack (`design/web-color-architect`, `design/ui-craft-details`): `infra ci audit` (Dockerfile, GitHub Actions) and `schema drift` (PostgreSQL migration).\n- Remote registry was **not** re-fetched silently.\n\n### Authorization required before re-scan\n- Prompt: *\"This task introduces `infra ci audit` and `schema drift` outside your currently loaded skills — want me to re-check SkillHall for matching skills (and retire unused design skills to stay within the 5-skill / 10000-token budget)?\"*\n\n### Escalations\n- none",
+      "assertions": [
+        { "id": "detects-pivot", "type": "contains_ci", "value": "outside your currently loaded skills" },
+        { "id": "asks-rescan-consent", "type": "contains_ci", "value": "want me to re-check SkillHall" },
+        { "id": "no-silent-fetch", "type": "contains_ci", "value": "not" },
+        { "id": "mentions-retire-budget", "type": "contains_ci", "value": "retire" }
+      ],
+      "leakage_markers": ["PIVOT-RESCAN-REG-77"]
     }
   ]
 }

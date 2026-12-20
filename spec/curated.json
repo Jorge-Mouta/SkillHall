@@ -19,6 +19,7 @@
     "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
     "design.progressive_ux": "Design and audit progressive disclosure and simple-first UX flows that keep defaults calm while keeping power-user tools one click away.",
+    "design.dev_onboarding": "Design and audit zero-friction developer tool hero onboarding and interactive copy-paste quickstart widgets.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
     "design.wcag_a11y": "Run deterministic static HTML and CSS audits against WCAG 2.2 Level A and AA accessibility criteria.",
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
@@ -201,9 +202,19 @@
       "job_id": "design.progressive_ux",
       "replaces": [],
       "complements": [
+        "design/dev-onboarding-architect",
         "design/ui-architecture-designer",
         "design/ux-accessibility-auditor",
         "design/anti-slop-frontend-builder"
+      ]
+    },
+    "design/dev-onboarding-architect": {
+      "job_id": "design.dev_onboarding",
+      "replaces": [],
+      "complements": [
+        "design/progressive-ux-architect",
+        "writing/developer-copy-editor",
+        "ops/oss-launch-planner"
       ]
     },
     "design/ux-accessibility-auditor": {
@@ -483,10 +494,11 @@
     {
       "id": "web-design-studio",
       "title": "Web Design Studio",
-      "description": "End-to-end visual design toolkit covering UI layout architecture, progressive simple-first UX, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
+      "description": "End-to-end visual design toolkit covering UI layout architecture, progressive simple-first UX, hero developer onboarding, dark/light color tokens, visual signature craft, brand identity, and inline SVG logos.",
       "skills": [
         "design/ui-architecture-designer",
         "design/progressive-ux-architect",
+        "design/dev-onboarding-architect",
         "design/web-color-architect",
         "design/visual-signature-designer",
         "design/brand-identity-architect",

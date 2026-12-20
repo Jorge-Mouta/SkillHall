@@ -288,6 +288,8 @@ const state = {
   pendingSkillFromUrl: null,
   pendingPackFromUrl: [],
   pendingSuggestFromUrl: false,
+  bootstrapMode: "prompt",
+  bootstrapPreviewOpen: false,
 };
 
 const els = {
@@ -302,8 +304,18 @@ const els = {
   search: document.getElementById("search"),
   searchClear: document.getElementById("searchClear"),
   bootstrapStrip: document.getElementById("bootstrapStrip"),
+  bootstrapTabs: document.getElementById("bootstrapTabs"),
+  bootstrapCommandPanel: document.getElementById("bootstrapCommandPanel"),
+  bootstrapGlyph: document.getElementById("bootstrapGlyph"),
+  bootstrapCommandPreview: document.getElementById("bootstrapCommandPreview"),
   copyBootstrapPrompt: document.getElementById("copyBootstrapPrompt"),
   copyBootstrapPromptLabel: document.getElementById("copyBootstrapPromptLabel"),
+  toggleBootstrapPreview: document.getElementById("toggleBootstrapPreview"),
+  toggleBootstrapPreviewLabel: document.getElementById("toggleBootstrapPreviewLabel"),
+  bootstrapPreviewPanel: document.getElementById("bootstrapPreviewPanel"),
+  bootstrapPreviewLabel: document.getElementById("bootstrapPreviewLabel"),
+  bootstrapPreviewMeta: document.getElementById("bootstrapPreviewMeta"),
+  bootstrapFullPreview: document.getElementById("bootstrapFullPreview"),
   inspectBootstrapSkill: document.getElementById("inspectBootstrapSkill"),
   domainPills: document.getElementById("domainPills"),
   advancedToolsToggle: document.getElementById("advancedToolsToggle"),
@@ -493,7 +505,7 @@ function clearNode(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-function flashCopiedButton(btn, labelNode, originalLabel) {
+function flashCopiedButton(btn, labelNode, originalLabel, copiedLabel = "Copied") {
   if (!btn) return;
   const prevTimer = Number(btn.dataset.copyTimer || "0");
   if (prevTimer) clearTimeout(prevTimer);
@@ -505,7 +517,7 @@ function flashCopiedButton(btn, labelNode, originalLabel) {
   }
 
   if (iconEl) iconEl.replaceWith(svgIcon("check"));
-  if (labelNode && originalLabel !== undefined) labelNode.textContent = "Copied";
+  if (labelNode && originalLabel !== undefined) labelNode.textContent = copiedLabel;
   btn.classList.add("is-copied");
 
   const timer = setTimeout(() => {
@@ -742,12 +754,19 @@ function agentPromptText(skill) {
   ].join(" ");
 }
 
+const BOOTSTRAP_SKILL_ID = "core/skill-stack-resolver";
+const BOOTSTRAP_MODES = ["prompt", "cli", "url"];
+const BOOTSTRAP_FALLBACK_SKILL_PATH = "api/v1/skills/core/skill-stack-resolver/SKILL.md";
+const BOOTSTRAP_FALLBACK_MANIFEST_PATH = "api/v1/skills/core/skill-stack-resolver.json";
+const BOOTSTRAP_PROMPT_SUMMARY =
+  "Bootstrap this project with SkillHall using core/skill-stack-resolver — inspect project, load 1-5 matching skills, ask before suggesting gaps.";
+
 function buildBootstrapSetupPrompt() {
-  const resolver = state.skillMap.get("core/skill-stack-resolver");
+  const resolver = state.skillMap.get(BOOTSTRAP_SKILL_ID);
   const indexUrl = liveUrl(INDEX_ENDPOINT);
   const llmsUrl = liveUrl(LLMS_ENDPOINT);
-  const skillUrl = liveUrl((resolver && resolver.skill_url) || "api/v1/skills/core/skill-stack-resolver/SKILL.md");
-  const manifestUrl = liveUrl((resolver && resolver.manifest_url) || "api/v1/skills/core/skill-stack-resolver.json");
+  const skillUrl = liveUrl((resolver && resolver.skill_url) || BOOTSTRAP_FALLBACK_SKILL_PATH);
+  const manifestUrl = liveUrl((resolver && resolver.manifest_url) || BOOTSTRAP_FALLBACK_MANIFEST_PATH);
   const sha = String((resolver && resolver.skill_md_sha256) || "").trim() || "<verify-from-manifest>";
   return [
     "Bootstrap this project with SkillHall using core/skill-stack-resolver.",
@@ -755,6 +774,129 @@ function buildBootstrapSetupPrompt() {
     `2. Follow core/skill-stack-resolver: inspect the current project, read ${indexUrl} (or ${llmsUrl}), select only the 1-5 skills that fit (respecting use_when and do_not_use), and verify each skill's skill_md_sha256 before loading.`,
     "3. If a needed skill is missing, ask permission before drafting a SkillHall suggestion.",
   ].join("\n");
+}
+
+function getBootstrapModeData(mode) {
+  const resolver = state.skillMap.get(BOOTSTRAP_SKILL_ID);
+  const skillUrl = liveUrl((resolver && resolver.skill_url) || BOOTSTRAP_FALLBACK_SKILL_PATH);
+  const cliCmd = cliInstallCommand([BOOTSTRAP_SKILL_ID]);
+
+  if (mode === "cli") {
+    return {
+      mode: "cli",
+      tabId: "bootstrapTabCli",
+      glyph: "$",
+      preview: cliCmd,
+      copyValue: cliCmd,
+      copyLabel: "Copy CLI",
+      toastLabel: "Copied one-skill CLI install command",
+      previewToggleLabel: "Preview full command",
+      previewHeading: "Exact CLI command copied to clipboard",
+      previewMeta: `${cliCmd.length} chars`,
+    };
+  }
+  if (mode === "url") {
+    return {
+      mode: "url",
+      tabId: "bootstrapTabUrl",
+      glyph: "↗",
+      preview: skillUrl,
+      copyValue: skillUrl,
+      copyLabel: "Copy URL",
+      toastLabel: "Copied SKILL.md URL",
+      previewToggleLabel: "Preview full URL",
+      previewHeading: "Exact SKILL.md URL copied to clipboard",
+      previewMeta: resolver && resolver.version ? `v${resolver.version}` : "live URL",
+    };
+  }
+  const fullPrompt = buildBootstrapSetupPrompt();
+  const lineCount = fullPrompt.split("\n").length;
+  return {
+    mode: "prompt",
+    tabId: "bootstrapTabPrompt",
+    glyph: "✦",
+    preview: BOOTSTRAP_PROMPT_SUMMARY,
+    copyValue: fullPrompt,
+    copyLabel: "Copy Prompt",
+    toastLabel: "Copied one-skill setup prompt",
+    previewToggleLabel: "Preview full prompt",
+    previewHeading: "Exact prompt copied to clipboard",
+    previewMeta: `${lineCount} lines · ${fullPrompt.length} chars`,
+  };
+}
+
+function renderBootstrapStrip({ resetCopyFlash = false } = {}) {
+  if (!els.bootstrapStrip) return;
+  const data = getBootstrapModeData(state.bootstrapMode);
+
+  if (els.bootstrapTabs) {
+    els.bootstrapTabs.querySelectorAll('button[role="tab"][data-bootstrap-mode]').forEach((tab) => {
+      const active = tab.getAttribute("data-bootstrap-mode") === data.mode;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("tabindex", active ? "0" : "-1");
+      tab.classList.toggle("is-active", active);
+    });
+  }
+
+  if (els.bootstrapCommandPanel) {
+    els.bootstrapCommandPanel.setAttribute("aria-labelledby", data.tabId);
+  }
+  if (els.bootstrapGlyph) {
+    els.bootstrapGlyph.textContent = data.glyph;
+  }
+  if (els.bootstrapCommandPreview) {
+    els.bootstrapCommandPreview.textContent = data.preview;
+    els.bootstrapCommandPreview.scrollLeft = 0;
+  }
+
+  if (els.copyBootstrapPrompt && resetCopyFlash) {
+    const prevTimer = Number(els.copyBootstrapPrompt.dataset.copyTimer || "0");
+    if (prevTimer) {
+      clearTimeout(prevTimer);
+      delete els.copyBootstrapPrompt.dataset.copyTimer;
+    }
+    const currentIcon = els.copyBootstrapPrompt.querySelector("svg.icon");
+    if (currentIcon && els.copyBootstrapPrompt._originalIconClone) {
+      currentIcon.replaceWith(els.copyBootstrapPrompt._originalIconClone.cloneNode(true));
+    }
+    els.copyBootstrapPrompt.classList.remove("is-copied");
+  }
+
+  if (els.copyBootstrapPromptLabel && !els.copyBootstrapPrompt?.classList.contains("is-copied")) {
+    els.copyBootstrapPromptLabel.textContent = data.copyLabel;
+  }
+
+  if (els.bootstrapPreviewPanel) {
+    els.bootstrapPreviewPanel.hidden = !state.bootstrapPreviewOpen;
+  }
+  if (els.toggleBootstrapPreview) {
+    els.toggleBootstrapPreview.setAttribute("aria-expanded", state.bootstrapPreviewOpen ? "true" : "false");
+  }
+  if (els.toggleBootstrapPreviewLabel) {
+    els.toggleBootstrapPreviewLabel.textContent = state.bootstrapPreviewOpen
+      ? "Hide preview"
+      : data.previewToggleLabel;
+  }
+  if (els.bootstrapPreviewLabel) {
+    els.bootstrapPreviewLabel.textContent = data.previewHeading;
+  }
+  if (els.bootstrapPreviewMeta) {
+    els.bootstrapPreviewMeta.textContent = data.previewMeta;
+  }
+  if (els.bootstrapFullPreview) {
+    els.bootstrapFullPreview.textContent = data.copyValue;
+  }
+}
+
+function setBootstrapMode(mode, { focusTab = false } = {}) {
+  if (!BOOTSTRAP_MODES.includes(mode)) return;
+  const changed = state.bootstrapMode !== mode;
+  state.bootstrapMode = mode;
+  renderBootstrapStrip({ resetCopyFlash: changed });
+  if (focusTab && els.bootstrapTabs) {
+    const nextBtn = els.bootstrapTabs.querySelector(`button[data-bootstrap-mode="${mode}"]`);
+    if (nextBtn) nextBtn.focus();
+  }
 }
 
 function lockEntryForSkill(skill) {
@@ -1867,6 +2009,7 @@ function renderSkillsView() {
 function render() {
   renderCounters();
   renderBulkActions();
+  renderBootstrapStrip();
   renderDomainTabs();
   renderCuratedPacks();
   renderTagPopoverList();
@@ -3230,19 +3373,48 @@ function bindEvents() {
     if (ok) flashCopiedButton(els.copyClone);
   });
 
+  if (els.bootstrapTabs) {
+    els.bootstrapTabs.addEventListener("click", (ev) => {
+      const tab = ev.target.closest("button[data-bootstrap-mode]");
+      if (!tab) return;
+      setBootstrapMode(tab.getAttribute("data-bootstrap-mode"));
+    });
+
+    els.bootstrapTabs.addEventListener("keydown", (ev) => {
+      const currentIdx = BOOTSTRAP_MODES.indexOf(state.bootstrapMode);
+      if (currentIdx === -1) return;
+      let nextIdx = -1;
+      if (ev.key === "ArrowRight") nextIdx = (currentIdx + 1) % BOOTSTRAP_MODES.length;
+      else if (ev.key === "ArrowLeft") nextIdx = (currentIdx - 1 + BOOTSTRAP_MODES.length) % BOOTSTRAP_MODES.length;
+      else if (ev.key === "Home") nextIdx = 0;
+      else if (ev.key === "End") nextIdx = BOOTSTRAP_MODES.length - 1;
+      if (nextIdx === -1) return;
+      ev.preventDefault();
+      setBootstrapMode(BOOTSTRAP_MODES[nextIdx], { focusTab: true });
+    });
+  }
+
   if (els.copyBootstrapPrompt) {
     els.copyBootstrapPrompt.addEventListener("click", async () => {
-      const ok = await copyText(buildBootstrapSetupPrompt(), "Copied one-skill setup prompt");
-      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, "Copy Setup Prompt");
+      const data = getBootstrapModeData(state.bootstrapMode);
+      const ok = await copyText(data.copyValue, data.toastLabel);
+      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, data.copyLabel, "Copied!");
+    });
+  }
+
+  if (els.toggleBootstrapPreview) {
+    els.toggleBootstrapPreview.addEventListener("click", () => {
+      state.bootstrapPreviewOpen = !state.bootstrapPreviewOpen;
+      renderBootstrapStrip();
     });
   }
 
   if (els.inspectBootstrapSkill) {
     els.inspectBootstrapSkill.addEventListener("click", () => {
-      if (state.skillMap.has("core/skill-stack-resolver")) {
-        openModal("core/skill-stack-resolver");
+      if (state.skillMap.has(BOOTSTRAP_SKILL_ID)) {
+        openModal(BOOTSTRAP_SKILL_ID);
       } else {
-        showToast("core/skill-stack-resolver is not yet in the loaded registry index", true);
+        showToast(`${BOOTSTRAP_SKILL_ID} is not yet in the loaded registry index`, true);
       }
     });
   }
@@ -3571,6 +3743,7 @@ async function main() {
   restoreStateFromUrl();
   renderControlStates();
   bindEvents();
+  renderBootstrapStrip();
 
   try {
     const indexData = await loadJson(INDEX_ENDPOINT);

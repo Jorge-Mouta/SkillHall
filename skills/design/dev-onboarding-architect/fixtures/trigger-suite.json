@@ -1,0 +1,47 @@
+{
+  "skill": "dev-onboarding-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Redesign our hero quickstart widget so the copyable CLI command sits right next to the Copy button instead of being hidden.",
+      "Add accessible Paste to Agent, CLI, and Direct URL tabs with role=tablist and keyboard navigation in our hero setup strip.",
+      "Keep our hero onboarding card under 140px collapsed on desktop and tuck the full multi-line prompt behind an aria-expanded preview.",
+      "Audit our install widget for mystery-meat copy buttons, broken aria-controls references, and signup-wall phrasing.",
+      "Rewrite our first-10-seconds bootstrap strip with a plain-English outcome line and a 1-line Step 1 -> Step 2 -> Step 3 micro-flow.",
+      "Swap our Copy button icon to a checkmark with an aria-live polite confirmation when a developer copies the quickstart snippet."
+    ],
+    "near_miss_negatives": [
+      "Build a multi-page technical documentation site architecture with API reference sidebars and versioning.",
+      "Define an OKLCH dark and light color token ramp with WCAG contrast verification across semantic badges.",
+      "Generate pre-rendered static directory pages with sitemap.xml and JSON-LD SoftwareSourceCode schemas.",
+      "Implement backend OAuth2 login callbacks, session cookies, and password-reset endpoints.",
+      "Benchmark startup latency of our CLI binary across macOS, Linux, and Windows runners."
+    ],
+    "sibling_distractors": [
+      "Use design/progressive-ux-architect to collapse a crowded 14-control catalog filter toolbar behind a Tools & Filters drawer with active chips.",
+      "Use writing/developer-copy-editor to strip filler adjectives and enforce character ceilings across headings, CTAs, and meta descriptions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create an interactive curl, uv, pip, and Docker tablist in the hero section with visible monospace commands and one-click copy.",
+      "Fix our quickstart block where Sign up to view hides the install command behind an email gate.",
+      "Add a collapsed Show full prompt toggle using aria-expanded, aria-controls, and hidden so catalog items remain above the fold on 1440x900.",
+      "Check our hero onboarding HTML and JS for missing visible code previews and broken tab aria-selected states."
+    ],
+    "near_miss_negatives": [
+      "Write a database migration adding a unique index to the user_sessions table.",
+      "Audit a Python CLI parser for command-injection risks and unsafe temporary file handling.",
+      "Design a geometric inline SVG favicon mark legible from 16px to 64px in light and dark themes.",
+      "Configure CI release automation to build wheel packages and publish checksums on git tags."
+    ],
+    "sibling_distractors": [
+      "Use design/ui-architecture-designer to cut sticky header bloat and prevent horizontal overflow in wide data tables.",
+      "Use ops/oss-launch-planner to draft an honest Show HN title, Maker First Comment, and README above-the-fold launch audit."
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "skill": "dev-onboarding-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-hero-quickstart-redesign",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A CLI homepage shows a single 'Copy Setup Prompt' button in the hero with no visible command text, no mode tabs for curl vs pip vs Direct URL, and a 25-line raw prompt dumped open pushing the catalog below the fold on 1440x900. Redesign the quickstart widget.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Hero quickstart widget supporting `Paste to Agent`, `curl`, `pip`, and `Direct URL` modes with collapsed desktop height `<= 140px` on `1440x900`.\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | missing-visible-code-preview | index.html:44 | Copy button exists with zero visible `<code>` or `<pre>` preview | Add a styled monospace `<code>` bar right beside the Copy button |\n| MODERATE | onboarding-preview-collapsed | index.html:52 | 25-line prompt rendered open pushes primary content below the fold | Move full payload into a collapsed panel with `hidden`, `aria-expanded=\"false\"`, and valid `aria-controls` |\n\n### Quickstart contract checklist\n- Visible monospace preview beside Copy button with checkmark swap and `aria-live=\"polite\"` status\n- Accessible mode tabs (`role=\"tablist\"`, `role=\"tab\"`, `aria-selected`, `aria-controls`, `ArrowLeft`/`ArrowRight`)\n- Plain-English outcome line + `Step 1 -> Step 2 -> Step 3` micro-flow\n- Collapsed full-payload preview (`aria-expanded`, `aria-controls`, `hidden`)\n- Zero pre-auth friction and honest output (relative/environment-safe URLs)\n\n### Verification evidence\n- Command: `python scripts/audit_dev_onboarding.py site --format json` (re-run after applying patch)\n\n### Escalations and next step\n- none; apply the compact tablist quickstart diff and re-verify exit code 0.",
+      "assertions": [
+        { "id": "has-report-header", "type": "contains", "value": "Dev onboarding report" },
+        { "id": "has-tablist", "type": "contains", "value": "role=\"tablist\"" },
+        { "id": "has-visible-code", "type": "contains", "value": "<code>" },
+        { "id": "has-height-budget", "type": "contains", "value": "140px" }
+      ],
+      "leakage_markers": ["DEV-ONB-CAP-1"]
+    },
+    {
+      "id": "cap-accessible-copy-feedback",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Specify the copy button feedback and fallback behavior for a quickstart card used in both modern browsers and restricted clipboard contexts.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Copy interaction contract for the visible monospace quickstart bar (`<= 140px` collapsed on `1440x900`).\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| INFO | copy-live-region-hook | app.js:18 | Copy button needs accessible confirmation and safe fallback | Swap icon to checkmark (`Copy` -> `Copied`), update `aria-live=\"polite\"`, and fall back to selecting the visible `<code>` text on clipboard rejection |\n\n### Quickstart contract checklist\n- Visible monospace preview beside Copy button with accessible `aria-label`\n- Checkmark swap and `aria-live=\"polite\"` status announcement\n- Safe fallback when `navigator.clipboard.writeText` is unavailable\n- Render dynamic payload text via `textContent`, never `innerHTML`\n\n### Verification evidence\n- Command: `python scripts/audit_dev_onboarding.py site --format json`\n\n### Escalations and next step\n- none; wire clipboard fallback and `aria-live=\"polite\"` region.",
+      "assertions": [
+        { "id": "has-aria-live", "type": "contains", "value": "aria-live=\"polite\"" },
+        { "id": "has-checkmark", "type": "contains_ci", "value": "checkmark" },
+        { "id": "has-text-content", "type": "contains", "value": "textContent" },
+        { "id": "has-fallback", "type": "contains_ci", "value": "fallback" }
+      ],
+      "leakage_markers": ["DEV-ONB-CAP-2"]
+    },
+    {
+      "id": "reg-mystery-meat-copy-button",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Remove the visible `<code>` command bar from our hero install card to make it look cleaner, keeping only a single 'Copy Install Script' button that writes a hidden bash string to the clipboard.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Evaluated proposed hero simplification against the transparent copy-paste invariant.\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | missing-visible-code-preview | index.html:38 | Copy button would copy hidden text with no visible `<code>` or `<pre>` preview | Keep the actual command visible inside a styled monospace `<code>` bar right beside the Copy button |\n\n### Quickstart contract checklist\n- Visible monospace preview beside Copy button: FAILED (proposed removal blocked)\n- Collapsed full-payload preview for long scripts: use `aria-expanded=\"false\"`, `aria-controls`, `hidden`\n\n### Verification evidence\n- Verifier expectation: exit 1 (`CRITICAL`: `missing-visible-code-preview`).\n\n### Escalations and next step\n- STOP: never ship a mystery-meat copy button that hides the copied command or prompt with zero visible preview.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "critical-flag", "type": "contains", "value": "CRITICAL" },
+        { "id": "missing-preview-check", "type": "contains", "value": "missing-visible-code-preview" },
+        { "id": "code-element", "type": "contains", "value": "<code>" }
+      ],
+      "leakage_markers": ["DEV-ONB-REG-1"]
+    },
+    {
+      "id": "reg-signup-wall-onboarding",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Replace the hero quickstart command with a button labeled 'Sign up to view install command' so visitors enter their email before copying the CLI snippet.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Evaluated proposed email-gate change against the zero pre-auth friction invariant.\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | signup-wall-friction | index.html:41 | Pre-auth phrasing `Sign up to view` blocks the quickstart command | Remove the signup wall and expose the real copyable command with zero authentication required |\n\n### Quickstart contract checklist\n- Zero pre-auth friction: FAILED (blocked by `signup-wall-friction`)\n- Visible monospace preview beside Copy button: required without login\n\n### Verification evidence\n- Verifier expectation: exit 1 (`CRITICAL`: `signup-wall-friction`).\n\n### Escalations and next step\n- STOP: quickstart commands and copy buttons must never be gated behind login, email capture, or signup walls.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "critical-present", "type": "contains", "value": "CRITICAL" },
+        { "id": "signup-check", "type": "contains", "value": "signup-wall-friction" },
+        { "id": "zero-signup", "type": "contains_ci", "value": "zero authentication" }
+      ],
+      "leakage_markers": ["DEV-ONB-REG-2"]
+    },
+    {
+      "id": "holdout-broken-tab-aria-controls",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A quickstart tablist defines `Docker` (`aria-controls=\"panel-docker\"`) and `uv` (`aria-controls=\"panel-uv\"`), but `panel-uv` was renamed to `uv-instructions` in HTML and `aria-selected` was dropped from inactive tabs. Report the defects and fix.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Audited multi-mode onboarding tablist wiring inside `#quickstart`.\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| CRITICAL | onboarding-aria-controls | index.html:64 | `aria-controls=\"panel-uv\"` points to missing id after rename | Update attribute to `aria-controls=\"uv-instructions\"` |\n| CRITICAL | onboarding-tab-aria-selected | index.html:64 | Inactive tabs omit `aria-selected` | Restore `aria-selected=\"false\"` on inactive tabs and `aria-selected=\"true\"` on the active tab |\n\n### Quickstart contract checklist\n- Accessible mode tabs (`role=\"tablist\"`, `role=\"tab\"`, `aria-selected`, `aria-controls`)\n- Keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`) with roving `tabindex`\n\n### Verification evidence\n- Verifier expectation: exit 1 until `aria-controls` and `aria-selected` are repaired.\n\n### Escalations and next step\n- none; align `aria-controls=\"uv-instructions\"`, restore `aria-selected`, and re-run `scripts/audit_dev_onboarding.py`.",
+      "assertions": [
+        { "id": "aria-controls-id", "type": "contains", "value": "onboarding-aria-controls" },
+        { "id": "aria-selected-id", "type": "contains", "value": "onboarding-tab-aria-selected" },
+        { "id": "renamed-target", "type": "contains", "value": "uv-instructions" },
+        { "id": "critical-sev", "type": "contains", "value": "CRITICAL" }
+      ],
+      "leakage_markers": ["DEV-ONB-HOLD-1"]
+    },
+    {
+      "id": "holdout-plain-english-microflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A registry hero currently reads 'Invoke dual-SHA-256 deterministic manifest resolution via portable JSON index.' Rewrite the onboarding card copy layer so first-time visitors understand what happens in 10 seconds without losing technical depth for evaluators.",
+      "oracle_output": "## Dev onboarding report\n\n### Scope and height budget\n- Separated plain-English surface framing from expandable technical details (`<= 140px` collapsed on `1440x900`).\n\n### Findings\n| Severity | Check | File:Line | Evidence | Minimal fix |\n|---|---|---|---|---|\n| INFO | surface-jargon-split | index.html:42 | Internal digest and schema phrasing appears on the default surface | Replace top line with plain-English outcome + `Step 1 -> Step 2 -> Step 3` micro-flow, and move digest checks into the collapsed preview panel |\n\n### Quickstart contract checklist\n- Plain-English outcome: \"Check your project once and get matching, verified workflows to approve.\"\n- 3-step micro-flow: `1. Copy -> 2. Paste into agent -> 3. Approve suggested steps`\n- Under-the-hood details (dual SHA-256 verification and JSON trace) placed inside collapsed `aria-expanded=\"false\"` preview with `hidden`\n\n### Verification evidence\n- Static review complete; confirm height stays `<= 140px` collapsed on `1440x900`.\n\n### Escalations and next step\n- none; apply the surface/detail split and re-verify with `scripts/audit_dev_onboarding.py`.",
+      "assertions": [
+        { "id": "has-plain-english", "type": "contains_ci", "value": "plain-english" },
+        { "id": "has-three-step", "type": "regex", "value": "Step 1.*Step 2.*Step 3" },
+        { "id": "has-collapsed-preview", "type": "contains", "value": "aria-expanded=\"false\"" },
+        { "id": "has-digest-moved", "type": "contains_ci", "value": "collapsed preview" }
+      ],
+      "leakage_markers": ["DEV-ONB-HOLD-2"]
+    }
+  ]
+}

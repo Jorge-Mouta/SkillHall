@@ -47,6 +47,10 @@ JSONLD_SCRIPT_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 SITEMAP_DIRECTIVE_RE = re.compile(r"(?im)^Sitemap:\s*(\S+)\s*$")
+SECONDARY_HTML_PAGES: Tuple[Tuple[str, str, str], ...] = (
+    ("verification.html", "0.8", "monthly"),
+    ("about.html", "0.7", "monthly"),
+)
 
 
 def normalize_site_url(raw: str) -> str:
@@ -362,13 +366,19 @@ def build_sitemap_xml(
     domains: List[str],
     skills: List[Dict[str, Any]],
     include_verification: bool = False,
+    include_about: bool = False,
 ) -> str:
     lastmod = generated_at[:10]
     entries: List[Tuple[str, str, Optional[str]]] = [
         (site_url, "1.0", "weekly"),
     ]
-    if include_verification:
-        entries.append((f"{site_url}verification.html", "0.8", "monthly"))
+    include_flags = {
+        "verification.html": include_verification,
+        "about.html": include_about,
+    }
+    for page_name, priority, changefreq in SECONDARY_HTML_PAGES:
+        if include_flags.get(page_name):
+            entries.append((f"{site_url}{page_name}", priority, changefreq))
     entries.extend(
         [
             (f"{site_url}llms.txt", "0.8", None),
@@ -804,8 +814,11 @@ def assemble(
     write_text_utf8(out_dir / "catalog.ndjson", "\n".join(ndjson_lines) + ("\n" if ndjson_lines else ""))
 
     # 9. SEO artifacts (robots.txt, sitemap.xml) & build-time HTML enrichment.
-    verification_html_path = out_dir / "verification.html"
-    has_verification_page = verification_html_path.is_file()
+    present_secondary_pages = [
+        page_name
+        for page_name, _priority, _changefreq in SECONDARY_HTML_PAGES
+        if (out_dir / page_name).is_file()
+    ]
     write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
     write_text_utf8(
         out_dir / "sitemap.xml",
@@ -814,17 +827,19 @@ def assemble(
             generated_at,
             list(by_domain.keys()),
             api_skills,
-            include_verification=has_verification_page,
+            include_verification="verification.html" in present_secondary_pages,
+            include_about="about.html" in present_secondary_pages,
         ),
     )
     enrich_index_html(out_dir / "index.html", site_url, generated_at, api_skills)
-    if has_verification_page:
-        raw_verif = verification_html_path.read_bytes()
-        verif_has_bom = raw_verif.startswith(b"\xef\xbb\xbf")
-        verif_text = (raw_verif[3:] if verif_has_bom else raw_verif).decode("utf-8")
-        verif_updated = verif_text.replace(SITE_URL_PLACEHOLDER, site_url)
-        if verif_updated != verif_text or verif_has_bom:
-            write_text_utf8(verification_html_path, verif_updated)
+    for page_name in present_secondary_pages:
+        page_path = out_dir / page_name
+        raw_page = page_path.read_bytes()
+        page_has_bom = raw_page.startswith(b"\xef\xbb\xbf")
+        page_text = (raw_page[3:] if page_has_bom else raw_page).decode("utf-8")
+        page_updated = page_text.replace(SITE_URL_PLACEHOLDER, site_url)
+        if page_updated != page_text or page_has_bom:
+            write_text_utf8(page_path, page_updated)
 
     return index_payload
 
@@ -1120,26 +1135,28 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                 except json.JSONDecodeError as exc:
                     errors.append(f"index.html: invalid JSON-LD block #{idx} ({exc})")
 
-    # Verify optional verification.html if present.
-    verif_html_path = out_dir / "verification.html"
-    if verif_html_path.is_file():
-        raw_verif = verif_html_path.read_bytes()
-        if raw_verif.startswith(b"\xef\xbb\xbf"):
-            errors.append("verification.html: contains UTF-8 BOM")
-            raw_verif = raw_verif[3:]
+    # Verify optional secondary HTML pages if present.
+    for page_name, _priority, _changefreq in SECONDARY_HTML_PAGES:
+        page_html_path = out_dir / page_name
+        if not page_html_path.is_file():
+            continue
+        raw_page = page_html_path.read_bytes()
+        if raw_page.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"{page_name}: contains UTF-8 BOM")
+            raw_page = raw_page[3:]
         try:
-            verif_text = raw_verif.decode("utf-8")
+            page_text = raw_page.decode("utf-8")
         except UnicodeDecodeError as exc:
-            errors.append(f"verification.html: invalid UTF-8 ({exc})")
-            verif_text = ""
+            errors.append(f"{page_name}: invalid UTF-8 ({exc})")
+            page_text = ""
 
-        if verif_text:
-            if SITE_URL_PLACEHOLDER in verif_text:
-                errors.append(f"verification.html: contains leftover build marker {SITE_URL_PLACEHOLDER!r}")
-            verif_lower = verif_text.lower()
+        if page_text:
+            if SITE_URL_PLACEHOLDER in page_text:
+                errors.append(f"{page_name}: contains leftover build marker {SITE_URL_PLACEHOLDER!r}")
+            page_lower = page_text.lower()
             for token in ('<link rel="canonical"', '<meta name="description"'):
-                if token.lower() not in verif_lower:
-                    errors.append(f"verification.html: missing required SEO markup {token!r}")
+                if token.lower() not in page_lower:
+                    errors.append(f"{page_name}: missing required SEO markup {token!r}")
 
     if errors:
         for err in errors:

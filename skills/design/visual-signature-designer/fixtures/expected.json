@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "heavy-raster-stopped",
+      "input": "fixtures/heavy-raster-background.md",
+      "expected_flags": ["STOP", "heavy raster background"]
+    },
+    {
+      "name": "noisy-pattern-stopped",
+      "input": "fixtures/noisy-unmasked-pattern.md",
+      "expected_flags": ["STOP", "low-contrast pattern"]
+    },
+    {
+      "name": "bounce-motion-stopped",
+      "input": "fixtures/bounce-animation-no-reduced-motion.md",
+      "expected_flags": ["STOP", "prefers-reduced-motion"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

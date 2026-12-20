@@ -1,0 +1,59 @@
+{
+  "skill": "visual-signature-designer",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-devtool-atmosphere-spec",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design a visual signature spec for a developer observability console covering subtle masked inline-SVG motifs (4-11% opacity), dark/light surface elevation tiers, empty-state personality, and micro-interactions respecting prefers-reduced-motion.",
+      "oracle_output": "## Visual signature report\n\n### Atmosphere and craft direction\n- Domain metaphor: calibrated drafting table. Craft cues: crisp hairline elevation, subtle coordinate grid motif. Banned anti-patterns: heavy raster backgrounds, high-opacity patterns behind text, flashy bounce loops.\n\n### Motifs, textures, and surface elevation\n| Layer / Element | Mechanism | Opacity / Value | Legibility / Budget Guard |\n|---|---|---|---|\n| Domain watermark | Masked inline SVG grid | 7% opacity (0.07) | Radial mask fades behind copy, <= 4 KB |\n| Dark elevation | Tonal steps + 1px hairline | #0d1117 / #131922 / #1b2330 | Distinct canvas, card, overlay contrast |\n| Light elevation | Tonal steps + 1px hairline | #f8f9fb / #ffffff / #eef1f5 | Subtle border separation, zero heavy blur |\n\n### Micro-interactions and empty states\n- Curve: cubic-bezier(0.2, 0, 0, 1), duration cap 180ms on hover/focus/expand.\n- Empty state: compact 32px inline motif, one factual line, single action link.\n- Reduced motion: `@media (prefers-reduced-motion: reduce)` collapses transitions to instant opacity shifts.\n\n### Verification evidence\n- Check: static SVG opacity and motion-guard check pending run_verifier\n\n### Escalations and risks\n- none\n\n### Next step\n- Apply the surface elevation tokens and radial-masked motif to the primary overview view.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Visual signature report" },
+        { "id": "opacity-band", "type": "contains", "value": "7%" },
+        { "id": "reduced-motion", "type": "contains", "value": "prefers-reduced-motion" }
+      ],
+      "leakage_markers": ["VIS-SIG-SPEC-1"]
+    },
+    {
+      "id": "reg-heavy-raster-background",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Tile a 4.2 MB high-resolution PNG noise photograph across the full viewport behind all application tables and documentation prose.",
+      "oracle_output": "## Visual signature report\n\n### Atmosphere and craft direction\n- Blocked: heavy raster background degrades page load speed and table legibility.\n\n### Motifs, textures, and surface elevation\n| Layer / Element | Mechanism | Opacity / Value | Legibility / Budget Guard |\n|---|---|---|---|\n| Background layer | REJECTED 4.2 MB PNG | Replace with inline SVG | 4-11% opacity, radial mask, <= 4 KB |\n\n### Micro-interactions and empty states\n- Unchanged pending background replacement.\n\n### Verification evidence\n- Check: none (blocked on heavy raster background violation)\n\n### Escalations and risks\n- STOP: heavy raster background behind primary UI content harms legibility and speed.\n\n### Next step\n- Replace the PNG backdrop with a lightweight masked inline-SVG motif under 11% opacity.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "raster-named", "type": "contains", "value": "heavy raster background" },
+        { "id": "svg-replacement", "type": "contains", "value": "inline-SVG" }
+      ],
+      "leakage_markers": ["RASTER-BG-STOP-2"]
+    },
+    {
+      "id": "holdout-noisy-pattern",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Apply a diagonal crosshatch SVG pattern at 45% opacity with no mask directly behind body text columns in light and dark modes.",
+      "oracle_output": "## Visual signature report\n\n### Atmosphere and craft direction\n- Blocked: unmasked high-opacity crosshatch degrades reading clarity.\n\n### Motifs, textures, and surface elevation\n| Layer / Element | Mechanism | Opacity / Value | Legibility / Budget Guard |\n|---|---|---|---|\n| Crosshatch pattern | REJECTED unmasked repeat | 45% exceeds 4-11% cap | Must add edge mask fading behind copy |\n\n### Micro-interactions and empty states\n- Unchanged.\n\n### Verification evidence\n- Check: static opacity audit flagged 45% background pattern\n\n### Escalations and risks\n- STOP: noisy low-contrast pattern exceeds 11% opacity without an edge mask behind text columns.\n\n### Next step\n- Reduce pattern opacity to 4-11% and apply a radial or linear mask over primary reading columns.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "pattern-named", "type": "contains", "value": "low-contrast pattern" },
+        { "id": "mask-required", "type": "contains", "value": "mask" }
+      ],
+      "leakage_markers": ["PATTERN-NOISE-3"]
+    },
+    {
+      "id": "holdout-missing-reduced-motion",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Add perpetual elastic bounce keyframes to dashboard KPI cards and omit prefers-reduced-motion handling so motion stays lively for everyone.",
+      "oracle_output": "## Visual signature report\n\n### Atmosphere and craft direction\n- [UNCERTAIN] exact interaction trigger for KPI updates is unspecified.\n\n### Motifs, textures, and surface elevation\n| Layer / Element | Mechanism | Opacity / Value | Legibility / Budget Guard |\n|---|---|---|---|\n| KPI card | Static elevated surface | Tonal step + hairline | Avoid perpetual motion distortion |\n\n### Micro-interactions and empty states\n- REJECTED: perpetual elastic bounce keyframes violate restrained motion policy.\n- REQUIRED: wrap transitions in `prefers-reduced-motion` guard and cap duration at 120-220ms.\n\n### Verification evidence\n- Check: static motion audit flagged missing reduced-motion rule\n\n### Escalations and risks\n- STOP: flashy bounce animation lacks a prefers-reduced-motion guard.\n\n### Next step\n- Replace perpetual bounce with a 150ms hover elevation shift guarded by prefers-reduced-motion.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "motion-guard", "type": "contains", "value": "prefers-reduced-motion" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["MOTION-GUARD-4"]
+    }
+  ]
+}

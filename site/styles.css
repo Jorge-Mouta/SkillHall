@@ -1292,6 +1292,7 @@ kbd {
    Skill Status Pills (strictly neutral + semantic dot)
    ===================================================================== */
 .status-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1306,6 +1307,19 @@ kbd {
   line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
+  text-decoration: none;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+a.status-pill {
+  cursor: pointer;
+}
+
+a.status-pill:hover,
+a.status-pill:focus-visible {
+  border-color: var(--border-hover);
+  background: var(--chip-bg-hover);
+  color: var(--text);
 }
 
 .status-pill .status-dot {
@@ -1322,8 +1336,76 @@ kbd {
   color: var(--emerald-text);
 }
 
+a.status-pill.is-verified:hover,
+a.status-pill.is-verified:focus-visible {
+  border-color: var(--emerald);
+  color: var(--emerald-text);
+}
+
 .status-pill.is-verified .status-dot {
   background: var(--emerald);
+}
+
+/* Rich multi-line tooltip for verification status pills */
+.status-pill[data-tooltip]::after {
+  width: max-content;
+  max-width: 260px;
+  padding: 7px 10px;
+  white-space: normal;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: 0;
+  box-shadow: var(--shadow-popover);
+  z-index: 45;
+}
+
+.card-header-right .status-pill[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(2px);
+}
+
+.card-header-right .status-pill[data-tooltip]:hover::after,
+.card-header-right .status-pill[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
+.skills-table .status-pill[data-tooltip]::after {
+  left: 0;
+  transform: translateY(2px);
+}
+
+.skills-table .status-pill[data-tooltip]:hover::after,
+.skills-table .status-pill[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
+.skills-table tbody tr:first-child .status-pill[data-tooltip]::after,
+.modal-header .status-pill[data-tooltip]::after {
+  bottom: auto;
+  top: calc(100% + 7px);
+  left: 0;
+  transform: translateY(-2px);
+}
+
+.skills-table tbody tr:first-child .status-pill[data-tooltip]:hover::after,
+.skills-table tbody tr:first-child .status-pill[data-tooltip]:focus-visible::after,
+.modal-header .status-pill[data-tooltip]:hover::after,
+.modal-header .status-pill[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
+.audit-badges-row .status-pill[data-tooltip]::after {
+  left: 0;
+  transform: translateY(2px);
+}
+
+.audit-badges-row .status-pill[data-tooltip]:hover::after,
+.audit-badges-row .status-pill[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
 }
 
 /* =====================================================================
@@ -1336,6 +1418,8 @@ kbd {
 }
 
 .card {
+  position: relative;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1345,6 +1429,11 @@ kbd {
   background: var(--card);
   cursor: pointer;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.card:hover,
+.card:focus-within {
+  z-index: 5;
 }
 
 .card:hover {
@@ -1362,8 +1451,46 @@ kbd {
   border-color: var(--emerald-border);
 }
 
+/* Clipped architectural domain watermark layer (never clips card tooltips) */
+.card-motif {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--text);
+  opacity: 0.045;
+  transition: opacity 220ms var(--ease);
+  mask-image: radial-gradient(ellipse 85% 85% at 88% 12%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 88% 12%, #000 0%, transparent 78%);
+}
+
+:root[data-theme="light"] .card-motif {
+  opacity: 0.055;
+}
+
+.card:hover .card-motif {
+  opacity: 0.1;
+}
+
+:root[data-theme="light"] .card:hover .card-motif {
+  opacity: 0.11;
+}
+
+.card-motif .motif-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 196px;
+  height: 132px;
+  display: block;
+}
+
 /* Zone 1: Header */
 .card-header {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1415,6 +1542,8 @@ kbd {
 
 /* Zone 2: Body */
 .card-body {
+  position: relative;
+  z-index: 2;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -1494,6 +1623,8 @@ kbd {
 
 /* Zone 3: Footer */
 .card-footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1807,6 +1938,21 @@ kbd {
   font-weight: 500;
 }
 
+.guide-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 140ms var(--ease);
+}
+
+.guide-card-link:hover {
+  color: var(--text);
+}
+
 .guide-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2033,6 +2179,8 @@ kbd {
 }
 
 .modal-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -2041,6 +2189,37 @@ kbd {
   border-bottom: 1px solid var(--border);
   background: var(--surface-overlay);
   flex-shrink: 0;
+}
+
+.modal-header > .modal-heading,
+.modal-header > .modal-header-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.modal-motif {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--text);
+  opacity: 0.055;
+  mask-image: radial-gradient(ellipse 78% 110% at 92% 14%, #000 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 110% at 92% 14%, #000 0%, transparent 74%);
+}
+
+:root[data-theme="light"] .modal-motif {
+  opacity: 0.065;
+}
+
+.modal-motif .motif-svg {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  width: 240px;
+  height: 160px;
+  display: block;
 }
 
 .modal-heading {
@@ -2886,4 +3065,234 @@ kbd {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--text-muted);
+}
+
+/* =====================================================================
+   Dedicated Verification Tiers Page (verification.html)
+   ===================================================================== */
+.ver-container {
+  max-width: 860px;
+}
+
+.ver-hero {
+  padding: 40px 0 28px;
+}
+
+.ver-back-nav {
+  gap: 6px;
+}
+
+.ver-toc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ver-toc-link {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.ver-toc-link:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+  background: var(--btn-ghost-hover);
+}
+
+.ver-content {
+  padding-top: 36px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.ver-section {
+  scroll-margin-top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ver-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ver-h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.ver-lead {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.ver-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.ver-lead code,
+.ver-body code,
+.ver-check-list code,
+.ver-table code {
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.ver-check-list {
+  margin: 2px 0 0;
+  padding: 16px 20px 16px 36px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ver-check-list strong {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.ver-note-amber {
+  border-left: 3px solid var(--amber-dot);
+}
+
+.ver-criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ver-criteria-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ver-criteria-metric {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--emerald-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ver-criteria-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ver-criteria-text strong {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.ver-table-wrap {
+  margin-top: 2px;
+}
+
+.ver-table {
+  min-width: 520px;
+}
+
+.ver-table tbody tr {
+  height: 44px;
+  cursor: default;
+}
+
+.ver-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.ver-status-pass {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.ver-status-required {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--emerald-text);
+}
+
+.ver-status-muted {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.ver-pinning-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+}
+
+.ver-callout-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.ver-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .ver-back-nav {
+    width: auto;
+    padding: 0 10px;
+  }
+
+  .ver-criteria-grid {
+    grid-template-columns: 1fr;
+  }
 }

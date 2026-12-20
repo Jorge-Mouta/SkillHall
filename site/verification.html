@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verification Tiers — SkillHall</title>
+  <meta name="description" content="How SkillHall verifies agent skills: Layer 1 static contract checks versus Gate 7 Verified 2x2 empirical benchmarks and dual SHA-256 pinning.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="SkillHall Contributors">
+  <meta name="theme-color" content="#09090b">
+  <link rel="canonical" href="{{SITE_URL}}verification.html">
+  <meta property="og:site_name" content="SkillHall">
+  <meta property="og:title" content="Verification Tiers — SkillHall">
+  <meta property="og:description" content="How SkillHall verifies agent skills: Layer 1 static contract checks versus Gate 7 Verified 2x2 empirical benchmarks and dual SHA-256 pinning.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{SITE_URL}}verification.html">
+  <meta property="og:image" content="{{SITE_URL}}og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SkillHall — Honest verification tiers: Layer 1 static checks vs Verified 2x2 empirical benchmarks">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Verification Tiers — SkillHall">
+  <meta name="twitter:description" content="How SkillHall verifies agent skills: Layer 1 static contract checks versus Gate 7 Verified 2x2 empirical benchmarks and dual SHA-256 pinning.">
+  <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
+  <meta name="twitter:image:alt" content="SkillHall verification tiers documentation">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("skillhall-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="top">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html" aria-label="SkillHall home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect width="32" height="32" rx="8" fill="var(--brand-bg)"/>
+            <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="var(--brand-border)"/>
+            <path d="M7 12.5L16 7.5L25 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 9.9L17 10.9L16 11.9L15 10.9Z" fill="currentColor"/>
+            <path d="M8.5 13.5H23.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M11 13.5V22.5M16 13.5V22.5M21 13.5V22.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="butt"/>
+            <path d="M7.5 23.5H24.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">SkillHall</span>
+        <span class="brand-version">v1</span>
+      </a>
+
+      <nav class="navbar-actions" aria-label="Primary actions">
+        <a class="nav-btn nav-btn-ghost ver-back-nav" href="./index.html">
+          <span aria-hidden="true">←</span>
+          <span>Back to Registry</span>
+        </a>
+
+        <button class="nav-icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero ver-hero" aria-labelledby="verTitle">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container ver-container hero-inner">
+        <div class="hero-copy">
+          <span class="guide-eyebrow">Verification Model</span>
+          <h1 class="hero-title" id="verTitle">Honest verification tiers</h1>
+          <p class="hero-subtitle">SkillHall separates automated static checks from live empirical benchmarks so you always know what has actually been proven — never fabricated lift numbers or hidden draft status.</p>
+        </div>
+
+        <nav class="ver-toc" aria-label="On this page">
+          <a class="ver-toc-link" href="#layer-1">Layer 1</a>
+          <a class="ver-toc-link" href="#verified-2x2">Verified 2×2</a>
+          <a class="ver-toc-link" href="#comparison">Comparison</a>
+          <a class="ver-toc-link" href="#pinning">SHA-256 Pinning</a>
+          <a class="ver-toc-link" href="#promote">Promote a Skill</a>
+        </nav>
+      </div>
+    </section>
+
+    <div class="container ver-container ver-content">
+      <section class="ver-section" id="layer-1" aria-labelledby="layer1Heading">
+        <div class="ver-section-head">
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Layer 1</span>
+          </span>
+          <span class="mono-pill">Gates 0–6</span>
+        </div>
+        <h2 class="ver-h2" id="layer1Heading">Static &amp; structural contract checks</h2>
+        <p class="ver-lead">A <strong>Layer 1</strong> badge means the skill passed every automated, deterministic lint and build gate before entering the registry:</p>
+
+        <ul class="ver-check-list">
+          <li><strong>Valid <code>agentskills.io/v1</code> frontmatter</strong> — required metadata, semantic version, and explicit <em>Use when</em> / <em>Do not use for</em> trigger boundaries.</li>
+          <li><strong>Canonical naming &amp; layout</strong> — consistent <code>&lt;domain&gt;/&lt;name&gt;</code> directory paths, clean Markdown structure, and deterministic bundling.</li>
+          <li><strong>Abstract capability verbs (zero vendor lock-in)</strong> — instructions describe capabilities instead of proprietary tool names, making skills portable across harnesses.</li>
+          <li><strong>AST &amp; Markdown security inspection</strong> — Gate 5 static checks inspect bundled helpers and prose for unsafe execution patterns, hidden instructions, or suspicious links.</li>
+          <li><strong>Train/validation trigger suite schema</strong> — well-formed positive and negative intent suites ready for empirical evaluation.</li>
+          <li><strong>Oracle-verified eval fixtures</strong> — fixture tests confirm the reference graders and expected outputs behave deterministically.</li>
+          <li><strong>Dual SHA-256 build hashing</strong> — exact digests computed for both <code>SKILL.md</code> and the packaged <code>.zip</code> archive.</li>
+        </ul>
+
+        <div class="notice-box ver-note-amber" role="note">
+          <span class="notice-title">Scope boundary</span>
+          <em>Not yet empirically benchmarked on live models against a no-skill baseline. Offline mock runs are intentionally excluded from public promotion.</em>
+        </div>
+      </section>
+
+      <section class="ver-section" id="verified-2x2" aria-labelledby="verified2x2Heading">
+        <div class="ver-section-head">
+          <span class="status-pill is-verified">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Verified 2×2</span>
+          </span>
+          <span class="mono-pill is-pass">Gate 7</span>
+        </div>
+        <h2 class="ver-h2" id="verified2x2Heading">Live empirical matrix promotion</h2>
+        <p class="ver-lead">A <strong>Verified 2×2</strong> badge is earned only when a real, SHA-256-matched <code>promotion-receipt.json</code> is committed alongside the skill proving Gate 7 promotion against a no-skill baseline:</p>
+
+        <div class="ver-criteria-grid">
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">2×2 Matrix</span>
+            <p class="ver-criteria-text">Tested across <strong>≥2 model tiers</strong> (including a smaller or quantized tier) × <strong>≥2 distinct harnesses</strong>.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">+delta% &gt; 0</span>
+            <p class="ver-criteria-text">Demonstrates <strong>positive discriminating skill lift</strong> over the identical task suite with no skill loaded.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">pass^k (k ≥ 3)</span>
+            <p class="ver-criteria-text">Repeated trials verify consistent, non-flaky execution instead of a single lucky completion.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">0 Regressions</span>
+            <p class="ver-criteria-text">Zero degradations on baseline capability checks, validation triggers, or boundary exclusions.</p>
+          </article>
+        </div>
+
+        <p class="ver-body">When a skill is edited after promotion, its <code>skill_md_sha256</code> changes and no longer matches the committed receipt — automatically preventing stale empirical badges from masquerading as current proof.</p>
+      </section>
+
+      <section class="ver-section" id="comparison" aria-labelledby="comparisonHeading">
+        <h2 class="ver-h2" id="comparisonHeading">Tier comparison</h2>
+        <div class="table-wrap ver-table-wrap">
+          <table class="skills-table ver-table">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Layer 1</th>
+                <th scope="col">Verified 2×2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>agentskills.io/v1</code> frontmatter &amp; contract boundaries</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Canonical naming &amp; directory structure</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Abstract capability verbs (zero vendor lock-in)</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>AST &amp; Markdown security inspection (Gate 5)</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Train/validation trigger suite schema</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Oracle-verified eval fixtures</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Dual SHA-256 build pinning</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Live 2×2 matrix (≥2 model tiers × ≥2 harnesses)</td>
+                <td><span class="ver-status-muted">Not run</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>Positive discriminating lift (<code>+delta% &gt; 0</code>)</td>
+                <td><span class="ver-status-muted">Not run</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>Repeatability (<code>pass^k</code>, <code>k ≥ 3</code>)</td>
+                <td><span class="ver-status-muted">Not run</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>Zero regressions vs. no-skill baseline</td>
+                <td><span class="ver-status-muted">Not run</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>SHA-256-matched <code>promotion-receipt.json</code></td>
+                <td><span class="ver-status-muted">Absent</span></td>
+                <td><span class="ver-status-required">Committed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ver-section" id="pinning" aria-labelledby="pinningHeading">
+        <div class="notice-box security ver-pinning-box">
+          <span class="notice-title">Dual SHA-256 Pinning &amp; Integrity</span>
+          <h2 class="ver-callout-title" id="pinningHeading">Even Layer 1 skills are cryptographically pinned</h2>
+          <p class="ver-body">Every published skill manifest exposes two independent SHA-256 digests: <code>skill_md_sha256</code> (covering the exact <code>SKILL.md</code> bytes read by agents) and <code>archive_sha256</code> (covering the exact downloadable <code>.zip</code> bundle). Integrity does not wait for empirical benchmarking.</p>
+          <p class="ver-body">When you install or audit skills with <code>python cli/open_skills_cli.py verify</code>, the CLI recomputes digests locally against your lockfile or pinned manifest and rejects any byte-level modification, corruption, or silent upstream drift.</p>
+        </div>
+      </section>
+
+      <section class="ver-section" id="promote" aria-labelledby="promoteHeading">
+        <h2 class="ver-h2" id="promoteHeading">Promote a skill to Verified 2×2</h2>
+        <p class="ver-lead">Run live evaluations across at least two model tiers and two harnesses, then merge the resulting cells into a SHA-256-matched promotion receipt:</p>
+
+        <div class="code-window">
+          <div class="code-window-header">
+            <div class="code-window-meta">
+              <span class="code-window-title">Gate 7 promotion workflow</span>
+              <span class="code-window-tokens">shell</span>
+            </div>
+            <button class="btn btn-sm" id="copyPromoteBtn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span id="copyPromoteLabel">Copy</span>
+            </button>
+          </div>
+          <pre class="code-window-pre wrap"><code id="promoteSnippet">python tools/eval_skill.py skills/&lt;domain&gt;/&lt;name&gt; --model &lt;tier&gt; --harness &lt;harness&gt; --k 3
+python tools/merge_matrix.py skills/&lt;domain&gt;/&lt;name&gt; --out skills/&lt;domain&gt;/&lt;name&gt;/promotion-receipt.json</code></pre>
+        </div>
+
+        <div class="ver-cta-row">
+          <a class="btn btn-primary" href="./index.html">
+            <span aria-hidden="true">←</span>
+            <span>Browse Skills</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">SkillHall</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>MIT License</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>Honest static &amp; empirical verification</span>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Registry</a>
+        <a href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Sponsor</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var THEME_KEY = "skillhall-theme";
+      var themeBtn = document.getElementById("themeToggle");
+
+      function applyTheme(theme, persist) {
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
+        if (themeBtn) {
+          var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+          themeBtn.setAttribute("aria-label", label);
+          themeBtn.setAttribute("title", label);
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(THEME_KEY, theme);
+          } catch (e) {}
+        }
+      }
+
+      var initial = document.documentElement.getAttribute("data-theme");
+      if (initial === "light" || initial === "dark") {
+        applyTheme(initial, false);
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(next, true);
+        });
+      }
+
+      var copyBtn = document.getElementById("copyPromoteBtn");
+      var copyLabel = document.getElementById("copyPromoteLabel");
+      var snippet = document.getElementById("promoteSnippet");
+      var resetTimer = null;
+
+      if (copyBtn && copyLabel && snippet) {
+        copyBtn.addEventListener("click", function () {
+          var text = snippet.textContent || "";
+          var done = function (ok) {
+            if (!ok) return;
+            if (resetTimer) clearTimeout(resetTimer);
+            copyBtn.classList.add("is-copied");
+            copyLabel.textContent = "Copied";
+            resetTimer = setTimeout(function () {
+              copyBtn.classList.remove("is-copied");
+              copyLabel.textContent = "Copy";
+            }, 1500);
+          };
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(
+              function () { done(true); },
+              function () { done(false); }
+            );
+            return;
+          }
+
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          var ok = false;
+          try {
+            ta.select();
+            ok = document.execCommand("copy");
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          done(ok);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

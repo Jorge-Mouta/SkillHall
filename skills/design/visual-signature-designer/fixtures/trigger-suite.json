@@ -1,0 +1,44 @@
+{
+  "skill": "visual-signature-designer",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Add subtle masked inline-SVG domain watermarks at 6% opacity behind our dashboard hero.",
+      "Design calm dark and light surface elevation layers with hairline borders for our developer console.",
+      "Specify purposeful micro-interactions with reduced-motion fallbacks for drawer and tab transitions.",
+      "Give our empty search and log views quiet personality using a compact inline motif and clear next action.",
+      "Replace a heavy raster background image with a crisp architectural inline SVG grid texture."
+    ],
+    "near_miss_negatives": [
+      "Rename our product tier and draft the positioning statement for enterprise buyers.",
+      "Implement the REST pagination endpoint for fetching audit log entries.",
+      "Generate a photorealistic 3D marketing illustration of a floating server rack.",
+      "Configure database connection pooling limits for the staging cluster.",
+      "Write unit tests for the JWT expiration middleware."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to lock canonical product naming and OpenGraph 1200x630 meta tags.",
+      "Use svg-logo-designer to author a geometric SVG app monogram for 16px and 64px favicons."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit our UI surface textures and remove noisy low-contrast repeating patterns behind body text.",
+      "Define tactile elevation tiers, 4-11% opacity motifs, and fast ease-out motion rules for our web app.",
+      "Replace perpetual bounce animations on status cards with restrained hover states and reduced-motion guards."
+    ],
+    "near_miss_negatives": [
+      "Draft trademark guidance and legal naming clearance criteria for a new product line.",
+      "Optimize SQL query plans for the nightly warehouse aggregation job.",
+      "Create a photorealistic product launch banner photograph with studio lighting."
+    ],
+    "sibling_distractors": [
+      "Use ui-architecture-designer to simplify sticky header height and mobile table overflow.",
+      "Use ux-accessibility-auditor to verify keyboard focus traps and ARIA landmark roles."
+    ]
+  }
+}

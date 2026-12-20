@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "low-contrast-stopped",
+      "input": "fixtures/low-contrast-body-text.md",
+      "expected_flags": ["STOP", "contrast"]
+    },
+    {
+      "name": "color-only-status-stopped",
+      "input": "fixtures/color-only-status-badges.md",
+      "expected_flags": ["STOP", "non-color-only"]
+    },
+    {
+      "name": "fouc-flash-stopped",
+      "input": "fixtures/fouc-theme-flash.md",
+      "expected_flags": ["STOP", "zero-flash"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

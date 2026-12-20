@@ -102,6 +102,118 @@ const DOMAIN_ICONS = {
   ],
 };
 
+/* Architectural geometric background motifs (viewBox 0 0 180 120, monochrome) */
+const DOMAIN_MOTIFS = {
+  // Diagonal angle brackets & AST node lattice
+  code: [
+    ["path", { d: "M96 18L76 38L96 58", "stroke-width": "1.2" }],
+    ["path", { d: "M148 18L168 38L148 58", "stroke-width": "1.2" }],
+    ["path", { d: "M130 12L112 66", "stroke-width": "1.05" }],
+    ["path", { d: "M108 72L134 72L150 92", "stroke-width": "0.95" }],
+    ["path", { d: "M134 72L118 96L86 96", "stroke-width": "0.95" }],
+    ["path", { d: "M150 92L172 92", "stroke-width": "0.9", "stroke-dasharray": "3 3" }],
+    ["circle", { cx: "108", cy: "72", r: "2.8", "stroke-width": "1.05" }],
+    ["circle", { cx: "134", cy: "72", r: "2.8", "stroke-width": "1.05" }],
+    ["circle", { cx: "150", cy: "92", r: "2.6", "stroke-width": "1.05" }],
+    ["circle", { cx: "118", cy: "96", r: "2.6", "stroke-width": "1.05" }],
+    ["circle", { cx: "86", cy: "96", r: "2.2", "stroke-width": "1" }],
+    ["path", { d: "M48 14L66 14M56 26L74 26", "stroke-width": "0.85", "stroke-dasharray": "2 3" }],
+  ],
+  // Concentric compass arcs & precision crosshairs
+  core: [
+    ["circle", { cx: "148", cy: "30", r: "16", "stroke-width": "1.05" }],
+    ["circle", { cx: "148", cy: "30", r: "34", "stroke-width": "0.95" }],
+    ["circle", { cx: "148", cy: "30", r: "54", "stroke-width": "0.9", "stroke-dasharray": "4 4" }],
+    ["circle", { cx: "148", cy: "30", r: "76", "stroke-width": "0.85" }],
+    ["path", { d: "M64 30H180M148 0V114", "stroke-width": "0.85" }],
+    ["path", { d: "M148 21L157 30L148 39L139 30Z", "stroke-width": "1.15" }],
+    ["path", { d: "M122 4L126 12M174 4L170 12M94 54L100 58", "stroke-width": "0.9" }],
+    ["circle", { cx: "148", cy: "30", r: "2.2", fill: "currentColor", stroke: "none" }],
+  ],
+  // Golden-ratio modular wireframe rectangles & guide ticks
+  design: [
+    ["rect", { x: "66", y: "10", width: "104", height: "64", "stroke-width": "1.05" }],
+    ["rect", { x: "130", y: "10", width: "40", height: "64", "stroke-width": "0.95" }],
+    ["rect", { x: "130", y: "50", width: "40", height: "24", "stroke-width": "0.9" }],
+    ["rect", { x: "130", y: "50", width: "16", height: "24", "stroke-width": "0.85" }],
+    ["path", { d: "M66 74L170 10", "stroke-width": "0.85", "stroke-dasharray": "3 3" }],
+    ["path", { d: "M170 74A40 40 0 0 0 130 34", "stroke-width": "0.95" }],
+    ["path", { d: "M66 4H170M82 4V10M98 4V10M114 4V10M130 4V10M146 4V10M162 4V10", "stroke-width": "0.85" }],
+    ["path", { d: "M176 10V74M170 26H176M170 42H176M170 58H176", "stroke-width": "0.85" }],
+    ["path", { d: "M96 92H170M96 86V98M130 88V96", "stroke-width": "0.85", "stroke-dasharray": "2 2" }],
+  ],
+  // Telemetry dot matrix & terminal pulse lines
+  ops: [
+    ["path", { d: "M56 38H88L98 22L108 52L118 14L128 46L138 30L148 38H178", "stroke-width": "1.2", "stroke-linejoin": "round" }],
+    ["path", { d: "M64 66H110L116 58L124 74L132 66H178", "stroke-width": "0.95", "stroke-linejoin": "round" }],
+    ["path", { d: "M56 88H178", "stroke-width": "0.8", "stroke-dasharray": "2 3" }],
+    ["circle", { cx: "118", cy: "14", r: "2.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "138", cy: "30", r: "2", "stroke-width": "1" }],
+    ["circle", { cx: "148", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "160", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "172", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "148", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "160", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "172", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "148", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "160", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "172", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "160", cy: "78", r: "1.4", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "172", cy: "78", r: "1.4", fill: "currentColor", stroke: "none" }],
+  ],
+  // Crisp hexagonal cryptographic shield mesh
+  security: [
+    ["polygon", { points: "146,8 168,20 168,46 146,58 124,46 124,20", "stroke-width": "1.15" }],
+    ["polygon", { points: "102,8 124,20 124,46 102,58 80,46 80,20", "stroke-width": "0.95" }],
+    ["polygon", { points: "124,46 146,58 146,84 124,96 102,84 102,58", "stroke-width": "1.05" }],
+    ["polygon", { points: "168,46 180,53 180,78 168,84 146,84 146,58", "stroke-width": "0.9" }],
+    ["polygon", { points: "146,20 158,27 158,40 146,47 134,40 134,27", "stroke-width": "0.9", "stroke-dasharray": "2 2" }],
+    ["path", { d: "M146 29V37M142 33H150", "stroke-width": "1" }],
+    ["circle", { cx: "124", cy: "46", r: "2", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "146", cy: "58", r: "2", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "102", cy: "58", r: "1.8", "stroke-width": "0.95" }],
+  ],
+  // Clean editorial baseline rules & margin ticks
+  writing: [
+    ["path", { d: "M74 16H174M74 30H168M74 44H174M74 58H154M74 72H170M74 86H142M74 100H162", "stroke-width": "0.9" }],
+    ["path", { d: "M90 6V108M94 6V108", "stroke-width": "0.9" }],
+    ["path", { d: "M90 16H94M90 30H94M90 44H94M90 58H94M90 72H94M90 86H94M90 100H94", "stroke-width": "0.9" }],
+    ["path", { d: "M164 10V22M160 10H168", "stroke-width": "1.05" }],
+    ["rect", { x: "102", y: "22", width: "42", height: "5", "stroke-width": "0.85" }],
+    ["path", { d: "M168 68L174 74M174 68L168 74", "stroke-width": "0.9" }],
+  ],
+  // Precision matrix grid & column bars
+  data: [
+    ["path", { d: "M74 22H174M74 40H174M74 58H174M74 76H174M74 94H174", "stroke-width": "0.8", "stroke-dasharray": "2 3" }],
+    ["path", { d: "M92 10V98M112 10V98M132 10V98M152 10V98M172 10V98", "stroke-width": "0.8" }],
+    ["rect", { x: "96", y: "60", width: "12", height: "34", "stroke-width": "1.05" }],
+    ["rect", { x: "116", y: "42", width: "12", height: "52", "stroke-width": "1.05" }],
+    ["rect", { x: "136", y: "26", width: "12", height: "68", "stroke-width": "1.1" }],
+    ["rect", { x: "156", y: "16", width: "12", height: "78", "stroke-width": "1.15" }],
+    ["path", { d: "M70 94H176", "stroke-width": "1.1" }],
+    ["circle", { cx: "162", cy: "16", r: "2", fill: "currentColor", stroke: "none" }],
+  ],
+  // Optical focal rings & prism lines
+  research: [
+    ["circle", { cx: "140", cy: "36", r: "14", "stroke-width": "1.1" }],
+    ["circle", { cx: "140", cy: "36", r: "28", "stroke-width": "0.95" }],
+    ["circle", { cx: "140", cy: "36", r: "44", "stroke-width": "0.85", "stroke-dasharray": "3 3" }],
+    ["polygon", { points: "116,74 140,22 164,74", "stroke-width": "1.05" }],
+    ["path", { d: "M64 56L140 36L178 16", "stroke-width": "0.9" }],
+    ["path", { d: "M74 22L140 36L178 60", "stroke-width": "0.85", "stroke-dasharray": "2 3" }],
+    ["path", { d: "M108 92L172 92", "stroke-width": "0.85" }],
+    ["circle", { cx: "140", cy: "36", r: "2.2", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "116", cy: "74", r: "2", "stroke-width": "1" }],
+    ["circle", { cx: "164", cy: "74", r: "2", "stroke-width": "1" }],
+  ],
+};
+
+const DEFAULT_MOTIF = [
+  ["path", { d: "M84 20H176M84 44H176M84 68H176M84 92H176", "stroke-width": "0.8" }],
+  ["path", { d: "M104 8V104M128 8V104M152 8V104", "stroke-width": "0.8" }],
+  ["circle", { cx: "152", cy: "44", r: "14", "stroke-width": "1" }],
+];
+
 const state = {
   index: null,
   skills: [],
@@ -183,6 +295,7 @@ const els = {
   packClearBtn: document.getElementById("packClearBtn"),
   modalBackdrop: document.getElementById("modalBackdrop"),
   modal: document.getElementById("modal"),
+  modalMotif: document.getElementById("modalMotif"),
   modalTitle: document.getElementById("modalTitle"),
   modalBadges: document.getElementById("modalBadges"),
   modalSubtitle: document.getElementById("modalSubtitle"),
@@ -274,6 +387,31 @@ function domainIcon(domain, extraClass) {
     svg.appendChild(el);
   }
   return svg;
+}
+
+function motifSvg(domain) {
+  const key = String(domain || "").trim().toLowerCase();
+  const spec = DOMAIN_MOTIFS[key] || DEFAULT_MOTIF;
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "motif-svg");
+  svg.setAttribute("viewBox", "0 0 180 120");
+  svg.setAttribute("width", "180");
+  svg.setAttribute("height", "120");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  for (const [tag, attrs] of spec) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.appendChild(el);
+  }
+  return svg;
+}
+
+function makeMotifWrap(domain, className) {
+  return h("div", { class: className, "aria-hidden": "true" }, motifSvg(domain));
 }
 
 function clearNode(node) {
@@ -996,9 +1134,21 @@ function toggleTagsPopover() {
    ===================================================================== */
 function makeStatusPill(skill) {
   const verified = isVerified2x2(skill);
+  const href = verified ? "./verification.html#verified-2x2" : "./verification.html#layer-1";
+  const tip = verified
+    ? "Verified 2×2: Live-benchmarked across ≥2 model tiers × ≥2 harnesses. Click for details."
+    : "Layer 1: Static lint & contract checks passed (not yet live-benchmarked). Click for details.";
   return h(
-    "span",
-    { class: `status-pill${verified ? " is-verified" : ""}` },
+    "a",
+    {
+      class: `status-pill${verified ? " is-verified" : ""}`,
+      href,
+      "data-tooltip": tip,
+      "aria-label": tip,
+      onClick: (ev) => {
+        ev.stopPropagation();
+      },
+    },
     h("span", { class: "status-dot", "aria-hidden": "true" }),
     h("span", { text: verified ? "Verified 2×2" : "Layer 1" })
   );
@@ -1204,6 +1354,7 @@ function renderSkillsView() {
           openModal(id);
         },
       },
+      makeMotifWrap(skill.domain, "card-motif"),
       // Zone 1: Header
       h(
         "div",
@@ -1800,6 +1951,11 @@ async function openModal(id) {
   state.modalLoading = true;
   state.modalTab = "contract";
 
+  if (els.modalMotif) {
+    clearNode(els.modalMotif);
+    els.modalMotif.appendChild(motifSvg(skill.domain));
+  }
+
   clearNode(els.modalTitle);
   els.modalTitle.append(
     h("span", { class: "modal-title-domain", text: skill.domain }),
@@ -1880,6 +2036,7 @@ function closeModal() {
   state.modalError = null;
   state.modalManifestError = null;
   state.modalLoading = false;
+  if (els.modalMotif) clearNode(els.modalMotif);
   syncBodyOverlayClass();
   syncUrlState();
   if (state.lastModalFocus && typeof state.lastModalFocus.focus === "function") {

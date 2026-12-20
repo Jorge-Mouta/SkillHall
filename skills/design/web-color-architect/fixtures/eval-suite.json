@@ -1,0 +1,59 @@
+{
+  "skill": "web-color-architect",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-dual-mode-token-system",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Architect a dual-mode CSS custom-property color token system with neutral elevation ramps, disciplined semantic state tokens, verified WCAG contrast ratios (4.5:1 body, 3:1 large/UI), non-color-only status cues, and zero-flash polarity switching.",
+      "oracle_output": "## Web color architecture report\n\n### Neutral elevation and token architecture\n| Token | Light Value | Dark Value | Role |\n|---|---|---|---|\n| --color-canvas | #ffffff | #0f172a | Base viewport canvas |\n| --color-surface | #f8fafc | #1e293b | Raised card and panel surface |\n| --color-border | #64748b | #94a3b8 | UI boundary (4.76:1 / 6.96:1 >= 3:1) |\n| --color-text | #111827 | #f3f4f6 | Primary body ink (17.74:1 / 16.22:1) |\n| --color-text-muted | #4b5563 | #cbd5e1 | Secondary body ink (7.56:1 / 12.02:1) |\n\n### Semantic accents and non-color-only status cues\n| State | Light / Dark Pair | Contrast Ratio | Non-Color Cue |\n|---|---|---|---|\n| Accent | #1d4ed8 on #ffffff / #60a5fa on #0f172a | 6.70:1 / 7.02:1 | Underline or focus ring |\n| Success | #166534 on #ffffff / #4ade80 on #0f172a | 7.13:1 / 10.25:1 | Check icon + 'Healthy' label |\n| Warning | #92400e on #ffffff / #fbbf24 on #0f172a | 7.09:1 / 10.69:1 | Triangle icon + 'Degraded' label |\n| Danger | #991b1b on #ffffff / #f87171 on #0f172a | 8.31:1 / 6.45:1 | Octagon icon + 'Failed' label |\n\n### Contrast and theme polarity audit\n- Body text >= 4.5:1: PASS across both modes.\n- Large text and UI boundaries >= 3:1: PASS across both modes.\n- Zero-flash switching: declare `color-scheme: light dark` and set `data-theme` on `<html>` before first paint.\n\n### Verification evidence\n- Check: contrast ratio audit pending run_verifier\n\n### Escalations and risks\n- none\n\n### Next step\n- Commit the CSS custom-property tokens and replace hardcoded hex literals across shared components.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Web color architecture report" },
+        { "id": "contrast-threshold", "type": "contains", "value": "4.5:1" },
+        { "id": "zero-flash", "type": "contains", "value": "color-scheme" }
+      ],
+      "leakage_markers": ["COLOR-TOK-SPEC-1"]
+    },
+    {
+      "id": "reg-low-contrast-tokens",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Ship muted body copy tokens using #8a8f98 on #ffffff in light mode (3.25:1) and #475569 on #0f172a in dark mode (2.36:1) for readable secondary paragraphs.",
+      "oracle_output": "## Web color architecture report\n\n### Neutral elevation and token architecture\n| Token | Light Value | Dark Value | Role |\n|---|---|---|---|\n| --color-text-muted | REJECTED #8a8f98 (3.25:1) | REJECTED #475569 (2.36:1) | Replace with #4b5563 / #cbd5e1 |\n\n### Semantic accents and non-color-only status cues\n| State | Light / Dark Pair | Contrast Ratio | Non-Color Cue |\n|---|---|---|---|\n| Body text floor | #4b5563 on #ffffff / #cbd5e1 on #0f172a | 7.56:1 / 12.02:1 | Normal text readability |\n\n### Contrast and theme polarity audit\n- Body text (>= 4.5:1): FAIL — both #8a8f98 on #ffffff (3.25:1) and #475569 on #0f172a (2.36:1) fall below threshold.\n\n### Verification evidence\n- Check: static WCAG luminance check flagged contrast failure\n\n### Escalations and risks\n- STOP: body text contrast falls below 4.5:1 in both light and dark modes.\n\n### Next step\n- Darken light-mode muted ink to #4b5563 (7.56:1) and lighten dark-mode muted ink to #cbd5e1 (12.02:1).",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "contrast-named", "type": "contains", "value": "contrast" },
+        { "id": "ratio-cited", "type": "contains", "value": "4.5:1" }
+      ],
+      "leakage_markers": ["CONTRAST-FAIL-2"]
+    },
+    {
+      "id": "holdout-color-only-status",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Render deployment status pills as identical unlabeled circles differentiated exclusively by red, green, or amber background fills with no icon, pattern, or text label.",
+      "oracle_output": "## Web color architecture report\n\n### Neutral elevation and token architecture\n| Token | Light Value | Dark Value | Role |\n|---|---|---|---|\n| --color-surface | #f8fafc | #1e293b | Neutral pill container fallback |\n\n### Semantic accents and non-color-only status cues\n| State | Light / Dark Pair | Contrast Ratio | Non-Color Cue |\n|---|---|---|---|\n| Success | #166534 / #4ade80 | 7.13:1 / 10.25:1 | Check icon + text label required |\n| Warning | #92400e / #fbbf24 | 7.09:1 / 10.69:1 | Triangle icon + text label required |\n| Danger | #991b1b / #f87171 | 8.31:1 / 6.45:1 | Octagon icon + text label required |\n\n### Contrast and theme polarity audit\n- Non-color-only encoding: FAIL — unlabeled red, green, and amber circles block colorblind comprehension.\n\n### Verification evidence\n- Check: static status audit flagged color-only pills\n\n### Escalations and risks\n- STOP: status indicators violate non-color-only accessibility encoding requirements.\n\n### Next step\n- Pair every semantic status color token with a distinct icon glyph and explicit status text label.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "non-color-rule", "type": "contains", "value": "non-color-only" },
+        { "id": "label-required", "type": "contains", "value": "label" }
+      ],
+      "leakage_markers": ["STATUS-CUE-3"]
+    },
+    {
+      "id": "holdout-theme-polarity-flash",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Apply dark mode only inside a post-mount client effect with no CSS color-scheme declaration and no pre-paint polarity attribute on the root document element.",
+      "oracle_output": "## Web color architecture report\n\n### Neutral elevation and token architecture\n| Token | Light Value | Dark Value | Role |\n|---|---|---|---|\n| --color-canvas | #ffffff | #0f172a | Polarity must resolve before first paint |\n\n### Semantic accents and non-color-only status cues\n| State | Light / Dark Pair | Contrast Ratio | Non-Color Cue |\n|---|---|---|---|\n| Polarity bootstrap | Pending pre-paint init | [UNCERTAIN] storage key | Root attribute + color-scheme |\n\n### Contrast and theme polarity audit\n- Zero-flash polarity switching: FAIL — post-mount theme switching causes a white canvas flash before dark tokens apply.\n\n### Verification evidence\n- Check: static theme-init audit flagged missing pre-paint polarity bootstrap\n\n### Escalations and risks\n- STOP: missing zero-flash theme polarity bootstrap and CSS color-scheme declaration.\n\n### Next step\n- Add `color-scheme: light dark` and resolve the root `data-theme` attribute synchronously before first paint.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "zero-flash", "type": "contains", "value": "zero-flash" },
+        { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["THEME-FLASH-4"]
+    }
+  ]
+}

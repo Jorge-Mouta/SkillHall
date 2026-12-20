@@ -1,0 +1,44 @@
+{
+  "skill": "web-color-architect",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a CSS custom-property color token system supporting both light and dark modes.",
+      "Audit muted body text and border colors against WCAG 4.5:1 and 3:1 contrast thresholds.",
+      "Fix status badges that rely on red and green fills alone by pairing icons and labels.",
+      "Eliminate the white flash on page load when switching to dark mode with a zero-flash polarity strategy.",
+      "Replace competing rainbow card accents with a disciplined neutral ramp and semantic state tokens."
+    ],
+    "near_miss_negatives": [
+      "Convert RGB brochure layouts to CMYK separations for commercial offset printing.",
+      "Draw a balanced geometric SVG wordmark and tune bezier curve handles.",
+      "Rewrite onboarding tooltip sentences to sound calmer and more concise.",
+      "Add HTTP caching headers for static stylesheet bundles on the CDN.",
+      "Migrate client-side form state from local storage to server sessions."
+    ],
+    "sibling_distractors": [
+      "Use visual-signature-designer to add masked 6% opacity inline-SVG domain motifs and motion curves.",
+      "Use brand-identity-architect to define product positioning, naming hierarchy, and OpenGraph tags."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Structure neutral canvas, surface, border, and ink custom properties for a dual-theme web app.",
+      "Verify that warning, success, and danger tokens remain accessible to colorblind users without color-only cues.",
+      "Check dark mode theme initialization to ensure color-scheme and pre-paint attributes prevent polarity flashes."
+    ],
+    "near_miss_negatives": [
+      "Prepare Pantone spot color ink specifications for printed packaging sleeves.",
+      "Sketch clean icon geometry and optical stroke padding on a 24px vector grid.",
+      "Draft marketing release notes summarizing the Q4 product changelog."
+    ],
+    "sibling_distractors": [
+      "Use ux-accessibility-auditor to verify keyboard focus order and screen reader announcements.",
+      "Use technical-seo-auditor to repair canonical links and structured sitemap metadata."
+    ]
+  }
+}

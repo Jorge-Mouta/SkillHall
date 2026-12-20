@@ -361,14 +361,21 @@ def build_sitemap_xml(
     generated_at: str,
     domains: List[str],
     skills: List[Dict[str, Any]],
+    include_verification: bool = False,
 ) -> str:
     lastmod = generated_at[:10]
     entries: List[Tuple[str, str, Optional[str]]] = [
         (site_url, "1.0", "weekly"),
-        (f"{site_url}llms.txt", "0.8", None),
-        (f"{site_url}api/v1/index.json", "0.8", None),
-        (f"{site_url}api/v1/domains.json", "0.7", None),
     ]
+    if include_verification:
+        entries.append((f"{site_url}verification.html", "0.8", "monthly"))
+    entries.extend(
+        [
+            (f"{site_url}llms.txt", "0.8", None),
+            (f"{site_url}api/v1/index.json", "0.8", None),
+            (f"{site_url}api/v1/domains.json", "0.7", None),
+        ]
+    )
     for domain in sorted(domains):
         entries.append((f"{site_url}api/v1/domains/{domain}.json", "0.6", None))
     for skill in skills:
@@ -796,13 +803,28 @@ def assemble(
     write_json(out_dir / "catalog.json", compat_catalog)
     write_text_utf8(out_dir / "catalog.ndjson", "\n".join(ndjson_lines) + ("\n" if ndjson_lines else ""))
 
-    # 9. SEO artifacts (robots.txt, sitemap.xml) & build-time index.html enrichment.
+    # 9. SEO artifacts (robots.txt, sitemap.xml) & build-time HTML enrichment.
+    verification_html_path = out_dir / "verification.html"
+    has_verification_page = verification_html_path.is_file()
     write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
     write_text_utf8(
         out_dir / "sitemap.xml",
-        build_sitemap_xml(site_url, generated_at, list(by_domain.keys()), api_skills),
+        build_sitemap_xml(
+            site_url,
+            generated_at,
+            list(by_domain.keys()),
+            api_skills,
+            include_verification=has_verification_page,
+        ),
     )
     enrich_index_html(out_dir / "index.html", site_url, generated_at, api_skills)
+    if has_verification_page:
+        raw_verif = verification_html_path.read_bytes()
+        verif_has_bom = raw_verif.startswith(b"\xef\xbb\xbf")
+        verif_text = (raw_verif[3:] if verif_has_bom else raw_verif).decode("utf-8")
+        verif_updated = verif_text.replace(SITE_URL_PLACEHOLDER, site_url)
+        if verif_updated != verif_text or verif_has_bom:
+            write_text_utf8(verification_html_path, verif_updated)
 
     return index_payload
 
@@ -1097,6 +1119,27 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                     json.loads(block)
                 except json.JSONDecodeError as exc:
                     errors.append(f"index.html: invalid JSON-LD block #{idx} ({exc})")
+
+    # Verify optional verification.html if present.
+    verif_html_path = out_dir / "verification.html"
+    if verif_html_path.is_file():
+        raw_verif = verif_html_path.read_bytes()
+        if raw_verif.startswith(b"\xef\xbb\xbf"):
+            errors.append("verification.html: contains UTF-8 BOM")
+            raw_verif = raw_verif[3:]
+        try:
+            verif_text = raw_verif.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"verification.html: invalid UTF-8 ({exc})")
+            verif_text = ""
+
+        if verif_text:
+            if SITE_URL_PLACEHOLDER in verif_text:
+                errors.append(f"verification.html: contains leftover build marker {SITE_URL_PLACEHOLDER!r}")
+            verif_lower = verif_text.lower()
+            for token in ('<link rel="canonical"', '<meta name="description"'):
+                if token.lower() not in verif_lower:
+                    errors.append(f"verification.html: missing required SEO markup {token!r}")
 
     if errors:
         for err in errors:

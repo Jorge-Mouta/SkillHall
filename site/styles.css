@@ -110,6 +110,13 @@ a:hover { text-decoration: underline; }
   gap: .5rem;
 }
 
+.brand-subtitle {
+  font-size: .82rem;
+  color: var(--muted-2);
+  margin-top: .15rem;
+  letter-spacing: .01em;
+}
+
 .brand-mark {
   width: 1.6rem;
   height: 1.6rem;

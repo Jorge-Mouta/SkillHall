@@ -1078,12 +1078,21 @@ def assemble(
         ),
     )
     enrich_index_html(out_dir / "index.html", site_url, generated_at, api_skills)
-    for page_name in present_secondary_pages:
+    css_ver = sha256_file(out_dir / "styles.css")[:10] if (out_dir / "styles.css").is_file() else ""
+    js_ver = sha256_file(out_dir / "app.js")[:10] if (out_dir / "app.js").is_file() else ""
+    html_pages = ["index.html"] + list(present_secondary_pages)
+    for page_name in html_pages:
         page_path = out_dir / page_name
+        if not page_path.is_file():
+            continue
         raw_page = page_path.read_bytes()
         page_has_bom = raw_page.startswith(b"\xef\xbb\xbf")
         page_text = (raw_page[3:] if page_has_bom else raw_page).decode("utf-8")
         page_updated = page_text.replace(SITE_URL_PLACEHOLDER, site_url)
+        if css_ver:
+            page_updated = page_updated.replace('href="./styles.css"', f'href="./styles.css?v={css_ver}"')
+        if js_ver:
+            page_updated = page_updated.replace('src="./app.js"', f'src="./app.js?v={js_ver}"')
         if page_updated != page_text or page_has_bom:
             write_text_utf8(page_path, page_updated)
 

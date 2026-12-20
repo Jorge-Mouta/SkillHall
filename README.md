@@ -24,17 +24,17 @@ python cli/open_skills_cli.py install code/diff-regression-auditor security/skil
 python cli/open_skills_cli.py verify --lockfile .skills-lock.json
 ```
 
-Or point any agent directly at the zero-JSON entrypoint:
+Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it inspects any project, fetches only matching SHA-256 verified skills from SkillHall, and asks before suggesting missing gaps:
 
 ```text
-Read https://jorge-mouta.github.io/SkillHall/llms.txt, pick the matching skill manifest, verify its skill_md_sha256, and follow its SKILL.md contract.
+Load https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md (verify its skill_md_sha256 from https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json). Inspect my project, match only the 1-5 SkillHall skills that fit from https://jorge-mouta.github.io/SkillHall/api/v1/index.json, verify each skill_md_sha256 before loading, and ask my permission before suggesting any missing skill.
 ```
 
 ## Why SkillHall?
 
 Most shared agent prompts are untestable walls of prose tied to one vendor's tool names and loaded without integrity checks. SkillHall treats every skill as a **portable, testable contract**:
 
-- **45 verified skills across 8 domains** (`code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`) plus **9 curated starter packs** (including `Universal AI Auditing Suite`, `Code Architecture Kit`, and `Web Craft Pipeline`).
+- **46 verified skills across 8 domains** (`code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`) plus **9 curated starter packs** (including `Universal AI Auditing Suite`, `Code Architecture Kit`, and `Web Craft Pipeline`).
 - **Harness- & vendor-free (`agentskills.io/v1`):** Skills describe abstract capability verbs (`read_target`, `run_verifier`, `verify_state`) instead of hardcoded tool names, with flat-Markdown export via `adapters/export_flat_md.py`.
 - **Static security & contract linting:** Every skill passes deterministic schema, AST security, trigger-suite, and oracle-fixture checks (`scripts/lint_skill.py`) before publication.
 - **Dual SHA-256 pinning:** Every release publishes independent digests for both the raw `SKILL.md` and packaged `.zip` archive so agents and CI pipelines never silently load mutable remote instructions.

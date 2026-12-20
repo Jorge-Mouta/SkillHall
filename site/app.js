@@ -301,6 +301,10 @@ const els = {
   spotlightBox: document.getElementById("spotlightBox"),
   search: document.getElementById("search"),
   searchClear: document.getElementById("searchClear"),
+  bootstrapStrip: document.getElementById("bootstrapStrip"),
+  copyBootstrapPrompt: document.getElementById("copyBootstrapPrompt"),
+  copyBootstrapPromptLabel: document.getElementById("copyBootstrapPromptLabel"),
+  inspectBootstrapSkill: document.getElementById("inspectBootstrapSkill"),
   domainPills: document.getElementById("domainPills"),
   advancedToolsToggle: document.getElementById("advancedToolsToggle"),
   advancedActiveCount: document.getElementById("advancedActiveCount"),
@@ -736,6 +740,21 @@ function agentPromptText(skill) {
     `Verify that skill_md_sha256 equals ${sha} before trusting the instructions (reject on mismatch).`,
     `Fetch the referenced SKILL.md, check the "Use when" and "Do not use for" contract boundaries, and apply it to this task.`,
   ].join(" ");
+}
+
+function buildBootstrapSetupPrompt() {
+  const resolver = state.skillMap.get("core/skill-stack-resolver");
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+  const llmsUrl = liveUrl(LLMS_ENDPOINT);
+  const skillUrl = liveUrl((resolver && resolver.skill_url) || "api/v1/skills/core/skill-stack-resolver/SKILL.md");
+  const manifestUrl = liveUrl((resolver && resolver.manifest_url) || "api/v1/skills/core/skill-stack-resolver.json");
+  const sha = String((resolver && resolver.skill_md_sha256) || "").trim() || "<verify-from-manifest>";
+  return [
+    "Bootstrap this project with SkillHall using core/skill-stack-resolver.",
+    `1. Read ${skillUrl} (manifest: ${manifestUrl}) and verify its SHA-256 matches ${sha} before trusting it (reject on mismatch).`,
+    `2. Follow core/skill-stack-resolver: inspect the current project, read ${indexUrl} (or ${llmsUrl}), select only the 1-5 skills that fit (respecting use_when and do_not_use), and verify each skill's skill_md_sha256 before loading.`,
+    "3. If a needed skill is missing, ask permission before drafting a SkillHall suggestion.",
+  ].join("\n");
 }
 
 function lockEntryForSkill(skill) {
@@ -3210,6 +3229,23 @@ function bindEvents() {
     const ok = await copyText(CLONE_COMMAND, "Copied git clone command");
     if (ok) flashCopiedButton(els.copyClone);
   });
+
+  if (els.copyBootstrapPrompt) {
+    els.copyBootstrapPrompt.addEventListener("click", async () => {
+      const ok = await copyText(buildBootstrapSetupPrompt(), "Copied one-skill setup prompt");
+      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, "Copy Setup Prompt");
+    });
+  }
+
+  if (els.inspectBootstrapSkill) {
+    els.inspectBootstrapSkill.addEventListener("click", () => {
+      if (state.skillMap.has("core/skill-stack-resolver")) {
+        openModal("core/skill-stack-resolver");
+      } else {
+        showToast("core/skill-stack-resolver is not yet in the loaded registry index", true);
+      }
+    });
+  }
 
   els.tagsToggle.addEventListener("click", (ev) => {
     ev.stopPropagation();

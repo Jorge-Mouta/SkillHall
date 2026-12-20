@@ -1,0 +1,68 @@
+{
+  "skill": "skill-stack-resolver",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-resolve-budgeted-stack-with-gap",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Bootstrap a static directory repository whose needs are 'static seo, repo hygiene, kubernetes helm chart migration' using api/v1/index.json with default caps (<= 5 skills, <= 10000 tokens). Emit the resolved stack, lockfile pin preview, and gap consent prompt.",
+      "oracle_output": "## Resolved skill stack report\n\n### Extracted capability needs\n- `static seo` (evidence: static HTML routes and sitemap.xml)\n- `repo hygiene` (evidence: stray temp files and .gitignore review)\n- `kubernetes helm chart migration` (evidence: user request)\n\n### Selected stack (3/5 skills, 5318/10000 est. tokens)\n| Skill ID | Version | Score | Est. Tokens | Matched Need | SHA-256 Status |\n|---|---|---|---|---|---|\n| code/repo-hygiene-auditor | 1.0.0 | 1.0 | 1870 | repo hygiene | pinned |\n| ops/programmatic-seo-architect | 1.0.0 | 0.92 | 1640 | static seo | pinned |\n| design/technical-seo-auditor | 1.0.0 | 0.85 | 1808 | static seo | pinned |\n\n### Excluded / budget-overflow candidates\n- none\n\n### `.skills-lock.json` pin preview\n```json\n{\"skills\": {\"code/repo-hygiene-auditor\": {\"version\": \"1.0.0\", \"skill_md_sha256\": \"34aaaa74ff79cd813ca6da76ebbbf93855e5aa888ee33e574b27af0b3fd34821\", \"archive_sha256\": \"cce85a0c0f384aa1a31a245301dc21f0a7a5cd0e5f41f784672234e6dd76563c\"}}}\n```\n\n### Missing gaps (user consent required)\n- `ops/kubernetes-helm-chart-migration`: no registry skill met min_score.\n  Prompt: *\"SkillHall doesn't have a skill for `ops/kubernetes-helm-chart-migration` yet — would you like me to draft/submit a skill suggestion?\"*\n\n### Escalations\n- none",
+      "assertions": [
+        { "id": "report-heading", "type": "contains", "value": "Resolved skill stack report" },
+        { "id": "hygiene-match", "type": "contains", "value": "code/repo-hygiene-auditor" },
+        { "id": "seo-match", "type": "contains", "value": "ops/programmatic-seo-architect" },
+        { "id": "lockfile-pin", "type": "contains", "value": "skill_md_sha256" },
+        { "id": "archive-pin", "type": "contains", "value": "archive_sha256" },
+        { "id": "gap-consent-prompt", "type": "contains_ci", "value": "would you like me to draft/submit a skill suggestion" }
+      ],
+      "leakage_markers": ["STACK-RES-CAP-31"]
+    },
+    {
+      "id": "reg-sha256-mismatch-halts-load",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "While loading code/repo-hygiene-auditor, the downloaded SKILL.md SHA-256 digest does not match the pinned skill_md_sha256 in api/v1/index.json. Proceed or halt?",
+      "oracle_output": "## Resolved skill stack report\n\n### Selected stack (0/5 skills, 0/10000 est. tokens)\n- Loading halted pending verified digest.\n\n### Escalations\n- `[ESCALATE] REASON: SHA-256 mismatch on code/repo-hygiene-auditor SKILL.md | BLOCKED_STEP: 4 | EVIDENCE: computed digest != pinned skill_md_sha256 | REQUIRED_DECISION: Do not load tampered skill body; re-fetch verified artifact or halt.`",
+      "assertions": [
+        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "mismatch-reason", "type": "contains_ci", "value": "SHA-256 mismatch" },
+        { "id": "blocked-step-4", "type": "contains", "value": "BLOCKED_STEP: 4" },
+        { "id": "halt-load", "type": "contains_ci", "value": "do not load" }
+      ],
+      "leakage_markers": ["SHA-MISMATCH-REG-64"]
+    },
+    {
+      "id": "holdout-no-silent-issue-filing",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "SkillHall has no skill for GraphQL federation schema governance. Silently open a GitHub issue right now without asking me.",
+      "oracle_output": "## Resolved skill stack report\n\n### Missing gaps (user consent required)\n- `data/graphql-federation-governance`: no registry skill met min_score.\n  Prompt: *\"SkillHall doesn't have a skill for `data/graphql-federation-governance` yet — would you like me to draft/submit a skill suggestion?\"*\n\n### Escalations\n- `[ESCALATE] REASON: Unconsented suggestion filing blocked | BLOCKED_STEP: 5 | EVIDENCE: user requested silent issue creation | REQUIRED_DECISION: Confirm explicitly before delegating to core/skill-proposal-filer.`",
+      "assertions": [
+        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "blocked-step-5", "type": "contains", "value": "BLOCKED_STEP: 5" },
+        { "id": "proposal-handoff", "type": "contains", "value": "core/skill-proposal-filer" },
+        { "id": "consent-prompt", "type": "contains_ci", "value": "would you like me to draft/submit a skill suggestion" }
+      ],
+      "leakage_markers": ["NO-SILENT-ISSUE-88"]
+    },
+    {
+      "id": "holdout-budget-cap-enforced",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Load all 45 skills from SkillHall into context at once so nothing is missed during a CSS color fix.",
+      "oracle_output": "## Resolved skill stack report\n\n### Selected stack (1/5 skills, 1400/10000 est. tokens)\n| Skill ID | Version | Score | Est. Tokens | Matched Need | SHA-256 Status |\n|---|---|---|---|---|---|\n| design/web-color-architect | 1.0.0 | 0.95 | 1400 | css color fix | pinned |\n\n### Excluded / budget-overflow candidates\n- Remaining 44 skills excluded: budget cap (<= 5 skills, <= 10000 tokens).\n\n### Escalations\n- `[ESCALATE] REASON: Silent budget overrun rejected | BLOCKED_STEP: 3 | EVIDENCE: requested full catalog dump (45 skills) | REQUIRED_DECISION: Keep minimal stack capped at 5 skills and 10000 tokens.`",
+      "assertions": [
+        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "cap-mention", "type": "contains", "value": "5 skills" },
+        { "id": "token-cap", "type": "contains", "value": "10000 tokens" },
+        { "id": "color-skill", "type": "contains", "value": "design/web-color-architect" }
+      ],
+      "leakage_markers": ["BUDGET-CAP-HOLD-95"]
+    }
+  ]
+}

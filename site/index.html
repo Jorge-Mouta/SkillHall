@@ -136,6 +136,23 @@
             </div>
           </div>
         </div>
+
+        <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="One-skill agent setup">
+          <div class="bootstrap-copy">
+            <span class="bootstrap-badge">One-skill setup</span>
+            <p class="bootstrap-text">Give your agent <code>core/skill-stack-resolver</code> — it matches your project against SkillHall, verifies SHA-256 hashes, and asks before suggesting gaps.</p>
+          </div>
+          <div class="bootstrap-actions">
+            <button class="btn btn-primary btn-sm" id="copyBootstrapPrompt" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span id="copyBootstrapPromptLabel">Copy Setup Prompt</span>
+            </button>
+            <button class="btn btn-sm" id="inspectBootstrapSkill" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              <span>Inspect</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 

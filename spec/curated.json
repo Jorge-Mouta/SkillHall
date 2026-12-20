@@ -4,6 +4,7 @@
     "skill.authoring": "Author, audit, and empirically promote portable agent skills as tested contracts.",
     "skill.contract_demo": "Demonstrate a minimal portable skill contract for catalog, CI, and adapter validation.",
     "skill.proposal_filing": "Deduplicate, validate, and draft structured skill proposals as pre-filled GitHub Issues or confirmed CLI commands.",
+    "skill.stack_resolution": "Inspect a workspace and task, resolve matching SHA-256 verified skills within token budgets, and ask permission before suggesting missing gaps.",
     "code.module_design": "Design and review a single module's internal structure, public API, state, errors, and tests.",
     "code.architecture_design": "Design and review multi-module system boundaries, interfaces, coupling, and dependency direction.",
     "code.implementation_quality": "Apply disciplined coding standards for clarity, minimal changes, safety, and maintainability.",
@@ -134,6 +135,16 @@
       "job_id": "skill.proposal_filing",
       "replaces": [],
       "complements": [
+        "core/agnostic-skill-authoring",
+        "core/skill-stack-resolver",
+        "ops/static-api-publisher"
+      ]
+    },
+    "core/skill-stack-resolver": {
+      "job_id": "skill.stack_resolution",
+      "replaces": [],
+      "complements": [
+        "core/skill-proposal-filer",
         "core/agnostic-skill-authoring",
         "ops/static-api-publisher"
       ]
@@ -458,8 +469,9 @@
     {
       "id": "core-maintainer",
       "title": "Core Maintainer",
-      "description": "Essential skills for authoring portable skill contracts, delegating bounded slices, managing token budgets, and publishing static catalog APIs.",
+      "description": "Essential skills for resolving project skill stacks, authoring portable contracts, delegating bounded slices, managing token budgets, and publishing static catalog APIs.",
       "skills": [
+        "core/skill-stack-resolver",
         "core/agnostic-skill-authoring",
         "ops/worker-task-delegator",
         "ops/token-quota-saver",

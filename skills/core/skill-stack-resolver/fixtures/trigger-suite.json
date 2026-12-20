@@ -1,0 +1,48 @@
+{
+  "skill": "skill-stack-resolver",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Inspect this repository and equip yourself with the smallest verified stack of skills from SkillHall.",
+      "Resolve up to 5 registry skills matching our static SEO and repo hygiene needs within 10k tokens.",
+      "Check api/v1/index.json, verify SHA-256 digests, and preview a .skills-lock.json pin set for this project.",
+      "Bootstrap this codebase by mapping concrete task needs to SkillHall skills and flagging missing gaps.",
+      "Auto-equip from llms.txt for a schema drift and progressive UX review without loading the full catalog.",
+      "Find which SkillHall skills cover this repo task and ask before proposing any uncovered capability."
+    ],
+    "near_miss_negatives": [
+      "Run a full repository hygiene audit and clean up stray backup files right now.",
+      "Author a brand-new SKILL.md package, references, and fixtures from an observed failure trace.",
+      "Generate a robots.txt and XML sitemap for our documentation site directly.",
+      "Compute the SHA-256 checksum of a single zip archive on disk.",
+      "Dump all 45 SkillHall SKILL.md files into the current context window.",
+      "Automatically open GitHub issues for every library missing from our project."
+    ],
+    "sibling_distractors": [
+      "Use core/agnostic-skill-authoring to author and lint a complete portable skill package.",
+      "Use core/skill-proposal-filer to validate and file one standalone skill proposal issue."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Given this new web repository, select the minimal SkillHall skill stack and verify pinned hashes before loading.",
+      "Match our diff regression, docs drift, and Kubernetes migration needs against api/v1/index.json and report any gaps.",
+      "Recommend a budgeted set of registry skills for this workspace and emit a lockfile pin preview.",
+      "Discover which verified skills fit this project task and ask permission before suggesting missing skills."
+    ],
+    "near_miss_negatives": [
+      "Refactor this Python module to reduce coupling between parser and formatter.",
+      "Write marketing copy for our open-source launch announcement.",
+      "Create a single-file script to merge two JSON arrays by id.",
+      "Review this pull request diff for swallowed exceptions directly."
+    ],
+    "sibling_distractors": [
+      "Use ops/worker-task-delegator to split an audit into parallel worker slices.",
+      "Use ops/static-api-publisher to rebuild api/v1/index.json and release zip archives."
+    ]
+  }
+}

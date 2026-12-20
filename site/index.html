@@ -139,56 +139,35 @@
           </div>
         </div>
 
-        <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="One-skill agent setup">
-          <div class="bootstrap-head">
-            <div class="bootstrap-head-left">
-              <span class="bootstrap-eyebrow">One-skill setup</span>
-              <span class="bootstrap-head-sep" aria-hidden="true">·</span>
-              <p class="bootstrap-title">Let your agent pick skills automatically</p>
+        <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="Auto-pick skills for your project">
+          <div class="bootstrap-main">
+            <span class="bootstrap-icon-tile" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+            </span>
+            <div class="bootstrap-copy">
+              <h2 class="bootstrap-title">Auto-pick skills for your project</h2>
+              <p class="bootstrap-desc">One click to copy a prompt for your agent — it grabs the skills that fit and asks before suggesting new ones.</p>
             </div>
-            <div class="bootstrap-tabs" id="bootstrapTabs" role="tablist" aria-label="Setup method">
-              <button class="bootstrap-tab is-active" type="button" role="tab" id="bootstrapTabPrompt" data-bootstrap-mode="prompt" aria-selected="true" aria-controls="bootstrapCommandPanel" tabindex="0">Paste to Agent</button>
-              <button class="bootstrap-tab" type="button" role="tab" id="bootstrapTabCli" data-bootstrap-mode="cli" aria-selected="false" aria-controls="bootstrapCommandPanel" tabindex="-1">CLI</button>
-              <button class="bootstrap-tab" type="button" role="tab" id="bootstrapTabUrl" data-bootstrap-mode="url" aria-selected="false" aria-controls="bootstrapCommandPanel" tabindex="-1">Direct URL</button>
+            <div class="bootstrap-actions">
+              <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <span id="copyBootstrapPromptLabel">Copy Agent Prompt</span>
+              </button>
+              <button class="btn bootstrap-secondary" id="toggleBootstrapPreview" type="button" aria-expanded="false" aria-controls="bootstrapPreviewPanel">
+                <span id="toggleBootstrapPreviewLabel">View prompt</span>
+              </button>
             </div>
-          </div>
-
-          <div class="bootstrap-cmd-bar" id="bootstrapCommandPanel" role="tabpanel" aria-labelledby="bootstrapTabPrompt">
-            <span class="bootstrap-glyph" id="bootstrapGlyph" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span>
-            <code class="bootstrap-cmd-code" id="bootstrapCommandPreview" tabindex="0" aria-label="Setup snippet preview">Bootstrap this project with SkillHall using core/skill-stack-resolver — inspect project, load 1-5 matching skills, ask before suggesting gaps.</code>
-            <button class="btn btn-primary btn-sm bootstrap-copy-btn" id="copyBootstrapPrompt" type="button">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-              <span id="copyBootstrapPromptLabel">Copy Prompt</span>
-            </button>
           </div>
 
           <div class="bootstrap-preview" id="bootstrapPreviewPanel" hidden>
             <div class="bootstrap-preview-head">
-              <span class="bootstrap-preview-label" id="bootstrapPreviewLabel">Exact prompt copied to clipboard</span>
-              <span class="bootstrap-preview-meta" id="bootstrapPreviewMeta"></span>
-            </div>
-            <pre class="bootstrap-preview-pre" id="bootstrapFullPreview"></pre>
-          </div>
-
-          <div class="bootstrap-foot">
-            <ol class="bootstrap-steps" aria-label="How one-skill setup works">
-              <li><span class="bootstrap-step-num" aria-hidden="true">1.</span> Checks your project</li>
-              <li class="bootstrap-step-sep" aria-hidden="true">·</li>
-              <li><span class="bootstrap-step-num" aria-hidden="true">2.</span> Loads only skills that fit</li>
-              <li class="bootstrap-step-sep" aria-hidden="true">·</li>
-              <li><span class="bootstrap-step-num" aria-hidden="true">3.</span> Asks before suggesting gaps</li>
-            </ol>
-            <div class="bootstrap-foot-actions">
-              <button class="bootstrap-link-btn" id="toggleBootstrapPreview" type="button" aria-expanded="false" aria-controls="bootstrapPreviewPanel">
-                <span id="toggleBootstrapPreviewLabel">Preview full prompt</span>
-                <svg class="icon bootstrap-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>
-              </button>
-              <span class="bootstrap-foot-sep" aria-hidden="true">·</span>
+              <span class="bootstrap-preview-label">Paste this into any coding agent</span>
               <button class="bootstrap-link-btn" id="inspectBootstrapSkill" type="button">
-                <span>Inspect skill</span>
+                <span>Inspect full skill &amp; CLI</span>
                 <span aria-hidden="true">→</span>
               </button>
             </div>
+            <pre class="bootstrap-preview-pre" id="bootstrapFullPreview"></pre>
           </div>
         </div>
       </div>

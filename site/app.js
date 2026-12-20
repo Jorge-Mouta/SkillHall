@@ -316,17 +316,11 @@ const els = {
   search: document.getElementById("search"),
   searchClear: document.getElementById("searchClear"),
   bootstrapStrip: document.getElementById("bootstrapStrip"),
-  bootstrapTabs: document.getElementById("bootstrapTabs"),
-  bootstrapCommandPanel: document.getElementById("bootstrapCommandPanel"),
-  bootstrapGlyph: document.getElementById("bootstrapGlyph"),
-  bootstrapCommandPreview: document.getElementById("bootstrapCommandPreview"),
   copyBootstrapPrompt: document.getElementById("copyBootstrapPrompt"),
   copyBootstrapPromptLabel: document.getElementById("copyBootstrapPromptLabel"),
   toggleBootstrapPreview: document.getElementById("toggleBootstrapPreview"),
   toggleBootstrapPreviewLabel: document.getElementById("toggleBootstrapPreviewLabel"),
   bootstrapPreviewPanel: document.getElementById("bootstrapPreviewPanel"),
-  bootstrapPreviewLabel: document.getElementById("bootstrapPreviewLabel"),
-  bootstrapPreviewMeta: document.getElementById("bootstrapPreviewMeta"),
   bootstrapFullPreview: document.getElementById("bootstrapFullPreview"),
   inspectBootstrapSkill: document.getElementById("inspectBootstrapSkill"),
   domainPills: document.getElementById("domainPills"),
@@ -837,48 +831,9 @@ function getBootstrapModeData(mode) {
   };
 }
 
-function renderBootstrapStrip({ resetCopyFlash = false } = {}) {
+function renderBootstrapStrip() {
   if (!els.bootstrapStrip) return;
-  const data = getBootstrapModeData(state.bootstrapMode);
-
-  if (els.bootstrapTabs) {
-    els.bootstrapTabs.querySelectorAll('button[role="tab"][data-bootstrap-mode]').forEach((tab) => {
-      const active = tab.getAttribute("data-bootstrap-mode") === data.mode;
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-      tab.setAttribute("tabindex", active ? "0" : "-1");
-      tab.classList.toggle("is-active", active);
-    });
-  }
-
-  if (els.bootstrapCommandPanel) {
-    els.bootstrapCommandPanel.setAttribute("aria-labelledby", data.tabId);
-  }
-  if (els.bootstrapGlyph) {
-    clearNode(els.bootstrapGlyph);
-    els.bootstrapGlyph.appendChild(svgIcon(data.glyphIcon));
-  }
-  if (els.bootstrapCommandPreview) {
-    els.bootstrapCommandPreview.textContent = data.preview;
-    els.bootstrapCommandPreview.scrollLeft = 0;
-  }
-
-  if (els.copyBootstrapPrompt && resetCopyFlash) {
-    const prevTimer = Number(els.copyBootstrapPrompt.dataset.copyTimer || "0");
-    if (prevTimer) {
-      clearTimeout(prevTimer);
-      delete els.copyBootstrapPrompt.dataset.copyTimer;
-    }
-    const currentIcon = els.copyBootstrapPrompt.querySelector("svg.icon");
-    if (currentIcon && els.copyBootstrapPrompt._originalIconClone) {
-      currentIcon.replaceWith(els.copyBootstrapPrompt._originalIconClone.cloneNode(true));
-    }
-    els.copyBootstrapPrompt.classList.remove("is-copied");
-  }
-
-  if (els.copyBootstrapPromptLabel && !els.copyBootstrapPrompt?.classList.contains("is-copied")) {
-    els.copyBootstrapPromptLabel.textContent = data.copyLabel;
-  }
-
+  const fullPrompt = buildBootstrapSetupPrompt();
   if (els.bootstrapPreviewPanel) {
     els.bootstrapPreviewPanel.hidden = !state.bootstrapPreviewOpen;
   }
@@ -886,29 +841,10 @@ function renderBootstrapStrip({ resetCopyFlash = false } = {}) {
     els.toggleBootstrapPreview.setAttribute("aria-expanded", state.bootstrapPreviewOpen ? "true" : "false");
   }
   if (els.toggleBootstrapPreviewLabel) {
-    els.toggleBootstrapPreviewLabel.textContent = state.bootstrapPreviewOpen
-      ? "Hide preview"
-      : data.previewToggleLabel;
-  }
-  if (els.bootstrapPreviewLabel) {
-    els.bootstrapPreviewLabel.textContent = data.previewHeading;
-  }
-  if (els.bootstrapPreviewMeta) {
-    els.bootstrapPreviewMeta.textContent = data.previewMeta;
+    els.toggleBootstrapPreviewLabel.textContent = state.bootstrapPreviewOpen ? "Hide prompt" : "View prompt";
   }
   if (els.bootstrapFullPreview) {
-    els.bootstrapFullPreview.textContent = data.copyValue;
-  }
-}
-
-function setBootstrapMode(mode, { focusTab = false } = {}) {
-  if (!BOOTSTRAP_MODES.includes(mode)) return;
-  const changed = state.bootstrapMode !== mode;
-  state.bootstrapMode = mode;
-  renderBootstrapStrip({ resetCopyFlash: changed });
-  if (focusTab && els.bootstrapTabs) {
-    const nextBtn = els.bootstrapTabs.querySelector(`button[data-bootstrap-mode="${mode}"]`);
-    if (nextBtn) nextBtn.focus();
+    els.bootstrapFullPreview.textContent = fullPrompt;
   }
 }
 
@@ -3386,32 +3322,10 @@ function bindEvents() {
     if (ok) flashCopiedButton(els.copyClone);
   });
 
-  if (els.bootstrapTabs) {
-    els.bootstrapTabs.addEventListener("click", (ev) => {
-      const tab = ev.target.closest("button[data-bootstrap-mode]");
-      if (!tab) return;
-      setBootstrapMode(tab.getAttribute("data-bootstrap-mode"));
-    });
-
-    els.bootstrapTabs.addEventListener("keydown", (ev) => {
-      const currentIdx = BOOTSTRAP_MODES.indexOf(state.bootstrapMode);
-      if (currentIdx === -1) return;
-      let nextIdx = -1;
-      if (ev.key === "ArrowRight") nextIdx = (currentIdx + 1) % BOOTSTRAP_MODES.length;
-      else if (ev.key === "ArrowLeft") nextIdx = (currentIdx - 1 + BOOTSTRAP_MODES.length) % BOOTSTRAP_MODES.length;
-      else if (ev.key === "Home") nextIdx = 0;
-      else if (ev.key === "End") nextIdx = BOOTSTRAP_MODES.length - 1;
-      if (nextIdx === -1) return;
-      ev.preventDefault();
-      setBootstrapMode(BOOTSTRAP_MODES[nextIdx], { focusTab: true });
-    });
-  }
-
   if (els.copyBootstrapPrompt) {
     els.copyBootstrapPrompt.addEventListener("click", async () => {
-      const data = getBootstrapModeData(state.bootstrapMode);
-      const ok = await copyText(data.copyValue, data.toastLabel);
-      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, data.copyLabel, "Copied!");
+      const ok = await copyText(buildBootstrapSetupPrompt(), "Copied! Paste it into your agent.");
+      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, "Copy Agent Prompt", "Copied!");
     });
   }
 

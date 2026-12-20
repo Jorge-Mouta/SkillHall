@@ -50,12 +50,15 @@
   --brand-text: #93c5fd;
   --brand-contrast: #ffffff;
 
-  /* High-contrast monochrome primary CTA buttons (developer-tool hierarchy) */
-  --btn-primary-bg: #f4f4f5;
-  --btn-primary-fg: #090c12;
-  --btn-primary-hover: #ffffff;
-  --btn-primary-border: rgba(255, 255, 255, 0.25);
-  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.35);
+  /* Signature Cobalt primary CTA with specular top catch-light */
+  --btn-primary-bg: #2563eb;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #3b82f6;
+  --btn-primary-border: rgba(147, 197, 253, 0.34);
+  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 3px rgba(2, 6, 14, 0.45);
+  --bootstrap-bg: linear-gradient(135deg, rgba(59, 130, 246, 0.11) 0%, rgba(19, 24, 35, 0.92) 55%);
+  --bootstrap-border: rgba(59, 130, 246, 0.30);
+  --bootstrap-border-hover: rgba(96, 165, 250, 0.46);
 
   --btn-ghost-hover: rgba(255, 255, 255, 0.08);
   --control-bg: rgba(255, 255, 255, 0.04);
@@ -156,11 +159,14 @@
   --brand-text: #1d4ed8;
   --brand-contrast: #ffffff;
 
-  --btn-primary-bg: #0f172a;
+  --btn-primary-bg: #2563eb;
   --btn-primary-fg: #ffffff;
-  --btn-primary-hover: #1e293b;
-  --btn-primary-border: #0f172a;
-  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(15, 23, 42, 0.22);
+  --btn-primary-hover: #1d4ed8;
+  --btn-primary-border: #1d4ed8;
+  --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(37, 99, 235, 0.24);
+  --bootstrap-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.07) 0%, rgba(255, 255, 255, 0.98) 58%);
+  --bootstrap-border: rgba(37, 99, 235, 0.24);
+  --bootstrap-border-hover: rgba(37, 99, 235, 0.40);
 
   --btn-ghost-hover: rgba(15, 23, 42, 0.055);
   --control-bg: rgba(15, 23, 42, 0.03);
@@ -1104,205 +1110,98 @@ kbd {
   display: none;
 }
 
-/* One-Skill Setup Onboarding Card */
+/* One-Click Auto-Pick Hero Card */
 .bootstrap-strip {
-  margin-top: -6px;
-  padding: 0;
+  margin-top: -4px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--card);
+  border: 1px solid var(--bootstrap-border);
+  background: var(--bootstrap-bg);
   box-shadow: var(--bootstrap-shadow);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
   min-width: 0;
   max-width: 100%;
-  transition: border-color 140ms var(--ease);
+  transition: border-color 150ms var(--ease);
 }
 
 .bootstrap-strip:hover {
-  border-color: var(--border-hover);
+  border-color: var(--bootstrap-border-hover);
 }
 
-.bootstrap-head {
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 0 16px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-code-header);
-  min-width: 0;
-}
-
-.bootstrap-head-left {
+.bootstrap-main {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 14px;
+  padding: 14px 18px;
   min-width: 0;
+}
+
+.bootstrap-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-text);
+  flex-shrink: 0;
+}
+
+.bootstrap-icon-tile .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+.bootstrap-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1 1 auto;
-}
-
-.bootstrap-eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.bootstrap-head-sep {
-  color: var(--text-muted);
-  opacity: 0.55;
-  user-select: none;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .bootstrap-title {
   margin: 0;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.008em;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Flush Underline Mode Tabs */
-.bootstrap-tabs {
-  display: inline-flex;
-  align-items: stretch;
-  gap: 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  flex-shrink: 0;
-}
-
-.bootstrap-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 2px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 140ms var(--ease), border-color 140ms var(--ease), transform 90ms var(--ease);
-}
-
-.bootstrap-tab:hover {
+  letter-spacing: -0.014em;
   color: var(--text);
 }
 
-.bootstrap-tab:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--surface-code-header), 0 0 0 4px var(--brand);
-  border-radius: 3px;
+.bootstrap-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
-.bootstrap-tab.is-active,
-.bootstrap-tab[aria-selected="true"] {
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font-weight: 510;
-  border-bottom-color: var(--text);
-}
-
-/* Seamless Full-Width Command Bar */
-.bootstrap-cmd-bar {
+.bootstrap-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface-code);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.bootstrap-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
+  gap: 8px;
   flex-shrink: 0;
-  color: var(--brand-text);
-  user-select: none;
 }
 
-.bootstrap-glyph .icon {
-  width: 15px;
-  height: 15px;
-  stroke-width: 1.65;
-}
-
-.bootstrap-cmd-code {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: -0.015em;
-  line-height: 1.45;
-  color: var(--text);
-  padding: 4px 28px 4px 0;
-  scrollbar-width: none;
-  border-radius: 4px;
-  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-}
-
-.bootstrap-cmd-code::-webkit-scrollbar {
-  display: none;
-}
-
-.bootstrap-cmd-code:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--surface-code), 0 0 0 4px var(--brand);
-}
-
-.bootstrap-copy-btn {
-  height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
+.bootstrap-cta {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
   font-weight: 510;
-  border-radius: 7px;
-  flex-shrink: 0;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 
-.bootstrap-copy-btn .icon {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.65;
+.bootstrap-secondary {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 
-/* Collapsible Full Prompt / Command Preview */
 @keyframes bootstrap-reveal {
   from {
     opacity: 0;
@@ -1315,12 +1214,9 @@ kbd {
 }
 
 .bootstrap-preview {
-  border: 0;
   border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: var(--bg-subtle);
-  padding: 12px 16px;
-  overflow: hidden;
+  background: var(--surface-code);
+  padding: 12px 18px 14px;
   min-width: 0;
 }
 
@@ -1332,12 +1228,10 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 0 8px;
-  background: transparent;
+  gap: 12px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -1346,76 +1240,17 @@ kbd {
   color: var(--text-secondary);
 }
 
-.bootstrap-preview-meta {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .bootstrap-preview-pre {
   margin: 0;
-  padding: 10px 0 0;
+  padding-top: 10px;
   font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 220px;
   overflow-y: auto;
-}
-
-/* Hairline Footer Micro-Row */
-.bootstrap-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-  flex-wrap: wrap;
-  padding: 8px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--card);
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--text-muted);
-  min-width: 0;
-}
-
-.bootstrap-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  min-width: 0;
-}
-
-.bootstrap-steps li {
-  white-space: nowrap;
-}
-
-.bootstrap-step-num {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-}
-
-.bootstrap-step-sep,
-.bootstrap-foot-sep {
-  color: var(--text-muted);
-  opacity: 0.65;
-  user-select: none;
-}
-
-.bootstrap-foot-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
 }
 
 .bootstrap-link-btn {
@@ -1426,106 +1261,52 @@ kbd {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--brand-text);
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 140ms var(--ease);
+  transition: opacity 140ms var(--ease);
 }
 
 .bootstrap-link-btn:hover {
-  color: var(--text);
+  opacity: 0.82;
 }
 
 .bootstrap-link-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+  box-shadow: 0 0 0 2px var(--surface-code), 0 0 0 4px var(--brand);
 }
 
-.bootstrap-chevron {
-  width: 12px;
-  height: 12px;
-  transition: transform 160ms var(--ease);
-}
-
-.bootstrap-link-btn[aria-expanded="true"] .bootstrap-chevron {
-  transform: rotate(180deg);
-}
-
-@media (max-width: 720px) {
-  .bootstrap-head {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0;
-    gap: 0;
-  }
-
-  .bootstrap-head-left {
+@media (max-width: 780px) {
+  .bootstrap-main {
     flex-wrap: wrap;
-    gap: 4px 8px;
-    padding: 9px 14px 7px;
+    padding: 14px 16px;
+    gap: 12px;
   }
 
-  .bootstrap-head-sep {
-    display: none;
+  .bootstrap-icon-tile {
+    width: 34px;
+    height: 34px;
   }
 
-  .bootstrap-title {
-    white-space: normal;
+  .bootstrap-copy {
+    flex: 1 1 calc(100% - 50px);
   }
 
-  .bootstrap-tabs {
+  .bootstrap-actions {
     width: 100%;
-    padding: 0 14px;
-    gap: 16px;
-    border-top: 1px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
-  .bootstrap-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .bootstrap-tab {
-    min-height: 36px;
-    font-size: 12px;
-  }
-
-  .bootstrap-cmd-bar {
-    padding: 10px 14px;
-    gap: 8px;
-  }
-
-  .bootstrap-copy-btn {
-    padding: 0 10px;
-    font-size: 11.5px;
+  .bootstrap-cta {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .bootstrap-preview {
-    padding: 10px 14px;
-  }
-
-  .bootstrap-foot {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 9px 14px;
-  }
-
-  .bootstrap-steps li {
-    white-space: normal;
-  }
-
-  .bootstrap-step-sep {
-    display: none;
-  }
-
-  .bootstrap-steps {
-    gap: 2px 10px;
+    padding: 12px 16px;
   }
 }
 

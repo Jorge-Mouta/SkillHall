@@ -1,75 +1,86 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
   <defs>
     <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="1" fill="#fafafa" fill-opacity="0.09"/>
+      <circle cx="1" cy="1" r="1" fill="#94a3b8" fill-opacity="0.14"/>
     </pattern>
+    <radialGradient id="cobalt-glow" cx="22%" cy="8%" r="60%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emerald-glow" cx="85%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Architectural dark monochrome base -->
-  <rect width="1200" height="630" fill="#09090b"/>
+  <!-- Deep midnight-slate base with cobalt & emerald ambient light -->
+  <rect width="1200" height="630" fill="#090c12"/>
+  <rect width="1200" height="630" fill="url(#cobalt-glow)"/>
+  <rect width="1200" height="630" fill="url(#emerald-glow)"/>
   <rect width="1200" height="630" fill="url(#dot-grid)"/>
 
   <!-- Outer hairline frame & subtle corner crosshairs -->
-  <rect x="40" y="40" width="1120" height="550" rx="16" fill="#0d0d10" fill-opacity="0.72" stroke="#fafafa" stroke-opacity="0.1"/>
-  <line x1="40" y1="120" x2="1160" y2="120" stroke="#fafafa" stroke-opacity="0.06"/>
-  <line x1="40" y1="510" x2="1160" y2="510" stroke="#fafafa" stroke-opacity="0.06"/>
+  <rect x="40" y="40" width="1120" height="550" rx="16" fill="#0e121a" fill-opacity="0.72" stroke="#94a3b8" stroke-opacity="0.18"/>
+  <line x1="40" y1="120" x2="1160" y2="120" stroke="#94a3b8" stroke-opacity="0.12"/>
+  <line x1="40" y1="510" x2="1160" y2="510" stroke="#94a3b8" stroke-opacity="0.12"/>
+  <line x1="40" y1="40" x2="1160" y2="40" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2"/>
 
   <!-- Top architectural eyebrow bar -->
-  <text x="96" y="88" fill="#71717a" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="1.6">OPEN AGENT SKILL REGISTRY</text>
-  <rect x="1028" y="68" width="76" height="28" rx="6" fill="#131316" stroke="#fafafa" stroke-opacity="0.12"/>
-  <text x="1066" y="87" text-anchor="middle" fill="#a1a1aa" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="500">v1.0</text>
+  <text x="96" y="88" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="1.6">OPEN AGENT SKILL REGISTRY</text>
+  <rect x="1028" y="68" width="76" height="28" rx="6" fill="#131823" stroke="#3b82f6" stroke-opacity="0.38"/>
+  <text x="1066" y="87" text-anchor="middle" fill="#93c5fd" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="500">v1.0</text>
 
-  <!-- Signature SkillHall Colonnade & Apex Seal mark (scaled 3× from 32×32) -->
+  <!-- Signature SkillHall Colonnade & Cobalt Apex Seal mark (scaled 3x from 32x32) -->
   <g transform="translate(96, 178) scale(3)">
-    <rect width="32" height="32" rx="8" fill="#131316"/>
-    <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="#fafafa" stroke-opacity="0.18"/>
-    <path d="M7 12.5L16 7.5L25 12.5" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M16 9.9L17 10.9L16 11.9L15 10.9Z" fill="#fafafa"/>
-    <path d="M8.5 13.5H23.5" stroke="#fafafa" stroke-width="1.7" stroke-linecap="round"/>
-    <path d="M11 13.5V22.5M16 13.5V22.5M21 13.5V22.5" stroke="#fafafa" stroke-width="1.9" stroke-linecap="butt"/>
-    <path d="M7.5 23.5H24.5" stroke="#fafafa" stroke-width="2" stroke-linecap="round"/>
+    <rect width="32" height="32" rx="8" fill="#131823"/>
+    <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="#3b82f6" stroke-opacity="0.52"/>
+    <path d="M7 12.5L16 7.5L25 12.5" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 9.6L17.3 10.9L16 12.2L14.7 10.9Z" fill="#3b82f6"/>
+    <path d="M8.5 13.5H23.5" stroke="#f8fafc" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M11 13.5V22.5M16 13.5V22.5M21 13.5V22.5" stroke="#f8fafc" stroke-width="1.9" stroke-linecap="butt"/>
+    <path d="M7.5 23.5H24.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
   </g>
 
   <!-- Wordmark -->
-  <text x="224" y="251" fill="#fafafa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.4">SkillHall</text>
+  <text x="224" y="251" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.4">SkillHall</text>
 
   <!-- Subtitle -->
-  <text x="96" y="346" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">Contract-tested agent skills — linted,</text>
-  <text x="96" y="388" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">benchmarked, and vendor-free.</text>
+  <text x="96" y="346" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">Contract-tested agent skills — linted,</text>
+  <text x="96" y="388" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">benchmarked, and vendor-free.</text>
 
   <!-- Spec pills -->
   <g font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="500">
     <!-- Pill 1: agentskills.io/v1 -->
-    <rect x="96" y="434" width="224" height="42" rx="8" fill="#131316" stroke="#fafafa" stroke-opacity="0.14"/>
-    <circle cx="118" cy="455" r="4" fill="#a1a1aa"/>
-    <text x="134" y="460" fill="#fafafa">agentskills.io/v1</text>
+    <rect x="96" y="434" width="224" height="42" rx="8" fill="#131823" stroke="#3b82f6" stroke-opacity="0.34"/>
+    <circle cx="118" cy="455" r="4" fill="#3b82f6"/>
+    <text x="134" y="460" fill="#f8fafc">agentskills.io/v1</text>
 
     <!-- Pill 2: SHA-256 Pinned -->
-    <rect x="336" y="434" width="198" height="42" rx="8" fill="#131316" stroke="#fafafa" stroke-opacity="0.14"/>
+    <rect x="336" y="434" width="198" height="42" rx="8" fill="#131823" stroke="#10b981" stroke-opacity="0.34"/>
     <circle cx="358" cy="455" r="4" fill="#10b981"/>
-    <text x="374" y="460" fill="#fafafa">SHA-256 Pinned</text>
+    <text x="374" y="460" fill="#f8fafc">SHA-256 Pinned</text>
 
     <!-- Pill 3: Static Agent API -->
-    <rect x="550" y="434" width="218" height="42" rx="8" fill="#131316" stroke="#fafafa" stroke-opacity="0.14"/>
-    <circle cx="572" cy="455" r="4" fill="#a1a1aa"/>
-    <text x="588" y="460" fill="#fafafa">Static Agent API</text>
+    <rect x="550" y="434" width="218" height="42" rx="8" fill="#131823" stroke="#a78bfa" stroke-opacity="0.34"/>
+    <circle cx="572" cy="455" r="4" fill="#a78bfa"/>
+    <text x="588" y="460" fill="#f8fafc">Static Agent API</text>
   </g>
 
   <!-- Bottom architectural footer row -->
-  <text x="96" y="556" fill="#71717a" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">SKILL.md · Layer 1 Lint · Verified 2×2 · Zero External Dependencies</text>
-  <text x="1104" y="556" text-anchor="end" fill="#71717a" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">MIT License</text>
+  <text x="96" y="556" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">SKILL.md · Layer 1 Lint · Verified 2×2 · Zero External Dependencies</text>
+  <text x="1104" y="556" text-anchor="end" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">MIT License</text>
 
   <!-- Subtle architectural blueprint mark on the right -->
-  <g transform="translate(868, 178)" opacity="0.22" stroke="#fafafa" stroke-width="1.2">
+  <g transform="translate(868, 178)" opacity="0.28" stroke="#3b82f6" stroke-width="1.2">
     <rect x="0" y="0" width="236" height="236" rx="14" stroke-dasharray="4 5"/>
     <line x1="118" y1="0" x2="118" y2="236" stroke-dasharray="3 6"/>
     <line x1="0" y1="118" x2="236" y2="118" stroke-dasharray="3 6"/>
     <g transform="translate(38, 38) scale(5)">
-      <path d="M7 12.5L16 7.5L25 12.5" stroke="#fafafa" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M16 9.9L17 10.9L16 11.9L15 10.9Z" fill="#fafafa" stroke="none"/>
-      <path d="M8.5 13.5H23.5" stroke="#fafafa" stroke-width="0.85" stroke-linecap="round"/>
-      <path d="M11 13.5V22.5M16 13.5V22.5M21 13.5V22.5" stroke="#fafafa" stroke-width="0.95" stroke-linecap="butt"/>
-      <path d="M7.5 23.5H24.5" stroke="#fafafa" stroke-width="1" stroke-linecap="round"/>
+      <path d="M7 12.5L16 7.5L25 12.5" stroke="#93c5fd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 9.6L17.3 10.9L16 12.2L14.7 10.9Z" fill="#3b82f6" stroke="none"/>
+      <path d="M8.5 13.5H23.5" stroke="#93c5fd" stroke-width="0.85" stroke-linecap="round"/>
+      <path d="M11 13.5V22.5M16 13.5V22.5M21 13.5V22.5" stroke="#93c5fd" stroke-width="0.95" stroke-linecap="butt"/>
+      <path d="M7.5 23.5H24.5" stroke="#93c5fd" stroke-width="1" stroke-linecap="round"/>
     </g>
   </g>
 </svg>

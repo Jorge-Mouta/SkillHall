@@ -295,7 +295,6 @@ const els = {
   downloadAll: document.getElementById("downloadAll"),
   copyClone: document.getElementById("copyClone"),
   copyCloneIcon: document.getElementById("copyCloneIcon"),
-  copyCloneLabel: document.getElementById("copyCloneLabel"),
   themeToggle: document.getElementById("themeToggle"),
   counters: document.getElementById("counters"),
   spotlightBox: document.getElementById("spotlightBox"),
@@ -343,6 +342,7 @@ const els = {
   packClearBtn: document.getElementById("packClearBtn"),
   modalBackdrop: document.getElementById("modalBackdrop"),
   modal: document.getElementById("modal"),
+  modalHeader: document.getElementById("modalHeader"),
   modalMotif: document.getElementById("modalMotif"),
   modalTitle: document.getElementById("modalTitle"),
   modalBadges: document.getElementById("modalBadges"),
@@ -813,7 +813,7 @@ async function copyByCurrentMode(skill) {
 function applyTheme(theme, persist = false) {
   document.documentElement.setAttribute("data-theme", theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
+  if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
   const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
   els.themeToggle.setAttribute("aria-label", label);
   els.themeToggle.setAttribute("title", label);
@@ -1200,6 +1200,7 @@ function renderDomainTabs() {
   const domainMeta = state.domain !== "all" ? state.domainMap.get(state.domain) : null;
   if (domainMeta && domainMeta.description) {
     els.domainCallout.hidden = false;
+    els.domainCallout.setAttribute("data-domain", state.domain);
     els.domainCalloutName.textContent = state.domain;
     els.domainCalloutDesc.textContent = domainMeta.description;
     const packHref = domainMeta.pack_url ? resolveDownloadHref(domainMeta.pack_url) : "";
@@ -1212,6 +1213,7 @@ function renderDomainTabs() {
     }
   } else {
     els.domainCallout.hidden = true;
+    els.domainCallout.removeAttribute("data-domain");
   }
 }
 
@@ -1559,7 +1561,7 @@ function renderSkillsView() {
           { class: "table-mono" },
           h(
             "span",
-            { class: "table-domain-cell" },
+            { class: "table-domain-cell", "data-domain": skill.domain },
             domainIcon(skill.domain),
             h("span", { text: skill.domain })
           )
@@ -1656,6 +1658,7 @@ function renderSkillsView() {
       {
         class: ["card", inPack ? "in-pack" : "", highlighted ? "is-highlighted" : ""].filter(Boolean).join(" "),
         "data-id": id,
+        "data-domain": skill.domain,
         "data-index": idx,
         onClick: (ev) => {
           if (ev.target.closest("a, button")) return;
@@ -2294,6 +2297,7 @@ function renderModalPanels() {
                 {
                   class: "related-chip",
                   type: "button",
+                  "data-domain": relSkill.domain,
                   title: relSkill.summary || `Open ${relId}`,
                   onClick: () => openModal(relId),
                 },
@@ -2399,6 +2403,9 @@ async function openModal(id) {
   state.modalLoading = true;
   state.modalTab = "contract";
 
+  if (els.modalHeader) {
+    els.modalHeader.setAttribute("data-domain", skill.domain);
+  }
   if (els.modalMotif) {
     clearNode(els.modalMotif);
     els.modalMotif.appendChild(motifSvg(skill.domain));
@@ -2477,6 +2484,9 @@ function closeModal() {
   state.modalError = null;
   state.modalManifestError = null;
   state.modalLoading = false;
+  if (els.modalHeader) {
+    els.modalHeader.removeAttribute("data-domain");
+  }
   if (els.modalMotif) clearNode(els.modalMotif);
   if (els.modalDeprecationBanner) {
     clearNode(els.modalDeprecationBanner);
@@ -2969,6 +2979,7 @@ function renderSuggestDedup() {
             {
               class: "related-chip",
               type: "button",
+              "data-domain": skill.domain,
               title: skill.summary || `Inspect ${id}`,
               onClick: () => {
                 closeSuggestModal({ restoreFocus: false });
@@ -3188,7 +3199,7 @@ function bindEvents() {
 
   els.copyClone.addEventListener("click", async () => {
     const ok = await copyText(CLONE_COMMAND, "Copied git clone command");
-    if (ok) flashCopiedButton(els.copyClone, els.copyCloneLabel, "Clone");
+    if (ok) flashCopiedButton(els.copyClone);
   });
 
   els.tagsToggle.addEventListener("click", (ev) => {

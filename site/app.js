@@ -1506,30 +1506,6 @@ function makeStatusPill() {
   );
 }
 
-function makeOverlapChip(skill, idx) {
-  const id = skillId(skill);
-  const overlaps = getSkillOverlaps(id, skill, null);
-  if (!overlaps.length) return null;
-  const names = overlaps.map((o) => o.skill).join(", ");
-  const tip = `Overlaps with ${names}. Click to compare.`;
-  return h(
-    "button",
-    {
-      class: "overlap-chip",
-      type: "button",
-      "data-tooltip": tip,
-      "aria-label": tip,
-      onClick: (ev) => {
-        ev.stopPropagation();
-        state.highlightedIndex = idx;
-        openModal(id);
-      },
-    },
-    h("span", { class: "overlap-chip-glyph", "aria-hidden": "true", text: "⇄" }),
-    h("span", { text: `Overlaps · ${overlaps.length}` })
-  );
-}
-
 function makePackIconBtn(skill) {
   const id = skillId(skill);
   const inPack = state.selectedPack.has(id);
@@ -1718,7 +1694,6 @@ function renderSkillsView() {
     const shownTags = tags.slice(0, CARD_TAG_LIMIT);
     const extraTagCount = Math.max(0, tags.length - CARD_TAG_LIMIT);
     const liftLabel = verifiedLiftLabel(skill);
-    const overlapChip = makeOverlapChip(skill, idx);
 
     const card = h(
       "article",
@@ -1775,11 +1750,10 @@ function renderSkillsView() {
             : null
         ),
         makeDeprecationLineage(skill),
-        overlapChip || shownTags.length
+        shownTags.length
           ? h(
               "div",
               { class: "card-tags" },
-              overlapChip,
               shownTags.map((tag) =>
                 h("button", {
                   class: `tag-chip${state.tag === tag ? " active" : ""}`,
@@ -2087,53 +2061,6 @@ function renderModalHeaderMeta(skill, manifest) {
   els.modalDeprecationBanner.hidden = false;
 }
 
-function makeOverlapsPanel(overlaps) {
-  if (!Array.isArray(overlaps) || !overlaps.length) return null;
-  return h(
-    "div",
-    { class: "section-card overlaps-panel" },
-    h(
-      "div",
-      { class: "section-card-head" },
-      h("span", { text: "Overlaps & When to Choose" }),
-      h("span", { text: `${overlaps.length} comparison${overlaps.length === 1 ? "" : "s"}` })
-    ),
-    h(
-      "div",
-      { class: "overlaps-list" },
-      overlaps.map((entry) => {
-        const otherId = entry.skill;
-        const otherSkill = state.skillMap.get(otherId);
-        const targetNode = otherSkill
-          ? h(
-              "button",
-              {
-                class: "overlap-target-chip",
-                type: "button",
-                "data-domain": otherSkill.domain,
-                title: `Open ${otherId} in inspector`,
-                onClick: () => openModal(otherId),
-              },
-              domainIcon(otherSkill.domain),
-              h("span", { text: otherId }),
-              h("span", { class: "overlap-arrow", "aria-hidden": "true", text: "→" })
-            )
-          : h(
-              "span",
-              { class: "overlap-target-chip is-missing", title: "Not present in current index" },
-              h("span", { text: otherId })
-            );
-        return h(
-          "div",
-          { class: "overlap-row" },
-          targetNode,
-          entry.reason ? h("p", { class: "overlap-reason", text: entry.reason }) : null
-        );
-      })
-    )
-  );
-}
-
 function renderModalPanels() {
   clearNode(els.modalBody);
   const skill = state.modalSkill;
@@ -2156,7 +2083,6 @@ function renderModalPanels() {
     useWhenBox || doNotUseBox
       ? h("div", { class: "contract-summary-grid" }, useWhenBox, doNotUseBox)
       : null;
-  const contractOverlapsPanel = makeOverlapsPanel(overlapMeta.overlaps);
 
   const rawPre = h("pre", { class: "code-window-pre", id: "modalRawSkillPre" });
   let previewBody;
@@ -2196,7 +2122,6 @@ function renderModalPanels() {
       hidden: state.modalTab !== "contract",
     },
     contractStrip,
-    contractOverlapsPanel,
     h(
       "div",
       { class: "code-window" },
@@ -2396,45 +2321,6 @@ function renderModalPanels() {
       )
     : null;
 
-  const relatedCard = overlapMeta.related.length
-    ? h(
-        "div",
-        { class: "section-card" },
-        h(
-          "div",
-          { class: "section-card-head" },
-          h("span", { text: "Related / Overlapping" }),
-          h("span", { text: `${overlapMeta.related.length} skill${overlapMeta.related.length === 1 ? "" : "s"}` })
-        ),
-        h(
-          "div",
-          { class: "related-chips" },
-          overlapMeta.related.map((relId) => {
-            const relSkill = state.skillMap.get(relId);
-            if (relSkill) {
-              return h(
-                "button",
-                {
-                  class: "related-chip",
-                  type: "button",
-                  "data-domain": relSkill.domain,
-                  title: relSkill.summary || `Open ${relId}`,
-                  onClick: () => openModal(relId),
-                },
-                domainIcon(relSkill.domain),
-                h("span", { text: relId })
-              );
-            }
-            return h(
-              "span",
-              { class: "related-chip is-missing", title: "Not present in current index" },
-              h("span", { text: relId })
-            );
-          })
-        )
-      )
-    : null;
-
   const panelAudit = h(
     "div",
     {
@@ -2467,8 +2353,6 @@ function renderModalPanels() {
       h("span", { class: "mono-pill", text: `${manifest.line_count ?? skill.line_count ?? "—"} lines` }),
       h("span", { class: "mono-pill", text: footprintText(manifest) })
     ),
-    makeOverlapsPanel(overlapMeta.overlaps),
-    relatedCard,
     filesCard,
     gate7Node
   );

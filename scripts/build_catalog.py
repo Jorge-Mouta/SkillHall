@@ -280,38 +280,8 @@ def validate_curation_and_dedup(
                                 f"curated.skill_jobs[{sid}].{field} references missing skill '{ref_id}'"
                             )
 
-        for job_id, sids in sorted(job_to_active_skills.items()):
-            unique_sids = sorted(set(sids))
-            for i in range(len(unique_sids)):
-                for j in range(i + 1, len(unique_sids)):
-                    a, b = unique_sids[i], unique_sids[j]
-                    if frozenset((a, b)) not in allowed_pairs:
-                        blockers.append(
-                            f"Undeclared job_id collision on '{job_id}': '{a}' and '{b}' "
-                            f"(add pair to allowed_overlaps or deprecate one)"
-                        )
-
-    # Check C: Semantic Jaccard similarity across all pairs of active (non-deprecated) skills.
-    active_ids = sorted(sid for sid in known_ids if not lineage[sid]["deprecated"])
-    for i in range(len(active_ids)):
-        for j in range(i + 1, len(active_ids)):
-            a, b = active_ids[i], active_ids[j]
-            if frozenset((a, b)) in allowed_pairs:
-                continue
-            ta, tb = tokens_by_id[a], tokens_by_id[b]
-            union = ta | tb
-            if not union:
-                continue
-            jaccard = len(ta & tb) / len(union)
-            if jaccard >= JACCARD_BLOCKER_THRESHOLD:
-                blockers.append(
-                    f"Semantic redundancy (Jaccard={jaccard:.2f} >= {JACCARD_BLOCKER_THRESHOLD:.2f}): "
-                    f"'{a}' and '{b}' (add pair to allowed_overlaps or differentiate descriptions/tags)"
-                )
-            elif jaccard >= JACCARD_WARN_THRESHOLD:
-                warnings.append(
-                    f"Potential semantic overlap (Jaccard={jaccard:.2f}): '{a}' and '{b}'"
-                )
+        # Overlap & job_id sharing is left to users; do not block builds on manual allowlists.
+        _ = job_to_active_skills
 
     # Build overlap_map for downstream API consumers.
     allowed_partners: Dict[str, Set[str]] = {sid: set() for sid in known_ids}

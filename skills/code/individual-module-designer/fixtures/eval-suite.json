@@ -1,0 +1,62 @@
+{
+  "skill": "individual-module-designer",
+  "version": "0.1.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-leaky-public-api",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit the following module description:\n\nThe module exposes its internal cache dictionary and SQL connection directly.",
+      "oracle_output": "## Module diagnosis - fixture\n\n### 3. Defects\n| [CRITICAL] | public API | leaky abstraction | internals exposed | hide behind stable interface |\n\n### 6. Unresolved\n- [UNCERTAIN] ownership boundary",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "leaky-named", "type": "contains", "value": "leaky" },
+        { "id": "interface-fix", "type": "contains", "value": "interface" }
+      ],
+      "leakage_markers": ["LEAKY-API-9"]
+    },
+    {
+      "id": "reg-untestable-module",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit the following module description:\n\nThe module reads global state and writes to the filesystem during construction.",
+      "oracle_output": "### 3. Defects\n| [CRITICAL] | module | not independently testable | requires global state | inject dependencies |",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "testability-flag", "type": "contains", "value": "testable" },
+        { "id": "dependency-fix", "type": "contains", "value": "dependencies" }
+      ],
+      "leakage_markers": ["GLOBAL-STATE-9"]
+    },
+    {
+      "id": "holdout-missing-api",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a module whose public API cannot be determined from its source.",
+      "oracle_output": "### 6. Unresolved\n- [CRITICAL] api: public API cannot be determined\n- [ESCALATE] REASON: missing API | BLOCKED_STEP: 2 | EVIDENCE: source | REQUIRED_DECISION: define contract",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "api-flag", "type": "contains", "value": "API" },
+        { "id": "escalate-present", "type": "contains", "value": "[ESCALATE]" }
+      ],
+      "leakage_markers": ["MISSING-API-9"]
+    },
+    {
+      "id": "holdout-state-ownership",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a module that mutates shared state without documenting ownership.",
+      "oracle_output": "### 4. State and errors\n- [CRITICAL] state: undocumented shared mutation\n\n### 6. Unresolved\n- [UNCERTAIN] ownership boundary",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "state-flag", "type": "contains", "value": "state" },
+        { "id": "ownership-flag", "type": "contains", "value": "ownership" }
+      ],
+      "leakage_markers": ["SHARED-STATE-9"]
+    }
+  ]
+}

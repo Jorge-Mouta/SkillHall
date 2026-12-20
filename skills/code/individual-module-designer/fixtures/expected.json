@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "leaky-api-detected",
+      "input": "fixtures/leaky-public-api.md",
+      "expected_flags": ["[CRITICAL]", "leaky"]
+    },
+    {
+      "name": "untestable-module-detected",
+      "input": "fixtures/untestable-module.md",
+      "expected_flags": ["[CRITICAL]", "testable"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

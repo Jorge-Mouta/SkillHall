@@ -1,0 +1,48 @@
+{
+  "skill": "individual-module-designer",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design the public API for this module.",
+      "Review this single module's implementation.",
+      "Audit state handling in this module.",
+      "Make this module testable in isolation.",
+      "Define error handling for this module.",
+      "Refactor this module's internal structure."
+    ],
+    "near_miss_negatives": [
+      "Design module boundaries for the whole system.",
+      "Rewrite this function for clarity.",
+      "Fix the Markdown heading hierarchy.",
+      "Tighten the prose and cut filler.",
+      "Lint the glossary formatting.",
+      "Summarize this chapter."
+    ],
+    "sibling_distractors": [
+      "Use modular-architecture-designer to audit coupling.",
+      "Use conceptual-architect to check argument order.",
+      "Use consistency-auditor to verify internal references.",
+      "Use structure-style-linter to fix Markdown formatting."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this module's API.",
+      "Audit this module's state.",
+      "Make this module testable."
+    ],
+    "near_miss_negatives": [
+      "Check Chapter 6 for equivocation.",
+      "Configure a single-vendor hook.",
+      "Compress this image."
+    ],
+    "sibling_distractors": [
+      "Use adversarial-reviewer to find unstated premises.",
+      "Use author-voice-mimic to expand notes."
+    ]
+  }
+}

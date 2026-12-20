@@ -59,6 +59,7 @@
         </a>
 
         <nav class="nav-links" aria-label="Site navigation">
+          <a class="nav-link" id="navBundlesLink" href="?tab=bundles">Bundles</a>
           <a class="nav-link" href="#guide">Guide</a>
           <a class="nav-link" href="./verification.html">Verification</a>
           <a class="nav-link" href="./about.html">About</a>
@@ -188,12 +189,21 @@
     </section>
 
     <div class="container content-shell">
-      <section class="toolbar" aria-label="Filter and display controls">
+      <section class="toolbar" id="catalogToolbar" aria-label="Filter and display controls">
         <div class="toolbar-row toolbar-row-a">
           <div class="domain-tabs" id="domainPills" role="tablist" aria-label="Domain filters"></div>
+          <p class="bundles-toolbar-intro" id="bundlesIntro" hidden>Project bundles — grab a complete skill stack in one click.</p>
 
           <div class="toolbar-row-a-right">
             <span class="result-count result-count-inline" id="resultCount" aria-live="polite"></span>
+
+            <div class="segmented browse-mode-switch" id="browseModeSwitch" role="tablist" aria-label="Browse mode">
+              <button class="seg-btn active" id="tabSkillsBtn" type="button" role="tab" aria-selected="true" aria-controls="grid" data-catalog-tab="skills">Skills</button>
+              <button class="seg-btn" id="tabBundlesBtn" type="button" role="tab" aria-selected="false" aria-controls="bundlesSection" tabindex="-1" data-catalog-tab="bundles">
+                <span>Bundles</span>
+                <span class="tab-count" id="bundlesTabCount" hidden>0</span>
+              </button>
+            </div>
 
             <button class="tools-toggle-btn" id="advancedToolsToggle" type="button" aria-expanded="false" aria-controls="advancedToolbar">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
@@ -206,12 +216,6 @@
 
         <div class="advanced-toolbar" id="advancedToolbar" hidden>
           <div class="advanced-toolbar-left">
-            <button class="packs-trigger-btn" id="curatedPacksToggle" type="button" aria-expanded="false" aria-controls="curatedPacksStrip" hidden>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-              <span>Starter Packs</span>
-              <span class="packs-count-badge" id="curatedPacksCount">0</span>
-            </button>
-
             <div class="popover-anchor" id="tagsPopoverContainer">
               <button class="tags-trigger-btn" id="tagsToggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tagsPopover">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5V5.5a1.5 1.5 0 0 1 1.5-1.5h7L20 11.5l-8.5 8.5L4 12.5z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
@@ -280,15 +284,8 @@
         </div>
       </section>
 
-      <section class="curated-strip" id="curatedPacksStrip" aria-label="Curated starter packs" hidden>
-        <div class="curated-strip-header">
-          <div class="curated-strip-heading">
-            <span class="curated-strip-title">Curated Starter Packs</span>
-            <span class="curated-strip-subtitle">Opinionated bundles ready to load into your pack or filter.</span>
-          </div>
-          <button class="reset-link" id="curatedPacksClose" type="button">Hide</button>
-        </div>
-        <div class="curated-grid" id="curatedPacksGrid"></div>
+      <section class="bundles-section" id="bundlesSection" role="tabpanel" aria-labelledby="tabBundlesBtn" hidden>
+        <div class="bundles-grid" id="bundlesGrid" aria-live="polite" aria-label="Project bundles"></div>
       </section>
 
       <div id="errorBanner" class="error-banner" role="alert" hidden></div>
@@ -315,8 +312,8 @@
         <div class="empty-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8.5 11h5"/></svg>
         </div>
-        <p class="empty-title">No matching skills</p>
-        <p class="empty-subtitle">Try broadening your query or clearing domain, tag, or pack filters.</p>
+        <p class="empty-title" id="emptyStateTitle">No matching skills</p>
+        <p class="empty-subtitle" id="emptyStateSubtitle">Try broadening your query or clearing domain, tag, or pack filters.</p>
         <button class="btn btn-secondary" id="resetFilters" type="button">Reset filters</button>
       </div>
 

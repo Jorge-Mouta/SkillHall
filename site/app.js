@@ -11,6 +11,7 @@ const THEME_STORAGE_KEY = "skillhall-theme";
 const COPY_MODE_STORAGE_KEY = "skillhall-copy-mode";
 const ADVANCED_UI_STORAGE_KEY = "skillhall-advanced-ui";
 const CARD_TAG_LIMIT = 3;
+const BUNDLE_SKILL_LIMIT = 4;
 
 const APPROVED_DOMAINS = ["code", "core", "data", "design", "ops", "research", "security", "writing"];
 const DEFAULT_REPO_META = {
@@ -105,6 +106,10 @@ const SVG_SPECS = {
   arrowUpRight: [
     ["path", { d: "M7 17L17 7" }],
     ["path", { d: "M9 7h8v8" }],
+  ],
+  list: [
+    ["path", { d: "M8 6h13M8 12h13M8 18h13" }],
+    ["path", { d: "M3 6h.01M3 12h.01M3 18h.01" }],
   ],
 };
 
@@ -272,7 +277,8 @@ const state = {
   curatedOverlapMap: new Map(),
   curatedBacklog: [],
   curatedFilter: "all",
-  curatedStripOpen: false,
+  catalogTab: "skills",
+  expandedBundleIds: new Set(),
   rawCache: new Map(),
   query: "",
   tagQuery: "",
@@ -306,6 +312,7 @@ const state = {
 
 const els = {
   navApiBtn: document.getElementById("navApiBtn"),
+  navBundlesLink: document.getElementById("navBundlesLink"),
   suggestSkillBtn: document.getElementById("suggestSkillBtn"),
   downloadAll: document.getElementById("downloadAll"),
   copyClone: document.getElementById("copyClone"),
@@ -323,15 +330,18 @@ const els = {
   bootstrapPreviewPanel: document.getElementById("bootstrapPreviewPanel"),
   bootstrapFullPreview: document.getElementById("bootstrapFullPreview"),
   inspectBootstrapSkill: document.getElementById("inspectBootstrapSkill"),
+  catalogToolbar: document.getElementById("catalogToolbar"),
   domainPills: document.getElementById("domainPills"),
+  bundlesIntro: document.getElementById("bundlesIntro"),
+  browseModeSwitch: document.getElementById("browseModeSwitch"),
+  tabSkillsBtn: document.getElementById("tabSkillsBtn"),
+  tabBundlesBtn: document.getElementById("tabBundlesBtn"),
+  bundlesTabCount: document.getElementById("bundlesTabCount"),
   advancedToolsToggle: document.getElementById("advancedToolsToggle"),
   advancedActiveCount: document.getElementById("advancedActiveCount"),
   advancedToolbar: document.getElementById("advancedToolbar"),
-  curatedPacksToggle: document.getElementById("curatedPacksToggle"),
-  curatedPacksCount: document.getElementById("curatedPacksCount"),
-  curatedPacksStrip: document.getElementById("curatedPacksStrip"),
-  curatedPacksClose: document.getElementById("curatedPacksClose"),
-  curatedPacksGrid: document.getElementById("curatedPacksGrid"),
+  bundlesSection: document.getElementById("bundlesSection"),
+  bundlesGrid: document.getElementById("bundlesGrid"),
   tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
   tagsToggle: document.getElementById("tagsToggle"),
   tagsActiveCount: document.getElementById("tagsActiveCount"),
@@ -356,6 +366,8 @@ const els = {
   tableWrap: document.getElementById("tableWrap"),
   tableBody: document.getElementById("tableBody"),
   emptyState: document.getElementById("emptyState"),
+  emptyStateTitle: document.getElementById("emptyStateTitle"),
+  emptyStateSubtitle: document.getElementById("emptyStateSubtitle"),
   resetFilters: document.getElementById("resetFilters"),
   guideOpenApi: document.getElementById("guideOpenApi"),
   footerApiBtn: document.getElementById("footerApiBtn"),
@@ -760,6 +772,26 @@ function agentPromptText(skill) {
   ].join(" ");
 }
 
+function buildBundleAgentPrompt(pack) {
+  const packId = String(pack?.id || "").trim();
+  const title = String(pack?.title || packId);
+  const curatedRel = bulkUrl("curated_url", CURATED_ENDPOINT);
+  const curatedUrl = liveUrl(curatedRel);
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+  const skills = Array.isArray(pack?.skills)
+    ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
+  const skillList = skills.length ? skills.join(", ") : "<none listed>";
+  const lines = [
+    `Equip the "${title}" SkillHall bundle (${packId}).`,
+    `1. Read ${curatedUrl} (and ${indexUrl}) to resolve the bundle's skill manifest URLs and expected SHA-256 digests.`,
+    `2. Load these skills: ${skillList}.`,
+    `3. Before trusting any SKILL.md, verify its SHA-256 matches skill_md_sha256 from its manifest (reject on mismatch).`,
+    `4. Respect each skill's "Use when" and "Do not use for" boundaries and apply them to this project.`,
+  ];
+  return lines.join("\n");
+}
+
 const BOOTSTRAP_SKILL_ID = "core/skill-stack-resolver";
 const BOOTSTRAP_MODES = ["prompt", "cli", "url"];
 const BOOTSTRAP_FALLBACK_SKILL_PATH = "api/v1/skills/core/skill-stack-resolver/SKILL.md";
@@ -995,6 +1027,7 @@ function syncUrlState() {
     }
   };
 
+  setOrDel("tab", state.catalogTab, "skills");
   setOrDel("q", state.query.trim());
   setOrDel("domain", state.domain, "all");
   setOrDel("tag", state.tag, "all");
@@ -1010,6 +1043,9 @@ function syncUrlState() {
 
 function restoreStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
+
+  const tabParam = params.get("tab");
+  state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
 
   const q = params.get("q");
   if (q !== null) {
@@ -1226,23 +1262,63 @@ function renderCopyModeControl() {
 }
 
 function renderControlStates() {
+  const isBundles = state.catalogTab === "bundles";
   const hasQuery = Boolean(els.search.value);
   els.searchClear.hidden = !hasQuery;
   els.spotlightBox.classList.toggle("has-value", hasQuery);
 
+  if (els.search) {
+    els.search.placeholder = isBundles
+      ? "Search bundles by name, topic, or skill..."
+      : "Search skills by name, domain, tag, or intent...";
+    els.search.setAttribute("aria-label", isBundles ? "Search bundles" : "Search skills");
+  }
+
+  if (els.navBundlesLink) {
+    els.navBundlesLink.classList.toggle("active", isBundles);
+    if (isBundles) {
+      els.navBundlesLink.setAttribute("aria-current", "page");
+    } else {
+      els.navBundlesLink.removeAttribute("aria-current");
+    }
+  }
+
+  if (els.tabSkillsBtn && els.tabBundlesBtn) {
+    els.tabSkillsBtn.classList.toggle("active", !isBundles);
+    els.tabSkillsBtn.setAttribute("aria-selected", String(!isBundles));
+    els.tabSkillsBtn.setAttribute("tabindex", !isBundles ? "0" : "-1");
+
+    els.tabBundlesBtn.classList.toggle("active", isBundles);
+    els.tabBundlesBtn.setAttribute("aria-selected", String(isBundles));
+    els.tabBundlesBtn.setAttribute("tabindex", isBundles ? "0" : "-1");
+  }
+
+  const packCount = state.curatedPacks.length;
+  if (els.bundlesTabCount) {
+    els.bundlesTabCount.hidden = packCount === 0;
+    els.bundlesTabCount.textContent = String(packCount);
+  }
+
+  if (els.domainPills) els.domainPills.hidden = isBundles;
+  if (els.bundlesIntro) els.bundlesIntro.hidden = !isBundles;
+
   const advCount = getAdvancedActiveCount();
-  els.advancedToolsToggle.setAttribute("aria-expanded", String(state.advancedOpen));
+  els.advancedToolsToggle.hidden = isBundles;
+  els.advancedToolsToggle.setAttribute("aria-expanded", String(!isBundles && state.advancedOpen));
   els.advancedToolsToggle.classList.toggle("has-active", advCount > 0);
   els.advancedActiveCount.hidden = advCount === 0;
   els.advancedActiveCount.textContent = String(advCount);
-  els.advancedToolbar.hidden = !state.advancedOpen;
+  els.advancedToolbar.hidden = isBundles || !state.advancedOpen;
 
-  const hasPacks = state.curatedPacks.length > 0;
-  els.curatedPacksToggle.hidden = !hasPacks;
-  els.curatedPacksCount.textContent = String(state.curatedPacks.length);
-  els.curatedPacksToggle.setAttribute("aria-expanded", String(hasPacks && state.curatedStripOpen));
-  els.curatedPacksToggle.classList.toggle("has-active", state.curatedFilter !== "all");
-  els.curatedPacksStrip.hidden = !hasPacks || !state.curatedStripOpen;
+  if (isBundles) {
+    els.domainCallout.hidden = true;
+    els.activeFiltersBar.hidden = true;
+    els.grid.hidden = true;
+    els.tableWrap.hidden = true;
+    els.bundlesSection.hidden = false;
+  } else {
+    els.bundlesSection.hidden = true;
+  }
 
   const tagSelected = state.tag !== "all";
   els.tagsToggle.classList.toggle("has-active", tagSelected);
@@ -1258,7 +1334,9 @@ function renderControlStates() {
   els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
 
   renderCopyModeControl();
-  renderActiveFiltersBar();
+  if (!isBundles) {
+    renderActiveFiltersBar();
+  }
 }
 
 function renderActiveFiltersBar() {
@@ -1362,7 +1440,7 @@ function renderDomainTabs() {
   }
 
   const domainMeta = state.domain !== "all" ? state.domainMap.get(state.domain) : null;
-  if (domainMeta && domainMeta.description) {
+  if (state.catalogTab !== "bundles" && domainMeta && domainMeta.description) {
     els.domainCallout.hidden = false;
     els.domainCallout.setAttribute("data-domain", state.domain);
     els.domainCalloutName.textContent = state.domain;
@@ -1446,41 +1524,154 @@ function toggleTagsPopover() {
   }
 }
 
-function renderCuratedPacks() {
-  clearNode(els.curatedPacksGrid);
-  if (!state.curatedPacks.length) {
-    els.curatedPacksStrip.hidden = true;
-    els.curatedPacksToggle.hidden = true;
+function filteredBundles() {
+  const q = state.query.trim().toLowerCase();
+  if (!q) return state.curatedPacks;
+  return state.curatedPacks.filter((pack) => {
+    const skills = Array.isArray(pack.skills) ? pack.skills : [];
+    const haystack = [
+      pack.id,
+      pack.title,
+      pack.description,
+      ...skills,
+      ...skills.map((slug) => {
+        const parts = String(slug || "").split("/");
+        return parts[parts.length - 1] || "";
+      }),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+function switchCatalogTab(tab, options = {}) {
+  const nextTab = tab === "bundles" ? "bundles" : "skills";
+  const { scroll = false, focusTab = false } = options;
+  closeTagsPopover();
+  state.highlightedIndex = -1;
+  state.catalogTab = nextTab;
+  syncUrlState();
+  render();
+  if (focusTab) {
+    const targetBtn = nextTab === "bundles" ? els.tabBundlesBtn : els.tabSkillsBtn;
+    if (targetBtn) targetBtn.focus();
+  }
+  if (scroll && els.catalogToolbar) {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    els.catalogToolbar.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
+}
+
+function renderBundlesView() {
+  renderControlStates();
+  clearNode(els.bundlesGrid);
+
+  const total = state.curatedPacks.length;
+  const items = filteredBundles();
+
+  if (!total) {
+    els.resultCount.textContent = "";
+    els.resultCount.hidden = true;
+    els.bundlesSection.hidden = true;
+    if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No bundles available";
+    if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Project bundle metadata could not be loaded from api/v1/curated.json.";
+    if (els.resetFilters) els.resetFilters.textContent = "Browse skills";
+    els.emptyState.hidden = !els.errorBanner.hidden;
     return;
   }
 
-  for (const pack of state.curatedPacks) {
+  els.resultCount.hidden = false;
+  if (items.length === total) {
+    els.resultCount.textContent = `${total} bundle${total === 1 ? "" : "s"}`;
+  } else {
+    els.resultCount.textContent = `${items.length} of ${total} bundles`;
+  }
+
+  if (!items.length) {
+    els.bundlesSection.hidden = true;
+    if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No matching bundles";
+    if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Try a broader query or clear your search.";
+    if (els.resetFilters) els.resetFilters.textContent = "Clear search";
+    els.emptyState.hidden = false;
+    return;
+  }
+
+  els.emptyState.hidden = true;
+  els.bundlesSection.hidden = false;
+
+  for (const pack of items) {
     const packId = String(pack.id || "").trim();
     if (!packId) continue;
     const title = String(pack.title || packId);
-    const skills = Array.isArray(pack.skills) ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean) : [];
+    const skills = Array.isArray(pack.skills)
+      ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean)
+      : [];
     const skillCount = Number.isFinite(Number(pack.skill_count)) ? Number(pack.skill_count) : skills.length;
     const tokenText = formatTokens(pack.total_token_estimate);
-    const isFiltered = state.curatedFilter === packId;
     const packStatus = String(pack.status || "active").toLowerCase();
+    const pageRel = sanitizeRelPath(pack.page_url || `packs/${packId}/index.html`);
+    const pageHref = pageRel ? `./${pageRel}` : "";
+    const archiveHref = pack.archive_url ? resolveDownloadHref(pack.archive_url) : "";
+    const isExpanded = state.expandedBundleIds.has(packId);
+    const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
+    const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
+
+    const makeSkillChip = (slug) =>
+      state.skillMap.has(slug)
+        ? h("button", {
+            class: "bundle-skill-chip",
+            type: "button",
+            title: `Inspect ${slug}`,
+            text: slug,
+            onClick: () => openModal(slug),
+          })
+        : h("span", { class: "bundle-skill-chip", text: slug });
+
+    const skillChips = visibleSkills.map(makeSkillChip);
+    if (extraCount > 0) {
+      skillChips.push(
+        h("button", {
+          class: "bundle-skill-chip bundle-skill-more",
+          type: "button",
+          "aria-expanded": String(isExpanded),
+          text: isExpanded ? "Show less" : `+${extraCount} more`,
+          onClick: () => {
+            if (state.expandedBundleIds.has(packId)) {
+              state.expandedBundleIds.delete(packId);
+            } else {
+              state.expandedBundleIds.add(packId);
+            }
+            renderBundlesView();
+          },
+        })
+      );
+    }
 
     const card = h(
       "article",
-      { class: `curated-card${isFiltered ? " is-filtered" : ""}` },
+      { class: "bundle-card", "data-pack-id": packId },
       h(
         "div",
-        { class: "curated-card-head" },
+        { class: "bundle-card-head" },
         h(
           "div",
-          { class: "curated-card-title-row" },
-          h("h3", { class: "curated-card-title", text: title }),
+          { class: "bundle-card-title-row" },
+          h(
+            "h3",
+            { class: "bundle-card-title" },
+            pageHref
+              ? h("a", { class: "bundle-card-title-link", href: pageHref, text: title })
+              : title
+          ),
           packStatus && packStatus !== "active"
             ? h("span", { class: "mono-pill", text: packStatus })
             : null
         ),
         h(
           "div",
-          { class: "curated-card-meta" },
+          { class: "bundle-card-meta" },
           h("span", { text: `${skillCount} skill${skillCount === 1 ? "" : "s"}` }),
           tokenText !== "—"
             ? [
@@ -1490,67 +1681,106 @@ function renderCuratedPacks() {
             : null
         )
       ),
-      pack.description ? h("p", { class: "curated-card-desc", text: pack.description }) : null,
-      skills.length
-        ? h(
-            "div",
-            { class: "curated-card-skills" },
-            skills.map((slug) =>
-              state.skillMap.has(slug)
-                ? h("button", {
-                    class: "curated-skill-pill",
-                    type: "button",
-                    title: `Inspect ${slug}`,
-                    text: slug,
-                    onClick: () => openModal(slug),
-                  })
-                : h("span", { class: "curated-skill-pill", text: slug })
-            )
-          )
-        : null,
       h(
         "div",
-        { class: "curated-card-actions" },
+        { class: "bundle-card-body" },
+        pack.description ? h("p", { class: "bundle-card-desc", text: pack.description }) : null,
+        skills.length ? h("div", { class: "bundle-card-skills" }, skillChips) : null
+      ),
+      h(
+        "div",
+        { class: "bundle-card-footer" },
         h(
           "button",
           {
-            class: "btn btn-sm btn-primary",
+            class: "btn btn-sm bundle-primary-btn",
             type: "button",
-            onClick: () => {
-              const validIds = skills.filter((slug) => state.skillMap.has(slug));
-              if (!validIds.length) {
-                showToast(`No matching skills found for ${title}`, true);
-                return;
-              }
-              validIds.forEach((slug) => state.selectedPack.add(slug));
-              syncUrlState();
-              renderSkillsView();
-              renderPackTray();
-              updateModalPackButton();
-              showToast(`Loaded ${validIds.length} skill${validIds.length === 1 ? "" : "s"} from ${title} into Pack`);
+            onClick: async (ev) => {
+              const btn = ev.currentTarget;
+              const label = btn.querySelector("span");
+              const ok = await copyText(
+                buildBundleAgentPrompt(pack),
+                `Copied agent prompt · ${title}`
+              );
+              if (ok) flashCopiedButton(btn, label, "Copy Agent Prompt", "Copied!");
             },
           },
-          svgIcon("plus"),
-          h("span", { text: "Load into Pack" })
+          svgIcon("copy"),
+          h("span", { text: "Copy Agent Prompt" })
         ),
         h(
-          "button",
-          {
-            class: `btn btn-sm curated-filter-btn${isFiltered ? " active" : ""}`,
-            type: "button",
-            "aria-pressed": String(isFiltered),
-            onClick: () => {
-              state.curatedFilter = isFiltered ? "all" : packId;
-              state.highlightedIndex = -1;
-              syncUrlState();
-              render();
+          "div",
+          { class: "bundle-card-icon-actions" },
+          h(
+            "a",
+            {
+              class: "icon-btn",
+              href: archiveHref || "#",
+              download: archiveHref ? true : null,
+              "aria-disabled": archiveHref ? null : "true",
+              tabindex: archiveHref ? null : "-1",
+              "aria-label": archiveHref
+                ? `Download ${title} bundle (.zip)`
+                : `${title} bundle archive unavailable`,
+              "data-tooltip": archiveHref ? "Download .zip" : "Archive unavailable",
+              onClick: archiveHref
+                ? null
+                : (ev) => {
+                    ev.preventDefault();
+                  },
             },
-          },
-          h("span", { text: isFiltered ? "Filtered" : "Filter" })
+            svgIcon("download")
+          ),
+          h(
+            "button",
+            {
+              class: "icon-btn",
+              type: "button",
+              disabled: skills.length === 0,
+              "aria-label": `Copy CLI install command for ${title}`,
+              "data-tooltip": "Copy CLI",
+              onClick: async (ev) => {
+                if (!skills.length) return;
+                const btn = ev.currentTarget;
+                const ok = await copyText(
+                  cliInstallCommand(skills),
+                  `Copied CLI install · ${title}`
+                );
+                if (ok) flashCopiedButton(btn);
+              },
+            },
+            svgIcon("terminal")
+          ),
+          h(
+            "button",
+            {
+              class: "icon-btn",
+              type: "button",
+              "aria-label": `View included skills in ${title}`,
+              "data-tooltip": "View included skills",
+              onClick: () => {
+                state.domain = "all";
+                state.tag = "all";
+                state.query = "";
+                els.search.value = "";
+                state.curatedFilter = packId;
+                switchCatalogTab("skills", { scroll: true });
+              },
+            },
+            svgIcon("list")
+          )
         )
       )
     );
-    els.curatedPacksGrid.appendChild(card);
+    els.bundlesGrid.appendChild(card);
+  }
+}
+
+function renderActiveTabView() {
+  if (state.catalogTab === "bundles") {
+    renderBundlesView();
+  } else {
+    renderSkillsView();
   }
 }
 
@@ -1641,6 +1871,10 @@ function makePackIconBtn(skill) {
    Grid View & Dense Table Rendering
    ===================================================================== */
 function renderSkillsView() {
+  if (state.catalogTab === "bundles") {
+    renderControlStates();
+    return;
+  }
   const items = filteredSkills();
   state.visibleSkills = items;
   if (state.highlightedIndex >= items.length) {
@@ -1648,11 +1882,11 @@ function renderSkillsView() {
   }
 
   const total = state.skills.length;
-  if (!total) {
+  if (!total || items.length === total) {
     els.resultCount.textContent = "";
-  } else if (items.length === total) {
-    els.resultCount.textContent = `${total} skill${total === 1 ? "" : "s"}`;
+    els.resultCount.hidden = true;
   } else {
+    els.resultCount.hidden = false;
     els.resultCount.textContent = `${items.length} of ${total} skills`;
   }
 
@@ -1663,6 +1897,11 @@ function renderSkillsView() {
   if (!items.length) {
     els.grid.hidden = true;
     els.tableWrap.hidden = true;
+    if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No matching skills";
+    if (els.emptyStateSubtitle) {
+      els.emptyStateSubtitle.textContent = "Try broadening your query or clearing domain, tag, or pack filters.";
+    }
+    if (els.resetFilters) els.resetFilters.textContent = "Reset filters";
     els.emptyState.hidden = total === 0 && !els.errorBanner.hidden;
     return;
   }
@@ -1961,13 +2200,23 @@ function render() {
   renderBulkActions();
   renderBootstrapStrip();
   renderDomainTabs();
-  renderCuratedPacks();
   renderTagPopoverList();
-  renderSkillsView();
+  renderActiveTabView();
   renderPackTray();
 }
 
 function resetAllFilters() {
+  if (state.catalogTab === "bundles") {
+    if (!state.curatedPacks.length) {
+      switchCatalogTab("skills");
+      return;
+    }
+    state.query = "";
+    els.search.value = "";
+    syncUrlState();
+    renderBundlesView();
+    return;
+  }
   state.query = "";
   state.domain = "all";
   state.tag = "all";
@@ -3309,6 +3558,35 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   els.navApiBtn.addEventListener("click", openApiDrawer);
+  if (els.navBundlesLink) {
+    els.navBundlesLink.addEventListener("click", (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+      ev.preventDefault();
+      switchCatalogTab("bundles", { scroll: true });
+    });
+  }
+  if (els.browseModeSwitch) {
+    const modeBtns = [...els.browseModeSwitch.querySelectorAll("button[data-catalog-tab]")];
+    els.browseModeSwitch.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-catalog-tab]");
+      if (!btn) return;
+      const tab = btn.getAttribute("data-catalog-tab");
+      if (tab === state.catalogTab) return;
+      switchCatalogTab(tab);
+    });
+    els.browseModeSwitch.addEventListener("keydown", (ev) => {
+      const idx = modeBtns.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let nextIdx = idx;
+      if (ev.key === "ArrowRight") nextIdx = (idx + 1) % modeBtns.length;
+      else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + modeBtns.length) % modeBtns.length;
+      else if (ev.key === "Home") nextIdx = 0;
+      else if (ev.key === "End") nextIdx = modeBtns.length - 1;
+      else return;
+      ev.preventDefault();
+      switchCatalogTab(modeBtns[nextIdx].getAttribute("data-catalog-tab"), { focusTab: true });
+    });
+  }
   els.suggestSkillBtn.addEventListener("click", openSuggestModal);
   els.footerApiBtn.addEventListener("click", openApiDrawer);
   els.guideOpenApi.addEventListener("click", openApiDrawer);
@@ -3376,7 +3654,7 @@ function bindEvents() {
     state.query = ev.target.value;
     state.highlightedIndex = -1;
     syncUrlState();
-    renderSkillsView();
+    renderActiveTabView();
   });
 
   els.searchClear.addEventListener("click", () => {
@@ -3385,7 +3663,7 @@ function bindEvents() {
     els.search.value = "";
     els.search.focus();
     syncUrlState();
-    renderSkillsView();
+    renderActiveTabView();
   });
 
   els.advancedToolsToggle.addEventListener("click", () => {
@@ -3399,18 +3677,6 @@ function bindEvents() {
       closeTagsPopover();
     }
     renderControlStates();
-  });
-
-  els.curatedPacksToggle.addEventListener("click", () => {
-    if (!state.curatedPacks.length) return;
-    state.curatedStripOpen = !state.curatedStripOpen;
-    renderControlStates();
-  });
-
-  els.curatedPacksClose.addEventListener("click", () => {
-    state.curatedStripOpen = false;
-    renderControlStates();
-    els.curatedPacksToggle.focus();
   });
 
   els.sort.addEventListener("change", (ev) => {
@@ -3604,7 +3870,7 @@ function bindEvents() {
         state.highlightedIndex = -1;
         els.search.value = "";
         syncUrlState();
-        renderSkillsView();
+        renderActiveTabView();
       }
       return;
     }
@@ -3630,7 +3896,7 @@ function bindEvents() {
       return;
     }
 
-    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !anyOverlayOpen && els.tagsPopover.hidden) {
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !anyOverlayOpen && els.tagsPopover.hidden && state.catalogTab === "skills") {
       if (activeTag === "SELECT" || activeTag === "TEXTAREA" || activeEl?.isContentEditable) return;
       if (!state.visibleSkills.length) return;
       ev.preventDefault();
@@ -3645,7 +3911,7 @@ function bindEvents() {
       return;
     }
 
-    if (ev.key === "Enter" && !anyOverlayOpen && state.highlightedIndex >= 0) {
+    if (ev.key === "Enter" && !anyOverlayOpen && state.catalogTab === "skills" && state.highlightedIndex >= 0) {
       if (activeTag === "BUTTON" || activeTag === "A" || activeTag === "SELECT") return;
       if (activeTag === "INPUT" && activeEl !== els.search) return;
       const skill = state.visibleSkills[state.highlightedIndex];

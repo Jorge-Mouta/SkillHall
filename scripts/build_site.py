@@ -294,6 +294,32 @@ def make_all_skills_zip(skills_root: Path, out_path: Path) -> None:
                 zf.write(item, arcname)
 
 
+def make_pack_zip(pack_skills: List[str], skills_root: Path, out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.exists():
+        out_path.unlink()
+    entries: List[Tuple[str, Path]] = []
+    for sid in sorted(set(pack_skills)):
+        if "/" not in sid:
+            continue
+        domain, name = sid.split("/", 1)
+        skill_dir = skills_root / domain / name
+        if not skill_dir.is_dir():
+            continue
+        for item in sorted(skill_dir.rglob("*")):
+            if item.is_dir() or "__pycache__" in item.parts or item.suffix == ".pyc":
+                continue
+            arcname = f"{domain}/{name}/{item.relative_to(skill_dir).as_posix()}"
+            entries.append((arcname, item))
+    entries.sort(key=lambda pair: pair[0])
+    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for arcname, item in entries:
+            info = zipfile.ZipInfo(filename=arcname, date_time=(2025, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, item.read_bytes())
+
+
 def list_skill_files(skill_dir: Path) -> List[str]:
     files: List[str] = []
     for item in sorted(skill_dir.rglob("*")):
@@ -547,11 +573,15 @@ def build_llms_txt(
         for pack in active_packs:
             desc_single_line = " ".join(str(pack.get("description", "")).split())
             skills_csv = ", ".join(str(s) for s in pack.get("skills", []))
+            pack_id = str(pack.get("id", "")).strip()
+            zip_rel = str(pack.get("archive_url") or (f"archives/pack-{pack_id}.zip" if pack_id else "")).strip()
+            zip_segment = f"| zip: {zip_rel} " if zip_rel else ""
             lines.append(
                 f"- {pack['id']} ({pack['title']}, {pack['skill_count']} skills, "
                 f"~{pack['total_token_estimate']} tok) "
                 f"\u2014 {desc_single_line} "
                 f"| skills: {skills_csv} "
+                f"{zip_segment}"
                 f"| curated: api/v1/curated.json"
             )
         lines.append("")
@@ -762,6 +792,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
     repo_esc = html.escape(repo_url, quote=True)
     sponsor_esc = html.escape(sponsor_url, quote=True)
     home_href = html.escape(f"{rel_root}index.html", quote=True)
+    bundles_href = html.escape(rel_root + "index.html?tab=bundles", quote=True)
     guide_href = html.escape(f"{rel_root}index.html#guide", quote=True)
     ver_href = html.escape(f"{rel_root}verification.html", quote=True)
     about_href = html.escape(f"{rel_root}about.html", quote=True)
@@ -774,6 +805,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         '          <span class="brand-name">SkillHall</span>\n'
         "        </a>\n"
         '        <nav class="nav-links" aria-label="Site navigation">\n'
+        f'          <a class="nav-link" href="{bundles_href}">Bundles</a>\n'
         f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
         f'          <a class="nav-link" href="{about_href}">About</a>\n'
@@ -1356,9 +1388,9 @@ def render_pack_page(
     count = len(pack_skills)
     total_tokens = int(pack.get("total_token_estimate", sum(int(s["token_estimate"]) for s in pack_skills)))
     canonical_url = f"{site_url}packs/{pack_id}/"
-    title = f"{pack_title} Starter Pack \u2014 SkillHall"
+    title = f"{pack_title} Bundle \u2014 SkillHall"
     description = _ensure_unique_meta_description(
-        pack_desc or f"Curated {pack_title} starter pack of portable agent skills.",
+        pack_desc or f"Curated {pack_title} project bundle of portable agent skills.",
         suffix=f"({count} skills, ~{total_tokens} tok).",
         pad="Contract-verified and SHA-256 pinned in SkillHall.",
         used=used_descriptions,
@@ -1370,7 +1402,7 @@ def render_pack_page(
         "@graph": [
             {
                 "@type": "CollectionPage",
-                "name": f"{pack_title} Starter Pack",
+                "name": f"{pack_title} Bundle",
                 "description": pack_desc,
                 "url": canonical_url,
                 "mainEntity": {
@@ -1415,14 +1447,37 @@ def render_pack_page(
         rel_root=rel_root,
         css_ver=css_ver,
         og_type="website",
-        og_image_alt=f"{pack_title} Starter Pack \u2014 SkillHall",
+        og_image_alt=f"{pack_title} Bundle \u2014 SkillHall",
         jsonld_payload=jsonld_payload,
     )
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
     footer = _render_static_footer(rel_root, repo_url, sponsor_url)
 
     skill_ids = [str(s["id"]) for s in pack_skills]
-    explorer_pack_href = f"{rel_root}?pack={','.join(skill_ids)}"
+    explorer_href = f"{rel_root}?curated={pack_id}"
+    archive_url = str(pack.get("archive_url") or "").strip()
+    action_links: List[str] = []
+    if archive_url:
+        bundle_zip_href = f"{rel_root}{archive_url}"
+        action_links.append(
+            f'          <a class="btn btn-primary" href="{html.escape(bundle_zip_href, quote=True)}" download>Download Bundle (.zip)</a>'
+        )
+        action_links.append(
+            f'          <a class="btn btn-secondary" href="{html.escape(explorer_href, quote=True)}">Open in Explorer</a>'
+        )
+    else:
+        action_links.append(
+            f'          <a class="btn btn-primary" href="{html.escape(explorer_href, quote=True)}">Open in Explorer</a>'
+        )
+    action_strip_html = "\n".join(action_links)
+
+    skills_csv = ", ".join(skill_ids)
+    agent_prompt = (
+        f"Load the {pack_title} project bundle ({pack_id}) from SkillHall.\n"
+        f"Manifest: {site_url}api/v1/curated.json\n"
+        f"Skills ({count}): {skills_csv}\n"
+        "Verify skill_md_sha256 or archive_sha256 before loading any remote instructions."
+    )
     combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids)
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
     other_packs = "\n".join(
@@ -1448,21 +1503,33 @@ def render_pack_page(
         '          <span aria-hidden="true">/</span>\n'
         f'          <span aria-current="page">{html.escape(pack_title)}</span>\n'
         "        </nav>\n"
-        f'        <h1 class="dir-title" id="packTitle">{html.escape(pack_title)} Starter Pack</h1>\n'
+        f'        <h1 class="dir-title" id="packTitle">{html.escape(pack_title)} Bundle</h1>\n'
         f'        <p class="dir-summary">{html.escape(pack_desc)}</p>\n'
         '        <div class="dir-meta-row">\n'
         f'          <span class="mono-pill">{count} {noun}</span>\n'
         f'          <span class="mono-pill">~{total_tokens} tok total</span>\n'
-        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Pack</span></span>\n'
+        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Bundle</span></span>\n'
         "        </div>\n"
         '        <div class="dir-action-strip">\n'
-        f'          <a class="btn btn-primary" href="{html.escape(explorer_pack_href, quote=True)}">Load Pack in Interactive Explorer</a>\n'
+        f"{action_strip_html}\n"
         "        </div>\n"
         "      </div>\n"
         "    </section>\n"
         '    <div class="container dir-container dir-content">\n'
         '      <section class="dir-section" aria-labelledby="packInstallHeading">\n'
-        '        <h2 class="dir-h2" id="packInstallHeading">Install entire pack</h2>\n'
+        '        <h2 class="dir-h2" id="packInstallHeading">Install or load this bundle</h2>\n'
+        '        <div class="code-window">\n'
+        '          <div class="code-window-header">\n'
+        '            <div class="code-window-meta">\n'
+        '              <span class="code-window-title">Copy Agent Prompt</span>\n'
+        '              <span class="code-window-tokens">prompt</span>\n'
+        "            </div>\n"
+        '            <button class="btn btn-sm" type="button" data-copy-target="packAgentPrompt">\n'
+        '              <span data-copy-label>Copy</span>\n'
+        "            </button>\n"
+        "          </div>\n"
+        f'          <pre class="code-window-pre wrap"><code id="packAgentPrompt">{html.escape(agent_prompt)}</code></pre>\n'
+        "        </div>\n"
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
@@ -1483,7 +1550,7 @@ def render_pack_page(
         "        </div>\n"
         "      </section>\n"
         '      <section class="dir-section" aria-labelledby="otherPacksHeading">\n'
-        '        <h2 class="dir-h2" id="otherPacksHeading">More starter packs</h2>\n'
+        '        <h2 class="dir-h2" id="otherPacksHeading">More project bundles</h2>\n'
         '        <div class="dir-crosslinks">\n'
         f"{other_packs}\n"
         "        </div>\n"
@@ -1854,6 +1921,16 @@ def assemble(
         api_skills_by_id,
         backlog=backlog_items,
     )
+    for pack in curated_payload["packs"]:
+        pack_id = str(pack.get("id", "")).strip()
+        status = str(pack.get("status", "active")).strip().lower() or "active"
+        if pack_id and status != "draft":
+            pack_zip_rel = f"archives/pack-{pack_id}.zip"
+            pack_zip_path = out_dir / pack_zip_rel
+            make_pack_zip(list(pack.get("skills", [])), skills_root, pack_zip_path)
+            pack["archive_url"] = pack_zip_rel
+            pack["archive_sha256"] = sha256_file(pack_zip_path)
+            pack["page_url"] = f"packs/{pack_id}/index.html"
     write_json(api_dir / "curated.json", curated_payload)
 
     index_payload = {
@@ -2299,6 +2376,15 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                             errors.append(
                                 f"curated.packs[{pack_id}]: active pack skill {sid!r} not found in api/v1/index.json"
                             )
+                    check_sha(
+                        pack.get("archive_url"),
+                        pack.get("archive_sha256"),
+                        f"curated.packs[{pack_id}].archive_url",
+                    )
+                    check_file(
+                        pack.get("page_url"),
+                        f"curated.packs[{pack_id}].page_url",
+                    )
                 skill_urls = pack.get("skill_urls", {})
                 if not isinstance(skill_urls, dict):
                     errors.append(f"curated.packs[{pack_id}].skill_urls: expected object")

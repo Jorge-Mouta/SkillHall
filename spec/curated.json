@@ -62,7 +62,15 @@
     "writing.conceptual_architecture": "Audit prerequisite sequencing and argumentative structure in long-form work.",
     "writing.precision_line_editing": "Edit philosophical prose for density and clarity while preserving nuance.",
     "writing.structure_style_lint": "Enforce structural and typographic uniformity in Markdown manuscripts.",
-    "writing.docs_code_drift": "Audit Markdown docs, READMEs, and runbooks against actual repository files, links, and CLI flags."
+    "writing.docs_code_drift": "Audit Markdown docs, READMEs, and runbooks against actual repository files, links, and CLI flags.",
+    "writing.corpus_repair": "Execute safe, verified multi-file manuscript repairs with dry-run diffs and rollback checks.",
+    "writing.doctrine_register": "Maintain a single-source doctrine and term register across long-form technical or philosophical works.",
+    "writing.concept_development": "Grow rough notes and fragments into rigorous, objection-tested conceptual dossiers.",
+    "writing.sweep_record": "Log structured, verifiable editorial sweep records across chapters and revision passes.",
+    "writing.session_handoff": "Assemble hash-pinned manuscript session handoff packets to prevent drift across multi-session edits.",
+    "writing.cross_reference_integrity": "Validate internal chapter, section, and anchor cross-references across multi-file manuscripts.",
+    "writing.corpus_deduplication": "Detect and classify redundant claims, repeated passages, and overlapping arguments across chapters.",
+    "writing.release_assembly_gate": "Run fail-closed pre-release checks covering encoding, structure, references, and build integrity before publishing manuscripts."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -496,6 +504,67 @@
         "code/repo-hygiene-auditor",
         "writing/consistency-auditor"
       ]
+    },
+    "writing/corpus-repair": {
+      "job_id": "writing.corpus_repair",
+      "replaces": [],
+      "complements": [
+        "writing/release-readiness-assembler",
+        "writing/sweep-record"
+      ]
+    },
+    "writing/doctrine-register": {
+      "job_id": "writing.doctrine_register",
+      "replaces": [],
+      "complements": [
+        "writing/sweep-record",
+        "writing/concept-development"
+      ]
+    },
+    "writing/concept-development": {
+      "job_id": "writing.concept_development",
+      "replaces": [],
+      "complements": [
+        "writing/doctrine-register"
+      ]
+    },
+    "writing/sweep-record": {
+      "job_id": "writing.sweep_record",
+      "replaces": [],
+      "complements": [
+        "writing/doctrine-register",
+        "writing/manuscript-handoff-packet"
+      ]
+    },
+    "writing/manuscript-handoff-packet": {
+      "job_id": "writing.session_handoff",
+      "replaces": [],
+      "complements": [
+        "writing/sweep-record",
+        "writing/doctrine-register"
+      ]
+    },
+    "writing/cross-reference-integrity": {
+      "job_id": "writing.cross_reference_integrity",
+      "replaces": [],
+      "complements": [
+        "writing/release-readiness-assembler"
+      ]
+    },
+    "writing/claim-redundancy-deduper": {
+      "job_id": "writing.corpus_deduplication",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor"
+      ]
+    },
+    "writing/release-readiness-assembler": {
+      "job_id": "writing.release_assembly_gate",
+      "replaces": [],
+      "complements": [
+        "writing/corpus-repair",
+        "writing/cross-reference-integrity"
+      ]
     }
   },
   "allowed_overlaps": [],
@@ -619,6 +688,22 @@
         "data/schema-drift-auditor",
         "design/wcag-a11y-auditor",
         "writing/docs-code-drift-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "longform-manuscript-ops",
+      "title": "Long-Form Manuscript Ops",
+      "description": "Eight script-backed skills governing corpus repair, single-source doctrine registers, concept development, sweep records, hash-pinned session handoffs, cross-reference integrity, claim deduplication, and fail-closed release assembly.",
+      "skills": [
+        "writing/corpus-repair",
+        "writing/doctrine-register",
+        "writing/concept-development",
+        "writing/sweep-record",
+        "writing/manuscript-handoff-packet",
+        "writing/cross-reference-integrity",
+        "writing/claim-redundancy-deduper",
+        "writing/release-readiness-assembler"
       ],
       "status": "active"
     }

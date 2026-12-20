@@ -1,0 +1,44 @@
+{
+  "skill": "sweep-record",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write SWEEP-016 for my read of Chapter 7 with findings, what's good, what's missing, and flags for the author.",
+      "Validate all 15 sweep records in sweeps/ against one canonical schema and roll up open author flags.",
+      "Format the output of this chapter audit pass as a standardized sweep record.",
+      "Check that every sweep record includes concrete preservation anchors under What's Good.",
+      "Produce a read-only sweep record after reviewing ch04.md lines 1-300."
+    ],
+    "near_miss_negatives": [
+      "Repair leaked multi-word phrases and underscore placeholders in ch04.md.",
+      "Record a new canonical ruling in DOCTRINE_REGISTER.md.",
+      "Grow Note 12 into a formal claim, mechanism, and draft.",
+      "Rewrite Chapter 4 to tighten the prose style.",
+      "Check whether internal Markdown heading anchors resolve."
+    ],
+    "sibling_distractors": [
+      "Use doctrine-register to check if a question is already answered.",
+      "Use manuscript-handoff-packet to generate an end-of-session resume packet."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Standardize our chapter-read records so findings, what's good, what's missing, and author flags follow one schema.",
+      "Create SWEEP-017 for the doctrinal read of chapters/ch10.md.",
+      "Audit sweeps/sweep-012.md to verify every author flag was corpus-checked."
+    ],
+    "near_miss_negatives": [
+      "Find duplicated paragraphs across Chapter 2 and Chapter 11.",
+      "Run the final pre-publication release gate on the manuscript.",
+      "Stress-test the argument in Section 3 with counterexamples."
+    ],
+    "sibling_distractors": [
+      "Use concept-development to expand a rough note.",
+      "Use corpus-repair to check for truncated chapters."
+    ]
+  }
+}

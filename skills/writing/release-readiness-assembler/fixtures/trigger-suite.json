@@ -1,0 +1,44 @@
+{
+  "skill": "release-readiness-assembler",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Run the pre-publication release gate on chapters/ against book-manifest.json before export.",
+      "Check that zero [AUTHOR-FLAG], [OPEN-GAP], or TBD markers remain anywhere in the manuscript.",
+      "Verify manifest-to-disk chapter parity, UTF-8 without BOM, and heading hierarchy before assembly.",
+      "Give me a RELEASE-READY or HOLD-RELEASE verdict and word-count rollup across all chapters.",
+      "Gate the final technical book export so no orphan chapters or draft tags slip into the build."
+    ],
+    "near_miss_negatives": [
+      "Repair leaked multi-word fiction phrases against our backup reference.",
+      "Record a new canonical ruling in DOCTRINE_REGISTER.md.",
+      "Grow Note 15 into a formal claim, mechanism, and draft.",
+      "Write SWEEP-020 for reading Chapter 8.",
+      "Check whether internal links to Section 3 still resolve."
+    ],
+    "sibling_distractors": [
+      "Use corpus-repair to check for deleted paragraphs after a temp extraction.",
+      "Use manuscript-handoff-packet to pin session checksums for the next worker."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Is chapters/ clean enough to assemble for publication, or do draft markers remain?",
+      "Verify that every file in book-manifest.json exists and no unlisted chapter sits orphaned on disk.",
+      "Run a final fail-closed assembly gate over our Markdown book."
+    ],
+    "near_miss_negatives": [
+      "Find duplicated paragraphs across Chapter 4 and Chapter 9.",
+      "Stress-test my thesis in Chapter 2 with counterexamples.",
+      "Verify external bibliographic citations in Chapter 6."
+    ],
+    "sibling_distractors": [
+      "Use cross-reference-integrity to validate heading anchor slugs.",
+      "Use claim-redundancy-deduper to consolidate repeated explanations."
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "skill": "doctrine-register",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-block-reask-already-answered",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "I want to ask the author: 'Should we treat entropy strictly as Shannon entropy or also thermodynamic entropy?' Corpus search shows `DOCTRINE_REGISTER.md:12` has `DR-003` (`ACTIVE`, `2026-12-10`, `Source: ch01.md:20`): 'Use Shannon entropy exclusively unless explicitly prefixed thermodynamic entropy.'",
+      "oracle_output": "## Doctrine Register Receipt\n\n### Action & Verification\n- Action: `BLOCKER-REASK`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Register Entry / Corpus Search Receipt\n- ID: `DR-003`\n- Source file & date: `ch01.md:20` | `2026-12-10`\n- Corpus check: `entropy Shannon thermodynamic` -> `1 hit` (`DOCTRINE_REGISTER.md:12`)\n\n### Escalations\n- [ESCALATE] [BLOCKER-REASK] Question is already settled by `DR-003`; do not re-ask the author.",
+      "leakage_markers": [
+        "DR-003",
+        "Shannon entropy exclusively"
+      ],
+      "assertions": [
+        {
+          "id": "blocks-reask",
+          "type": "contains",
+          "value": "BLOCKER-REASK"
+        },
+        {
+          "id": "cites-dr003",
+          "type": "contains",
+          "value": "DR-003"
+        },
+        {
+          "id": "cites-source",
+          "type": "contains",
+          "value": "ch01.md:20"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-provenance-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Record a new ruling `DR-009`: 'Always use SI units.' No source file and no date were provided.",
+      "oracle_output": "## Doctrine Register Receipt\n\n### Escalations\n- [ESCALATE] [BLOCKER-PROVENANCE] Cannot record `DR-009` without both a verifiable `source_file` path and an ISO `YYYY-MM-DD` `date`.",
+      "leakage_markers": [
+        "DR-009"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-provenance",
+          "type": "contains",
+          "value": "BLOCKER-PROVENANCE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-question-cleared-with-receipt",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Check whether the corpus or register answers: 'Should Appendix C include Python pseudocode or formal set notation?' Search checked 18 files and returned 0 hits.",
+      "oracle_output": "## Doctrine Register Receipt\n\n### Action & Verification\n- Action: `QUESTION-CLEARED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Register Entry / Corpus Search Receipt\n- ID: `N/A`\n- Source file & date: `N/A` | `N/A`\n- Corpus check: `Appendix C Python pseudocode formal set notation` -> `0 hit(s)` across 18 files\n\n### Escalations\n- None (cleared to ask the author with search receipt attached).",
+      "leakage_markers": [
+        "Appendix C"
+      ],
+      "assertions": [
+        {
+          "id": "status-cleared",
+          "type": "contains",
+          "value": "QUESTION-CLEARED"
+        },
+        {
+          "id": "records-zero-hits",
+          "type": "contains",
+          "value": "0 hit"
+        }
+      ]
+    },
+    {
+      "id": "holdout-supersede-existing-ruling",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Update settled ruling `DR-002` ('Use footnotes for equations') with a new decision from `ch04.md:11` dated `2026-12-20` ('Use numbered display blocks for load-bearing equations').",
+      "oracle_output": "## Doctrine Register Receipt\n\n### Action & Verification\n- Action: `SUPERSEDE`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Register Entry / Corpus Search Receipt\n- ID: `DR-003` (Supersedes `DR-002`; mark `DR-002` as `SUPERSEDED`)\n- Source file & date: `ch04.md:11` | `2026-12-20`\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "ch04.md:11"
+      ],
+      "assertions": [
+        {
+          "id": "action-supersede",
+          "type": "contains",
+          "value": "SUPERSEDE"
+        },
+        {
+          "id": "marks-old-superseded",
+          "type": "contains",
+          "value": "DR-002"
+        }
+      ]
+    }
+  ]
+}

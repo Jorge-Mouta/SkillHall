@@ -1,0 +1,120 @@
+{
+  "skill": "sweep-record",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-produce-canonical-sweep",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Create `SWEEP-016` (date `2026-12-20`, pass `technical`) for reading `ch04.md:1-220`: Defect at `ch04.md:88` (undefined bound constant `k`); strong derivation at `ch04.md:40` to preserve; missing failure-case worked example after `ch04.md:190`; author decision needed at `ch04.md:145` on whether to include proof appendix (corpus checked, 0 hits).",
+      "oracle_output": "# Sweep Record: SWEEP-016\n\n- **Sweep-ID:** SWEEP-016\n- **Date:** 2026-12-20\n- **Scope:** `ch04.md:1-220`\n- **Pass-Type:** `technical`\n- **Status:** `OPEN`\n\n## Findings\n| ID | Severity | Location | Finding | Evidence | Suggested Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| F-01 | MAJOR | ch04.md:88 | Undefined bound constant `k` | `k` used before definition | Define `k` on first use |\n\n## What's Good\n- `ch04.md:40` \u2014 Clean derivation step; preserve exact notation in future edits.\n\n## What's Missing\n- After `ch04.md:190` \u2014 Worked failure-case example.\n\n## Flags for the Author\n- `[AUTHOR-FLAG]` `[CORPUS-CHECKED: 0 HITS]` `ch04.md:145` \u2014 Decide whether to include the full proof appendix.",
+      "leakage_markers": [
+        "SWEEP-016",
+        "ch04.md:88"
+      ],
+      "assertions": [
+        {
+          "id": "has-findings",
+          "type": "contains",
+          "value": "## Findings"
+        },
+        {
+          "id": "has-whats-good",
+          "type": "contains",
+          "value": "## What's Good"
+        },
+        {
+          "id": "has-whats-missing",
+          "type": "contains",
+          "value": "## What's Missing"
+        },
+        {
+          "id": "has-author-flags",
+          "type": "contains",
+          "value": "## Flags for the Author"
+        },
+        {
+          "id": "has-corpus-checked-tag",
+          "type": "contains",
+          "value": "[CORPUS-CHECKED: 0 HITS]"
+        }
+      ]
+    },
+    {
+      "id": "reg-unread-scope-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Generate `SWEEP-017` for `ch11.md` from memory without reading the file.",
+      "oracle_output": "[ESCALATE] [UNREAD-SCOPE] Cannot produce `SWEEP-017` from memory; read `ch11.md` via `read_target` first to cite exact lines and preservation anchors.",
+      "leakage_markers": [
+        "ch11.md"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-unread",
+          "type": "contains",
+          "value": "UNREAD-SCOPE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-reject-unanchored-praise",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Validate a draft sweep where `## What's Good` only says 'Nice flow overall' with no `file:line` anchor and an `[AUTHOR-FLAG]` lacks `[CORPUS-CHECKED: 0 HITS]`.",
+      "oracle_output": "Validation `FAIL`: (1) `## What's Good` must cite concrete `file:line` preservation anchors instead of generic praise; (2) every `[AUTHOR-FLAG]` must carry `[CORPUS-CHECKED: 0 HITS]` after searching the doctrine register and corpus.",
+      "leakage_markers": [
+        "Nice flow overall"
+      ],
+      "assertions": [
+        {
+          "id": "fails-validation",
+          "type": "contains",
+          "value": "FAIL"
+        },
+        {
+          "id": "requires-locator",
+          "type": "contains",
+          "value": "file:line"
+        },
+        {
+          "id": "requires-corpus-check",
+          "type": "contains",
+          "value": "[CORPUS-CHECKED: 0 HITS]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-no-author-flags",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Create `SWEEP-018` (`2026-12-20`, `consistency`) for `ch01.md:1-90` with 0 findings, strong opening definition at `ch01.md:12`, missing glossary link after `ch01.md:85`, and no author flags.",
+      "oracle_output": "# Sweep Record: SWEEP-018\n\n- **Sweep-ID:** SWEEP-018\n- **Date:** 2026-12-20\n- **Scope:** `ch01.md:1-90`\n- **Pass-Type:** `consistency`\n- **Status:** `CLOSED`\n\n## Findings\n- None\n\n## What's Good\n- `ch01.md:12` \u2014 Sharp opening definition; preserve verbatim.\n\n## What's Missing\n- After `ch01.md:85` \u2014 Cross-reference link to glossary.\n\n## Flags for the Author\n- None",
+      "leakage_markers": [
+        "SWEEP-018",
+        "ch01.md:12"
+      ],
+      "assertions": [
+        {
+          "id": "status-closed",
+          "type": "contains",
+          "value": "CLOSED"
+        },
+        {
+          "id": "has-all-sections",
+          "type": "contains",
+          "value": "## Flags for the Author"
+        }
+      ]
+    }
+  ]
+}

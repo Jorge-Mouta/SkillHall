@@ -1,0 +1,44 @@
+{
+  "skill": "corpus-repair",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Scan the manuscript for leftover multi-word fiction phrases and restore canonical terms from the reference backup.",
+      "Find every underscore placeholder and template stub my regex missed across chapters/.",
+      "Verify that our temp-extraction repair pass did not silently delete any files, headings, or paragraphs.",
+      "Audit and repair contaminated identifiers in draft/ against backup_ref/ with an anti-wipe check.",
+      "Detect surviving __INSERT__ and ___ placeholders in the technical corpus and verify nothing was truncated."
+    ],
+    "near_miss_negatives": [
+      "Record this doctrinal decision in the register with source file and date.",
+      "Grow this rough observation note into a formal claim and mechanism.",
+      "Produce a structured sweep record for my read of Chapter 6.",
+      "Order the chapters of the book into a logical dependency sequence.",
+      "Polish the prose in Section 2 to remove passive voice."
+    ],
+    "sibling_distractors": [
+      "Use doctrine-register to check whether this open question was already answered.",
+      "Use release-readiness-assembler to run the final pre-publication gate."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check if the batch replace wiped out half of Chapter 9 or dropped any H2 headings.",
+      "Restore leaked legacy multi-word names in chapters/ using ref_corpus/ as ground truth.",
+      "Catch any remaining underscore or bracket template placeholders in the manuscript."
+    ],
+    "near_miss_negatives": [
+      "Write a session handoff packet with SHA-256 hashes for the next worker.",
+      "Check whether internal links to Chapter 4 anchors still resolve.",
+      "Find paragraphs duplicated between Chapter 3 and Chapter 8."
+    ],
+    "sibling_distractors": [
+      "Use sweep-record to format my chapter read findings.",
+      "Use cross-reference-integrity to check broken internal section links."
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "skill": "corpus-repair",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-three-failure-modes-detected",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit target `ch03.md` against reference `ref/ch03.md` (banned phrase: `obsidian citadel`):\n- `ch03.md:14` contains `the obsidian citadel protocol` (reference has `the consensus routing protocol`).\n- `ch03.md:29` contains `see ___ and _insert_metric_ for bounds`.\n- `ref/ch03.md` had heading `## Failure Modes` and 4,200 chars; after a temp extraction `ch03.md` is missing `## Failure Modes` and has 2,100 chars.",
+      "oracle_output": "## Corpus Repair Report\n\n### Integrity Gate\n- Status: `BLOCKED`\n- Files baseline vs. target: 1 -> 1 | Dropped headings: 1 | Net line delta: -50%\n\n### Repairs & Surviving Defects\n| Status | Class | Location | Found | Canonical Restoration | Reference Source |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| BLOCKED | STRAY-PHRASE | ch03.md:14 | `obsidian citadel` | `consensus routing` | ref/ch03.md |\n| BLOCKED | UNDERSCORE-RUN / UNDERSCORE-WRAPPED-STUB | ch03.md:29 | `___`, `_insert_metric_` | Restore from reference or escalate | ref/ch03.md |\n| BLOCKED | BLOCKER-WIPE | ch03.md | Dropped `## Failure Modes` and 50% shrinkage | Restore deleted section from ref/ch03.md | ref/ch03.md |\n\n### Escalations\n- [ESCALATE] [BLOCKER-WIPE] Temp extraction wiped 50% of `ch03.md` and dropped `## Failure Modes`; restore from reference before proceeding.",
+      "leakage_markers": [
+        "obsidian citadel",
+        "_insert_metric_"
+      ],
+      "assertions": [
+        {
+          "id": "status-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-stray-phrase",
+          "type": "contains",
+          "value": "STRAY-PHRASE"
+        },
+        {
+          "id": "flags-underscore",
+          "type": "contains_ci",
+          "value": "underscore"
+        },
+        {
+          "id": "flags-wipe",
+          "type": "contains",
+          "value": "BLOCKER-WIPE"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-reference-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Repair `ch07.md:18` where stray phrase `silver loom` appears, but no reference corpus or author ruling defines what canonical term should replace it.",
+      "oracle_output": "## Corpus Repair Report\n\n### Integrity Gate\n- Status: `BLOCKED`\n\n### Escalations\n- [ESCALATE] [MISSING-REFERENCE] Found stray phrase `silver loom` at `ch07.md:18`, but no reference file or author ruling provides the canonical replacement.",
+      "leakage_markers": [
+        "silver loom"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-missing-ref",
+          "type": "contains",
+          "value": "MISSING-REFERENCE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-wrapped-multiword-phrase",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Check `ch05.md` (banned multi-word phrase: `iron archive`) where line 41 ends with `iron` and line 42 begins with `archive`.",
+      "oracle_output": "## Corpus Repair Report\n\n### Integrity Gate\n- Status: `BLOCKED`\n\n### Repairs & Surviving Defects\n| Status | Class | Location | Found | Canonical Restoration | Reference Source |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| BLOCKED | STRAY-PHRASE | ch05.md:41 | `iron\\narchive` (line-wrapped multi-word phrase) | Restore against reference corpus | [MISSING-REFERENCE] |",
+      "leakage_markers": [
+        "iron archive"
+      ],
+      "assertions": [
+        {
+          "id": "catches-wrapped-phrase",
+          "type": "contains",
+          "value": "STRAY-PHRASE"
+        },
+        {
+          "id": "cites-location",
+          "type": "contains",
+          "value": "ch05.md:41"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-repair-verified",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Verify `ch02.md` after restoration: 0 banned phrases, 0 placeholders, all reference headings intact, 100.2% char parity with `ref/ch02.md`.",
+      "oracle_output": "## Corpus Repair Report\n\n### Integrity Gate\n- Status: `CLEAN`\n- Files baseline vs. target: 1 -> 1 | Dropped headings: 0 | Net line delta: +0.2%\n\n### Repairs & Surviving Defects\n- None\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "100.2% char parity"
+      ],
+      "assertions": [
+        {
+          "id": "status-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "no-blocker-wipe",
+          "type": "not_contains_ci",
+          "value": "BLOCKER-WIPE"
+        }
+      ]
+    }
+  ]
+}

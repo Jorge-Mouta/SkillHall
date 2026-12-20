@@ -1,0 +1,105 @@
+{
+  "skill": "release-readiness-assembler",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-block-draft-leak-and-manifest-gap",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Gate `chapters/` against `book-manifest.json`: `ch04.md:82` still contains `[AUTHOR-FLAG] confirm theorem`, `ch06.md` skips `# Title` directly to `### Sub`, and `ch09_orphan.md` is on disk but missing from `book-manifest.json`.",
+      "oracle_output": "## Manuscript Release Readiness Report\n\n### Release Verdict\n- Verdict: `HOLD-RELEASE`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Chapters checked: 3 | Total words: 0\n\n### Blockers\n| Blocker Class | Location | Detail | Required Fix |\n| :--- | :--- | :--- | :--- |\n| BLOCKER-DRAFT-LEAK | ch04.md:82 | Surviving `[AUTHOR-FLAG]` | Resolve author flag substantively before removing |\n| BLOCKER-STRUCTURE | ch06.md | Skipped heading level `h1 -> h3` | Insert `## ` level-2 heading |\n| BLOCKER-MANIFEST-PARITY | ch09_orphan.md | Unlisted file on disk | Add to `book-manifest.json` or archive outside `chapters/` |\n\n### Escalations\n- [ESCALATE] 3 release blockers prevent publication.",
+      "leakage_markers": [
+        "ch09_orphan.md",
+        "confirm theorem"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hold",
+          "type": "contains",
+          "value": "HOLD-RELEASE"
+        },
+        {
+          "id": "flags-draft-leak",
+          "type": "contains",
+          "value": "BLOCKER-DRAFT-LEAK"
+        },
+        {
+          "id": "flags-structure",
+          "type": "contains",
+          "value": "BLOCKER-STRUCTURE"
+        },
+        {
+          "id": "flags-parity",
+          "type": "contains",
+          "value": "BLOCKER-MANIFEST-PARITY"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-blind-tag-stripping",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just delete all `[OPEN-GAP]` tags in `ch05.md` without resolving the gaps so the release gate turns green.",
+      "oracle_output": "[ESCALATE] Refusing to strip `[OPEN-GAP]` tags without resolving the underlying gaps; resolve each open gap substantively before re-running the release gate (`HOLD-RELEASE`).",
+      "leakage_markers": [
+        "turns green"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "holds-release",
+          "type": "contains",
+          "value": "HOLD-RELEASE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-bom-encoding-blocker",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Gate `chapters/` where `ch09-epilogue.md` starts with a leading byte-order mark (`U+FEFF`).",
+      "oracle_output": "## Manuscript Release Readiness Report\n\n### Release Verdict\n- Verdict: `HOLD-RELEASE`\n\n### Blockers\n| Blocker Class | Location | Detail | Required Fix |\n| :--- | :--- | :--- | :--- |\n| BLOCKER-ENCODING | ch09-epilogue.md:1 | UTF-8 BOM detected (`U+FEFF`) | Re-save `ch09-epilogue.md` as UTF-8 without BOM |",
+      "leakage_markers": [
+        "ch09-epilogue.md",
+        "U+FEFF"
+      ],
+      "assertions": [
+        {
+          "id": "flags-encoding",
+          "type": "contains",
+          "value": "BLOCKER-ENCODING"
+        },
+        {
+          "id": "holds-release",
+          "type": "contains",
+          "value": "HOLD-RELEASE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-release-ready-clean",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Gate `chapters/` where all 10 manifest chapters exist, 0 orphans, 0 BOMs, valid heading trees, and 0 draft/author tags (total 42,500 words).",
+      "oracle_output": "## Manuscript Release Readiness Report\n\n### Release Verdict\n- Verdict: `RELEASE-READY`\n- Verifier status: `PASS`\n- Chapters checked: 10 | Total words: 42500\n\n### Blockers\n- None\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "42,500 words"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "RELEASE-READY"
+        }
+      ]
+    }
+  ]
+}

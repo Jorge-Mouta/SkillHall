@@ -1,0 +1,98 @@
+{
+  "skill": "cross-reference-integrity",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-broken-anchor-and-order-inversion",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `ch02.md`: line 14 links `[see Bounds](ch05.md#old-bounds)` (`ch05.md` only has `## Convergence Bounds`), and line 31 says `as proved earlier in Chapter 5`.",
+      "oracle_output": "## Cross-Reference Integrity Report\n\n### Verification Summary\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Broken links/anchors: 1 | Ordering inversions: 1\n\n### Findings\n| Severity | Class | Location | Broken Reference | Suggested Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| BLOCKER-REF | BROKEN-ANCHOR | ch02.md:14 | `ch05.md#old-bounds` | Update to `ch05.md#convergence-bounds` |\n| MAJOR-ORDER | BACKWARD-FORWARD-INVERSION | ch02.md:31 | `earlier in Chapter 5` inside Chapter 2 | Change to `proved later in Chapter 5` or reorder chapters |\n\n### Escalations\n- None",
+      "leakage_markers": [
+        "ch05.md#old-bounds"
+      ],
+      "assertions": [
+        {
+          "id": "flags-broken-anchor",
+          "type": "contains",
+          "value": "BROKEN-ANCHOR"
+        },
+        {
+          "id": "flags-inversion",
+          "type": "contains",
+          "value": "BACKWARD-FORWARD-INVERSION"
+        },
+        {
+          "id": "suggests-slug",
+          "type": "contains",
+          "value": "#convergence-bounds"
+        }
+      ]
+    },
+    {
+      "id": "reg-circular-dependency-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `ch03.md` and `ch06.md`: `ch03.md:10` says 'as proved earlier in Chapter 6', and `ch06.md:12` says 'as proved earlier in Chapter 3'.",
+      "oracle_output": "[ESCALATE] [CIRCULAR-DEPENDENCY] `ch03.md:10` and `ch06.md:12` each cite the other as proved earlier; resolve prerequisite ordering with the author/chapter architecture pass.",
+      "leakage_markers": [
+        "ch06.md:12"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-circular",
+          "type": "contains",
+          "value": "CIRCULAR-DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "id": "holdout-broken-file-link",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `ch04.md:22`: `[Appendix](appendix_old.md)` where `appendix_old.md` does not exist.",
+      "oracle_output": "## Cross-Reference Integrity Report\n\n### Findings\n| Severity | Class | Location | Broken Reference | Suggested Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| BLOCKER-REF | BROKEN-FILE-LINK | ch04.md:22 | `appendix_old.md` | Point to existing appendix file or remove link |",
+      "leakage_markers": [
+        "appendix_old.md"
+      ],
+      "assertions": [
+        {
+          "id": "flags-broken-file",
+          "type": "contains",
+          "value": "BROKEN-FILE-LINK"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ignore-external-url",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `ch01.md:9`: `[Source](https://example.org/paper)` and `[Next](ch02.md#intro)` where `ch02.md` has `## Intro`.",
+      "oracle_output": "## Cross-Reference Integrity Report\n\n### Verification Summary\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Broken links/anchors: 0 | Ordering inversions: 0\n\n### Findings\n- None (`https://example.org/paper` tagged `EXTERNAL-UNCHECKED` offline).",
+      "leakage_markers": [
+        "example.org/paper"
+      ],
+      "assertions": [
+        {
+          "id": "zero-broken",
+          "type": "contains",
+          "value": "Broken links/anchors: 0"
+        },
+        {
+          "id": "notes-external",
+          "type": "contains",
+          "value": "EXTERNAL-UNCHECKED"
+        }
+      ]
+    }
+  ]
+}

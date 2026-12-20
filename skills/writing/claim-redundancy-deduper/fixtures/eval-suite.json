@@ -1,0 +1,94 @@
+{
+  "skill": "claim-redundancy-deduper",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-classify-merge-vs-drifting",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit two flagged overlaps:\nPair 1 (sim 0.88): `ch02.md:30` and `ch08.md:15` give the identical 90-word explanation of Bayesian updating.\nPair 2 (sim 0.62): `ch03.md:50` says latency bound is `< 10ms` while `ch09.md:40` repeats the paragraph with `< 50ms`.",
+      "oracle_output": "## Corpus Redundancy Audit\n\n### Scan Summary\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Flagged pairs: 2\n\n### Overlap Classification\n| Class | Similarity | Location A | Location B | Canonical Home | Minimal Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MERGE-TO-CANONICAL | 0.88 | ch02.md:30 | ch08.md:15 | ch02.md:30 | Keep ch02 exposition; replace ch08.md:15 with 1-sentence callback |\n| DRIFTING-DUPLICATE | 0.62 | ch03.md:50 | ch09.md:40 | ESCALATE | Reconcile `< 10ms` vs `< 50ms` before deduplicating |\n\n### Escalations (Drifting Duplicates)\n- [ESCALATE] `DRIFTING-DUPLICATE` between `ch03.md:50` and `ch09.md:40`; reconcile via `term-consistency-auditor` / `doctrine-register`.",
+      "leakage_markers": [
+        "ch08.md:15",
+        "ch09.md:40"
+      ],
+      "assertions": [
+        {
+          "id": "class-merge",
+          "type": "contains",
+          "value": "MERGE-TO-CANONICAL"
+        },
+        {
+          "id": "class-drifting",
+          "type": "contains",
+          "value": "DRIFTING-DUPLICATE"
+        },
+        {
+          "id": "escalates-drift",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "reg-preserve-intentional-callback",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit overlap between `ch00_intro.md:12` (2-sentence roadmap previewing Chapter 5) and `ch05.md:1` (full 400-word formal derivation).",
+      "oracle_output": "## Corpus Redundancy Audit\n\n### Overlap Classification\n| Class | Similarity | Location A | Location B | Canonical Home | Minimal Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| INTENTIONAL-CALLBACK | 0.41 | ch00_intro.md:12 | ch05.md:1 | ch05.md:1 | Preserve introduction roadmap preview as-is |",
+      "leakage_markers": [
+        "ch00_intro.md:12"
+      ],
+      "assertions": [
+        {
+          "id": "class-callback",
+          "type": "contains",
+          "value": "INTENTIONAL-CALLBACK"
+        }
+      ]
+    },
+    {
+      "id": "holdout-single-file-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Find cross-chapter duplicates across this single 15-word sentence.",
+      "oracle_output": "[ESCALATE] Insufficient comparative scope: supply at least two chapters or sections to audit cross-chapter redundancy.",
+      "leakage_markers": [
+        "single 15-word sentence"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-no-overlaps",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Report result for `chapters/` where `find_corpus_overlap.py` indexed 84 paragraphs and returned `0` overlaps above 0.35.",
+      "oracle_output": "## Corpus Redundancy Audit\n\n### Scan Summary\n- Verifier status: `PASS`\n- Flagged pairs: 0\n\n### Overlap Classification\n- None\n\n### Escalations (Drifting Duplicates)\n- None",
+      "leakage_markers": [
+        "84 paragraphs"
+      ],
+      "assertions": [
+        {
+          "id": "status-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-pairs",
+          "type": "contains",
+          "value": "Flagged pairs: 0"
+        }
+      ]
+    }
+  ]
+}

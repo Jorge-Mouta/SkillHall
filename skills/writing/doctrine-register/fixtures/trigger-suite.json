@@ -1,0 +1,44 @@
+{
+  "skill": "doctrine-register",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Record our settled ruling on thermodynamic framing in the doctrine register with source file and date.",
+      "Check the corpus and doctrine register before asking the author whether we already settled this open question.",
+      "Supersede DR-004 with a new canonical ruling and make sure no duplicate active ruling exists.",
+      "Validate DOCTRINE_REGISTER.md to confirm every ruling has a real source file and ISO date.",
+      "Prevent re-asking already decided questions by running the corpus-first register gate."
+    ],
+    "near_miss_negatives": [
+      "Repair corrupted identifiers and underscore placeholders across chapters/.",
+      "Develop this raw note into a formal claim, mechanism, and gap list.",
+      "Write a sweep record summarizing findings and what's good in Chapter 4.",
+      "Audit my citations for orphan footnote keys.",
+      "Tighten the prose style of Section 3."
+    ],
+    "sibling_distractors": [
+      "Use corpus-repair to check for deleted headings after a batch edit.",
+      "Use term-consistency-auditor to check whether a term equivocates across chapters."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Before I ask the author about terminology scope, check whether the corpus or register already rules on it.",
+      "Log this architectural ruling once in DOCTRINE_REGISTER.md with provenance and verify uniqueness.",
+      "Audit our doctrine register for missing dates, broken source paths, or duplicate active rulings."
+    ],
+    "near_miss_negatives": [
+      "Generate a session handoff packet with file SHA-256 hashes.",
+      "Check for duplicated paragraphs between Chapter 2 and Chapter 9.",
+      "Verify internal section links across all chapters."
+    ],
+    "sibling_distractors": [
+      "Use sweep-record to log author flags from a chapter read.",
+      "Use concept-development to expand Note 14 into a mechanism."
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "cross-reference-integrity",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit all internal Markdown heading anchors and chapter links after reordering chapters.",
+      "Check whether any chapter says 'as shown earlier in Chapter 7' inside Chapter 3.",
+      "Find broken relative links and renamed section anchors across chapters/.",
+      "Verify internal cross-references and prerequisite chapter ordering across the manuscript.",
+      "Scan chapters/ for dangling section links and circular chapter dependencies."
+    ],
+    "near_miss_negatives": [
+      "Check whether my external bibliographic footnotes [^key] resolve.",
+      "Repair leaked multi-word fiction phrases and underscore placeholders.",
+      "Record a settled doctrinal decision in DOCTRINE_REGISTER.md.",
+      "Grow Note 5 into a claim, mechanism, and draft.",
+      "Find repeated explanations duplicated across chapters."
+    ],
+    "sibling_distractors": [
+      "Use claim-evidence-auditor to verify external academic citations.",
+      "Use docs-code-drift-auditor to check README CLI flags against Python code."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "After moving Chapter 6 ahead of Chapter 4, check all internal links and 'earlier in Chapter' references.",
+      "Validate every `[see Section](#anchor)` link in the book directory.",
+      "Detect broken internal file links and forward-reference inversions across the manuscript."
+    ],
+    "near_miss_negatives": [
+      "Generate a session handoff packet with SHA-256 hashes.",
+      "Write SWEEP-019 for reading Chapter 6.",
+      "Check if the book is ready for release build export."
+    ],
+    "sibling_distractors": [
+      "Use corpus-repair to check for temp-extraction wipes.",
+      "Use term-consistency-auditor to check for equivocation."
+    ]
+  }
+}

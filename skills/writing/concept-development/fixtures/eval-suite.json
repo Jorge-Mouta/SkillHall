@@ -1,0 +1,124 @@
+{
+  "skill": "concept-development",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-full-five-stage-loop",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Develop `notes/raw.md:14`: 'When feedback delays exceed decision cadence, operators over-correct and induce oscillation.'",
+      "oracle_output": "# Concept Dossier: Delayed-Feedback Oscillation\n\n## 1. Source Notes\n- Anchor: `notes/raw.md:14` \u2014 \"When feedback delays exceed decision cadence, operators over-correct and induce oscillation.\"\n\n## 2. Claim\n- **Proposition:** Any closed-loop controller acting on measurements delayed longer than one decision interval amplifies error variance unless gain is damped.\n- **Scope (holds for):** Iterative human or automated control loops with non-zero observation lag.\n- **Boundary (does not hold for):** Open-loop feedforward systems or damped controllers whose gain scales inversely with lag.\n\n## 3. Mechanism\n- Action at t0 changes system state, but measurement at t1 still reflects pre-t0 state; the controller applies a second correction in the same direction, causing overshoot and alternating sign reversals.\n\n## 4. Gaps\n- `[OPEN-GAP]` (`SOLVABLE-NOW`): Formalize the discrete-time stability bound.\n- `[OPEN-GAP]` (`NEEDS-AUTHOR-DECISION`): Choose whether to illustrate with an engineering control example or an institutional policy case.\n\n## 5. Development\n- Draft section formalizes lag-induced phase shift while preserving `[OPEN-GAP]` for the author's chosen domain illustration.",
+      "leakage_markers": [
+        "notes/raw.md:14",
+        "induce oscillation"
+      ],
+      "assertions": [
+        {
+          "id": "has-stage-1",
+          "type": "contains",
+          "value": "## 1. Source Notes"
+        },
+        {
+          "id": "has-stage-2",
+          "type": "contains",
+          "value": "## 2. Claim"
+        },
+        {
+          "id": "has-stage-3",
+          "type": "contains",
+          "value": "## 3. Mechanism"
+        },
+        {
+          "id": "has-stage-4",
+          "type": "contains",
+          "value": "## 4. Gaps"
+        },
+        {
+          "id": "has-stage-5",
+          "type": "contains",
+          "value": "## 5. Development"
+        },
+        {
+          "id": "tracks-open-gap",
+          "type": "contains",
+          "value": "[OPEN-GAP]"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-note-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Develop a concept dossier for 'Epistemic Leverage'. (No source notes or excerpts were provided.)",
+      "oracle_output": "[ESCALATE] [MISSING-SOURCE-NOTE] No raw note or source anchor was supplied for 'Epistemic Leverage'; provide the note file/excerpt before running concept-development.",
+      "leakage_markers": [
+        "Epistemic Leverage"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-missing-note",
+          "type": "contains",
+          "value": "MISSING-SOURCE-NOTE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-metaphor-without-mechanism",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Develop `notes/m.md:8`: 'Institutions freeze like glass when they stop taking small shocks.' (No causal mechanism is stated in the note.)",
+      "oracle_output": "# Concept Dossier: Institutional Brittleness\n\n## 1. Source Notes\n- Anchor: `notes/m.md:8` \u2014 \"Institutions freeze like glass when they stop taking small shocks.\"\n\n## 2. Claim\n- **Proposition:** Suppressing low-magnitude perturbations increases catastrophic failure risk under large shocks.\n- **Scope (holds for):** Adaptive organizations.\n- **Boundary (does not hold for):** Static physical structures without learning loops.\n\n## 3. Mechanism\n- `[OPEN-GAP: MECHANISM-MISSING]` Note supplies a glass metaphor only; actual institutional mechanism (e.g., loss of error-recovery muscle or hidden tail leverage) must be specified.\n\n## 4. Gaps\n- `[OPEN-GAP]` (`NEEDS-AUTHOR-DECISION`): Select the concrete causal mechanism replacing the glass analogy.\n\n## 5. Development\n- Halted pending mechanism selection; no metaphor-disguised prose drafted.",
+      "leakage_markers": [
+        "freeze like glass"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-mechanism",
+          "type": "contains",
+          "value": "MECHANISM-MISSING"
+        },
+        {
+          "id": "has-open-gap",
+          "type": "contains",
+          "value": "[OPEN-GAP]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-doctrine-conflict-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Develop `notes/x.md:3`: 'All agency requires biological consciousness.' Active `doctrine-register` entry `DR-005` states: 'Agency is defined functionally without requiring biological consciousness.'",
+      "oracle_output": "[ESCALATE] [DOCTRINE-CONFLICT] Developing `notes/x.md:3` contradicts active doctrine ruling `DR-005`; resolve whether to restrict the note or supersede `DR-005` first.",
+      "leakage_markers": [
+        "DR-005"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-conflict",
+          "type": "contains",
+          "value": "DOCTRINE-CONFLICT"
+        },
+        {
+          "id": "cites-dr005",
+          "type": "contains",
+          "value": "DR-005"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "concept-development",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Grow this rough note in notes/ideas.md:42 into a full claim, mechanism, gap analysis, and draft development.",
+      "Run the notes -> claim -> mechanism -> gaps -> develop loop on my marginalia about epistemic friction.",
+      "Turn this three-line notebook fragment into a structured concept dossier without hiding open gaps.",
+      "Extract a falsifiable claim and concrete causal mechanism from note #17, then enumerate what is missing.",
+      "Develop this raw concept note into draft prose while keeping unresolved author decisions flagged."
+    ],
+    "near_miss_negatives": [
+      "Reorder the 12 chapters of the book so prerequisites come first.",
+      "Repair leaked multi-word phrases and underscore placeholders in chapters/.",
+      "Log this settled ruling in the doctrine register with date and source.",
+      "Produce a sweep record for my read of Chapter 5.",
+      "Copy-edit this finished chapter to strip AI-slop filler."
+    ],
+    "sibling_distractors": [
+      "Use sweep-record to log findings and what's good from reading Chapter 3.",
+      "Use adversarial-argument-reviewer to attack an already-written chapter thesis."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Take notes/ch08_raw.md:10 and build out the claim, mechanism, gaps, and development stages.",
+      "I have a raw observation but no mechanism yet\u2014run concept-development and flag what is missing.",
+      "Grow this bullet note into a falsifiable concept dossier with explicit scope boundaries."
+    ],
+    "near_miss_negatives": [
+      "Check whether internal links to Section 4.2 still resolve.",
+      "Check if Chapter 3 and Chapter 7 repeat the same explanation.",
+      "Verify that the manuscript is ready for release export."
+    ],
+    "sibling_distractors": [
+      "Use doctrine-register to check if this open question was already settled.",
+      "Use term-consistency-auditor to check for equivocation across chapters."
+    ]
+  }
+}

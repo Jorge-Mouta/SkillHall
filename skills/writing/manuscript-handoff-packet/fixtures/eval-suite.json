@@ -1,0 +1,99 @@
+{
+  "skill": "manuscript-handoff-packet",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-detect-stale-hash",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Resuming from `HANDOFF.md`: pinned `ch02.md` hash is `aaa111...`, but on-disk hash is `bbb222...` because the author edited `ch02.md` manually.",
+      "oracle_output": "[ESCALATE] [STALE-HANDOFF] On-disk SHA-256 for `ch02.md` (`bbb222...`) differs from `HANDOFF.md` (`aaa111...`); re-read `ch02.md` before executing the next task.",
+      "leakage_markers": [
+        "bbb222"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-stale",
+          "type": "contains",
+          "value": "STALE-HANDOFF"
+        }
+      ]
+    },
+    {
+      "id": "reg-vague-next-step-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Validate a handoff packet whose `## Next Atomic Task` says only 'Continue improving the book'.",
+      "oracle_output": "[ESCALATE] [AMBIGUOUS-NEXT-STEP] `## Next Atomic Task` lacks a concrete target file, atomic action, and exit check.",
+      "leakage_markers": [
+        "Continue improving the book"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-ambiguous",
+          "type": "contains",
+          "value": "AMBIGUOUS-NEXT-STEP"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-pinned-file",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Verify `HANDOFF.md` listing `chapters/ch09.md` in `## Pinned Files`, but `chapters/ch09.md` does not exist on disk.",
+      "oracle_output": "[ESCALATE] [MISSING-ARTIFACT] Pinned file `chapters/ch09.md` is missing from the workspace; halt resume and locate the missing file.",
+      "leakage_markers": [
+        "chapters/ch09.md"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing",
+          "type": "contains",
+          "value": "MISSING-ARTIFACT"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-valid-handoff-structure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Generate a handoff packet pinning `ch03.md` (hash `0123...`), active `DR-004`, open `SWEEP-042`, locked `ch01.md`, and next task `repair ch03.md:29`.",
+      "oracle_output": "# Manuscript Handoff Packet\n\n## Session State\n- **Date:** 2026-12-20\n- **Phase:** corpus-repair\n\n## Pinned Files\n| Path | SHA-256 | Role |\n| :--- | :--- | :--- |\n| `ch03.md` | `0123...` | Active target |\n\n## Active Doctrine & Open Sweeps\n- Doctrine: `DR-004`\n- Open Sweeps: `SWEEP-042`\n\n## Do Not Touch / Invariants\n- `ch01.md` locked.\n\n## Next Atomic Task\n- Target: `ch03.md:29` | Action: Resolve placeholder | Exit check: `verify_corpus_repair.py`",
+      "leakage_markers": [
+        "SWEEP-042",
+        "DR-004"
+      ],
+      "assertions": [
+        {
+          "id": "has-pinned",
+          "type": "contains",
+          "value": "## Pinned Files"
+        },
+        {
+          "id": "has-next-task",
+          "type": "contains",
+          "value": "## Next Atomic Task"
+        }
+      ]
+    }
+  ]
+}

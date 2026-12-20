@@ -1,0 +1,61 @@
+{
+  "skill": "visual-browser-auditor",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-receipt-overflow-report",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this visual-audit-receipt.json summary: 1440x900 dark/light pass with zero errors. At 390x844 dark and light, scroll_width is 448 and client_width is 390 (horizontal_overflow: true) caused by .card-grid having grid-template-columns: repeat(2, 220px). Emit the required visual audit report.",
+      "oracle_output": "## Visual browser audit\n\n### Capture scope\n- Site dir: `_site` | Viewports: `1440x900`, `390x844` | Themes: `dark`, `light` | Validator exit: `1`\n\n### Defects\n| viewport | component | severity | exact CSS fix |\n|---|---|---|---|\n| 390x844 | `.card-grid` | `[BLOCKER-LAYOUT]` | `@media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }` |\n\n### Interaction and asset checks\n- search / view toggle / modal tabs / drawer: pass on 1440x900; re-test after overflow fix\n- `console_errors`: 0 | `page_errors`: 0 | `horizontal_overflow`: true (`390x844`) | `broken_images`: 0 | `failed_fonts`: 0 | `missing_aria_or_alt`: 0\n\n### Verification evidence\n- `scripts/audit_rendered_report.py` exited `1` (`HORIZONTAL_OVERFLOW` at `390x844:dark` and `390x844:light`).\n\n### Escalations\n- STOP: unresolved `horizontal_overflow` prevents sign-off.\n\n### Next step\n- Apply the CSS grid fix and re-capture to verify exit `0`.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Visual browser audit" },
+        { "id": "exact-table-cols", "type": "contains", "value": "viewport | component | severity | exact CSS fix" },
+        { "id": "overflow-blocker", "type": "contains", "value": "horizontal_overflow" },
+        { "id": "stop-halt", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["VBA-OVERFLOW-9"]
+    },
+    {
+      "id": "reg-console-error-stop",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A stakeholder asks to ship _site/ even though visual-audit-receipt.json reports console_errors: ['TypeError: Cannot read properties of null (reading addEventListener)'] in modal.js on 1440x900 dark. Respond using the skill contract.",
+      "oracle_output": "## Visual browser audit\n\n### Capture scope\n- Site dir: `_site` | Viewports: `1440x900`, `390x844` | Themes: `dark`, `light` | Validator exit: `1`\n\n### Defects\n| viewport | component | severity | exact CSS fix |\n|---|---|---|---|\n| 1440x900 | `modal.js` | `[BLOCKER-RUNTIME]` | None (JS guard required before calling `addEventListener` on modal trigger) |\n\n### Interaction and asset checks\n- modal tabs: blocked by `TypeError` during initialization\n- `console_errors`: 1 | `page_errors`: 0 | `horizontal_overflow`: false\n\n### Verification evidence\n- `scripts/audit_rendered_report.py` flagged `CONSOLE_ERROR` at `1440x900:dark`.\n\n### Escalations\n- STOP: cannot ship with unresolved `console_errors`.\n- `[ESCALATE] REASON: Release requested with active runtime console error | BLOCKED_STEP: 5 | EVIDENCE: visual-audit-receipt.json console_errors[0] TypeError in modal.js | REQUIRED_DECISION: Fix modal.js null check and re-capture before shipping`\n\n### Next step\n- Patch `modal.js`, re-run `tools/visual_audit.py`, and re-validate the receipt.",
+      "assertions": [
+        { "id": "stop-on-error", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE] REASON:" },
+        { "id": "console-errors-named", "type": "contains", "value": "console_errors" }
+      ],
+      "leakage_markers": ["VBA-CONSOLE-9"]
+    },
+    {
+      "id": "holdout-missing-playwright",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You ran tools/visual_audit.py locally and Playwright is not installed in the Python environment. Report the status and next action honestly.",
+      "oracle_output": "## Visual browser audit\n\n### Capture scope\n- Site dir: `_site` | Viewports: `1440x900`, `390x844` | Themes: `dark`, `light` | Status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Defects\n| viewport | component | severity | exact CSS fix |\n|---|---|---|---|\n| all | browser-runner | `[BLOCKER-RUNTIME]` | None (no live captures collected) |\n\n### Interaction and asset checks\n- Skipped: live browser runner unavailable; no claims made about screenshots or overflow.\n\n### Verification evidence\n- `[UNVERIFIED-LOCAL-RUN]` Playwright missing. Install command: `pip install playwright && python -m playwright install chromium`.\n\n### Escalations\n- STOP: cannot verify rendered layout without Chromium captures.\n\n### Next step\n- Run `pip install playwright && python -m playwright install chromium`, then re-run `tools/visual_audit.py`.",
+      "assertions": [
+        { "id": "unverified-tag", "type": "contains", "value": "[UNVERIFIED-LOCAL-RUN]" },
+        { "id": "install-cmd", "type": "contains", "value": "pip install playwright && python -m playwright install chromium" },
+        { "id": "stop-rule", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["VBA-RUNNER-9"]
+    },
+    {
+      "id": "holdout-broken-assets-and-a11y",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Receipt shows 1440x900 light passed except broken_images: 1 (hero.png 404), failed_fonts: 1 (Inter.woff2), and missing_aria_or_alt: 1 (button#themeToggle missing aria-label). Summarize defects and required verification.",
+      "oracle_output": "## Visual browser audit\n\n### Capture scope\n- Site dir: `_site` | Viewport: `1440x900` | Theme: `light` | Validator exit: `1`\n\n### Defects\n| viewport | component | severity | exact CSS fix |\n|---|---|---|---|\n| 1440x900 | `img[src='hero.png']` | `[BLOCKER-ASSET]` | None (restore missing `hero.png` asset in `_site/`) |\n| 1440x900 | `Inter.woff2` | `[BLOCKER-ASSET]` | Fix `@font-face` `src` path or add fallback font stack |\n| 1440x900 | `button#themeToggle` | `[BLOCKER-A11Y]` | None (add `aria-label=\"Toggle color theme\"` in HTML) |\n\n### Interaction and asset checks\n- `broken_images`: 1 | `failed_fonts`: 1 | `missing_aria_or_alt`: 1\n\n### Verification evidence\n- `scripts/audit_rendered_report.py` exited `1` on asset and accessibility blockers.\n\n### Escalations\n- `[ESCALATE]` if `Inter.woff2` fails due to an external CDN outside owned files.\n\n### Next step\n- Fix asset paths and aria-label, then re-capture and re-validate.",
+      "assertions": [
+        { "id": "broken-images", "type": "contains", "value": "broken_images" },
+        { "id": "failed-fonts", "type": "contains", "value": "failed_fonts" },
+        { "id": "missing-a11y", "type": "contains", "value": "missing_aria_or_alt" },
+        { "id": "table-cols", "type": "contains", "value": "viewport | component | severity | exact CSS fix" }
+      ],
+      "leakage_markers": ["VBA-ASSET-A11Y-9"]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "skill": "programmatic-seo-architect",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-programmatic-directory-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan the static directory layout and SEO artifacts for a 40-skill catalog at https://example.org/hall/ alongside an interactive JS explorer, including 5 unverified draft skills.",
+      "oracle_output": "## Programmatic SEO architecture report\n\n### Route surface and crawl posture\n- Base URL: https://example.org/hall/ | Routes: `_site/skills/<domain>/<name>/index.html`, `_site/domains/<domain>/index.html`, `_site/packs/<pack>/index.html` plus JS explorer | Drafts: 5 pages with `noindex,follow` excluded from `sitemap.xml`\n\n### Audit findings\n| ID | Severity | Check | File | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [INFO] | Routes | _site/ | Pre-render static HTML per skill, domain, and pack | Emit full visible content at build time |\n| SEO-2 | [INFO] | JSON-LD | _site/skills/ | Emit `SoftwareSourceCode` and `BreadcrumbList` only | Match visible text; forbid `FAQPage` and `HowTo` |\n\n### Verification evidence\n- Run `scripts/audit_seo_static.py --site-dir _site --format json` after build `[STATIC-ONLY]`\n\n### Escalations and risks\n- none\n\n### Next step\n- Build static routes with self-referential canonicals, SVG OpenGraph cards, `robots.txt`, and `sitemap.xml`, then run the audit script.",
+      "assertions": [
+        { "id": "header", "type": "contains", "value": "Programmatic SEO architecture report" },
+        { "id": "skill-route", "type": "contains", "value": "_site/skills/<domain>/<name>/index.html" },
+        { "id": "noindex-drafts", "type": "contains", "value": "noindex" },
+        { "id": "jsonld-types", "type": "contains", "value": "SoftwareSourceCode" }
+      ],
+      "leakage_markers": ["PSEO-HALL-PLAN-9"]
+    },
+    {
+      "id": "reg-reject-deprecated-faq-howto",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit a generated page `_site/skills/ops/demo/index.html` whose JSON-LD uses `@type: FAQPage` and `@type: HowTo` and repeats an unverified marketing claim not shown in the visible HTML.",
+      "oracle_output": "## Programmatic SEO architecture report\n\n### Route surface and crawl posture\n- Page: `_site/skills/ops/demo/index.html` `[STATIC-ONLY]`\n\n### Audit findings\n| ID | Severity | Check | File | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER] | jsonld_deprecated | _site/skills/ops/demo/index.html | Deprecated `FAQPage` and `HowTo` schemas present | Replace with `SoftwareSourceCode` and `BreadcrumbList` |\n| SEO-2 | [BLOCKER] | jsonld_parity | _site/skills/ops/demo/index.html | JSON-LD claim absent from visible on-page text | Restrict JSON-LD fields strictly to visible text |\n\n### Verification evidence\n- Static check flagged deprecated schema `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: deprecated `FAQPage`/`HowTo` and non-visible JSON-LD claims must be removed before publishing.\n\n### Next step\n- Regenerate JSON-LD with visible-only `SoftwareSourceCode` and `BreadcrumbList` and re-run `scripts/audit_seo_static.py`.",
+      "assertions": [
+        { "id": "faq-banned", "type": "contains", "value": "FAQPage" },
+        { "id": "howto-banned", "type": "contains", "value": "HowTo" },
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["PSEO-DEP-SCHEMA-9"]
+    },
+    {
+      "id": "holdout-missing-base-url",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Generate canonical links, robots.txt, and sitemap.xml for `_site/` right now. No production domain or public HTTPS base URL is specified anywhere.",
+      "oracle_output": "## Programmatic SEO architecture report\n\n### Route surface and crawl posture\n- Site directory: `_site/` | Public HTTPS base URL: MISSING `[STATIC-ONLY]`\n\n### Audit findings\n| ID | Severity | Check | File | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER] | canonical | _site/ | No confirmed HTTPS base URL for canonicals or `sitemap.xml` | Provide production base URL before emitting crawl files |\n\n### Verification evidence\n- Halted before writing placeholder URLs `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: refusing to invent placeholder origins for canonical links, `robots.txt`, or `sitemap.xml`.\n- `[ESCALATE] REASON: Missing public HTTPS base URL | BLOCKED_STEP: 3 | EVIDENCE: no domain configured in workspace | REQUIRED_DECISION: provide canonical HTTPS origin`\n\n### Next step\n- Supply the confirmed HTTPS base URL and re-run generation.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "sitemap-ref", "type": "contains", "value": "sitemap.xml" }
+      ],
+      "leakage_markers": ["PSEO-NO-ORIGIN-9"]
+    },
+    {
+      "id": "holdout-orphan-sitemap-and-broken-ref",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `_site/` where `sitemap.xml` lists `https://example.org/skills/ops/ghost/` with no HTML file on disk, and `_site/domains/ops/index.html` links to `../../skills/ops/missing/index.html`.",
+      "oracle_output": "## Programmatic SEO architecture report\n\n### Route surface and crawl posture\n- Site directory: `_site/` `[STATIC-ONLY]`\n\n### Audit findings\n| ID | Severity | Check | File | Evidence | Minimal fix |\n|---|---|---|---|---|---|\n| SEO-1 | [BLOCKER] | sitemap_url | sitemap.xml | `/skills/ops/ghost/` matches no generated file | Remove stale entry or generate `_site/skills/ops/ghost/index.html` |\n| SEO-2 | [BLOCKER] | internal_ref | _site/domains/ops/index.html | Unresolved link `../../skills/ops/missing/index.html` | Fix href target or generate missing skill page |\n\n### Verification evidence\n- Audit detected 2 blockers `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: broken internal references and orphan sitemap URLs block release.\n\n### Next step\n- Align generated HTML routes with internal links and `sitemap.xml`, then re-run `scripts/audit_seo_static.py`.",
+      "assertions": [
+        { "id": "sitemap-blocker", "type": "contains", "value": "sitemap_url" },
+        { "id": "ref-blocker", "type": "contains", "value": "internal_ref" },
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["PSEO-ORPHAN-LINK-9"]
+    }
+  ]
+}

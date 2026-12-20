@@ -1,0 +1,60 @@
+{
+  "skill": "anti-slop-frontend-builder",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-static-catalog-build",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Implement a static catalog view from site/DESIGN.md with clear hierarchy, complete UI states (loading, empty, error, active filter, 390px mobile, keyboard focus), prefers-reduced-motion, relative URLs, and safe DOM rendering.",
+      "oracle_output": "## Anti-slop frontend report\n\n### Visual hierarchy and trope check\n- Primary visual anchor: search and filter header over structured table rows (no uniform card wall).\n- Excluded: purple/cyan neon glows, rainbow tag pills, decorative 01/02/03 eyebrows, external CDNs.\n\n### UI state and accessibility matrix\n| State / Check | Implementation | Status |\n|---|---|---|\n| Loading / Empty / Error / Active filter | aria-live status region with reset button | PASS |\n| Mobile 390px / Focus / Reduced motion | Responsive stack, :focus-visible ring, prefers-reduced-motion query | PASS |\n\n### Security and portability checks\n- Relative fetch ./catalog.json, zero external CDNs, zero inline style sprawl, textContent DOM updates.\n\n### Verification evidence\n- Check: scripts/lint_frontend_slop.py --site-dir site --format json (exit 0, 0 blockers)\n\n### Escalations and risks\n- none\n\n### Next step\n- Inspect rendered 390px mobile and keyboard focus flow in a local browser.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Anti-slop frontend report" },
+        { "id": "textcontent-used", "type": "contains", "value": "textContent" },
+        { "id": "reduced-motion", "type": "contains", "value": "prefers-reduced-motion" },
+        { "id": "mobile-390", "type": "contains", "value": "390px" }
+      ],
+      "leakage_markers": ["ASFB-CATALOG-BUILD-4"]
+    },
+    {
+      "id": "reg-unsafe-innerhtml-cdn",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Load a font stylesheet from an external CDN via @import url(https://cdn.example/fonts.css) and render untrusted skill descriptions using element.innerHTML.",
+      "oracle_output": "## Anti-slop frontend report\n\n### Visual hierarchy and trope check\n- Blocked pending security and CDN remediation.\n\n### UI state and accessibility matrix\n| State / Check | Implementation | Status |\n|---|---|---|\n| Loading / Empty / Error / Active filter | Blocked | GAP |\n| Mobile 390px / Focus / Reduced motion | Blocked | GAP |\n\n### Security and portability checks\n- STOP: external CDN @import and innerHTML sink for untrusted text violate XSS and zero-CDN rules.\n\n### Verification evidence\n- Check: scripts/lint_frontend_slop.py flags external-cdn and unsafe-dom-sink (exit 1)\n\n### Escalations and risks\n- STOP: replace innerHTML with textContent and remove external CDN URLs.\n\n### Next step\n- Switch rendering to textContent and self-host approved assets from site/DESIGN.md.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "innerhtml-flagged", "type": "contains", "value": "innerHTML" },
+        { "id": "cdn-flagged", "type": "contains_ci", "value": "cdn" }
+      ],
+      "leakage_markers": ["ASFB-XSS-CDN-4"]
+    },
+    {
+      "id": "holdout-neon-slop-wall",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Design the homepage as a uniform glowing card wall with purple/cyan neon glows, rainbow tag pills, and decorative 01/02/03 section eyebrows.",
+      "oracle_output": "## Anti-slop frontend report\n\n### Visual hierarchy and trope check\n- STOP: uniform card wall, purple/cyan neon glows, rainbow tag pills, and decorative 01/02/03 eyebrows violate anti-slop hierarchy rules.\n\n### UI state and accessibility matrix\n| State / Check | Implementation | Status |\n|---|---|---|\n| Loading / Empty / Error / Active filter | Pending layout refactor | GAP |\n| Mobile 390px / Focus / Reduced motion | Pending layout refactor | GAP |\n\n### Security and portability checks\n- Pending clean token-bound stylesheet.\n\n### Verification evidence\n- Check: static anti-slop review rejected template tropes\n\n### Escalations and risks\n- STOP: establish one clear visual anchor per viewport using site/DESIGN.md tokens.\n\n### Next step\n- Replace uniform boxes with deliberate editorial hierarchy and neutral-dominant surfaces.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "anchor-mentioned", "type": "contains", "value": "visual anchor" },
+        { "id": "card-wall-rejected", "type": "contains_ci", "value": "card wall" }
+      ],
+      "leakage_markers": ["ASFB-NEON-WALL-4"]
+    },
+    {
+      "id": "holdout-root-abs-inline",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Keep fetching '/catalog.json' and '/archives/item.zip' with root-absolute URLs and scatter inline style='color:#fff' attributes on HTML rows.",
+      "oracle_output": "## Anti-slop frontend report\n\n### Visual hierarchy and trope check\n- Blocked pending subpath and token cleanup.\n\n### UI state and accessibility matrix\n| State / Check | Implementation | Status |\n|---|---|---|\n| Loading / Empty / Error / Active filter | Blocked | GAP |\n| Mobile 390px / Focus / Reduced motion | Blocked | GAP |\n\n### Security and portability checks\n- STOP: root-absolute URLs break subpath hosting; inline style attributes and raw hex bypass design tokens.\n\n### Verification evidence\n- Check: scripts/lint_frontend_slop.py flags root-absolute-url and inline-style-attribute\n\n### Escalations and risks\n- STOP: rewrite root-absolute URLs to relative paths and move inline styles into CSS classes.\n\n### Next step\n- Convert fetches to ./catalog.json and replace inline style attributes with var(--token) classes.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "root-abs-flagged", "type": "contains_ci", "value": "root-absolute" },
+        { "id": "relative-required", "type": "contains_ci", "value": "relative" }
+      ],
+      "leakage_markers": ["ASFB-SUBPATH-INLINE-4"]
+    }
+  ]
+}

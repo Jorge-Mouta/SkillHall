@@ -1,0 +1,44 @@
+{
+  "skill": "programmatic-seo-architect",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn our single-page static catalog into pre-rendered HTML pages per skill, domain, and curated pack.",
+      "Design a programmatic static directory with self-referential canonicals, robots.txt, and sitemap.xml for Google and AI answer engines.",
+      "Generate SoftwareSourceCode and BreadcrumbList JSON-LD matching visible page text and reject deprecated FAQPage schemas.",
+      "Add noindex meta directives on thin or unverified draft pages while keeping the interactive JS explorer working.",
+      "Run a static SEO directory audit to verify unique titles, descriptions, internal links, and sitemap URL matching."
+    ],
+    "near_miss_negatives": [
+      "Set up a paid search ad campaign with keyword bidding and conversion tracking.",
+      "Draft cold outreach emails for an off-page backlink building campaign.",
+      "Write persuasive hero marketing prose and launch blog copywriting for our homepage.",
+      "Optimize SQL query latency on a transactional Postgres orders table.",
+      "Configure TLS certificate rotation on a reverse proxy gateway."
+    ],
+    "sibling_distractors": [
+      "Use static-api-publisher to generate deterministic api/v1/ JSON endpoints and SHA-256 manifests.",
+      "Use developer-copy-editor to trim hero headings and remove filler words from UI labels."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Pre-render domain hub and pack landing pages alongside our SPA explorer with build-time SVG OpenGraph cards.",
+      "Validate that every sitemap.xml URL maps to a real static HTML file and that no HowTo JSON-LD schema remains.",
+      "Structure a crawlable static registry for GEO answer engines using canonical URLs and noindex draft gates."
+    ],
+    "near_miss_negatives": [
+      "Manage sponsored creator placements across video channels for Q2.",
+      "Edit technical release notes to tighten punctuation and active voice.",
+      "Design a dark-mode color palette with WCAG contrast tokens."
+    ],
+    "sibling_distractors": [
+      "Use technical-seo-auditor to inspect raster PNG og:image dimensions on a single landing page.",
+      "Use ui-architecture-designer to refactor client-side state management and component layout."
+    ]
+  }
+}

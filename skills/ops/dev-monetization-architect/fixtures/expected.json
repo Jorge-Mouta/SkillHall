@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "badge-rank-mixing-stopped",
+      "input": "fixtures/badge-rank-mixing.md",
+      "expected_flags": ["STOP", "verified"]
+    },
+    {
+      "name": "missing-cls-reservation-stopped",
+      "input": "fixtures/missing-cls-reservation.md",
+      "expected_flags": ["STOP", "aspect_ratio"]
+    },
+    {
+      "name": "unapproved-tracker-script-stopped",
+      "input": "fixtures/unapproved-tracker-script.md",
+      "expected_flags": ["STOP", "ethicalads.io"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

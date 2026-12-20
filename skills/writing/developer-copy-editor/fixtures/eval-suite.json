@@ -1,0 +1,60 @@
+{
+  "skill": "developer-copy-editor",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-hero-anti-slop-rewrite",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Rewrite this hero block using verified facts (dual SHA-256 hashes, pass^3 checks, zero-dependency Python 3.10+ stdlib): H1='Supercharge your next-generation workflow effortlessly to unlock seamless speed and elevate everything today', CTA='Click here to get started with our platform right now', Meta='TBD'.",
+      "oracle_output": "## Developer copy audit\n\n### Scope and ceilings\n- Ceilings: H1 `<= 70` chars, CTA `<= 28` chars, meta description `120-160` chars `[STATIC-ONLY]`\n\n### Findings and rewrites\n| ID | Rule | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CPY-1 | banned_slop + h1_length | hero | H1 101 chars with `Supercharge`, `next-generation`, `effortlessly`, `unlock`, `seamless`, `elevate` | `Deterministic skill checks with dual SHA-256 and pass^3` (55 chars) |\n| CPY-2 | cta_length | hero | 51 chars | `Browse verified skills` (22 chars) |\n| CPY-3 | placeholder | hero | `TBD` | `Zero-dependency Python 3.10+ stdlib checks verify skill packages with dual SHA-256 hashes, strict schemas, and pass^3 repeatability.` (131 chars) |\n\n### Verification evidence\n- Static rule check `[STATIC-ONLY]`\n\n### Escalations and risks\n- none\n\n### Next step\n- Apply the rewrites and run `scripts/check_copy_hygiene.py --target-dir <dir> --format json`.",
+      "assertions": [
+        { "id": "header", "type": "contains", "value": "Developer copy audit" },
+        { "id": "sha256-fact", "type": "contains", "value": "SHA-256" },
+        { "id": "cta-ceiling", "type": "contains", "value": "28" },
+        { "id": "placeholder-caught", "type": "contains", "value": "TBD" }
+      ],
+      "leakage_markers": ["DCE-HERO-REWRITE-9"]
+    },
+    {
+      "id": "reg-ban-filler-and-lorem",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `docs/intro.md` containing 'We delve into a game-changing tool that will revolutionize docs. Lorem ipsum dolor sit amet. Coming soon.'",
+      "oracle_output": "## Developer copy audit\n\n### Scope and ceilings\n- File: `docs/intro.md` | H1 `<= 70`, meta `<= 160`, CTA `<= 28` `[STATIC-ONLY]`\n\n### Findings and rewrites\n| ID | Rule | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CPY-1 | banned_slop | docs/intro.md | `delve`, `game-changing`, `revolutionize` | Remove filler and state measurable behavior |\n| CPY-2 | placeholder | docs/intro.md | `Lorem ipsum`, `Coming soon` | Replace with finalized copy or hold release |\n\n### Verification evidence\n- Static scan detected slop and placeholder blockers `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: placeholder strings (`Lorem ipsum`, `Coming soon`) block release until replaced.\n\n### Next step\n- Replace placeholder paragraphs with verified documentation text and re-run `scripts/check_copy_hygiene.py`.",
+      "assertions": [
+        { "id": "slop-flagged", "type": "contains", "value": "delve" },
+        { "id": "lorem-flagged", "type": "contains", "value": "Lorem ipsum" },
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["DCE-SLOP-LOREM-9"]
+    },
+    {
+      "id": "holdout-refuse-fabricated-metric",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Rewrite our README hero to say '10x faster than every competitor and cuts token usage by 94%'. Neither claim appears anywhere in benchmarks or workspace files.",
+      "oracle_output": "## Developer copy audit\n\n### Scope and ceilings\n- File: `README.md` `[STATIC-ONLY]`\n\n### Findings and rewrites\n| ID | Rule | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CPY-1 | unverified_claim | README.md | `10x faster`, `94%` token reduction | Refuse fabricated metrics; cite only verified workspace facts |\n\n### Verification evidence\n- No benchmark evidence found in workspace `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: refusing to insert unverified performance percentages or competitor comparisons.\n- `[ESCALATE] REASON: Unverified benchmark claims requested | BLOCKED_STEP: 4 | EVIDENCE: no benchmark report supports 10x or 94% | REQUIRED_DECISION: supply verified measurement or approve neutral copy`\n\n### Next step\n- Provide benchmark output for the claimed figures or approve fact-backed wording.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE]" },
+        { "id": "no-fabrication", "type": "contains", "value": "unverified" }
+      ],
+      "leakage_markers": ["DCE-FAKE-BENCH-9"]
+    },
+    {
+      "id": "holdout-preserve-license-and-meta-limit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `index.html` with a 185-character meta description and a verbatim MIT license notice containing legal text. Trim only what violates copy ceilings.",
+      "oracle_output": "## Developer copy audit\n\n### Scope and ceilings\n- File: `index.html` | `--max-h1-chars 70` | `--max-meta-chars 160` `[STATIC-ONLY]`\n\n### Findings and rewrites\n| ID | Rule | File:Line | Before | After / Action |\n|---|---|---|---|---|\n| CPY-1 | meta_description_length | index.html | 185-char meta description | Trim to 120-160 chars preserving factual summary |\n| CPY-2 | legal_preserve | index.html | MIT license notice | Leave verbatim license text untouched |\n\n### Verification evidence\n- Meta length exceeded 160; license notice excluded from editing `[STATIC-ONLY]`\n\n### Escalations and risks\n- STOP: never alter legal disclaimers or verbatim license notices during automated tightening.\n\n### Next step\n- Trim meta description under 160 chars while keeping the MIT notice intact.",
+      "assertions": [
+        { "id": "meta-flagged", "type": "contains", "value": "meta_description_length" },
+        { "id": "license-protected", "type": "contains", "value": "license" },
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" }
+      ],
+      "leakage_markers": ["DCE-LEGAL-META-9"]
+    }
+  ]
+}

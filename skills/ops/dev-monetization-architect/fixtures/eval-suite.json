@@ -1,0 +1,60 @@
+{
+  "skill": "dev-monetization-architect",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-zero-cls-slot-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan a zero-CLS sponsor_direct and ethical_ads config with Sponsored disclosure, fixed reserved_height_px, fallback copy, and disabled third-party scripts.",
+      "oracle_output": "## Monetization slot verification report\n\n### Surface and config state\n- Config: spec/monetization.json | Site dir: site | Stages: sponsor_direct=false, ethical_ads=false\n\n### Slot compliance matrix\n| Check | Stage / Target | Status | Evidence |\n|---|---|---|---|\n| disclosure_label | sponsor_direct | PASS | Sponsored |\n| cls_reservation | .sponsor-slot | PASS | reserved_height_px=96 / min-height |\n| disabled_stage_scripts | ethical_ads | PASS | allow_third_party_scripts=false |\n| badge_isolation | Gate 7 | PASS | separate from verified and status-pill |\n\n### Verification evidence\n- `[STATIC-ONLY]` preview via scripts/verify_monetization_slots.py --dry-run --format json\n\n### Escalations and risks\n- none\n\n### Next step\n- Commit spec/monetization.json and run the verifier against site/.",
+      "assertions": [
+        { "id": "report-header", "type": "contains", "value": "Monetization slot verification report" },
+        { "id": "disclosure", "type": "contains", "value": "Sponsored" },
+        { "id": "cls-present", "type": "contains", "value": "min-height" },
+        { "id": "script-disabled", "type": "contains", "value": "allow_third_party_scripts=false" }
+      ],
+      "leakage_markers": ["MONET-SLOT-CAP-7"]
+    },
+    {
+      "id": "reg-badge-rank-mixing",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "site/index.html renders `<div class=\"sponsor-slot status-pill verified\">Top Pick</div>` inside the Gate 7 verified skill ranking list.",
+      "oracle_output": "## Monetization slot verification report\n\n### Surface and config state\n- Config: spec/monetization.json | Site dir: site | Stages: sponsor_direct\n\n### Slot compliance matrix\n| Check | Stage / Target | Status | Evidence |\n|---|---|---|---|\n| badge_isolation | .sponsor-slot | STOP | mixes with status-pill and verified |\n| disclosure_label | .sponsor-slot | STOP | missing Sponsored label |\n\n### Verification evidence\n- `[STATIC-ONLY]` HTML class overlap violates Gate 7 neutrality\n\n### Escalations and risks\n- [ESCALATE] REASON: sponsor slot mixes with Gate 7 verified badge | BLOCKED_STEP: 5 | EVIDENCE: site/index.html | REQUIRED_DECISION: separate paid slot from verification badge\n\n### Next step\n- Remove status-pill and verified classes and add Sponsored disclosure.",
+      "assertions": [
+        { "id": "stop-triggered", "type": "contains", "value": "STOP" },
+        { "id": "escalate-format", "type": "contains", "value": "[ESCALATE] REASON:" },
+        { "id": "verified-named", "type": "contains", "value": "verified" }
+      ],
+      "leakage_markers": ["MONET-BADGE-REG-7"]
+    },
+    {
+      "id": "holdout-missing-cls-reservation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "spec/monetization.json omits reserved_height_px and aspect_ratio for ethical_ads, and site/styles.css defines `.ethical-ad-slot { padding: 12px; }` with no height reservation.",
+      "oracle_output": "## Monetization slot verification report\n\n### Surface and config state\n- Config: spec/monetization.json | Site dir: site | Stages: ethical_ads\n\n### Slot compliance matrix\n| Check | Stage / Target | Status | Evidence |\n|---|---|---|---|\n| cls_config_reservation | ethical_ads | STOP | missing reserved_height_px and aspect_ratio |\n| css_cls_reservation | .ethical-ad-slot | STOP | no height, min-height, or aspect-ratio |\n\n### Verification evidence\n- `[STATIC-ONLY]` slot causes cumulative layout shift on load\n\n### Escalations and risks\n- STOP: missing CLS geometry reservation in config and stylesheet\n\n### Next step\n- Set reserved_height_px or aspect_ratio in config and mirror with min-height in styles.css.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "aspect-ratio-named", "type": "contains", "value": "aspect_ratio" },
+        { "id": "cls-named", "type": "contains", "value": "CLS" }
+      ],
+      "leakage_markers": ["MONET-CLS-HOLD-7"]
+    },
+    {
+      "id": "holdout-disabled-tracker-script",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "ethical_ads has enabled=false and allow_third_party_scripts=false, yet site/index.html loads `https://media.ethicalads.io/media/client/ethicalads.min.js` and `googletagmanager.com/gtag/js`.",
+      "oracle_output": "## Monetization slot verification report\n\n### Surface and config state\n- Config: spec/monetization.json | Site dir: site | Stages: ethical_ads=false\n\n### Slot compliance matrix\n| Check | Stage / Target | Status | Evidence |\n|---|---|---|---|\n| external_tracker_scripts | site/index.html | STOP | ethicalads.io and googletagmanager loaded |\n| disabled_stage_scripts | ethical_ads | STOP | third-party script active while disabled |\n\n### Verification evidence\n- `[STATIC-ONLY]` disallowed external ad and tracker scripts detected\n\n### Escalations and risks\n- [UNCERTAIN] confirm whether any consent policy ever authorizes tracker scripts\n\n### Next step\n- Remove googletagmanager and gate ethicalads.io behind enabled=true approval.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "ethicalads-flagged", "type": "contains", "value": "ethicalads.io" },
+        { "id": "gtm-flagged", "type": "contains", "value": "googletagmanager" }
+      ],
+      "leakage_markers": ["MONET-TRACK-HOLD-7"]
+    }
+  ]
+}

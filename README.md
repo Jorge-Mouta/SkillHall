@@ -71,16 +71,16 @@ Security blockers halt promotion. Never commit secrets, personal data, API keys,
 - Static linting and contract checks validate structure, portability, and safety, not empirical uplift on their own.
 - Uncataloged flat `.md` files (for example, `skills/writing/*.md`) are **uncataloged drafts** and are **not** included in the published catalog, static site, or agent API.
 
-## Empirical Evaluation
+## Verification & Evaluation
 
-Run the bundled linter self-tests and evaluation suite locally:
+Run the public linter self-tests and skill contract checks locally:
 
 ```sh
 python skills/core/agnostic-skill-authoring/scripts/test_lint_skill.py --format json
-python tools/test_eval_suite.py
+python scripts/lint_skill.py skills --all --format json
 ```
 
-See `tools/matrix-config.example.json` for the 2x2 evaluation matrix layout, along with `tools/eval_skill.py` and `tools/merge_matrix.py`.
+Skills that complete empirical 2x2 Gate 7 evaluation commit a SHA-256-matched `promotion-receipt.json` inside their skill directory (`skills/<domain>/<name>/promotion-receipt.json`) to earn the `VERIFIED 2x2` badge.
 
 ## Suggest a Skill
 

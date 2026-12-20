@@ -1,0 +1,44 @@
+{
+  "skill": "developer-copy-editor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Tighten our landing page hero copy to remove filler words like supercharge, seamless, and unlock.",
+      "Audit UI microcopy, empty states, and CTA labels so every button stays under 28 characters.",
+      "Replace vague marketing promises in our CLI docs with concrete facts like token counts and dual SHA-256 verification.",
+      "Scan HTML and Markdown docs for placeholder strings such as Lorem ipsum, TBD, and Coming soon.",
+      "Shorten our h1 headings to 70 characters or fewer and trim meta descriptions to 120-160 characters."
+    ],
+    "near_miss_negatives": [
+      "Redesign the CSS grid layout and responsive spacing tokens for our pricing page.",
+      "Draft an indemnity and liability limitation clause for an enterprise software contract.",
+      "Audit our academic thesis chapters for consistent notation and bibliography numbering.",
+      "Tune database connection pool timeouts for peak traffic.",
+      "Create an SVG icon set for the navigation sidebar."
+    ],
+    "sibling_distractors": [
+      "Use consistency-auditor to catch contradicting terminology across a multi-chapter manuscript.",
+      "Use technical-document-architect to design a progressive disclosure doc hierarchy from scratch."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Edit our developer portal HTML to cut game-changing and next-generation hype and report measurable metrics.",
+      "Run a copy hygiene check across docs/ to flag effortlessly, delve, elevate, and oversized h1 titles.",
+      "Rewrite stub empty-state labels marked TBD into concise verb-first developer microcopy."
+    ],
+    "near_miss_negatives": [
+      "Build an XML sitemap and canonical URL structure for static directory routing.",
+      "Review pull request memory safety across a Rust async runtime.",
+      "Write a privacy policy disclosure for EU data retention rules."
+    ],
+    "sibling_distractors": [
+      "Use programmatic-seo-architect to generate SoftwareSourceCode JSON-LD and pre-rendered HTML routes.",
+      "Use web-color-architect to adjust light and dark mode contrast ratios on warning badges."
+    ]
+  }
+}

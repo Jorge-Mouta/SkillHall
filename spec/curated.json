@@ -11,6 +11,8 @@
     "code.api_contract": "Verify backward compatibility and schema conformance across public API boundaries.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
+    "design.anti_slop_frontend": "Implement and refactor static HTML, CSS, and Vanilla JS strictly from DESIGN.md without template tropes or unsafe HTML sinks.",
+    "design.visual_browser_qa": "Run live browser render-capture-critique loops across desktop and mobile viewports and validate visual audit receipts.",
     "design.svg_logo": "Design scalable, grid-aligned geometric inline SVG logos, favicons, and monogram marks.",
     "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
@@ -18,6 +20,8 @@
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
     "design.web_color": "Architect dark and light CSS color token systems with deterministic contrast and polarity safety.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
+    "ops.programmatic_seo": "Pre-render crawlable static skill, domain, and pack HTML directories with self-canonicals, sitemaps, and strict JSON-LD.",
+    "ops.dev_monetization_slots": "Architect zero-CLS, disclosure-labeled sponsor and ethical-ad slots strictly isolated from verification rankings.",
     "quota.budgeting": "Reduce AI token, request, and credit consumption while preserving correctness and verification.",
     "quota.context_guard": "Monitor and cap prompt and artifact context windows to prevent drift and token blowups.",
     "ops.task_delegation": "Delegate bounded tasks to worker agents with disjoint ownership and independent verification.",
@@ -31,6 +35,7 @@
     "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
     "writing.editorial_tightening": "Trim filler phrasing, clichés, and redundant prose while preserving factual meaning.",
+    "writing.developer_copy": "Edit developer hero copy, UI microcopy, and docs to remove filler lexicon and enforce concrete engineering facts.",
     "research.contradiction_audit": "Cross-check multiple sources to surface conflicting claims, assumptions, and dates.",
     "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
@@ -90,6 +95,16 @@
         "ops/static-api-publisher"
       ]
     },
+    "design/anti-slop-frontend-builder": {
+      "job_id": "design.anti_slop_frontend",
+      "replaces": [],
+      "complements": [
+        "design/brand-identity-architect",
+        "design/ui-architecture-designer",
+        "design/visual-browser-auditor",
+        "security/static-site-auditor"
+      ]
+    },
     "design/brand-identity-architect": {
       "job_id": "design.brand_identity",
       "replaces": [],
@@ -137,6 +152,15 @@
         "security/static-site-auditor"
       ]
     },
+    "design/visual-browser-auditor": {
+      "job_id": "design.visual_browser_qa",
+      "replaces": [],
+      "complements": [
+        "design/anti-slop-frontend-builder",
+        "design/ux-accessibility-auditor",
+        "design/ui-architecture-designer"
+      ]
+    },
     "design/visual-signature-designer": {
       "job_id": "design.visual_signature",
       "replaces": [],
@@ -155,6 +179,24 @@
         "design/ux-accessibility-auditor",
         "design/visual-signature-designer",
         "design/brand-identity-architect"
+      ]
+    },
+    "ops/dev-monetization-architect": {
+      "job_id": "ops.dev_monetization_slots",
+      "replaces": [],
+      "complements": [
+        "research/oss-monetization-strategist",
+        "security/static-site-auditor",
+        "design/ui-architecture-designer"
+      ]
+    },
+    "ops/programmatic-seo-architect": {
+      "job_id": "ops.programmatic_seo",
+      "replaces": [],
+      "complements": [
+        "design/technical-seo-auditor",
+        "ops/static-api-publisher",
+        "security/static-site-auditor"
       ]
     },
     "ops/static-api-publisher": {
@@ -229,6 +271,15 @@
       "complements": [
         "writing/technical-document-architect",
         "core/agnostic-skill-authoring"
+      ]
+    },
+    "writing/developer-copy-editor": {
+      "job_id": "writing.developer_copy",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor",
+        "design/brand-identity-architect",
+        "design/anti-slop-frontend-builder"
       ]
     },
     "writing/technical-document-architect": {
@@ -317,6 +368,48 @@
         "research/citation-scope-verifier"
       ],
       "reason": "Source contradiction checker compares claims across multiple independent sources; citation scope verifier checks whether a single cited source supports the scope and wording claimed."
+    },
+    {
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/anti-slop-frontend-builder"
+      ],
+      "reason": "UI architecture defines layout hierarchy, ergonomics, and token structure; anti-slop frontend builder implements and refactors static HTML, CSS, and Vanilla JS strictly from DESIGN.md without template tropes or unsafe sinks."
+    },
+    {
+      "skills": [
+        "design/ux-accessibility-auditor",
+        "design/visual-browser-auditor"
+      ],
+      "reason": "UX accessibility auditor diagnoses WCAG, keyboard, ARIA, and overflow rules; visual browser auditor executes live desktop and mobile render-capture-critique loops and validates visual audit receipts."
+    },
+    {
+      "skills": [
+        "design/technical-seo-auditor",
+        "ops/programmatic-seo-architect"
+      ],
+      "reason": "Technical SEO auditor checks existing pages for crawlability and metadata defects; programmatic SEO architect pre-renders static skill, domain, and pack HTML directories with self-canonicals, sitemaps, and strict JSON-LD."
+    },
+    {
+      "skills": [
+        "research/oss-monetization-strategist",
+        "ops/dev-monetization-architect"
+      ],
+      "reason": "OSS monetization strategist evaluates open-source sustainability and revenue models; dev monetization architect implements and verifies zero-CLS, disclosure-labeled sponsor and ethical-ad slots isolated from verification rankings."
+    },
+    {
+      "skills": [
+        "design/brand-identity-architect",
+        "design/anti-slop-frontend-builder"
+      ],
+      "reason": "Brand identity architect defines visual character, type pairings, color roles, and social contracts; anti-slop frontend builder translates DESIGN.md specifications into clean static HTML, CSS, and Vanilla JS."
+    },
+    {
+      "skills": [
+        "writing/consistency-auditor",
+        "writing/developer-copy-editor"
+      ],
+      "reason": "Consistency auditor detects term drift, contradictions, and broken references across long-form manuscripts; developer copy editor tightens hero copy, UI microcopy, and docs to enforce concrete engineering facts."
     }
   ],
   "packs": [
@@ -387,6 +480,20 @@
         "research/citation-scope-verifier",
         "research/competitor-landscape-auditor",
         "research/oss-monetization-strategist"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "web-craft-pipeline",
+      "title": "Web Craft Pipeline",
+      "description": "End-to-end static web craft workflow covering brand identity, anti-slop frontend builds, live browser visual QA, programmatic SEO, developer microcopy, and zero-CLS sponsor slots.",
+      "skills": [
+        "design/brand-identity-architect",
+        "design/anti-slop-frontend-builder",
+        "design/visual-browser-auditor",
+        "ops/programmatic-seo-architect",
+        "writing/developer-copy-editor",
+        "ops/dev-monetization-architect"
       ],
       "status": "active"
     }

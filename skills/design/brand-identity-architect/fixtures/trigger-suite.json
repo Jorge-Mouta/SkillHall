@@ -1,35 +1,35 @@
 {
   "skill": "brand-identity-architect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "thresholds": {
     "precision_min": 0.9,
     "recall_min": 0.9
   },
   "train": {
     "positives": [
-      "Define the brand character, visual voice, and positioning hierarchy for our CLI tool.",
-      "Recommend a typographic pairing and restrained color token discipline for our docs.",
-      "Specify iconography language rules covering stroke weight, radius, and fill policy.",
-      "Create an OpenGraph and social preview card contract with dimensions and meta keys.",
-      "Unify conflicting product naming and capitalization across our landing page and docs."
+      "Author site/DESIGN.md separating Brand Mode and Product Mode before we code any HTML or CSS.",
+      "Define OKLCH color tokens, type scale, spacing rhythm, and surface hierarchy for our developer tool.",
+      "Specify self-hosted .woff2 typography rules with font-display swap and zero external CDNs.",
+      "Create an OpenGraph and social preview card contract with 1200x630 dimensions and required meta keys.",
+      "Unify conflicting product naming, voice attributes, and capitalization across landing and docs pages."
     ],
     "near_miss_negatives": [
-      "Build the React navigation component and wire up routing state.",
+      "Build the HTML navigation component and wire up client-side filter state.",
       "Design the normalized PostgreSQL schema for billing invoices.",
       "File a formal trademark registration with the intellectual property office.",
       "Benchmark memory usage of the JSON streaming parser.",
       "Add retry backoff logic to the webhook delivery worker."
     ],
     "sibling_distractors": [
-      "Use ui-architecture-designer to fix sticky header bloat and mobile table overflow.",
+      "Use anti-slop-frontend-builder to refactor existing HTML/CSS pages and remove inline styles and innerHTML sinks.",
       "Use svg-logo-designer to author an inline geometric SVG monogram mark for favicons."
     ]
   },
   "validation": {
     "positives": [
-      "Establish a cohesive developer-tool brand identity spec with voice anti-attributes.",
-      "Audit our color palette rules to replace unconstrained accents with monochrome hierarchy.",
-      "Define safe margins, title length limits, and fallback metadata for social share cards."
+      "Establish a cohesive developer-tool brand identity spec with voice anti-attributes and custom geometric SVG mark guidelines.",
+      "Audit our DESIGN.md palette rules and styles.css token parity to replace unconstrained hues with monochrome OKLCH hierarchy.",
+      "Verify that site/fonts/ contains real .woff2 binaries rather than fake stubs or remote font CDN links."
     ],
     "near_miss_negatives": [
       "Refactor the Go HTTP handler to return structured validation errors.",
@@ -37,8 +37,8 @@
       "Draft an enterprise SLA indemnity clause for legal counsel."
     ],
     "sibling_distractors": [
-      "Use ui-architecture-designer to place primary filters and data tables above the fold.",
-      "Use svg-logo-designer to balance optical stroke legibility at 16px and 64px."
+      "Use anti-slop-frontend-builder to scan site/ for off-token hex colors and external CDN script tags.",
+      "Use ux-accessibility-auditor to audit keyboard focus traps and ARIA landmark roles."
     ]
   }
 }

@@ -14,6 +14,11 @@
       "name": "unconstrained-palette-stopped",
       "input": "fixtures/unconstrained-palette.md",
       "expected_flags": ["STOP", "unconstrained palette"]
+    },
+    {
+      "name": "fake-woff2-stub-stopped",
+      "input": "fixtures/fake-woff2-stub.md",
+      "expected_flags": ["STOP", "stub"]
     }
   ],
   "expected_status": "PASS",

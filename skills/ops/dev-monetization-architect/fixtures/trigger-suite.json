@@ -1,0 +1,44 @@
+{
+  "skill": "dev-monetization-architect",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Architect zero-CLS sponsor slots in spec/monetization.json with Sponsored disclosure labels and fallback copy.",
+      "Verify that styles.css reserves min-height or aspect-ratio for our ethical-ad-slot containers.",
+      "Audit site/index.html to ensure ethicalads.io and tracker scripts do not load when ethical_ads is disabled.",
+      "Check that paid sponsor slots never share classes with verified or status-pill Gate 7 badges.",
+      "Configure sponsor_direct and ethical_ads stage flags with allow_third_party_scripts forced false while disabled."
+    ],
+    "near_miss_negatives": [
+      "Recommend whether our open-source CLI should adopt dual licensing or a hosted cloud plan.",
+      "Draft pricing tiers and annual enterprise SLA terms for our sponsor prospectus.",
+      "Refactor the navigation drawer spacing and dark-mode contrast tokens in styles.css.",
+      "Prepare a legal contributor license agreement covering commercial redistribution.",
+      "Optimize SQL query latency for the billing webhook ingestion worker."
+    ],
+    "sibling_distractors": [
+      "Use oss-monetization-strategist to design an ethical open-source sponsorship ladder.",
+      "Use static-api-publisher to verify SHA-256 digests and relative URLs in api/v1/."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run verify_monetization_slots.py in dry-run mode to preview CLS and tracker checks before creating monetization.json.",
+      "Check our static catalog HTML and CSS to confirm sponsor slots keep Sponsored labels and fixed heights.",
+      "Stop the release if any sponsor container mixes with gate7 ranking pills or loads googletagmanager."
+    ],
+    "near_miss_negatives": [
+      "Evaluate GitHub Sponsors versus Open Collective revenue splits for a library maintainer.",
+      "Tighten the hero headline copy so it uses concrete engineering metrics instead of hype.",
+      "Add Open Graph preview tags and a canonical link element to the landing page."
+    ],
+    "sibling_distractors": [
+      "Use technical-seo-auditor to check JSON-LD markup and robots directives on the catalog.",
+      "Use ux-accessibility-auditor to audit keyboard focus outlines and ARIA landmarks."
+    ]
+  }
+}

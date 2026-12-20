@@ -1,0 +1,44 @@
+{
+  "skill": "anti-slop-frontend-builder",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build the catalog listing HTML, CSS, and Vanilla JS from site/DESIGN.md without uniform card walls.",
+      "Refactor our static site stylesheets to replace off-token hex colors and inline style attributes with tokens.",
+      "Audit app.js for innerHTML or outerHTML XSS sinks when rendering untrusted skill descriptions.",
+      "Remove purple/cyan neon glows, rainbow tag pills, and decorative 01/02/03 eyebrows from the landing page.",
+      "Add loading, empty, error, active filter, 390px mobile, and keyboard focus states to the search view."
+    ],
+    "near_miss_negatives": [
+      "Design the REST API pagination contract and rate limiter middleware.",
+      "Create normalized PostgreSQL migrations for customer subscriptions.",
+      "Establish product naming, brand voice attributes, and positioning statements.",
+      "Configure TLS certificate renewal timers on the reverse proxy.",
+      "Write Python unit tests for the CSV ingestion pipeline."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to author site/DESIGN.md and define Brand Mode vs Product Mode.",
+      "Use svg-logo-designer to craft a crisp geometric monogram SVG favicon."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan site/ for external CDN links, CSS @import URLs, and root-absolute paths that break subpath hosting.",
+      "Ensure animations honor prefers-reduced-motion and every viewport keeps one clear visual anchor.",
+      "Replace default system-font-only typography with the self-hosted .woff2 families declared in DESIGN.md."
+    ],
+    "near_miss_negatives": [
+      "Optimize SQL query execution plans for the billing dashboard backend.",
+      "Draft an open-source sponsorship tier proposal and maintainer funding plan.",
+      "Implement OAuth2 JWT token verification inside the Go API gateway."
+    ],
+    "sibling_distractors": [
+      "Use brand-identity-architect to verify DESIGN.md contrast pairs and .woff2 binary sizes.",
+      "Use technical-seo-auditor to check canonical URLs, sitemaps, and robots.txt rules."
+    ]
+  }
+}

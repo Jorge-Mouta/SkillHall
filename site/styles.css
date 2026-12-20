@@ -571,13 +571,25 @@ kbd {
 
 .navbar [data-tooltip]::after {
   bottom: auto;
-  top: calc(100% + 7px);
+  top: calc(100% + 8px);
+  z-index: 60;
   transform: translateX(-50%) translateY(-2px);
 }
 
 .navbar [data-tooltip]:hover::after,
 .navbar [data-tooltip]:focus-visible::after {
   transform: translateX(-50%) translateY(0);
+}
+
+.navbar-actions > [data-tooltip]:last-child::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-2px);
+}
+
+.navbar-actions > [data-tooltip]:last-child:hover::after,
+.navbar-actions > [data-tooltip]:last-child:focus-visible::after {
+  transform: translateY(0);
 }
 
 /* Smooth inline checkmark state */

@@ -274,8 +274,9 @@
               <span id="copyPromoteLabel">Copy</span>
             </button>
           </div>
-          <pre class="code-window-pre wrap"><code id="promoteSnippet">python tools/eval_skill.py skills/&lt;domain&gt;/&lt;name&gt; --model &lt;tier&gt; --harness &lt;harness&gt; --k 3
-python tools/merge_matrix.py skills/&lt;domain&gt;/&lt;name&gt; --out skills/&lt;domain&gt;/&lt;name&gt;/promotion-receipt.json</code></pre>
+          <pre class="code-window-pre wrap"><code id="promoteSnippet">python scripts/lint_skill.py skills/&lt;domain&gt;/&lt;name&gt; --format json
+# Commit a SHA-256-matched Gate 7 2x2 promotion-receipt.json inside skills/&lt;domain&gt;/&lt;name&gt;/
+python scripts/build_catalog.py &amp;&amp; python scripts/build_site.py --out _site --verify</code></pre>
         </div>
 
         <div class="ver-cta-row">

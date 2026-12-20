@@ -49,7 +49,7 @@
       "severity": 3,
       "complexity": 2,
       "leverage_score": 7.5,
-      "notes": "Strip hedging, filler transitions, buzzwords, and repetitive summaries from technical and editorial drafts without altering claims."
+      "notes": "Strip hedging, filler transitions, buzzwords, and repetitive summaries from technical and editorial drafts without altering claims. Complements writing/developer-copy-editor (which focuses on developer hero copy, UI microcopy, and docs)."
     },
     {
       "id": "code/api-contract-checker",

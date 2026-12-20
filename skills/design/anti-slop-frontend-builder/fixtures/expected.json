@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "neon-slop-card-wall-stopped",
+      "input": "fixtures/neon-slop-card-wall.md",
+      "expected_flags": ["STOP", "card wall"]
+    },
+    {
+      "name": "unsafe-innerhtml-cdn-stopped",
+      "input": "fixtures/unsafe-innerhtml-cdn.md",
+      "expected_flags": ["STOP", "innerHTML"]
+    },
+    {
+      "name": "root-absolute-inline-styles-stopped",
+      "input": "fixtures/root-absolute-inline-styles.md",
+      "expected_flags": ["STOP", "root-absolute"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

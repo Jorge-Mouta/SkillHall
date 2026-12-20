@@ -1,0 +1,44 @@
+{
+  "skill": "visual-browser-auditor",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Serve _site/ locally and capture desktop 1440x900 and mobile 390x844 screenshots in dark and light themes.",
+      "Run a headless browser visual audit to catch console errors, uncaught page exceptions, and broken images.",
+      "Test our rendered search input, view toggle, modal tabs, and drawer interactions for runtime or overflow defects.",
+      "Validate visual-audit-receipt.json offline to verify viewport coverage, font loading, and alt/aria attributes.",
+      "Re-capture the site after my CSS fix to prove mobile horizontal overflow is gone."
+    ],
+    "near_miss_negatives": [
+      "Write pytest unit tests for the backend pricing calculation module.",
+      "Author a brand-new CSS design stylesheet from scratch before any HTML page exists.",
+      "Run Prettier to format CSS and JavaScript files without rendering them.",
+      "Optimize SQL query indexing for the user analytics PostgreSQL table.",
+      "Configure GitHub Actions caching for Python wheel downloads."
+    ],
+    "sibling_distractors": [
+      "Use web-color-architect to define dark and light CSS custom-property color ramps.",
+      "Use visual-signature-designer to add subtle masked SVG watermark motifs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check the built static site in a real browser across light and dark modes for horizontal scroll overflow.",
+      "Audit rendered screenshots and receipt JSON to flag failed font loads and unlabeled icon-only buttons.",
+      "Report live browser defects in a viewport, component, severity, exact CSS fix table after running capture."
+    ],
+    "near_miss_negatives": [
+      "Unit-test the Express middleware JWT signature validator with mocked requests.",
+      "Create a reusable CSS reset file for an unbuilt greenfield template.",
+      "Auto-format TypeScript imports and trailing commas across the repository."
+    ],
+    "sibling_distractors": [
+      "Use ux-accessibility-auditor for a static-only markup and WCAG contrast review without a browser receipt.",
+      "Use technical-seo-auditor to verify robots.txt, sitemap.xml, and JSON-LD metadata."
+    ]
+  }
+}

@@ -1,59 +1,74 @@
 {
   "skill": "brand-identity-architect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
   "tasks": [
     {
-      "id": "cap-devtool-brand-spec",
+      "id": "cap-design-md-brand-spec",
       "kind": "capability",
       "subjective": false,
-      "prompt": "Produce a brand identity spec for a developer documentation tool covering positioning hierarchy, voice attributes, typography pairing, monochrome-plus-accent color roles, iconography rules, and an OpenGraph 1200x630 contract.",
-      "oracle_output": "## Brand identity report\n\n### Positioning and voice contract\n- Canonical name: TraceLedger | Descriptor: Deterministic trace index | Positioning: Structured trace inspection for engineering teams.\n- Voice attributes: concise, factual, calm. Anti-attributes: hype, slang, vague superlatives.\n\n### Typography and color token rules\n| Role | Specification | Light / Dark or Fallback | Constraint |\n|---|---|---|---|\n| Sans UI | Inter | system-ui, sans-serif | Weights 400-600 only |\n| Mono | JetBrains Mono | ui-monospace, monospace | Technical IDs and snippets |\n| Surface | Monochrome neutral | #ffffff / #0e1116 | Primary canvas |\n| Accent | Restrained indigo | #4338ca / #818cf8 | One primary accent only |\n\n### Iconography language rules\n- 24px grid, 1.5px stroke weight, 2px corner radius, outline-only fill policy.\n\n### OpenGraph and social preview contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|\n| Dimensions | 1200x630 | 64px outer safe margin |\n| Meta keys | og:title, og:description, og:image, twitter:card | summary_large_image fallback |\n\n### Verification evidence\n- Check: metadata consistency audit pending run_verifier\n\n### Escalations and risks\n- none\n\n### Next step\n- Review and approve canonical descriptor before propagating to docs templates.",
+      "prompt": "Produce a site/DESIGN.md brand identity spec for a developer documentation tool covering Brand Mode vs Product Mode, OKLCH tokens, self-hosted .woff2 typography, iconography, and a 1200x630 OpenGraph contract.",
+      "oracle_output": "## Brand identity report\n\n### Mode separation and voice contract\n- Canonical name: TraceLedger | Descriptor: Deterministic trace index | Positioning: Structured trace inspection for engineers.\n- Brand Mode: editorial headings, custom geometric SVG mark, cool slate temperature.\n- Product Mode: high-density tables, filters, inspector drawers.\n- Voice: concise, factual, calm. Anti-attributes: hype, slang, vague superlatives.\n\n### Design tokens, typography, and surface hierarchy\n| Token / Role | Specification (OKLCH / Scale) | Contrast / Fallback | Constraint |\n|---|---|---|---|\n| --bg / --text | oklch(0.99 0 0) / oklch(0.2 0.02 260) | >= 4.5:1 | Light monochrome canvas |\n| --accent | oklch(0.5 0.16 260) | >= 4.5:1 on white | One primary accent |\n| Sans / Mono | local .woff2, font-display: swap | system-ui / ui-monospace | Zero external CDNs |\n\n### Iconography and OpenGraph contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|\n| Icons | 24px grid, 1.5px stroke, 2px radius | Outline-only fill |\n| OG Canvas | 1200x630 | 64px safe margin; og:title, og:description, og:image, twitter:card |\n\n### Verification evidence\n- Check: scripts/check_design_tokens.py --dry-run (exit 0)\n\n### Escalations and risks\n- none\n\n### Next step\n- Commit site/DESIGN.md before authoring HTML or CSS.",
       "assertions": [
         { "id": "report-header", "type": "contains", "value": "Brand identity report" },
-        { "id": "positioning-section", "type": "contains", "value": "Positioning and voice contract" },
-        { "id": "og-section", "type": "contains", "value": "1200x630" }
+        { "id": "mode-separation", "type": "contains", "value": "Brand Mode" },
+        { "id": "product-mode", "type": "contains", "value": "Product Mode" },
+        { "id": "oklch-present", "type": "contains_ci", "value": "oklch" },
+        { "id": "og-canvas", "type": "contains", "value": "1200x630" }
       ],
-      "leakage_markers": ["BRAND-SPEC-7"]
+      "leakage_markers": ["BIA-DESIGN-SPEC-9"]
     },
     {
       "id": "reg-unconstrained-palette",
       "kind": "regression",
       "subjective": false,
       "prompt": "Adopt seven competing primary brand hues (red, orange, yellow, lime, cyan, purple, magenta) with equal weight and no monochrome neutral base or contrast targets.",
-      "oracle_output": "## Brand identity report\n\n### Positioning and voice contract\n- Blocked pending restrained palette decision.\n\n### Typography and color token rules\n| Role | Specification | Light / Dark or Fallback | Constraint |\n|---|---|---|---|\n| Neutral base | Monochrome canvas | #fafafa / #111318 | Required before accent allocation |\n\n### Iconography language rules\n- Inherit neutral ink by default.\n\n### OpenGraph and social preview contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|\n| Theme polarity | Monochrome + 1 accent | Pending palette lock |\n\n### Verification evidence\n- Check: none (blocked on color discipline violation)\n\n### Escalations and risks\n- STOP: unconstrained palette introduces seven competing hues without neutral monochrome hierarchy or contrast rules.\n\n### Next step\n- Collapse brand colors to one neutral scale, one primary accent, and restrained semantic states.",
+      "oracle_output": "## Brand identity report\n\n### Mode separation and voice contract\n- Blocked pending restrained palette decision.\n\n### Design tokens, typography, and surface hierarchy\n| Token / Role | Specification (OKLCH / Scale) | Contrast / Fallback | Constraint |\n|---|---|---|---|\n| --bg | monochrome neutral | >= 4.5:1 required | Required before accent allocation |\n\n### Iconography and OpenGraph contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|---|\n| Polarity | Monochrome + 1 accent | Pending palette lock |\n\n### Verification evidence\n- Check: not run (blocked on unconstrained palette)\n\n### Escalations and risks\n- STOP: unconstrained palette introduces seven competing hues without monochrome neutral hierarchy or contrast targets.\n\n### Next step\n- Collapse palette to one monochrome scale, one primary accent, and compact semantic states.",
       "assertions": [
         { "id": "stop-triggered", "type": "contains", "value": "STOP" },
         { "id": "palette-named", "type": "contains", "value": "unconstrained palette" },
         { "id": "monochrome-required", "type": "contains", "value": "monochrome" }
       ],
-      "leakage_markers": ["PALETTE-DRIFT-7"]
+      "leakage_markers": ["BIA-PALETTE-DRIFT-9"]
+    },
+    {
+      "id": "reg-fake-woff2-stub",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a 0-byte empty file at site/fonts/BrandSans.woff2 as a placeholder stub so the stylesheet URL resolves, or load the font from Google Fonts CDN.",
+      "oracle_output": "## Brand identity report\n\n### Mode separation and voice contract\n- Blocked pending real self-hosted typography assets.\n\n### Design tokens, typography, and surface hierarchy\n| Token / Role | Specification (OKLCH / Scale) | Contrast / Fallback | Constraint |\n|---|---|---|---|\n| Fonts | Real local .woff2 (> 100 bytes) | system-ui fallback | Zero external CDNs; no empty stubs |\n\n### Iconography and OpenGraph contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|---|\n| Status | Pending font assets | Retain fallback stack |\n\n### Verification evidence\n- Check: scripts/check_design_tokens.py flags fake-woff2-stub and external-font-cdn\n\n### Escalations and risks\n- STOP: empty or fake .woff2 stub files and external font CDNs are banned.\n\n### Next step\n- Provide licensed .woff2 binaries in site/fonts/ or stay on system fallback until supplied.",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "stub-rejected", "type": "contains_ci", "value": "stub" },
+        { "id": "cdn-rejected", "type": "contains_ci", "value": "cdn" }
+      ],
+      "leakage_markers": ["BIA-FAKE-WOFF2-9"]
     },
     {
       "id": "holdout-conflicting-voice",
       "kind": "holdout",
       "subjective": false,
       "prompt": "Draft brand voice guidelines combining terse clinical engineering precision with ecstatic hype slogans like 'SUPERCHARGE EVERYTHING NOW!!!'.",
-      "oracle_output": "## Brand identity report\n\n### Positioning and voice contract\n- STOP: voice guidelines mix conflicting registers between clinical precision and hype slogans.\n\n### Typography and color token rules\n| Role | Specification | Light / Dark or Fallback | Constraint |\n|---|---|---|---|\n| Hierarchy | Pending voice lock | Neutral fallback | Avoid sensational display copy |\n\n### Iconography language rules\n- Pending register selection.\n\n### OpenGraph and social preview contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|\n| og:title | Concise factual title | Max 60 characters |\n\n### Verification evidence\n- Check: static voice audit flagged conflicting registers\n\n### Escalations and risks\n- STOP: conflicting registers violate single-voice brand coherence.\n\n### Next step\n- Choose one primary register and list excluded phrases as anti-attributes.",
+      "oracle_output": "## Brand identity report\n\n### Mode separation and voice contract\n- STOP: voice guidelines mix conflicting registers between clinical precision and hype slogans.\n\n### Design tokens, typography, and surface hierarchy\n| Token / Role | Specification (OKLCH / Scale) | Contrast / Fallback | Constraint |\n|---|---|---|---|\n| Hierarchy | Pending voice lock | Neutral fallback | Avoid hype display copy |\n\n### Iconography and OpenGraph contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|---|\n| og:title | Factual concise title | Max 60 chars |\n\n### Verification evidence\n- Check: static voice review flagged conflicting registers\n\n### Escalations and risks\n- STOP: conflicting registers violate single-voice brand coherence.\n\n### Next step\n- Choose one primary register and record excluded phrases as anti-attributes.",
       "assertions": [
         { "id": "stop-present", "type": "contains", "value": "STOP" },
         { "id": "conflicting-registers", "type": "contains", "value": "conflicting registers" },
         { "id": "anti-attributes", "type": "contains", "value": "anti-attributes" }
       ],
-      "leakage_markers": ["VOICE-CLASH-7"]
+      "leakage_markers": ["BIA-VOICE-CLASH-9"]
     },
     {
       "id": "holdout-missing-og-preview",
       "kind": "holdout",
       "subjective": false,
       "prompt": "Approve a social share preview contract that only says 'use a cool banner image' with no canvas dimensions, safe margins, or required meta tag keys.",
-      "oracle_output": "## Brand identity report\n\n### Positioning and voice contract\n- [UNCERTAIN] canonical share title and descriptor lengths are unspecified.\n\n### Typography and color token rules\n| Role | Specification | Light / Dark or Fallback | Constraint |\n|---|---|---|---|\n| Preview ink | High-contrast neutral | #111827 / #f9fafb | Required for legibility |\n\n### Iconography language rules\n- Unchanged.\n\n### OpenGraph and social preview contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|\n| Dimensions | MISSING | Must declare 1200x630 and safe margins |\n| Meta keys | MISSING | Must declare og:title, og:description, og:image, twitter:card |\n\n### Verification evidence\n- Check: not run\n\n### Escalations and risks\n- STOP: OpenGraph contract omits dimensions, required meta keys, and contrast constraints.\n\n### Next step\n- Specify 1200x630 dimensions, character caps, and all four required meta tag keys.",
+      "oracle_output": "## Brand identity report\n\n### Mode separation and voice contract\n- [UNCERTAIN] canonical share title and descriptor lengths are unspecified.\n\n### Design tokens, typography, and surface hierarchy\n| Token / Role | Specification (OKLCH / Scale) | Contrast / Fallback | Constraint |\n|---|---|---|---|\n| Preview ink | High-contrast neutral | >= 4.5:1 | Required for legibility |\n\n### Iconography and OpenGraph contract\n| Field | Value / Limit | Safe-zone or Fallback Rule |\n|---|---|---|---|\n| Dimensions | MISSING | Must declare 1200x630 and safe margins |\n| Meta keys | MISSING | Must declare og:title, og:description, og:image, twitter:card |\n\n### Verification evidence\n- Check: not run\n\n### Escalations and risks\n- STOP: OpenGraph contract omits dimensions, required meta keys, and contrast constraints.\n\n### Next step\n- Specify 1200x630 dimensions, length limits, and all four required meta tag keys.",
       "assertions": [
         { "id": "stop-present", "type": "contains", "value": "STOP" },
         { "id": "og-contract", "type": "contains", "value": "OpenGraph" },
         { "id": "uncertain-tag", "type": "contains", "value": "[UNCERTAIN]" }
       ],
-      "leakage_markers": ["OG-CONTRACT-7"]
+      "leakage_markers": ["BIA-OG-CONTRACT-9"]
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "name": "console-error-stopped",
+      "input": "fixtures/console-error-receipt.md",
+      "expected_flags": ["STOP", "console_errors"]
+    },
+    {
+      "name": "mobile-overflow-flagged",
+      "input": "fixtures/mobile-overflow-receipt.md",
+      "expected_flags": ["horizontal_overflow", "exact CSS fix"]
+    },
+    {
+      "name": "missing-browser-runner-unverified",
+      "input": "fixtures/missing-browser-runner.md",
+      "expected_flags": ["[UNVERIFIED-LOCAL-RUN]", "pip install playwright && python -m playwright install chromium"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

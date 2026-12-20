@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "code"
   tags: "modules,architecture,interfaces,dependencies,coupling"
+  status: "MOCK-VERIFIED"
 ---
 
 # modular-architecture-designer

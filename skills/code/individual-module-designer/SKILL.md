@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "code"
   tags: "module,implementation,api,testing,refactoring"
+  status: "MOCK-VERIFIED"
 ---
 
 # individual-module-designer

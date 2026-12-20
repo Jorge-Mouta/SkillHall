@@ -5,6 +5,7 @@ license: MIT
 metadata:
   version: "2.3.0"
   spec: "agentskills.io/v1"
+  status: "MOCK-VERIFIED"
 ---
 
 # agnostic-skill-authoring

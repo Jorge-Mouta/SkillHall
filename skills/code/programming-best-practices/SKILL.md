@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "code"
   tags: "programming,implementation,quality,testing,review,refactoring"
+  status: "MOCK-VERIFIED"
 ---
 
 # programming-best-practices

@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "core"
   tags: "demo,contract,validation"
+  status: "MOCK-VERIFIED"
 ---
 
 # hello-contract

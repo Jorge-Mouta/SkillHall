@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "writing-phil"
   tags: "consistency,references,audit,manuscript"
+  status: "MOCK-VERIFIED"
 ---
 
 # consistency-auditor

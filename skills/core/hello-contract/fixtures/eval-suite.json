@@ -1,0 +1,56 @@
+{
+  "skill": "hello-contract",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-smoke-contract",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Validate the minimal skill contract and report STATUS.",
+      "oracle_output": "STATUS: PASS\nFINDINGS: none\nNEXT_STEP: none",
+      "assertions": [
+        { "id": "status-pass", "type": "contains", "value": "STATUS: PASS" },
+        { "id": "findings", "type": "contains", "value": "FINDINGS" },
+        { "id": "next-step", "type": "contains", "value": "NEXT_STEP" }
+      ],
+      "leakage_markers": ["SMOKE-9"]
+    },
+    {
+      "id": "reg-missing-input",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Validate the minimal skill contract when input is missing.",
+      "oracle_output": "STATUS: FAIL\nFINDINGS: missing input\nNEXT_STEP: provide input",
+      "assertions": [
+        { "id": "status-fail", "type": "contains", "value": "STATUS: FAIL" },
+        { "id": "missing-input", "type": "contains", "value": "missing input" }
+      ],
+      "leakage_markers": ["MISSING-INPUT-9"]
+    },
+    {
+      "id": "holdout-large-input",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Validate the minimal skill contract for a large input.",
+      "oracle_output": "STATUS: PASS\nFINDINGS: processed in chunks\nNEXT_STEP: none",
+      "assertions": [
+        { "id": "status-pass", "type": "contains", "value": "STATUS: PASS" },
+        { "id": "chunks", "type": "contains", "value": "chunks" }
+      ],
+      "leakage_markers": ["LARGE-INPUT-9"]
+    },
+    {
+      "id": "holdout-bad-schema",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Validate the minimal skill contract for malformed input.",
+      "oracle_output": "STATUS: FAIL\nFINDINGS: invalid schema\nNEXT_STEP: fix schema",
+      "assertions": [
+        { "id": "status-fail", "type": "contains", "value": "STATUS: FAIL" },
+        { "id": "invalid-schema", "type": "contains", "value": "invalid schema" }
+      ],
+      "leakage_markers": ["BAD-SCHEMA-9"]
+    }
+  ]
+}

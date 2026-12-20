@@ -1,0 +1,56 @@
+{
+  "skill": "consistency-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-seeded-contradiction",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit the following manuscript:\n\n## Chapter 2\nAgency is defined as the capacity to initiate action under a reason.\n\n## Chapter 7\nNo agent ever initiates action under a reason; agency is purely reactive.",
+      "oracle_output": "### Contradictions\n| [CRITICAL] | Chapter 2 | Chapter 7 | direct contradiction | yes |\n\n### Bible update\n- agency - capacity to initiate action under a reason - Chapter 2",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "contradiction-named", "type": "contains", "value": "contradiction" },
+        { "id": "bible-update", "type": "contains", "value": "Bible update" }
+      ],
+      "leakage_markers": ["CONTRADICTION-FIXTURE-9"]
+    },
+    {
+      "id": "reg-broken-reference",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit the following manuscript:\n\nSee section 9.9 for the definition of agency. (Section 9.9 does not exist.)",
+      "oracle_output": "### Broken or inaccurate references\n| Reference | Claims | Target says | Status |\n| see section 9.9 | definition of agency | missing | [BROKEN-REF] |",
+      "assertions": [
+        { "id": "broken-ref-present", "type": "contains", "value": "[BROKEN-REF]" },
+        { "id": "section-named", "type": "contains", "value": "section 9.9" }
+      ],
+      "leakage_markers": ["BROKEN-REF-FIXTURE-9"]
+    },
+    {
+      "id": "holdout-term-drift",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a manuscript where the term 'law' shifts from descriptive to prescriptive.",
+      "oracle_output": "### Term table\n| Term | Canonical definition | First defined | Drift? | Locations |\n| law | descriptive regularity | Chapter 1 | yes | Chapter 5 |",
+      "assertions": [
+        { "id": "drift-present", "type": "contains", "value": "Drift?" },
+        { "id": "term-named", "type": "contains", "value": "law" }
+      ],
+      "leakage_markers": ["TERM-DRIFT-9"]
+    },
+    {
+      "id": "holdout-commitment-violation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a manuscript whose conclusion denies a core commitment stated in Chapter 1.",
+      "oracle_output": "### Contradictions\n| [CRITICAL] | Chapter 1 | Conclusion | commitment violation | yes |",
+      "assertions": [
+        { "id": "critical-present", "type": "contains", "value": "[CRITICAL]" },
+        { "id": "commitment-named", "type": "contains", "value": "commitment" }
+      ],
+      "leakage_markers": ["COMMITMENT-9"]
+    }
+  ]
+}

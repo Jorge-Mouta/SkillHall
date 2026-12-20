@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "technical,documentation,structure,outline,architecture"
+  status: "MOCK-VERIFIED"
 ---
 
 # technical-document-architect

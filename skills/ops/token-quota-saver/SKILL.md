@@ -7,6 +7,7 @@ metadata:
   spec: "agentskills.io/v1"
   category: "ops"
   tags: "quota,credits,tokens,cost,efficiency"
+  status: "MOCK-VERIFIED"
 ---
 
 # ai-quota-saver

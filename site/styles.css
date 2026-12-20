@@ -300,6 +300,7 @@ a:hover { text-decoration: underline; }
 .badge.status.verified { border-color: var(--success); color: var(--success); background: color-mix(in srgb, var(--success) 10%, var(--surface)); }
 .badge.status.draft { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
 .badge.status.unverified { border-color: var(--muted-2); color: var(--muted-2); }
+.badge.status.mock { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 
 .card-summary {
   color: var(--muted);

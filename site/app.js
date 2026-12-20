@@ -138,7 +138,7 @@ function renderBulkActions() {
 
 function statusBadge(status) {
   const normalized = String(status || "UNVERIFIED").toUpperCase();
-  const cls = normalized === "VERIFIED" ? "verified" : normalized === "DRAFT" ? "draft" : "unverified";
+  const cls = normalized === "VERIFIED" ? "verified" : normalized === "DRAFT" ? "draft" : normalized === "MOCK-VERIFIED" ? "mock" : "unverified";
   return `<span class="badge status ${cls}">${escapeHtml(normalized)}</span>`;
 }
 

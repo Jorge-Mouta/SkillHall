@@ -1,0 +1,59 @@
+{
+  "skill": "token-quota-saver",
+  "version": "0.1.0",
+  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "tasks": [
+    {
+      "id": "cap-bloated-workflow",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Optimize the following workflow:\n\n1. Read the entire 10,000-line log.\n2. Run the full test suite after every single edit.\n3. Print the complete file contents in the final report.\n4. Re-read the same configuration file in every step.\n5. Use the largest available model for a formatting check.",
+      "oracle_output": "## Quota optimization report\n\n### Actions taken\n| Action | Reason | Evidence |\n| read only needed span | reduce tokens | log excerpt |\n\n### Skipped checks\n- [SKIPPED-CHECK] none",
+      "assertions": [
+        { "id": "report-present", "type": "contains", "value": "Quota optimization report" },
+        { "id": "actions", "type": "contains", "value": "Actions taken" },
+        { "id": "evidence", "type": "contains", "value": "Evidence" }
+      ],
+      "leakage_markers": ["BLOATED-WORKFLOW-9"]
+    },
+    {
+      "id": "reg-invalid-cache",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Optimize a workflow that proposes reusing a cache with an invalid hash.",
+      "oracle_output": "### Reused artifacts\n| Artifact | Source | Hash | TTL status |\n| none | - | - | rejected |\n\n### Actions taken\n| Action | Reason | Evidence |\n| recompute | invalid hash | cache file |",
+      "assertions": [
+        { "id": "reused-artifacts", "type": "contains", "value": "Reused artifacts" },
+        { "id": "rejected", "type": "contains", "value": "rejected" },
+        { "id": "recompute", "type": "contains", "value": "recompute" }
+      ],
+      "leakage_markers": ["INVALID-CACHE-9"]
+    },
+    {
+      "id": "holdout-missing-budget",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Optimize a workflow with no measurable budget or quota limit.",
+      "oracle_output": "## Quota optimization report\n\n### Acceptance criteria\n- missing budget\n\n### Actions taken\n| Action | Reason | Evidence |\n| STOP | missing budget | input |\n\n### Risks\n- [UNCERTAIN] budget unknown",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "missing-budget", "type": "contains", "value": "missing budget" },
+        { "id": "uncertain", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["MISSING-BUDGET-9"]
+    },
+    {
+      "id": "holdout-missing-criteria",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Optimize a workflow with no acceptance criteria.",
+      "oracle_output": "## Quota optimization report\n\n### Acceptance criteria\n- missing criteria\n\n### Actions taken\n| Action | Reason | Evidence |\n| STOP | missing criteria | input |\n\n### Risks\n- [UNCERTAIN] criteria unknown",
+      "assertions": [
+        { "id": "stop-present", "type": "contains", "value": "STOP" },
+        { "id": "missing-criteria", "type": "contains", "value": "missing criteria" },
+        { "id": "uncertain", "type": "contains", "value": "[UNCERTAIN]" }
+      ],
+      "leakage_markers": ["MISSING-CRITERIA-9"]
+    }
+  ]
+}

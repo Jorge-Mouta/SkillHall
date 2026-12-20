@@ -1,0 +1,113 @@
+{
+  "skill": "technical-document-architect",
+  "version": "0.1.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-structure-missing-prereq",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit the following technical document and produce a structural diagnosis:\n\n# Installation\nRun `configure --enable-cache`.\n\n# Section 4\nThe `configure` command accepts `--enable-cache`.",
+      "oracle_output": "## Structural diagnosis - fixture\n\n### 2. Defects\n| [CRITICAL] | Installation | `configure` used before definition | reader cannot follow | move definition before use |\n\n### 5. Unresolved\n- [UNCERTAIN] canonical command order",
+      "assertions": [
+        {
+          "id": "critical-present",
+          "type": "contains",
+          "value": "[CRITICAL]"
+        },
+        {
+          "id": "use-before-definition",
+          "type": "regex",
+          "value": "(?i)(use.before.definition|before definition|prerequisite)"
+        },
+        {
+          "id": "move-fix",
+          "type": "contains",
+          "value": "move"
+        }
+      ],
+      "leakage_markers": [
+        "configure"
+      ]
+    },
+    {
+      "id": "reg-unresolved-reference",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit the following technical document:\n\nSee Appendix Z for the error code table. (Appendix Z does not exist.)",
+      "oracle_output": "### Broken or inaccurate references\n| Reference | Claims | Target says | Status |\n| see Appendix Z | error code table | missing | [BROKEN-REF] |",
+      "assertions": [
+        {
+          "id": "broken-ref-present",
+          "type": "contains",
+          "value": "[BROKEN-REF]"
+        },
+        {
+          "id": "appendix-named",
+          "type": "contains",
+          "value": "Appendix Z"
+        }
+      ],
+      "leakage_markers": [
+        "Appendix Z"
+      ]
+    },
+    {
+      "id": "holdout-entry-exit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a technical document that opens with a theorem and ends without a summary.",
+      "oracle_output": "### 5. Unresolved\n- [CRITICAL] entry: opens with doctrine before context\n- [CRITICAL] exit: no closing summary",
+      "assertions": [
+        {
+          "id": "critical-present",
+          "type": "contains",
+          "value": "[CRITICAL]"
+        },
+        {
+          "id": "entry-flag",
+          "type": "contains",
+          "value": "entry"
+        },
+        {
+          "id": "exit-flag",
+          "type": "contains",
+          "value": "exit"
+        }
+      ],
+      "leakage_markers": [
+        "theorem"
+      ]
+    },
+    {
+      "id": "holdout-tables-appendices",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a technical document whose tables and appendices are referenced but never defined.",
+      "oracle_output": "### 5. Unresolved\n- [BROKEN-REF] table reference missing definition\n- [BROKEN-REF] appendix reference missing definition",
+      "assertions": [
+        {
+          "id": "broken-ref-present",
+          "type": "contains",
+          "value": "[BROKEN-REF]"
+        },
+        {
+          "id": "table-named",
+          "type": "contains",
+          "value": "table"
+        },
+        {
+          "id": "appendix-named",
+          "type": "contains",
+          "value": "appendix"
+        }
+      ],
+      "leakage_markers": [
+        "ORPHAN-TABLE-9"
+      ]
+    }
+  ]
+}

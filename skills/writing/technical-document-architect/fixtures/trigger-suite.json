@@ -1,0 +1,48 @@
+{
+  "skill": "technical-document-architect",
+  "version": "0.1.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Structure this technical document.",
+      "Organize the sections of this API guide.",
+      "Audit the outline of my developer manual.",
+      "Find missing prerequisites in this technical doc.",
+      "Reorder the sections so definitions come first.",
+      "Check cross-references in this technical document."
+    ],
+    "near_miss_negatives": [
+      "Rewrite this paragraph for clarity.",
+      "Check the logic of this argument.",
+      "Fix the Markdown heading hierarchy.",
+      "Tighten the prose and cut filler.",
+      "Lint the glossary formatting.",
+      "Draft a new chapter in my voice."
+    ],
+    "sibling_distractors": [
+      "Use conceptual-architect to check argument order.",
+      "Use consistency-auditor to verify internal references.",
+      "Use structure-style-linter to fix Markdown formatting.",
+      "Use precision-line-editor to tighten prose."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Organize this technical specification.",
+      "Audit the document structure.",
+      "Find use-before-definition issues."
+    ],
+    "near_miss_negatives": [
+      "Summarize this chapter.",
+      "Check Chapter 6 for equivocation.",
+      "Configure a single-vendor hook."
+    ],
+    "sibling_distractors": [
+      "Use adversarial-reviewer to find unstated premises.",
+      "Use author-voice-mimic to expand notes."
+    ]
+  }
+}

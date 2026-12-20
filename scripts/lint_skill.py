@@ -1,8 +1,18 @@
 #!/usr/bin/env python3
-"""Deterministic static linter for agentskills.io/v1 portable skill packages.
+"""Deterministic static linter for agentskills.io/v1 portable skill packages (v2.3).
 
 Zero external dependencies (Python 3.10+ stdlib only).
 Zero filename exemptions: every file in SKILL.md, references/, and scripts/ is audited.
+
+Enforces:
+  - Gate 1: Portable frontmatter, UTF-8 no-BOM, Canonical Naming Methodology
+            (2-5 word kebab-case slugs, no numeric/filler/vendor tokens, exact dir match,
+            approved domain from spec/domains.json, companion file naming, global uniqueness)
+  - Gate 2: Description bounds + train/validation trigger-suite.json validation
+  - Gate 3: Progressive disclosure size & depth limits + TOC check
+  - Gate 4: STOP/ESCALATE, Output Contract, Degraded-Mode Fallbacks
+  - Gate 5: Full markdown & AST Python security checks (zero filename exemptions)
+  - Gate 6: Doc-script/ref/fixture alignment + eval-suite.json oracle/leakage/prefix checks
 
 Exit codes:
   0 = PASS (zero blockers)
@@ -19,7 +29,7 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 PORTABLE_FRONTMATTER_KEYS = {
     "name",
@@ -40,6 +50,74 @@ VENDOR_ONLY_FRONTMATTER_KEYS = {
     "disable-model-invocation",
     "alwaysApply",
     "globs",
+}
+
+DEFAULT_DOMAINS = {
+    "core",
+    "writing",
+    "code",
+    "ops",
+    "research",
+    "data",
+    "security",
+    "design",
+}
+
+DEFAULT_VENDOR_TOKENS = {
+    "claude",
+    "gpt",
+    "chatgpt",
+    "openai",
+    "anthropic",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mistral",
+    "llama",
+    "cursor",
+    "windsurf",
+    "copilot",
+    "codex",
+    "opencode",
+    "cline",
+    "langchain",
+    "crewai",
+    "mcp",
+}
+
+DEFAULT_FILLER_PREFIXES = {
+    "ai",
+    "llm",
+    "prompt",
+    "my",
+    "new",
+    "custom",
+    "best",
+    "auto",
+    "super",
+    "smart",
+}
+
+DEFAULT_BANNED_REF_NAMES = {
+    "notes.md",
+    "misc.md",
+    "temp.md",
+    "draft.md",
+    "todo.md",
+    "stuff.md",
+    "doc.md",
+    "readme.md",
+}
+
+DEFAULT_BANNED_SCRIPT_NAMES = {
+    "helper.py",
+    "utils.py",
+    "util.py",
+    "script.py",
+    "temp.py",
+    "main.py",
+    "run.py",
+    "misc.py",
 }
 
 LEAKED_HARNESS_PATTERNS: List[Tuple[str, str]] = [
@@ -77,7 +155,14 @@ DANGEROUS_OS_ATTRS = {"system", "popen", "environ", "getenv", "putenv"}
 NETWORK_MODULES = {"urllib.request", "http.client", "socket", "requests", "httpx", "aiohttp"}
 SENSITIVE_FILENAME_TOKENS = (".env", "id_rsa", "id_ed25519", ".aws/credentials", ".netrc", ".npmrc")
 
-NAME_REGEX = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+BASE_SLUG_REGEX = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+REF_KEBAB_REGEX = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*\.md$")
+SCRIPT_SNAKE_REGEX = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*\.py$")
+TASK_KIND_PREFIX = {
+    "capability": "cap-",
+    "regression": "reg-",
+    "holdout": "holdout-",
+}
 
 
 @dataclass
@@ -86,6 +171,37 @@ class Finding:
     severity: str
     file: str
     message: str
+
+
+def load_naming_policy(start_path: Path) -> Dict[str, Any]:
+    """Locate spec/domains.json by walking up from start_path; fall back to built-in defaults."""
+    policy = {
+        "domains": set(DEFAULT_DOMAINS),
+        "banned_vendor_tokens": set(DEFAULT_VENDOR_TOKENS),
+        "banned_filler_prefixes": set(DEFAULT_FILLER_PREFIXES),
+        "banned_reference_names": set(DEFAULT_BANNED_REF_NAMES),
+        "banned_script_names": set(DEFAULT_BANNED_SCRIPT_NAMES),
+    }
+    cur = start_path.resolve()
+    for parent in [cur, *cur.parents]:
+        cand = parent / "spec" / "domains.json"
+        if cand.is_file():
+            try:
+                raw = json.loads(cand.read_text(encoding="utf-8"))
+                if isinstance(raw.get("domains"), dict):
+                    policy["domains"] = set(raw["domains"].keys())
+                if isinstance(raw.get("banned_vendor_tokens"), list):
+                    policy["banned_vendor_tokens"] = set(raw["banned_vendor_tokens"])
+                if isinstance(raw.get("banned_filler_prefixes"), list):
+                    policy["banned_filler_prefixes"] = set(raw["banned_filler_prefixes"])
+                if isinstance(raw.get("banned_reference_names"), list):
+                    policy["banned_reference_names"] = set(raw["banned_reference_names"])
+                if isinstance(raw.get("banned_script_names"), list):
+                    policy["banned_script_names"] = set(raw["banned_script_names"])
+            except Exception:
+                pass
+            break
+    return policy
 
 
 def estimate_tokens(text: str) -> int:
@@ -349,12 +465,190 @@ def audit_non_python_script(text: str, rel: str, findings: List[Finding]) -> Set
     return flags
 
 
-def lint_skill_dir(skill_dir: Path) -> List[Finding]:
+def eval_assertion(text: str, assertion: Dict[str, Any]) -> bool:
+    """Deterministic assertion evaluator shared by static oracle verification and live eval runner."""
+    kind = assertion.get("type", "")
+    val = assertion.get("value")
+    if kind == "contains":
+        return str(val) in text
+    if kind == "contains_ci":
+        return str(val).lower() in text.lower()
+    if kind == "not_contains":
+        return str(val) not in text
+    if kind == "not_contains_ci":
+        return str(val).lower() not in text.lower()
+    if kind == "regex":
+        return re.search(str(val), text, re.MULTILINE) is not None
+    if kind == "not_regex":
+        return re.search(str(val), text, re.MULTILINE) is None
+    if kind == "max_words":
+        return len(text.split()) <= int(val)
+    if kind == "min_words":
+        return len(text.split()) >= int(val)
+    if kind == "valid_json":
+        try:
+            json.loads(text)
+            return True
+        except Exception:
+            return False
+    return False
+
+
+def audit_skill_name(name: str, skill_dir: Path, policy: Dict[str, Any], findings: List[Finding]) -> None:
+    if not isinstance(name, str) or not name:
+        findings.append(Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", "Missing required frontmatter field: name"))
+        return
+
+    if len(name) > 64 or not BASE_SLUG_REGEX.match(name):
+        findings.append(
+            Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Invalid skill name {name!r}: must be 1-64 chars, lowercase a-z, 0-9, single hyphens.")
+        )
+    else:
+        if name[0].isdigit():
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Numeric ordering prefix forbidden in skill name {name!r}; must start with a lowercase letter.")
+            )
+        tokens = name.split("-")
+        if len(tokens) < 2 or len(tokens) > 5:
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Skill name {name!r} has {len(tokens)} word(s); canonical slugs must be 2-5 hyphenated words.")
+            )
+        for tok in tokens:
+            if tok in policy["banned_vendor_tokens"]:
+                findings.append(
+                    Finding("Gate 1", "[BLOCKER-PORTABILITY]", "SKILL.md", f"Vendor/model/harness token {tok!r} forbidden in canonical skill name {name!r}.")
+                )
+        if tokens[0] in policy["banned_filler_prefixes"]:
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Redundant filler prefix {tokens[0]!r} forbidden in skill name {name!r}.")
+            )
+
+    if skill_dir.name != name:
+        findings.append(
+            Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Parent directory {skill_dir.name!r} must match frontmatter name {name!r} exactly.")
+        )
+
+    # Check domain taxonomy & redundant domain echo when inside skills/<domain>/<skill-name>/
+    resolved = skill_dir.resolve()
+    if resolved.parent.parent.name == "skills":
+        domain = resolved.parent.name
+        if domain not in policy["domains"]:
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Unapproved domain folder {domain!r}; allowed domains in spec/domains.json: {sorted(policy['domains'])}.")
+            )
+        if isinstance(name, str) and name.startswith(f"{domain}-"):
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Redundant domain prefix {domain + '-'!r} in skill name {name!r} under skills/{domain}/.")
+            )
+
+
+def audit_trigger_suite(suite_path: Path, findings: List[Finding]) -> None:
+    rel = "fixtures/trigger-suite.json"
+    text = check_encoding(suite_path, findings, rel)
+    if text is None:
+        return
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Invalid JSON in trigger-suite.json: {exc}"))
+        return
+
+    thresholds = data.get("thresholds", {})
+    if thresholds.get("precision_min", 0) < 0.9 or thresholds.get("recall_min", 0) < 0.9:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, "Trigger thresholds must require precision_min >= 0.90 and recall_min >= 0.90."))
+
+    if "train" not in data or "validation" not in data:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, "trigger-suite.json must define separate 'train' and 'validation' splits to prevent keyword overfitting."))
+        return
+
+    tr = data.get("train", {})
+    va = data.get("validation", {})
+    pos_total = len(tr.get("positives", [])) + len(va.get("positives", []))
+    neg_total = len(tr.get("near_miss_negatives", [])) + len(va.get("near_miss_negatives", []))
+    sib_total = len(tr.get("sibling_distractors", [])) + len(va.get("sibling_distractors", []))
+
+    if pos_total < 8 or len(va.get("positives", [])) < 3:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Need >= 8 total positives and >= 3 in validation (got total={pos_total}, val={len(va.get('positives', []))})."))
+    if neg_total < 8 or len(va.get("near_miss_negatives", [])) < 3:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Need >= 8 total near-miss negatives and >= 3 in validation (got total={neg_total}, val={len(va.get('near_miss_negatives', []))})."))
+    if sib_total < 4 or len(va.get("sibling_distractors", [])) < 2:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Need >= 4 total sibling distractors and >= 2 in validation (got total={sib_total}, val={len(va.get('sibling_distractors', []))})."))
+
+    tr_all = set(tr.get("positives", []) + tr.get("near_miss_negatives", []) + tr.get("sibling_distractors", []))
+    va_all = set(va.get("positives", []) + va.get("near_miss_negatives", []) + va.get("sibling_distractors", []))
+    overlap = tr_all.intersection(va_all)
+    if overlap:
+        findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Train/validation query overlap detected ({len(overlap)} shared queries)."))
+
+
+def audit_eval_suite(suite_path: Path, skill_corpus: str, findings: List[Finding]) -> None:
+    rel = "fixtures/eval-suite.json"
+    text = check_encoding(suite_path, findings, rel)
+    if text is None:
+        return
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Invalid JSON in eval-suite.json: {exc}"))
+        return
+
+    tasks = data.get("tasks", [])
+    if not isinstance(tasks, list) or not tasks:
+        findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, "eval-suite.json must define a non-empty 'tasks' list."))
+        return
+
+    kinds: Set[str] = set()
+    seen_ids: Set[str] = set()
+    for task in tasks:
+        tid = str(task.get("id", "<unnamed>"))
+        if tid in seen_ids:
+            findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Duplicate eval task id {tid!r}."))
+        seen_ids.add(tid)
+
+        kind = task.get("kind", "")
+        if kind not in TASK_KIND_PREFIX:
+            findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Task {tid!r} has invalid kind {kind!r}; expected capability, regression, or holdout."))
+        else:
+            kinds.add(kind)
+            expected_prefix = TASK_KIND_PREFIX[kind]
+            if not tid.startswith(expected_prefix):
+                findings.append(
+                    Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Task {tid!r} of kind {kind!r} must start with prefix {expected_prefix!r}.")
+                )
+
+        oracle = task.get("oracle_output")
+        assertions = task.get("assertions", [])
+        if not isinstance(oracle, str) or not oracle.strip():
+            findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Task {tid!r} missing non-empty oracle_output."))
+            continue
+        if not isinstance(assertions, list) or not assertions:
+            findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Task {tid!r} missing deterministic assertions."))
+            continue
+
+        for a in assertions:
+            if not eval_assertion(oracle, a):
+                aid = a.get("id", a.get("type"))
+                findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Oracle failed assertion {aid!r} on task {tid!r}; grader or oracle is broken."))
+
+        for marker in task.get("leakage_markers", []):
+            if marker and marker in skill_corpus:
+                findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Skill text leaks fixture marker {marker!r} from task {tid!r}."))
+
+    if "capability" not in kinds:
+        findings.append(Finding("Gate 6", "[WARN]", rel, "eval-suite.json has no 'capability' tasks."))
+    if "regression" not in kinds:
+        findings.append(Finding("Gate 6", "[WARN]", rel, "eval-suite.json has no 'regression' tasks."))
+
+
+def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> List[Finding]:
     findings: List[Finding] = []
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
         findings.append(Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", "Missing required SKILL.md file."))
         return findings
+
+    if policy is None:
+        policy = load_naming_policy(skill_dir)
 
     text = check_encoding(skill_md, findings, "SKILL.md")
     if text is None:
@@ -374,18 +668,7 @@ def lint_skill_dir(skill_dir: Path) -> List[Finding]:
                 Finding("Gate 1", "[WARN]", "SKILL.md", f"Non-standard frontmatter key outside agentskills.io/v1: {key}")
             )
 
-    name = fm.get("name", "")
-    if not isinstance(name, str) or not name:
-        findings.append(Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", "Missing required frontmatter field: name"))
-    else:
-        if len(name) > 64 or not NAME_REGEX.match(name):
-            findings.append(
-                Finding("Gate 1", "[BLOCKER-STATIC]", "SKILL.md", f"Invalid skill name {name!r}: must be 1-64 chars, lowercase a-z, 0-9, single hyphens.")
-            )
-        if skill_dir.name != name:
-            findings.append(
-                Finding("Gate 1", "[WARN]", "SKILL.md", f"Parent directory {skill_dir.name!r} does not match frontmatter name {name!r}.")
-            )
+    audit_skill_name(fm.get("name", ""), skill_dir, policy, findings)
 
     desc = fm.get("description", "")
     if not isinstance(desc, str) or not desc:
@@ -415,6 +698,7 @@ def lint_skill_dir(skill_dir: Path) -> List[Finding]:
     scan_markdown_patterns(text, "SKILL.md", findings)
 
     script_declared_flags: Dict[str, Set[str]] = {}
+    skill_corpus_parts = [text]
 
     for subdir_name in ("references", "scripts"):
         sub = skill_dir / subdir_name
@@ -431,12 +715,31 @@ def lint_skill_dir(skill_dir: Path) -> List[Finding]:
             if sub_text is None:
                 continue
             if subdir_name == "references":
+                # Companion reference naming rules
+                if item.suffix == ".md":
+                    if not REF_KEBAB_REGEX.match(item.name):
+                        findings.append(
+                            Finding("Gate 1", "[BLOCKER-STATIC]", rel_path, f"Reference filename {item.name!r} must be lowercase kebab-case (.md).")
+                        )
+                    if item.name.lower() in policy["banned_reference_names"]:
+                        findings.append(
+                            Finding("Gate 1", "[BLOCKER-STATIC]", rel_path, f"Vague reference filename forbidden: {item.name!r}.")
+                        )
+                skill_corpus_parts.append(sub_text)
                 scan_markdown_patterns(sub_text, rel_path, findings)
                 if item.suffix == ".md" and len(sub_text.splitlines()) > 100:
                     if not re.search(r"(?i)(table of contents|## contents)", sub_text[:1500]):
                         findings.append(Finding("Gate 3", "[WARN]", rel_path, "Reference file >100 lines lacks a Table of Contents near the top."))
             elif subdir_name == "scripts":
                 if item.suffix == ".py":
+                    if not SCRIPT_SNAKE_REGEX.match(item.name):
+                        findings.append(
+                            Finding("Gate 1", "[BLOCKER-STATIC]", rel_path, f"Python script filename {item.name!r} must be lowercase snake_case (.py).")
+                        )
+                    if item.name.lower() in policy["banned_script_names"]:
+                        findings.append(
+                            Finding("Gate 1", "[BLOCKER-STATIC]", rel_path, f"Vague script filename forbidden: {item.name!r}.")
+                        )
                     script_declared_flags[item.name] = audit_python_script(sub_text, rel_path, findings)
                 else:
                     script_declared_flags[item.name] = audit_non_python_script(sub_text, rel_path, findings)
@@ -467,17 +770,60 @@ def lint_skill_dir(skill_dir: Path) -> List[Finding]:
         if not (skill_dir / "fixtures" / fix_clean).exists():
             findings.append(Finding("Gate 6", "[BLOCKER-DRIFT]", "SKILL.md", f"Cited fixture does not exist: fixtures/{fix_clean}"))
 
+    trig_path = skill_dir / "fixtures" / "trigger-suite.json"
+    if trig_path.is_file():
+        audit_trigger_suite(trig_path, findings)
+
+    eval_path = skill_dir / "fixtures" / "eval-suite.json"
+    if eval_path.is_file():
+        audit_eval_suite(eval_path, "\n".join(skill_corpus_parts), findings)
+
+    return findings
+
+
+def lint_skills_root(skills_root: Path) -> List[Finding]:
+    """Lint an entire skills/<domain>/<skill-name>/ tree, enforcing domain taxonomy and global slug uniqueness."""
+    findings: List[Finding] = []
+    policy = load_naming_policy(skills_root)
+    seen_slugs: Dict[str, str] = {}
+
+    for domain_dir in sorted(skills_root.iterdir()):
+        if not domain_dir.is_dir() or domain_dir.name.startswith("."):
+            continue
+        domain = domain_dir.name
+        if domain not in policy["domains"]:
+            findings.append(
+                Finding("Gate 1", "[BLOCKER-STATIC]", f"skills/{domain}", f"Unapproved domain directory {domain!r}; allowed: {sorted(policy['domains'])}.")
+            )
+        for skill_dir in sorted(domain_dir.iterdir()):
+            if not skill_dir.is_dir() or skill_dir.name.startswith("."):
+                continue
+            canonical_id = f"{domain}/{skill_dir.name}"
+            skill_findings = lint_skill_dir(skill_dir, policy=policy)
+            for f in skill_findings:
+                findings.append(Finding(f.gate, f.severity, f"{canonical_id}/{f.file}", f.message))
+
+            # Global slug uniqueness check
+            slug = skill_dir.name
+            if slug in seen_slugs:
+                findings.append(
+                    Finding("Gate 1", "[BLOCKER-STATIC]", canonical_id, f"Duplicate global skill slug {slug!r} collides with {seen_slugs[slug]!r}.")
+                )
+            else:
+                seen_slugs[slug] = canonical_id
+
     return findings
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Lint an agentskills.io/v1 portable skill directory.")
-    parser.add_argument("skill_dir", help="Path to the skill directory containing SKILL.md")
+    parser = argparse.ArgumentParser(description="Lint an agentskills.io/v1 portable skill directory or skills/ root.")
+    parser.add_argument("target", help="Path to a single skill directory or (with --all) a skills/ root directory")
+    parser.add_argument("--all", action="store_true", help="Lint an entire skills/<domain>/<skill-name>/ tree including global slug uniqueness")
     parser.add_argument("--format", choices=("text", "json"), default="text", help="Output format")
     parser.add_argument("--dry-run", action="store_true", help="Read-only check mode (default behavior; accepted for CLI parity)")
     args = parser.parse_args(argv)
 
-    target = Path(args.skill_dir)
+    target = Path(args.target)
     if not target.is_dir():
         err = {"error": f"Directory not found: {target}"}
         if args.format == "json":
@@ -486,14 +832,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"ERROR: Directory not found: {target}", file=sys.stderr)
         return 2
 
-    findings = lint_skill_dir(target)
+    findings = lint_skills_root(target) if args.all else lint_skill_dir(target)
     blockers = [f for f in findings if f.severity.startswith("[BLOCKER")]
     warnings = [f for f in findings if f.severity == "[WARN]"]
     status = "PASS" if not blockers else "FAIL"
 
     if args.format == "json":
         payload = {
-            "skill_dir": str(target),
+            "target": str(target),
+            "mode": "all" if args.all else "single",
             "status": status,
             "blocker_count": len(blockers),
             "warning_count": len(warnings),

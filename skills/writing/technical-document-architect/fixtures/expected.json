@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "missing-prerequisite-detected",
+      "input": "fixtures/missing-prerequisite.md",
+      "expected_flags": ["[CRITICAL]", "use-before-definition"]
+    },
+    {
+      "name": "unresolved-reference-detected",
+      "input": "fixtures/unresolved-reference.md",
+      "expected_flags": ["[BROKEN-REF]", "Appendix Z"]
+    }
+  ],
+  "expected_status": "PASS",
+  "max_blockers": 0,
+  "max_warnings": 0
+}

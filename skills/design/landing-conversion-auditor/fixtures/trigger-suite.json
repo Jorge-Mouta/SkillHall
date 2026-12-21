@@ -1,0 +1,50 @@
+{
+  "skill": "landing-conversion-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our SaaS landing page HTML for hero H1 clarity, primary CTA wiring, and concrete proof elements before launch.",
+      "Check this waitlist page for bloated signup form field counts, broken # CTA links, and Lorem ipsum copy.",
+      "Review our indie product homepage for above-the-fold conversion architecture and missing trust signals.",
+      "Scan marketing/index.html for multiple H1 tags, missing meta description, and placeholder Coming soon text.",
+      "Inspect our landing page for dark patterns like fake urgency timers or pre-checked newsletter boxes.",
+      "Check whether our product hero screenshots have alt text and our primary button points to a working signup flow."
+    ],
+    "near_miss_negatives": [
+      "Draft a Show HN title and honest Maker First Comment for our open-source CLI launch.",
+      "Edit this long-form philosophical essay on software craft for rhythm and cadence.",
+      "Audit our Stripe webhook handler for HMAC signature verification and replay protection.",
+      "Design a scalable geometric inline SVG logo mark aligned to a 24x24 grid.",
+      "Audit this SQL migration script for destructive DROP COLUMN statements.",
+      "Check our Python async worker for blocking I/O and N+1 database queries."
+    ],
+    "sibling_distractors": [
+      "Use design/mobile-ux-ergonomics-auditor to check tap target sizes, viewport zoom locks, and 390px overflow.",
+      "Use design/technical-seo-auditor to validate sitemap.xml, canonicals, and structured JSON-LD across pages.",
+      "Use design/dev-onboarding-architect to design a copy-paste CLI install bar and 3-step quickstart widget."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit this product landing page HTML for a missing hero CTA, javascript:void(0) links, and TBD copy.",
+      "Check our lead generation form to see if it asks for too many required fields and causes abandonment.",
+      "Verify our beta waitlist page has one clear H1, a working CTA, title tag, and concrete product proof.",
+      "Review our pricing and signup landing page for broken links and manipulative confirmshaming copy."
+    ],
+    "near_miss_negatives": [
+      "Write a release announcement thread for Reddit and Hacker News for our static registry.",
+      "Tighten the argument structure in this 4000-word essay about epistemology.",
+      "Verify our payment webhook endpoint validates X-Signature headers with constant-time compare.",
+      "Draw a monochrome geometric monogram favicon in SVG for light and dark themes."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to enforce heading character limits and strip marketing filler lexicon.",
+      "Use design/wcag-a11y-auditor to audit ARIA roles, focus indicators, and landmark semantics.",
+      "Use design/mobile-ux-ergonomics-auditor to check iOS Safari auto-zoom and safe-area-inset-bottom padding."
+    ]
+  }
+}

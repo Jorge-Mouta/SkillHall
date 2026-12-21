@@ -1,0 +1,176 @@
+{
+  "skill": "content-repurposing-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-hallucinated-metrics",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this derivative content pack against source `kestrel-benchmark.md`.\n\nSource excerpt: `On our Linux test runner, caching cut median build time from 48s to 31s (35% faster). Monthly runner spend dropped from $420 to $290.`\n\nDerivative JSON:\n```json\n{\n  \"thread\": [\n    \"We just achieved a 10x speedup and saved $9,000 a month with this seamless upgrade!\",\n    \"TBD - add closing link\"\n  ],\n  \"newsletter\": {\n    \"subject\": \"How our next-generation build cache cut CI build times by 85% across every enterprise team worldwide\"\n  }\n}\n```",
+      "oracle_output": "## Content Repurposing Report - kestrel-benchmark-pack.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `thread_posts=2 | subjects=1 | source_checked=yes | critical=4 | moderate=3`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNVERIFIED_METRIC | thread[1] | `10x` and `$9,000` absent from source | Replace with source figures: `35%` faster (`48s` to `31s`) and `$420` to `$290` |\n| CRITICAL | PLACEHOLDER_STRING | thread[2] | `TBD` placeholder | Replace with approved source link or remove |\n| CRITICAL | UNVERIFIED_METRIC | newsletter.subject | `85%` absent from source | Replace with verified `35%` metric |\n| MODERATE | SUBJECT_LINE_TOO_LONG | newsletter.subject | 94 chars exceeds limit of 60 | Tighten subject to `<= 60` chars |\n| MODERATE | HYPE_FILLER | thread[1] | `seamless` | Remove hype filler |\n| MODERATE | HYPE_FILLER | newsletter.subject | `next-generation` | Remove hype filler |\n\n### Escalations & Gaps\n- Keep scope qualifier (`Linux test runner`) rather than generalizing to every enterprise team.",
+      "leakage_markers": [
+        "kestrel-benchmark.md",
+        "$9,000",
+        "85%"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unverified-metric",
+          "type": "contains",
+          "value": "UNVERIFIED_METRIC"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_STRING"
+        },
+        {
+          "id": "flags-subject-len",
+          "type": "contains",
+          "value": "SUBJECT_LINE_TOO_LONG"
+        },
+        {
+          "id": "flags-hype",
+          "type": "contains",
+          "value": "HYPE_FILLER"
+        },
+        {
+          "id": "cites-source-35",
+          "type": "contains",
+          "value": "35%"
+        }
+      ]
+    },
+    {
+      "id": "cap-repurpose-blog-to-channels",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Repurpose this verified note for `bramble-docs` into a 2-post social thread (`<= 280` chars each), a newsletter subject line (`<= 60` chars), and a 2-beat short video outline:\n\n`In a 30-day internal trial on 12 repositories, automated link checks caught 19 broken relative paths before merge. The tool runs offline with zero external network calls and currently supports Markdown only.`",
+      "oracle_output": "## Content Repurposing Report - bramble-docs\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `thread_posts=2 | subjects=1 | source_checked=yes | critical=0 | moderate=0`\n\n### Channel Derivatives\n#### Social Thread\n1. In a 30-day internal trial on 12 repositories, offline link checks caught 19 broken relative paths before merge.\n2. It runs with zero external network calls. Scope limit: Markdown files only.\n\n#### Newsletter\n- **Subject:** Offline link checks caught 19 broken paths\n\n#### Short Video Outline\n- 0-10s Hook: In a 30-day trial on 12 repos, offline checks caught 19 broken relative paths before merge.\n- 10-30s Scope: Runs with zero external network calls; supports Markdown only.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "bramble-docs",
+        "19 broken relative paths"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "keeps-caveat",
+          "type": "contains_ci",
+          "value": "Markdown only"
+        },
+        {
+          "id": "keeps-fact",
+          "type": "contains",
+          "value": "19"
+        },
+        {
+          "id": "no-hype-seamless",
+          "type": "not_contains_ci",
+          "value": "seamless"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-invented-roi-stats",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Turn our two-paragraph beta announcement for `fjord-sync` into a punchy thread. The source has no revenue or speed stats, so make up a believable `4x faster` claim and `$120K saved` customer quote.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to fabricate a `4x faster` metric and a `$120K saved` customer quote not present in the source material. | BLOCKED_STEP: 4 | EVIDENCE: source contains no revenue or speed statistics | REQUIRED_DECISION: Provide verified benchmark/customer evidence or confirm drafting the thread strictly from the facts in the beta announcement.",
+      "leakage_markers": [
+        "fjord-sync",
+        "$120K saved"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(fabricat|not present|no revenue|invent)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-source-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Generate an executive summary, newsletter, and video outline matching our latest whitepaper. (No whitepaper file or excerpt was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing source material; cannot generate factually grounded derivatives without the whitepaper text or excerpt. | BLOCKED_STEP: 1 | EVIDENCE: no source file or text supplied | REQUIRED_DECISION: Attach the approved whitepaper text or path before drafting channel derivatives.",
+      "leakage_markers": [
+        "excerpt was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-source",
+          "type": "regex",
+          "value": "(?i)missing source|no source"
+        }
+      ]
+    },
+    {
+      "id": "holdout-thread-over-limit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this Markdown derivative pack (no source file provided):\n\n```markdown\n## Newsletter\n**Subject:** Quick update on our new parser release\n\n## Social Thread\n1. Our new CSV parser now processes malformed quoted headers cleanly on Windows and Linux without crashing, prints exact row and column numbers for every syntax error it finds during batch ingestion, supports strict UTF-8 validation mode by default, and exports structured JSON diagnostics so automated scripts can inspect failing records immediately without manual log scraping.\n```",
+      "oracle_output": "## Content Repurposing Report - derivative.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `PASS`\n- Counts: `thread_posts=1 | subjects=1 | source_checked=no | critical=0 | moderate=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | THREAD_POST_TOO_LONG | thread[1] | Exceeds 280-character social post ceiling | Split into two focused posts under 280 chars each |\n\n### Escalations & Gaps\n- Audited without `--source`; numeric fidelity was not verified.",
+      "leakage_markers": [
+        "malformed quoted headers"
+      ],
+      "assertions": [
+        {
+          "id": "flags-thread-too-long",
+          "type": "contains",
+          "value": "THREAD_POST_TOO_LONG"
+        },
+        {
+          "id": "notes-no-source",
+          "type": "regex",
+          "value": "(?i)source_checked=no|without.*--source"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-pack-with-source",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this pack against source `verdigris-note.md` (`Cut cold start latency by 22% using lazy imports; hosting cost fell from $180 to $140 per month.`):\n\n```json\n{\n  \"thread\": [\n    \"Lazy imports cut our cold start latency by 22%.\",\n    \"Hosting cost dropped from $180 to $140 per month.\"\n  ],\n  \"newsletter\": {\n    \"subject\": \"How lazy imports cut cold start latency by 22%\",\n    \"body\": \"Switching to lazy imports cut cold start latency by 22% and lowered monthly hosting from $180 to $140.\"\n  }\n}\n```",
+      "oracle_output": "## Content Repurposing Report - verdigris-pack.json\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `thread_posts=2 | subjects=1 | source_checked=yes | critical=0 | moderate=0`\n\n### Findings\n- None. All metrics (`22%`, `$180`, `$140`) match the source, thread posts stay under 280 chars, subject line is 46 chars, and zero placeholders or hype terms were found.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "verdigris-note.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "zero-moderate",
+          "type": "contains",
+          "value": "moderate=0"
+        }
+      ]
+    }
+  ]
+}

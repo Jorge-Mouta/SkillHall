@@ -1,0 +1,50 @@
+{
+  "skill": "content-repurposing-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Repurpose this verified engineering blog post into a 5-post social thread, a concise newsletter, and an executive summary.",
+      "Adapt this customer case study transcript into a 60-second short video outline without inventing any new metrics.",
+      "Audit our derivative content JSON pack against the original release doc to catch hallucinated percentages and hype filler.",
+      "Turn this long-form product memo into channel-native derivatives keeping thread posts under 280 characters and the subject line under 60.",
+      "Check our repurposed newsletter and social posts for TBD placeholders, buzzword filler, and unsupported dollar figures.",
+      "Convert this verified architecture post-mortem into an executive briefing and a crisp 4-post thread preserving all caveats."
+    ],
+    "near_miss_negatives": [
+      "Write an honest Show HN launch post and Maker First Comment for our open-source CLI release.",
+      "Audit the bibliography scope and citation completeness of our academic literature review.",
+      "Check whether our README CLI flag table matches the actual argparse parser in code.",
+      "Design a 12-slide visual keynote deck with custom diagrams and color themes.",
+      "Build an OKLCH dark and light color token palette in CSS.",
+      "Scan this pull request diff for unhandled exceptions and SQL injection risks."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to tighten hero headings and CTA button copy on our static site.",
+      "Use writing/changelog-release-notes to convert git commits into Keep a Changelog release notes.",
+      "Use writing/author-voice-mimic to match a specific author's cadence and prose rhythm."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Take this approved release essay and produce a social thread, newsletter blurb, and short video outline grounded strictly in the text.",
+      "Verify our repurposed marketing pack against --source article.md for invented 10x claims or unverified percentages.",
+      "Audit this Markdown content pack for thread posts over 280 chars, subject lines over 60 chars, and banned hype terms.",
+      "Distill this 2,500-word interview transcript into a decision-ready executive summary without dropping its scope caveats."
+    ],
+    "near_miss_negatives": [
+      "Plan a multi-channel open-source Show HN and Reddit launch calendar with repo badges.",
+      "Verify every primary-source footnote and page reference inside chapter 4 of our book.",
+      "Compare docs/cli.md against scripts/tool.py to flag stale command flags.",
+      "Create visual slide layouts and SVG chart graphics for the quarterly board deck."
+    ],
+    "sibling_distractors": [
+      "Use writing/product-microcopy-architect to rewrite a dense feature banner into a scannable triad.",
+      "Use writing/claim-evidence-auditor to audit factual assertions inside a research memo.",
+      "Use writing/changelog-release-notes to draft SemVer release notes from PR titles."
+    ]
+  }
+}

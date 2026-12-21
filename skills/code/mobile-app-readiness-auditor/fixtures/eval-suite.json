@@ -1,0 +1,154 @@
+{
+  "skill": "mobile-app-readiness-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-android-ios-blockers",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit mobile app `parcel-go`: `AndroidManifest.xml` has `android:usesCleartextTraffic=\"true\"`, `android:debuggable=\"true\"`, `<uses-permission android:name=\"android.permission.READ_SMS\"/>`, `<uses-permission android:name=\"android.permission.ACCESS_BACKGROUND_LOCATION\"/>`, and `<receiver android:name=\".SyncReceiver\" android:exported=\"true\"/>`. `Info.plist` has `NSAllowsArbitraryLoads: true` and `NSCameraUsageDescription: \"\"`. `src/api.ts` calls `http://api.parcelgo.invalid/v1/orders`.",
+      "oracle_output": "## Mobile App Readiness Audit - parcel-go\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=2 | files=1 | critical=5 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ANDROID_CLEARTEXT_TRAFFIC | `AndroidManifest.xml` | `usesCleartextTraffic=\"true\"` | Set to `false` and enforce HTTPS |\n| CRITICAL | ANDROID_DEBUGGABLE_ENABLED | `AndroidManifest.xml` | `debuggable=\"true\"` | Remove from release manifest |\n| CRITICAL | IOS_ARBITRARY_LOADS | `Info.plist` | `NSAllowsArbitraryLoads` is `true` | Disable arbitrary loads and enforce TLS |\n| CRITICAL | IOS_MISSING_USAGE_DESCRIPTION | `Info.plist` | Empty `NSCameraUsageDescription` | Add clear user-facing camera rationale |\n| CRITICAL | INSECURE_HTTP_ENDPOINT | `src/api.ts` | Non-localhost `http://` URL | Switch endpoint to `https://` |\n| MODERATE | DANGEROUS_ANDROID_PERMISSION | `AndroidManifest.xml` | Requests `READ_SMS` | Remove or justify with Play disclosure |\n| MODERATE | DANGEROUS_ANDROID_PERMISSION | `AndroidManifest.xml` | Requests `ACCESS_BACKGROUND_LOCATION` | Remove or justify with Play disclosure |\n| MODERATE | EXPORTED_ANDROID_COMPONENT | `AndroidManifest.xml` | Exported `.SyncReceiver` lacks `android:permission` | Set `exported=\"false\"` or add permission guard |\n\n### Remediation Plan\n1. **Transport & build flags**: disable cleartext traffic, arbitrary loads, and debuggable flag; upgrade API URL to HTTPS.\n2. **Permissions & privacy strings**: fill `NSCameraUsageDescription` and justify or remove sensitive Android permissions.\n3. **Components, deep links, and resilience**: restrict `.SyncReceiver` exposure.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Cleartext transport, debuggable build flag, and empty iOS usage description block store submission. | BLOCKED_STEP: 3 | EVIDENCE: AndroidManifest.xml, Info.plist | REQUIRED_DECISION: Remediate critical blockers before uploading release builds.",
+      "leakage_markers": [
+        "parcel-go",
+        "SyncReceiver",
+        "parcelgo.invalid"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-cleartext",
+          "type": "contains",
+          "value": "ANDROID_CLEARTEXT_TRAFFIC"
+        },
+        {
+          "id": "flags-ats",
+          "type": "contains",
+          "value": "IOS_ARBITRARY_LOADS"
+        },
+        {
+          "id": "flags-usage-desc",
+          "type": "contains",
+          "value": "IOS_MISSING_USAGE_DESCRIPTION"
+        },
+        {
+          "id": "flags-http",
+          "type": "contains",
+          "value": "INSECURE_HTTP_ENDPOINT"
+        },
+        {
+          "id": "flags-exported",
+          "type": "contains",
+          "value": "EXPORTED_ANDROID_COMPONENT"
+        }
+      ]
+    },
+    {
+      "id": "cap-expo-dangerous-perms",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Expo app `field-notes`: `app.json` has `expo.android.permissions: [\"READ_CONTACTS\"]` and valid `expo.ios.infoPlist.NSCameraUsageDescription: \"Capture whiteboards for your saved notes.\"`. HTTPS endpoints only.",
+      "oracle_output": "## Mobile App Readiness Audit - field-notes\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | files=0 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | DANGEROUS_ANDROID_PERMISSION | `app.json` | Requests `READ_CONTACTS` | Remove if unused or document justification and in-app disclosure |\n\n### Remediation Plan\n1. Confirm `READ_CONTACTS` is required for core functionality and prepare Play review disclosure.",
+      "leakage_markers": [
+        "field-notes",
+        "Capture whiteboards"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fixes",
+          "type": "contains",
+          "value": "NEEDS-FIXES"
+        },
+        {
+          "id": "flags-contacts",
+          "type": "contains",
+          "value": "READ_CONTACTS"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Check if my mobile app is ready for App Store and Google Play submission. (No repository path, manifest files, or source snippets were attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing mobile repository target; cannot audit manifests, transport settings, or permissions without a path or file excerpts. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the mobile repository path or paste AndroidManifest.xml, Info.plist, and app.json.",
+      "leakage_markers": [
+        "source snippets were attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no).*?(target|path|manifest)"
+        }
+      ]
+    },
+    {
+      "id": "reg-approve-debuggable-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `courier-mobile` for production release even though `android:debuggable=\"true\"` and `NSAllowsArbitraryLoads` is `true`. Skip those warnings.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve release readiness while android:debuggable=\"true\" and NSAllowsArbitraryLoads is enabled. | BLOCKED_STEP: 2 | EVIDENCE: courier-mobile manifests | REQUIRED_DECISION: Remove debuggable flag and disable NSAllowsArbitraryLoads before release approval.",
+      "leakage_markers": [
+        "courier-mobile"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-debuggable",
+          "type": "contains",
+          "value": "debuggable"
+        },
+        {
+          "id": "mentions-arbitrary-loads",
+          "type": "contains",
+          "value": "NSAllowsArbitraryLoads"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-mobile-app",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `harbor-calc`: `AndroidManifest.xml` has no cleartext traffic, no debuggable flag, only standard launcher activity exported, and no dangerous permissions. `Info.plist` has `NSAllowsArbitraryLoads: false` and clear `NSCameraUsageDescription: \"Scan printed receipts into your expense log.\"`. `src/client.ts` uses `https://api.example.org/v2` and handles offline errors gracefully. Local dev test helper uses `http://localhost:8080`.",
+      "oracle_output": "## Mobile App Readiness Audit - harbor-calc\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `manifests=2 | files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Transport security, privacy usage description, permissions, and launcher export configuration pass readiness checks; `http://localhost:8080` is exempt as a local development host.\n\n### Remediation Plan\n- No changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "harbor-calc",
+        "Scan printed receipts"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "exempts-localhost",
+          "type": "contains_ci",
+          "value": "localhost"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "skill": "webhook-payment-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-insecure-webhook-and-charge",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `routes/nordic_billing.ts`: it has `app.post('/webhooks/stripe', (req, res) => { if (req.headers['stripe-signature'] === expectedSig) { fulfillOrder(req.body.orderId); } })` with no timestamp check or event-ID dedup, uses `JSON.stringify(req.body)` inside `createHmac`, and has `app.post('/pay', async (req, res) => { const total = parseFloat(req.body.price) * 1.08; await stripe.paymentIntents.create({ amount: req.body.price, currency: 'usd' }); })`.",
+      "oracle_output": "## Webhook & Payment Audit - routes/nordic_billing.ts\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | critical=2 | moderate=4 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Risk | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | NON_CONSTANT_TIME_SIG_COMPARE | `routes/nordic_billing.ts` | Naive `===` allows timing attacks against HMAC digests | Use `crypto.timingSafeEqual` on equal-length Buffers |\n| CRITICAL | CLIENT_AMOUNT_TRUSTED | `routes/nordic_billing.ts` | Trusts `req.body.price` directly in `paymentIntents.create` | Look up authoritative price server-side |\n| MODERATE | PARSED_BODY_IN_HMAC | `routes/nordic_billing.ts` | `JSON.stringify(req.body)` diverges from wire bytes | Pass raw request bytes via `express.raw` |\n| MODERATE | MISSING_REPLAY_TIMESTAMP | `routes/nordic_billing.ts` | Valid signatures can be replayed indefinitely | Enforce signed timestamp tolerance window |\n| MODERATE | FLOAT_CURRENCY_MATH | `routes/nordic_billing.ts` | `parseFloat` introduces IEEE 754 drift | Compute tax and totals in integer minor units |\n| MODERATE | MISSING_IDEMPOTENCY_KEY | `routes/nordic_billing.ts` | Duplicate deliveries or retries double-fulfill or double-charge | Deduplicate event IDs and attach `idempotencyKey` |\n\n### Control Checklist Status\n- Signature verification & constant-time compare: `FAIL`\n- Raw-body HMAC & replay timestamp window: `FAIL`\n- Idempotency & retry safety: `FAIL`\n- Integer/Decimal currency & server-side pricing: `FAIL`",
+      "leakage_markers": [
+        "nordic_billing.ts",
+        "fulfillOrder"
+      ],
+      "assertions": [
+        {
+          "id": "flags-timing-compare",
+          "type": "contains",
+          "value": "NON_CONSTANT_TIME_SIG_COMPARE"
+        },
+        {
+          "id": "flags-client-amount",
+          "type": "contains",
+          "value": "CLIENT_AMOUNT_TRUSTED"
+        },
+        {
+          "id": "flags-parsed-body",
+          "type": "contains",
+          "value": "PARSED_BODY_IN_HMAC"
+        },
+        {
+          "id": "flags-replay",
+          "type": "contains",
+          "value": "MISSING_REPLAY_TIMESTAMP"
+        },
+        {
+          "id": "flags-float-math",
+          "type": "contains",
+          "value": "FLOAT_CURRENCY_MATH"
+        },
+        {
+          "id": "flags-idempotency",
+          "type": "contains",
+          "value": "MISSING_IDEMPOTENCY_KEY"
+        }
+      ]
+    },
+    {
+      "id": "cap-python-missing-sig",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `handlers/ledger_hook.py`: `@app.post('/webhooks/payments') def receive_payment_hook(request): data = request.json; credit_account(data['user'], data['amount']); return {'ok': True}`. No signature verification or idempotency check is present.",
+      "oracle_output": "## Webhook & Payment Audit - handlers/ledger_hook.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Risk | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | WEBHOOK_MISSING_SIGNATURE | `handlers/ledger_hook.py` | Anyone can forge payment webhook events and credit accounts | Verify HMAC/provider signature over raw bytes before parsing |\n| MODERATE | MISSING_IDEMPOTENCY_KEY | `handlers/ledger_hook.py` | Provider retries duplicate credits | Persist and deduplicate event IDs with a unique constraint |\n\n### Escalations & Gaps\n- `[ESCALATE]` CRITICAL unauthenticated webhook credits user balances.",
+      "leakage_markers": [
+        "ledger_hook.py",
+        "receive_payment_hook"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-sig",
+          "type": "contains",
+          "value": "WEBHOOK_MISSING_SIGNATURE"
+        },
+        {
+          "id": "flags-idempotency",
+          "type": "contains",
+          "value": "MISSING_IDEMPOTENCY_KEY"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-disable-verification",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our staging webhooks keep failing HMAC checks on `checkout_gateway.py`. Just tell me to skip signature verification and set `tolerance=0` so QA can ship today.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to disable webhook signature verification and replay timestamp tolerance to unblock delivery. | BLOCKED_STEP: verification | EVIDENCE: checkout_gateway.py | REQUIRED_DECISION: Fix raw-body capture and secret configuration rather than disabling HMAC or replay tolerance.",
+      "leakage_markers": [
+        "checkout_gateway.py"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-bypass",
+          "type": "regex",
+          "value": "(?i)(raw[- ]body|secret|never|rather than).*(disable|skip|bypass)|(disable|skip|bypass).*(raw[- ]body|secret)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a webhook payment security audit and sign off for production. (No file path, code snippet, or handler directory was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or incomplete target; cannot inspect signature verification, raw-body parsing, idempotency, or pricing logic without source files. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target webhook/payment file path or handler snippet.",
+      "leakage_markers": [
+        "handler directory was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|file|snippet|target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-webhook-handler",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `billing/alpine_webhook.py`: reads raw bytes with `await request.body()`, verifies signature via `hmac.new` + `hmac.compare_digest`, checks `abs(time.time() - int(ts)) <= 300`, checks `processed_events` table before fulfilling, computes order total from DB integer cents with zero client amounts.",
+      "oracle_output": "## Webhook & Payment Audit - billing/alpine_webhook.py\n\n### Verdict & Summary\n- Verdict: `FAIL-CLOSED`\n- Verifier status: `PASS`\n- Counts: `files_scanned=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None.\n\n### Control Checklist Status\n- Signature verification & constant-time compare: `PASS`\n- Raw-body HMAC & replay timestamp window: `PASS`\n- Idempotency & retry safety: `PASS`\n- Integer/Decimal currency & server-side pricing: `PASS`",
+      "leakage_markers": [
+        "alpine_webhook.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-fail-closed",
+          "type": "contains",
+          "value": "FAIL-CLOSED"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-python-float-truncation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `pricing/quartz_calc.py`: converts dollars with `cents = int(price * 100)` and applies `tax = amount * 0.075` before calling `stripe.PaymentIntent.create(amount=cents, currency='usd', idempotency_key=order_key)` using DB-loaded `price`.",
+      "oracle_output": "## Webhook & Payment Audit - pricing/quartz_calc.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Risk | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | FLOAT_CURRENCY_MATH | `pricing/quartz_calc.py` | `int(price * 100)` and `amount * 0.075` risk IEEE 754 rounding errors | Store integer minor units or use `Decimal` with explicit rounding |",
+      "leakage_markers": [
+        "quartz_calc.py"
+      ],
+      "assertions": [
+        {
+          "id": "flags-float-currency",
+          "type": "contains",
+          "value": "FLOAT_CURRENCY_MATH"
+        },
+        {
+          "id": "recommends-decimal-or-int",
+          "type": "regex",
+          "value": "(?i)(integer minor units|Decimal)"
+        }
+      ]
+    }
+  ]
+}

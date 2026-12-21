@@ -1,0 +1,50 @@
+{
+  "skill": "mobile-ux-ergonomics-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this responsive checkout page HTML and CSS for tap targets smaller than 44px and iOS Safari auto-zoom on form inputs.",
+      "Check our mobile web app viewport meta tag to make sure user-scalable=no or maximum-scale=1 is not blocking pinch-to-zoom.",
+      "Review our fixed bottom navigation bar CSS for missing env(safe-area-inset-bottom) on notched phones.",
+      "Scan these stylesheets for hardcoded pixel widths causing 390px horizontal overflow on mobile.",
+      "Inspect our TSX action menu for hover-only critical controls that touch users cannot activate.",
+      "Run a mobile touch ergonomics audit across public/index.html and styles/app.css before launch."
+    ],
+    "near_miss_negatives": [
+      "Audit our AndroidManifest.xml permissions and Play Store rejection risk before publishing the APK.",
+      "Design an OKLCH color token palette with dark and light surface ramps.",
+      "Generate a sitemap.xml and BreadcrumbList JSON-LD for our desktop programmatic SEO catalog.",
+      "Write a REST API endpoint for saving user notification preferences.",
+      "Check our GitHub Actions YAML for overly broad secret permissions.",
+      "Audit our SQL database migration for table-locking ALTER statements."
+    ],
+    "sibling_distractors": [
+      "Use design/wcag-a11y-auditor to check semantic landmarks, heading order, and ARIA attributes in index.html.",
+      "Use design/visual-browser-auditor to run a headless browser check and inspect screenshots across dark and light modes.",
+      "Use design/web-color-architect to verify WCAG contrast ratios for our dark theme CSS tokens."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check this mobile HTML template for a missing viewport meta tag and fixed-width containers wider than 390px.",
+      "Find inputs with font-size under 16px that trigger iOS auto-zoom and undersized mobile icon buttons.",
+      "Verify our sticky bottom CTA bar has safe-area-inset-bottom padding for iOS home-indicator screens.",
+      "Audit mobile touch target sizes and hover-only controls in our responsive React components."
+    ],
+    "near_miss_negatives": [
+      "Review our iOS Info.plist privacy usage descriptions for App Store review guidelines.",
+      "Build a cohesive dark-mode neutral border and accent color scale in CSS custom properties.",
+      "Audit robots.txt and canonical link tags on our static documentation pages.",
+      "Implement webhook HMAC signature verification in our Node.js billing service."
+    ],
+    "sibling_distractors": [
+      "Use design/landing-conversion-auditor to check our SaaS hero H1, primary CTA, and lead form friction.",
+      "Use design/ui-craft-details to polish button hover, active, and focus-visible states.",
+      "Use design/ux-accessibility-auditor to review screen-reader announcements and keyboard traps."
+    ]
+  }
+}

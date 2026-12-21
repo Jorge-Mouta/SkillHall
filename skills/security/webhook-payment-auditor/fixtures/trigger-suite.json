@@ -1,0 +1,50 @@
+{
+  "skill": "webhook-payment-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Stripe webhook handler to verify it checks HMAC signatures over the raw request body.",
+      "Review checkout.ts for client-supplied req.body.price trusted in paymentIntents.create.",
+      "Check if our billing webhook compares signatures with timingSafeEqual or naive === equality.",
+      "Find floating-point currency rounding bugs and missing idempotency keys in charge_order.py.",
+      "Verify our custom HMAC-SHA256 webhook enforces a replay timestamp tolerance window.",
+      "Inspect this payment endpoint for duplicate delivery double-fulfillment risks on webhook retries."
+    ],
+    "near_miss_negatives": [
+      "Scan this repository for hardcoded Stripe live API keys and committed private PEM files.",
+      "Review our login JWT verification middleware and RBAC role checks for admin routes.",
+      "Audit this Alembic SQL migration for locking ALTER TABLE statements and missing rollbacks.",
+      "Build a quarterly revenue forecast formula inside our financial spreadsheet model.",
+      "Check application logs for leaked email addresses, SSNs, and credit card numbers.",
+      "Triage why the payment integration test suite flakes intermittently in CI."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to detect exposed webhook signing secrets in git diffs.",
+      "Use security/auth-boundary-reviewer to audit session tokens and IDOR ownership guards.",
+      "Use code/diff-regression-auditor to check PR #88 patch hunks for swallowed exceptions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit inbound billing webhooks in src/payments/ for missing signature verification and replay flaws.",
+      "Check whether express.json() breaks raw-body HMAC checks on our Stripe webhook route.",
+      "Scan refund and capture handlers for missing idempotencyKey and float price multiplication.",
+      "Ensure our FastAPI webhook compares HMAC digests with hmac.compare_digest and rejects stale events."
+    ],
+    "near_miss_negatives": [
+      "Check whether our React checkout page meets WCAG keyboard focus and color contrast rules.",
+      "Scan browser localStorage and analytics track() calls for unredacted user emails.",
+      "Audit our GitHub Actions YAML workflow for overly broad token write permissions.",
+      "Compare two OpenAPI v2 JSON specs to catch removed response fields."
+    ],
+    "sibling_distractors": [
+      "Use security/privacy-pii-auditor to redact customer emails and PANs from logs.",
+      "Use security/auth-boundary-reviewer to inspect Supabase RLS write policies.",
+      "Use code/performance-bottleneck-auditor to catch N+1 queries inside billing reports."
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "email-deliverability-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our SPF, DKIM, and DMARC JSON export before switching outbound mail providers.",
+      "Check this newsletter HTML template for blocked script or form tags and missing unsubscribe links.",
+      "Why are our transactional emails hitting spam? Review our v=spf1 record and DMARC policy.",
+      "Count DNS lookups in our zone export to see if SPF exceeds the 10-lookup limit.",
+      "Inspect this image-only promo email template and check img alt text and plain-text fallback.",
+      "Validate our outbound marketing email headers for List-Unsubscribe and spam-trigger subjects."
+    ],
+    "near_miss_negatives": [
+      "Write a Python bot that scrapes LinkedIn and sends automated cold-outreach emails.",
+      "Audit our sitemap.xml and canonical URLs for Google Search crawling.",
+      "Review our OAuth 2.0 callback handler and JWT verification middleware.",
+      "Design a dark-mode OKLCH CSS palette for our web dashboard.",
+      "Check this Kubernetes YAML manifest for missing readiness probes.",
+      "Audit this SQL migration script for destructive DROP COLUMN statements."
+    ],
+    "sibling_distractors": [
+      "Use ops/programmatic-seo-architect to generate canonical HTML directory pages and sitemap.xml.",
+      "Use ops/infra-ci-auditor to check GitHub Actions workflows for overly broad token permissions.",
+      "Use ops/release-rollback-planner to write a canary deployment checklist and rollback runbook."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag permissive +all SPF records and missing rua= reporting in this DMARC zone file.",
+      "Pre-flight our weekly digest HTML template for iframe tags, missing width/height, and opt-out links.",
+      "Verify whether our DKIM selector config is complete and check for spammy ALL-CAPS subject lines.",
+      "Audit this directory of DNS TXT exports and email templates for deliverability blockers."
+    ],
+    "near_miss_negatives": [
+      "Check our REST OpenAPI spec diff for renamed JSON response fields.",
+      "Tune the hero headline microcopy on our SaaS pricing page.",
+      "Inspect Python backend handlers for N+1 database queries inside loops.",
+      "Audit our React checkout button for WCAG color contrast and focus rings."
+    ],
+    "sibling_distractors": [
+      "Use ops/static-api-publisher to emit read-only static JSON API snapshots for a catalog.",
+      "Use ops/ci-flakiness-triage to isolate nondeterministic timing failures in CI tests.",
+      "Use ops/infra-ci-auditor to audit Dockerfile root users and secret mounts."
+    ]
+  }
+}

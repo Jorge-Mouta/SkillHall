@@ -1,0 +1,50 @@
+{
+  "skill": "technical-prd-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this rough feature pitch for saved search alerts into an engineering-ready PRD with explicit Non-Goals.",
+      "Audit our draft PRD Markdown file for missing acceptance criteria, TBD placeholders, and vague metrics.",
+      "Write a concise Product Requirements Document with user flows, edge cases, and quantified success targets.",
+      "Tighten this vague product spec before engineering kickoff so QA has testable pass/fail criteria.",
+      "Check this JSON PRD export to see if Problem Statement, Non-Goals, and measurable KPIs are complete.",
+      "Convert these stakeholder meeting notes into a technical PRD with resolved open questions and rollout gates."
+    ],
+    "near_miss_negatives": [
+      "Write a low-level Architecture Decision Record comparing Redis Streams versus Kafka partitions.",
+      "Draft an honest Show HN launch post and maker first comment for our CLI release.",
+      "Generate a SemVer CHANGELOG.md entry from our last 20 git commits.",
+      "Edit this philosophical essay on technological determinism for tone and cadence.",
+      "Design the internal Python class hierarchy for our billing retry worker.",
+      "Audit this SQL migration script for table-locking ALTER TABLE statements."
+    ],
+    "sibling_distractors": [
+      "Use writing/technical-document-architect to restructure a multi-page developer documentation site.",
+      "Use writing/docs-code-drift-auditor to check whether README CLI flags match argparse definitions.",
+      "Use writing/developer-copy-editor to trim filler words from landing page hero microcopy."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review billing_v2_prd.md for missing Non-Goals, unresolved TODO items, and qualitative goals lacking numbers.",
+      "Shape this rough idea for team audit logs into a crisp PRD covering failure modes and acceptance criteria.",
+      "Check whether our feature spec includes measurable rollout metrics and explicit scope exclusions.",
+      "Draft an engineering-ready PRD from this brief without leaving any TBD placeholders."
+    ],
+    "near_miss_negatives": [
+      "Write a module-level design doc specifying exact TypeScript interfaces and DB foreign keys.",
+      "Summarize our Q3 release notes into a public changelog announcement.",
+      "Polish the prose rhythm of an opinion essay about open-source governance.",
+      "Verify that every citation in our whitepaper matches the referenced PDF page."
+    ],
+    "sibling_distractors": [
+      "Use writing/release-readiness-assembler to bundle QA sign-offs into a release readiness packet.",
+      "Use writing/consistency-auditor to find contradictory numbers across two draft whitepapers.",
+      "Use writing/technical-prose-editor to tighten passive voice in a reference guide."
+    ]
+  }
+}

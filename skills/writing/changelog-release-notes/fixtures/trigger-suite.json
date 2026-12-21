@@ -1,0 +1,50 @@
+{
+  "skill": "changelog-release-notes",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Generate a Keep a Changelog v2.4.0 entry from these git commits and PR summaries, separating Breaking Changes and Fixed.",
+      "Audit our CHANGELOG.md for duplicate version sections, out-of-order SemVer headings, and empty subsections.",
+      "Turn this release diff into user-facing release notes with concrete migration steps for renamed CLI flags.",
+      "Strip raw WIP, merge branch, and fix typo commit noise from our draft release notes.",
+      "Verify that our changelog versions are sorted descending and contain no TBD or TODO placeholders.",
+      "Categorize these verified PR summaries into Added, Changed, Fixed, and Security under ## [Unreleased]."
+    ],
+    "near_miss_negatives": [
+      "Configure a GitHub Actions commitlint hook to reject non-conventional git branch names.",
+      "Write a production deployment rollback runbook with canary metrics and health probes.",
+      "Draft an honest Show HN launch title and Maker First Comment for our open-source CLI.",
+      "Audit every bibliography entry and citation link inside our research manuscript.",
+      "Optimize SQL query plans on our billing analytics warehouse.",
+      "Refactor the webhook retry helper into smaller testable Python functions."
+    ],
+    "sibling_distractors": [
+      "Use writing/docs-code-drift-auditor to verify whether README CLI flags match argparse definitions.",
+      "Use writing/developer-copy-editor to tighten hero headings and CTA button labels on the landing page.",
+      "Use writing/release-readiness-assembler to compile a final publishing handoff packet."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review CHANGELOG.md for invalid release dates, empty ### Added headers, and breaking changes missing upgrade steps.",
+      "Draft accurate public release notes for v1.8.0 from this PR list without inventing any undocumented features.",
+      "Check whether our SemVer release headings descend properly and flag any internal commit noise.",
+      "Clean up these messy changelog drafts into strict Keep a Changelog sections with migration notes."
+    ],
+    "near_miss_negatives": [
+      "Set up branch protection rules and squash-merge policies in our git repository.",
+      "Plan a zero-downtime canary rollout and rollback drill for the API gateway.",
+      "Create a Show HN launch thread and Reddit post announcing our new library.",
+      "Verify that all footnotes and page citations in chapter 3 match the primary PDFs."
+    ],
+    "sibling_distractors": [
+      "Use writing/technical-prose-editor to improve sentence clarity in our architecture guide.",
+      "Use writing/claim-evidence-auditor to verify factual claims in a whitepaper draft.",
+      "Use ops/release-rollback-planner to build a pre-flight deployment checklist."
+    ]
+  }
+}

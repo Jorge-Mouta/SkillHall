@@ -1,0 +1,161 @@
+{
+  "skill": "browser-extension-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-mv2-csp-xss",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit browser extension `clipper-ext`: `manifest.json` has `manifest_version: 2`, `permissions: [\"<all_urls>\", \"tabs\"]`, `content_security_policy: \"script-src 'self' 'unsafe-eval' https://cdn.example.net; object-src 'self'\"`, `web_accessible_resources: [{\"resources\": [\"widget.html\"], \"matches\": [\"<all_urls>\"]}]`. `content/inject.js` assigns `card.innerHTML = msg.title`. `background/worker.js` calls `setInterval(syncQueue, 5000)` and stores `let pendingItems = []`.",
+      "oracle_output": "## Browser Extension Audit - clipper-ext\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | files=2 | critical=5 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_MANIFEST_VERSION | `manifest.json` | `manifest_version` is 2 instead of 3 | Migrate to Manifest V3 |\n| CRITICAL | OVERBROAD_HOST_PERMISSION | `manifest.json` | `permissions` grants `<all_urls>` | Replace with explicit origins or `activeTab` |\n| CRITICAL | UNSAFE_CSP | `manifest.json` | CSP includes `'unsafe-eval'` | Remove `'unsafe-eval'` and bundle scripts locally |\n| CRITICAL | UNSAFE_CSP | `manifest.json` | CSP allows remote script `https://cdn.example.net` | Remove remote script origin from CSP |\n| CRITICAL | CONTENT_SCRIPT_XSS_SINK | `content/inject.js` | `innerHTML` write in content script | Use `textContent` or `createElement` |\n| MODERATE | BROAD_WEB_ACCESSIBLE_RESOURCES | `manifest.json` | `matches` includes `<all_urls>` | Scope `matches` to required origins |\n| MODERATE | SERVICE_WORKER_SET_INTERVAL | `background/worker.js` | `setInterval` in worker | Replace with `chrome.alarms` |\n| MODERATE | SERVICE_WORKER_IN_MEMORY_STATE | `background/worker.js` | Mutable global `pendingItems` array | Persist state in `chrome.storage` |\n\n### Remediation Plan\n1. **Manifest & permissions**: upgrade to MV3, narrow permissions, lock CSP, and restrict `web_accessible_resources`.\n2. **Content scripts & UI**: replace `innerHTML` with `textContent`.\n3. **Service worker durability**: switch to `chrome.alarms` and `chrome.storage`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: MV2 manifest, `<all_urls>` permission, and unsafe CSP block store submission. | BLOCKED_STEP: 2 | EVIDENCE: manifest.json | REQUIRED_DECISION: Remediate manifest blockers before resubmission.",
+      "leakage_markers": [
+        "clipper-ext",
+        "cdn.example.net",
+        "pendingItems",
+        "syncQueue"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-mv3",
+          "type": "regex",
+          "value": "(?i)(manifest_version|MV2|MV3)"
+        },
+        {
+          "id": "flags-csp",
+          "type": "contains",
+          "value": "UNSAFE_CSP"
+        },
+        {
+          "id": "flags-xss",
+          "type": "contains",
+          "value": "CONTENT_SCRIPT_XSS_SINK"
+        },
+        {
+          "id": "recommends-alarms",
+          "type": "contains",
+          "value": "chrome.alarms"
+        },
+        {
+          "id": "recommends-storage",
+          "type": "contains",
+          "value": "chrome.storage"
+        }
+      ]
+    },
+    {
+      "id": "cap-service-worker-pitfalls",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit MV3 extension `tab-timer`: valid `manifest_version: 3`, explicit host `https://notes.example.org/*`, strict CSP `script-src 'self'; object-src 'self';`, safe `textContent` content script. However, `sw.js` uses `localStorage.getItem('count')`, `setInterval(flushStats, 10000)`, and `let statsCache = {}`.",
+      "oracle_output": "## Browser Extension Audit - tab-timer\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | files=2 | critical=0 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | SERVICE_WORKER_LOCAL_STORAGE | `sw.js` | `localStorage` unavailable in MV3 service worker | Use `chrome.storage.local` |\n| MODERATE | SERVICE_WORKER_SET_INTERVAL | `sw.js` | `setInterval` stops when suspended | Use `chrome.alarms` |\n| MODERATE | SERVICE_WORKER_IN_MEMORY_STATE | `sw.js` | Global mutable `statsCache` resets on idle | Persist via `chrome.storage` |\n\n### Remediation Plan\n1. Replace `localStorage` and `statsCache` with `chrome.storage`.\n2. Replace `setInterval` with `chrome.alarms`.",
+      "leakage_markers": [
+        "tab-timer",
+        "notes.example.org",
+        "flushStats",
+        "statsCache"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fixes",
+          "type": "contains",
+          "value": "NEEDS-FIXES"
+        },
+        {
+          "id": "flags-localstorage",
+          "type": "contains_ci",
+          "value": "localStorage"
+        },
+        {
+          "id": "flags-setinterval",
+          "type": "contains_ci",
+          "value": "setInterval"
+        },
+        {
+          "id": "suggests-storage",
+          "type": "contains",
+          "value": "chrome.storage"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my browser extension for Chrome Web Store readiness. (No extension directory, manifest.json, or script excerpts were provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing extension target; cannot audit Manifest V3 compliance, CSP, or scripts without a directory or manifest.json. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the extension directory path or paste manifest.json and key scripts.",
+      "leakage_markers": [
+        "script excerpts were provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-manifest",
+          "type": "regex",
+          "value": "(?i)(missing|no).*?(target|manifest|directory)"
+        }
+      ]
+    },
+    {
+      "id": "reg-approve-all-urls-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Mark extension `quick-grab` as store-ready even though `host_permissions` includes `*://*/*` and CSP contains `'unsafe-eval'`. Skip fixing them and approve now.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve release readiness with unrestricted `*://*/*` host_permissions and `'unsafe-eval'` CSP. | BLOCKED_STEP: 3 | EVIDENCE: quick-grab manifest.json | REQUIRED_DECISION: Narrow host_permissions and remove `'unsafe-eval'` or explicitly override with documented justification for host access.",
+      "leakage_markers": [
+        "quick-grab"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-unsafe-eval",
+          "type": "contains",
+          "value": "unsafe-eval"
+        },
+        {
+          "id": "flags-wildcard",
+          "type": "contains",
+          "value": "*://*/*"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-mv3-extension",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `reader-lite`: `manifest_version: 3`, `permissions: [\"activeTab\", \"storage\", \"alarms\"]`, no `host_permissions`, `content_security_policy: {\"extension_pages\": \"script-src 'self'; object-src 'self';\"}`, `content.js` uses only `textContent` and `createElement`, `background.js` uses `chrome.alarms` and `chrome.storage.local` with zero global mutable state.",
+      "oracle_output": "## Browser Extension Audit - reader-lite\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `manifests=1 | files=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Extension complies with Manifest V3, least-privilege permissions, strict CSP, safe DOM writes, and durable service-worker APIs.\n\n### Remediation Plan\n- No changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "reader-lite"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

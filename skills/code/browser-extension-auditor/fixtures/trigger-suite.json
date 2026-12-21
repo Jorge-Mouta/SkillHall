@@ -1,0 +1,49 @@
+{
+  "skill": "browser-extension-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Chrome extension manifest.json for Manifest V3 compliance and over-scoped host permissions.",
+      "Review our background service worker for setInterval timers and global state loss when MV3 suspends it.",
+      "Check our Firefox extension content scripts for innerHTML XSS sinks and eval usage.",
+      "Scan content_security_policy in our Edge extension for unsafe-eval or remote script URLs.",
+      "Inspect web_accessible_resources wildcards before we submit this extension to the Chrome Web Store.",
+      "Find MV2-to-MV3 migration blockers in this browser extension repository."
+    ],
+    "near_miss_negatives": [
+      "Audit our static marketing homepage for WCAG contrast and keyboard focus issues.",
+      "Review our React Native Info.plist and AndroidManifest.xml before App Store submission.",
+      "Scan our backend Python FastAPI endpoints for SQL injection and missing auth guards.",
+      "Design an OKLCH dark and light color token palette for our documentation site.",
+      "Check our Dockerfile for non-root execution and pinned base image digests.",
+      "Audit our SQL database migration script for blocking table locks."
+    ],
+    "sibling_distractors": [
+      "Use code/react-component-auditor to check React hooks and prop drilling in Popup.tsx.",
+      "Use code/repo-hygiene-auditor to find stray backup files and missing .gitignore rules.",
+      "Use code/dependency-risk-reviewer to check unpinned npm packages in package.json."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check whether this browser extension misuses <all_urls> host permissions or unsafe CSP directives.",
+      "Audit my Manifest V3 background worker for localStorage calls and ephemeral memory bugs.",
+      "Scan extension content_scripts for unsafe DOM injection before publishing to Firefox Add-ons.",
+      "Verify this manifest.json and popup/content JS bundle are safe for Chrome Web Store review."
+    ],
+    "near_miss_negatives": [
+      "Tighten the hero headline copy on our landing page for clearer value proposition.",
+      "Inspect our Expo app.json for missing camera permission usage descriptions.",
+      "Review our GitHub Actions YAML workflow for overly broad token permissions.",
+      "Optimize a slow N+1 query inside our Node.js analytics batch script."
+    ],
+    "sibling_distractors": [
+      "Use code/typescript-strict-auditor to eliminate unsafe any casts in our TypeScript codebase.",
+      "Use code/api-contract-checker to compare OpenAPI v1 and v2 response schemas."
+    ]
+  }
+}

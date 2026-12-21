@@ -1,0 +1,49 @@
+{
+  "skill": "mobile-app-readiness-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our React Native repository before App Store and Google Play submission.",
+      "Check Info.plist for NSAllowsArbitraryLoads and missing iOS camera usage descriptions.",
+      "Scan AndroidManifest.xml for usesCleartextTraffic, debuggable flags, and exported receivers.",
+      "Review our Expo app.json for excessive dangerous Android permissions like READ_SMS and READ_CONTACTS.",
+      "Find non-localhost http:// API endpoints and hardcoded production keys inside our Flutter Dart code.",
+      "Verify deep-link intent filters and offline error handling in this mobile app repo."
+    ],
+    "near_miss_negatives": [
+      "Audit our marketing landing page CSS for mobile touch target sizes and overflow.",
+      "Check our Chrome Manifest V3 browser extension for over-scoped host permissions.",
+      "Write a backward-compatible PostgreSQL migration to add a tenant_id column.",
+      "Design a scalable geometric SVG app icon mark on a 24x24 grid.",
+      "Review our OpenAPI v2 JSON contract against the v1 baseline for removed fields.",
+      "Audit our RAG chunking pipeline config for missing source metadata."
+    ],
+    "sibling_distractors": [
+      "Use code/react-component-auditor to check React hooks and re-renders in ProfileScreen.tsx.",
+      "Use code/repo-hygiene-auditor to clean up stray backup files and missing .gitignore rules.",
+      "Use code/dependency-risk-reviewer to audit npm lifecycle install scripts in package.json."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect AndroidManifest.xml and Info.plist for store-rejection permission and cleartext traffic traps.",
+      "Run a pre-release readiness check on this Expo and Flutter mobile workspace.",
+      "Scan our mobile TypeScript API client for insecure http:// endpoints and hardcoded keys.",
+      "Check exported Android activities and missing iOS privacy description strings before upload."
+    ],
+    "near_miss_negatives": [
+      "Audit a Firefox extension content script for innerHTML XSS vulnerabilities.",
+      "Refine the pricing tier microcopy on our SaaS website checkout page.",
+      "Check our Python pytest suite for tautological assertions and over-mocking.",
+      "Verify all citations in this technical whitepaper against primary references."
+    ],
+    "sibling_distractors": [
+      "Use code/typescript-strict-auditor to tighten strict null checks in our mobile TypeScript code.",
+      "Use code/performance-bottleneck-auditor to catch N+1 API calls in our Node backend."
+    ]
+  }
+}

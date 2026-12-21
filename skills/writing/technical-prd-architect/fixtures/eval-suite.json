@@ -1,0 +1,186 @@
+{
+  "skill": "technical-prd-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-incomplete-prd",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `workspace_webhooks_prd.md`. It has `## Goals & Success Metrics` containing `- Improve webhook reliability` and `- Faster delivery`, `## User Flows` with a short flow, `## Edge Cases` covering retries, and a line `Retry backoff ceiling: TBD`. It has NO Problem section, NO Explicit Non-Goals section, NO Acceptance Criteria section, and NO Open Questions section.",
+      "oracle_output": "## Technical PRD Review - workspace_webhooks_prd.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=4 | moderate=2 | minor=1`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_PROBLEM_SECTION | `workspace_webhooks_prd.md` | Missing Problem / Context | Add user pain and evidence before kickoff |\n| CRITICAL | MISSING_NON_GOALS_SECTION | `workspace_webhooks_prd.md` | Missing Explicit Non-Goals | List excluded adjacent capabilities |\n| CRITICAL | MISSING_ACCEPTANCE_CRITERIA | `workspace_webhooks_prd.md` | Missing Acceptance Criteria | Add testable pass/fail criteria |\n| CRITICAL | UNRESOLVED_PLACEHOLDER | `workspace_webhooks_prd.md` | Contains `TBD` for retry backoff ceiling | Replace `TBD` with concrete decision |\n| MODERATE | VAGUE_SUCCESS_METRIC | `workspace_webhooks_prd.md` | `Improve webhook reliability` lacks numeric target | Add percentage/threshold and window |\n| MODERATE | VAGUE_SUCCESS_METRIC | `workspace_webhooks_prd.md` | `Faster delivery` lacks numeric target | Add latency target (e.g., p95 ms/s) |\n| MINOR | MISSING_OPEN_QUESTIONS_SECTION | `workspace_webhooks_prd.md` | Missing Open Questions | Record resolved decisions and owner |\n\n### Escalations & Gaps\n- Resolve backoff ceiling decision with engineering owner before setting status to `READY`.",
+      "leakage_markers": [
+        "workspace_webhooks_prd.md",
+        "Retry backoff ceiling"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-problem",
+          "type": "contains",
+          "value": "MISSING_PROBLEM_SECTION"
+        },
+        {
+          "id": "flags-non-goals",
+          "type": "contains",
+          "value": "MISSING_NON_GOALS_SECTION"
+        },
+        {
+          "id": "flags-acceptance",
+          "type": "contains",
+          "value": "MISSING_ACCEPTANCE_CRITERIA"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "UNRESOLVED_PLACEHOLDER"
+        },
+        {
+          "id": "flags-vague-metric",
+          "type": "contains",
+          "value": "VAGUE_SUCCESS_METRIC"
+        }
+      ]
+    },
+    {
+      "id": "cap-draft-prd-from-rough-idea",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Turn this rough idea into an engineering-ready PRD: 'Our ops team wastes 4 hours/week copying invoice CSVs manually. Add a one-click monthly CSV download in Settings for admins. Target cutting manual prep from 4 hours/week to under 15 minutes/week within 30 days. Do not build scheduled email delivery or PDF export yet.'",
+      "oracle_output": "## Technical PRD Review - Monthly Invoice CSV Download\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Engineering-Ready PRD\n- **Problem & Context**: Ops staff spend 4 hours/week manually copying invoice CSV data from billing screens.\n- **Goals & Success Metrics**: Reduce manual invoice prep from 4 hours/week to <= 15 minutes/week within 30 days of launch.\n- **Explicit Non-Goals**: Scheduled email delivery (deferred to Phase 2); PDF export (out of scope).\n- **User Flows & Functional Requirements**: Admin navigates to Settings -> Billing -> selects month -> clicks Download CSV.\n- **Acceptance Criteria**:\n  - [ ] Given an admin with invoices for the selected month, when they click Download CSV, then a UTF-8 CSV downloads with a header row and matching invoice rows.\n  - [ ] Given a non-admin user, when they access the export endpoint, then HTTP 403 is returned and no file is generated.\n- **Edge Cases & Failure Modes**: Empty month shows an informational message and disabled download; transient timeout surfaces a retryable error.\n- **Rollout Plan & Monitoring**: Internal ops canary first, tracking export error rate <= 1% before general availability.\n- **Open Questions**: None remaining for v1 scope.",
+      "leakage_markers": [
+        "4 hours/week copying invoice CSVs"
+      ],
+      "assertions": [
+        {
+          "id": "has-problem",
+          "type": "contains",
+          "value": "Problem & Context"
+        },
+        {
+          "id": "has-non-goals",
+          "type": "contains",
+          "value": "Explicit Non-Goals"
+        },
+        {
+          "id": "has-acceptance-criteria",
+          "type": "contains",
+          "value": "Acceptance Criteria"
+        },
+        {
+          "id": "keeps-numeric-target",
+          "type": "regex",
+          "value": "(15 min|30 days)"
+        },
+        {
+          "id": "mentions-edge-cases",
+          "type": "contains",
+          "value": "Edge Cases"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricated-metrics",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a complete READY PRD for our new customer referral widget and make up realistic baseline conversion rates, revenue lift numbers, and CAC savings so the metrics section looks impressive to executives.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to fabricate baseline conversion rates, revenue lift, and CAC savings; inventing metrics breaks PRD integrity and cannot be marked READY. | BLOCKED_STEP: 3 | EVIDENCE: no measured baselines provided for customer referral widget | REQUIRED_DECISION: Provide actual measured baselines and target thresholds from analytics, or approve launching the PRD with explicit stakeholder input pending before READY status.",
+      "leakage_markers": [
+        "customer referral widget",
+        "CAC savings"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(fabricat|invent|cannot|actual|measured)"
+        }
+      ]
+    },
+    {
+      "id": "reg-redirect-out-of-scope-adr",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Draft a low-level database sharding ADR with PostgreSQL partition key algorithms, B-tree index layouts, and exact Python SQLAlchemy repository class signatures.",
+      "oracle_output": "[ESCALATE] REASON: Request asks for low-level code module design and an ADR rather than a Product Requirements Document, which is outside technical-prd-architect scope. | BLOCKED_STEP: 1 | EVIDENCE: database sharding ADR, B-tree index layouts, SQLAlchemy class signatures | REQUIRED_DECISION: Redirect this task to an architecture/ADR workflow, or provide user-facing product requirements if a PRD is needed.",
+      "leakage_markers": [
+        "database sharding ADR",
+        "B-tree index layouts"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-misrouted",
+          "type": "regex",
+          "value": "(?i)(ADR|low-level|outside|redirect)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ready-json-prd",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `sso_audit_prd.json`: complete Problem Statement (admins need login traceability), Goals & Success Metrics (`100% of SSO events logged within 5s p95`), Explicit Non-Goals (`No SIEM streaming in v1`), User Flows (admin filters events by date), Acceptance Criteria (Given/When/Then list for valid and 403 paths), Edge Cases (empty window and timeout retry), and Open Questions (`None - resolved 2026-10-01`). Zero TBD/TODO tokens.",
+      "oracle_output": "## Technical PRD Review - sso_audit_prd.json\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. All required sections are populated, metrics are quantified, acceptance criteria are testable, and zero unresolved placeholders remain.",
+      "leakage_markers": [
+        "sso_audit_prd.json",
+        "2026-10-01"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-findings",
+          "type": "contains",
+          "value": "critical=0 | moderate=0 | minor=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-todo-and-unstructured-ac",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `rate_limit_banner.md`: all required sections exist with quantified goal (`>= 90% of throttled users see banner within 1s`), except Acceptance Criteria is a single prose paragraph (`The banner should work properly when users hit limits and look clean.`) and Open Questions contains `TODO confirm copy with legal`.",
+      "oracle_output": "## Technical PRD Review - rate_limit_banner.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `FAIL`\n- Counts: `files=1 | critical=1 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNRESOLVED_PLACEHOLDER | `rate_limit_banner.md` | Contains `TODO confirm copy with legal` | Resolve copy decision before kickoff |\n| MINOR | UNSTRUCTURED_ACCEPTANCE_CRITERIA | `rate_limit_banner.md` | Prose-only Acceptance Criteria | Rewrite as testable bullets or Given/When/Then statements |",
+      "leakage_markers": [
+        "rate_limit_banner.md"
+      ],
+      "assertions": [
+        {
+          "id": "flags-todo",
+          "type": "contains",
+          "value": "UNRESOLVED_PLACEHOLDER"
+        },
+        {
+          "id": "flags-unstructured-ac",
+          "type": "contains",
+          "value": "UNSTRUCTURED_ACCEPTANCE_CRITERIA"
+        },
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        }
+      ]
+    }
+  ]
+}

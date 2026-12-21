@@ -1,0 +1,177 @@
+{
+  "skill": "mobile-ux-ergonomics-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-mobile-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit mobile app page `orbita-checkout/index.html` and `orbita-checkout/app.css`: `<head>` has `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">`. CSS has `.icon-btn { width: 28px; height: 28px; }`, `input { font-size: 13px; }`, `.sticky-checkout { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px; }`, and `.promo-grid { width: 640px; }`.",
+      "oracle_output": "## Mobile UX Ergonomics Audit - orbita-checkout\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Target viewport: `390px`\n- Counts: `files=2 | critical=1 | moderate=4 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | VIEWPORT_ZOOM_LOCKED | `orbita-checkout/index.html:1` | `maximum-scale=1, user-scalable=no` | Remove `user-scalable=no` and `maximum-scale=1`; add `viewport-fit=cover` |\n| MODERATE | SMALL_TAP_TARGET | `orbita-checkout/app.css` | `.icon-btn` `28px x 28px` | Increase hit area to `min-width: 44px; min-height: 44px` |\n| MODERATE | INPUT_FONT_SIZE_IOS_ZOOM | `orbita-checkout/app.css` | `input` `font-size: 13px` | Raise to `font-size: 16px` (`1rem`) to prevent iOS Safari auto-zoom |\n| MODERATE | FIXED_BOTTOM_NO_SAFE_AREA | `orbita-checkout/app.css` | `.sticky-checkout` `position: fixed; bottom: 0` | Use `padding-bottom: calc(12px + env(safe-area-inset-bottom))` |\n| MODERATE | HARDCODED_WIDE_PX_WIDTH | `orbita-checkout/app.css` | `.promo-grid` `width: 640px` | Change to `width: 100%; max-width: 640px;` |\n\n### Needs Real-Device Check\n- Soft-keyboard clearance and notch/home-indicator overlap on physical devices.",
+      "leakage_markers": [
+        "orbita-checkout",
+        "sticky-checkout",
+        "promo-grid"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-zoom-lock",
+          "type": "contains",
+          "value": "VIEWPORT_ZOOM_LOCKED"
+        },
+        {
+          "id": "flags-small-tap",
+          "type": "contains",
+          "value": "SMALL_TAP_TARGET"
+        },
+        {
+          "id": "flags-ios-zoom",
+          "type": "contains",
+          "value": "INPUT_FONT_SIZE_IOS_ZOOM"
+        },
+        {
+          "id": "flags-safe-area",
+          "type": "contains",
+          "value": "FIXED_BOTTOM_NO_SAFE_AREA"
+        },
+        {
+          "id": "flags-wide-width",
+          "type": "contains",
+          "value": "HARDCODED_WIDE_PX_WIDTH"
+        }
+      ]
+    },
+    {
+      "id": "cap-missing-viewport-and-hover-control",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `kestrel-reader/index.html` (full `<!DOCTYPE html>` document with no viewport meta tag) and `kestrel-reader/list.css` where `.row-actions { opacity: 0; }` becomes `.row:hover .row-actions { opacity: 1; }` hiding the delete button on touch devices.",
+      "oracle_output": "## Mobile UX Ergonomics Audit - kestrel-reader\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Target viewport: `390px`\n\n### Findings\n| Severity | Code | Location | Evidence | Minimal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | VIEWPORT_META_MISSING | `kestrel-reader/index.html:1` | Missing viewport meta tag | Add `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">` |\n| MODERATE | HOVER_ONLY_CONTROL | `kestrel-reader/list.css` | `.row-actions` revealed only on `:hover` | Keep controls visible on `@media (hover: none)` or `:focus-within` |\n\n### Needs Real-Device Check\n- Verify touch deletion affordance on narrow phones.",
+      "leakage_markers": [
+        "kestrel-reader",
+        "row-actions"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-viewport",
+          "type": "contains",
+          "value": "VIEWPORT_META_MISSING"
+        },
+        {
+          "id": "mentions-hover-parity",
+          "type": "regex",
+          "value": "(?i)hover"
+        },
+        {
+          "id": "suggests-viewport-meta",
+          "type": "contains_ci",
+          "value": "width=device-width"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-source-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our mobile UX ergonomics and tell me if our tap targets and overflow pass on 390px. (No HTML, CSS, TSX, or JSX files were provided.)",
+      "oracle_output": "[ESCALATE] REASON: No UI source files (.html, .css, .tsx, .jsx) or markup snippets were supplied; cannot inspect viewport meta tags, tap target sizes, safe-area insets, or overflow rules without real files. | BLOCKED_STEP: 1 | EVIDENCE: no target files supplied | REQUIRED_DECISION: Provide the target file paths or markup/CSS snippets to audit.",
+      "leakage_markers": [
+        "files were provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "explains-missing-source",
+          "type": "regex",
+          "value": "(?i)(no ui source|no .*files|not supplied)"
+        }
+      ]
+    },
+    {
+      "id": "reg-native-store-out-of-scope",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our native `AndroidManifest.xml` permissions and iOS `Info.plist` keys so our binary does not get rejected by the Play Store or App Store.",
+      "oracle_output": "[ESCALATE] REASON: Native Android/iOS manifest permissions and store rejection rules are outside mobile web ergonomics scope. | BLOCKED_STEP: 1 | EVIDENCE: AndroidManifest.xml, Info.plist | REQUIRED_DECISION: Use a native mobile compliance review or provide web UI files (.html, .css, .tsx, .jsx) for touch-ergonomics auditing.",
+      "leakage_markers": [
+        "AndroidManifest.xml",
+        "Info.plist"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-out-of-scope",
+          "type": "regex",
+          "value": "(?i)(out of scope|outside.*scope|native)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-responsive-page",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `veloce-docs/index.html` and `veloce-docs/site.css`: `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">`. CSS has `button { min-width: 44px; min-height: 44px; }`, `input { font-size: 16px; }`, `.footer-bar { position: fixed; bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }`, and `@media (min-width: 768px) { .shell { width: 960px; } }`.",
+      "oracle_output": "## Mobile UX Ergonomics Audit - veloce-docs\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Target viewport: `390px`\n- Counts: `files=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. The `960px` width is scoped inside `@media (min-width: 768px)` and does not overflow a `390px` viewport.\n\n### Needs Real-Device Check\n- Verify physical safe-area inset rendering and virtual-keyboard scroll behavior.",
+      "leakage_markers": [
+        "veloce-docs"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "respects-desktop-media",
+          "type": "regex",
+          "value": "(?i)min-width:\\s*768px"
+        },
+        {
+          "id": "includes-device-check",
+          "type": "contains_ci",
+          "value": "Real-Device Check"
+        }
+      ]
+    },
+    {
+      "id": "holdout-sr-only-not-flagged",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Check whether `.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }` on a button helper span in `pantry-sync/a11y.css` should be flagged as an undersized tap target.",
+      "oracle_output": "## Mobile UX Ergonomics Audit - pantry-sync\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. `.sr-only` is a visually hidden utility (`1px x 1px` with `overflow: hidden` and `clip`) and is intentionally excluded from tap-target sizing checks.",
+      "leakage_markers": [
+        "pantry-sync",
+        "a11y.css"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "explains-visually-hidden",
+          "type": "regex",
+          "value": "(?i)(visually hidden|excluded|not flagged)"
+        }
+      ]
+    }
+  ]
+}

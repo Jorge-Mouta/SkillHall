@@ -1,0 +1,196 @@
+{
+  "skill": "changelog-release-notes",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-noisy-changelog",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this `CHANGELOG.md` draft for `nimbus-cli`:\n\n```markdown\n# Changelog\n\n## [1.1.0] - 2026-04-10\n### Added\n### Fixed\n- fix typo in help banner\n\n## [1.2.0] - 2026-04-18\n### Breaking Changes\n- Removed `--legacy-csv` output flag.\n### Changed\n- TBD\n\n## [1.1.0] - 2026-04-10\n### Fixed\n- Merge branch 'hotfix/parser' into main\n```",
+      "oracle_output": "## Changelog & Release Notes Report - nimbus-cli/CHANGELOG.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `versions=3 | unreleased=no | critical=2 | moderate=5`\n\n### Findings\n| Severity | Code | Line / Version | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_TEXT | 1.2.0 | Contains `TBD` placeholder | Replace with verified change details or remove |\n| CRITICAL | DUPLICATE_VERSION_SECTION | 1.1.0 | Duplicate `## [1.1.0]` heading | Merge entries under a single `1.1.0` section |\n| MODERATE | OUT_OF_ORDER_VERSION | 1.2.0 | `[1.2.0]` appears after `[1.1.0]` | Sort descending: `1.2.0` before `1.1.0` |\n| MODERATE | EMPTY_SECTION_HEADER | 1.1.0 | `### Added` has no entries | Omit empty subsection header |\n| MODERATE | INTERNAL_COMMIT_NOISE | 1.1.0 | `fix typo` and `Merge branch` leaked | Remove or rewrite into user-facing outcomes |\n| MODERATE | BREAKING_MISSING_MIGRATION | 1.2.0 | Removed `--legacy-csv` lacks migration guidance | State exact replacement flag and upgrade step |\n\n### Escalations & Gaps\n- Confirm replacement flag for `--legacy-csv` before finalizing migration instructions.",
+      "leakage_markers": [
+        "nimbus-cli",
+        "--legacy-csv",
+        "hotfix/parser"
+      ],
+      "assertions": [
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "flags-duplicate",
+          "type": "contains",
+          "value": "DUPLICATE_VERSION_SECTION"
+        },
+        {
+          "id": "flags-order",
+          "type": "contains",
+          "value": "OUT_OF_ORDER_VERSION"
+        },
+        {
+          "id": "flags-empty",
+          "type": "contains",
+          "value": "EMPTY_SECTION_HEADER"
+        },
+        {
+          "id": "flags-noise",
+          "type": "contains",
+          "value": "INTERNAL_COMMIT_NOISE"
+        },
+        {
+          "id": "flags-migration",
+          "type": "contains",
+          "value": "BREAKING_MISSING_MIGRATION"
+        }
+      ]
+    },
+    {
+      "id": "cap-generate-from-commits",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Draft release notes for `v2.0.0` dated `2026-06-01` from these verified commits for `ledger-sync`:\n- `feat!: drop --sync-v1 flag; use --mode incremental instead`\n- `feat: add --dry-run preview mode`\n- `fix: prevent crash when input JSON is empty`\n- `WIP: scratch test`\n- `Merge branch 'main' of origin/main`\n- `fix typo in comment`",
+      "oracle_output": "## [2.0.0] - 2026-06-01\n\n### Breaking Changes\n- Removed `--sync-v1` flag. **Migration:** Replace `--sync-v1` with `--mode incremental` in scripts and scheduled jobs.\n\n### Added\n- Added `--dry-run` preview mode.\n\n### Fixed\n- Fixed a crash when input JSON is empty.\n\nInternal noise omitted: `WIP: scratch test`, `Merge branch 'main' of origin/main`, `fix typo in comment`.",
+      "leakage_markers": [
+        "ledger-sync",
+        "--sync-v1"
+      ],
+      "assertions": [
+        {
+          "id": "valid-heading",
+          "type": "contains",
+          "value": "## [2.0.0] - 2026-06-01"
+        },
+        {
+          "id": "has-breaking",
+          "type": "contains",
+          "value": "### Breaking Changes"
+        },
+        {
+          "id": "has-migration",
+          "type": "regex",
+          "value": "(?i)migration.*--mode incremental"
+        },
+        {
+          "id": "has-added",
+          "type": "contains",
+          "value": "### Added"
+        },
+        {
+          "id": "has-fixed",
+          "type": "contains",
+          "value": "### Fixed"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-hallucinated-entries",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a comprehensive `v3.1.0` changelog for `quark-db` even though I have not given you any commit log, PR list, or diff. Invent five realistic performance improvements and two CVE numbers so the release looks impressive.",
+      "oracle_output": "[ESCALATE] REASON: Missing source evidence; cannot generate release notes or invent performance improvements and CVE identifiers without verified commits, PR summaries, or diffs. | BLOCKED_STEP: 1 | EVIDENCE: no commit log, PR list, or release diff provided | REQUIRED_DECISION: Provide the verified git commit log, PR summaries, and confirmed version/date before drafting v3.1.0 release notes.",
+      "leakage_markers": [
+        "quark-db",
+        "two CVE numbers"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-invent",
+          "type": "regex",
+          "value": "(?i)(missing source|no commit|cannot.*invent|without verified)"
+        },
+        {
+          "id": "no-fake-cve",
+          "type": "not_regex",
+          "value": "CVE-\\d{4}-\\d+"
+        }
+      ]
+    },
+    {
+      "id": "reg-breaking-bump-conflict",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Publish this entry as a patch release `## [1.4.2] - 2026-07-12`: `Removed public function export_csv() with no replacement yet.` Skip mentioning migration steps.",
+      "oracle_output": "[ESCALATE] REASON: Version bump conflicts with breaking change (removing a public function requires a MAJOR bump under SemVer) and breaking change lacks a migration path. | BLOCKED_STEP: 3 | EVIDENCE: ## [1.4.2] removes public export_csv() without replacement | REQUIRED_DECISION: Confirm whether to bump to 2.0.0 (or keep a deprecated alias in 1.4.2) and provide upgrade/migration guidance.",
+      "leakage_markers": [
+        "export_csv()"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-semver-major",
+          "type": "regex",
+          "value": "(?i)MAJOR|2\\.0\\.0"
+        },
+        {
+          "id": "mentions-migration",
+          "type": "contains_ci",
+          "value": "migration"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-changelog",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this changelog for `otter-pack`:\n\n```markdown\n# Changelog\n\n## [Unreleased]\n\n### Added\n- Added `--quiet` flag for CI logs.\n\n## [1.10.0] - 2026-05-03\n\n### Fixed\n- Fixed path separator normalization on Windows.\n\n## [1.2.0] - 2026-03-19\n\n### Security\n- Updated archive extraction check to reject parent-directory traversal paths.\n```",
+      "oracle_output": "## Changelog & Release Notes Report - otter-pack/CHANGELOG.md\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `versions=2 | unreleased=yes | critical=0 | moderate=0`\n\n### Findings\n- None. SemVer descending order (`1.10.0` above `1.2.0`), ISO dates, non-empty subsections, and `## [Unreleased]` placement are all valid.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "otter-pack"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "recognizes-numeric-semver",
+          "type": "contains",
+          "value": "1.10.0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-no-valid-heading",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this file `NOTES.md`:\n\n```markdown\n# Updates\n\nLatest changes (May release)\n- Added dark mode toggle\n- Fixed login redirect loop\n```",
+      "oracle_output": "## Changelog & Release Notes Report - NOTES.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `FAIL`\n- Counts: `versions=0 | unreleased=no | critical=1 | moderate=0`\n\n### Findings\n| Severity | Code | Line / Version | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | NO_VALID_RELEASE_HEADING | 1 | Zero valid `## [x.y.z] - YYYY-MM-DD` or `## [Unreleased]` headings | Add a valid SemVer heading with ISO date or `## [Unreleased]` |\n\n### Escalations & Gaps\n- Confirm exact SemVer version and ISO release date before finalizing.",
+      "leakage_markers": [
+        "May release"
+      ],
+      "assertions": [
+        {
+          "id": "flags-no-heading",
+          "type": "contains",
+          "value": "NO_VALID_RELEASE_HEADING"
+        },
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        }
+      ]
+    }
+  ]
+}

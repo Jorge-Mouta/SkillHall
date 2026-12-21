@@ -1,0 +1,172 @@
+{
+  "skill": "landing-conversion-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-broken-landing",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `harbor-waitlist/index.html`: missing `<title>` and `<meta name=\"description\">`. Has two `<h1>` tags (one on navbar logo, one on hero). Hero CTA is `<a href=\"javascript:void(0)\">Join Beta</a>`, hero copy says `TBD — faster analytics`, hero screenshot `<img src=\"shot.png\">` has no `alt`, and the waitlist `<form>` has 7 required inputs (name, email, phone, company, role, team size, budget).",
+      "oracle_output": "## Landing Conversion Audit - harbor-waitlist\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `pages=1 | critical=3 | moderate=4 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MULTIPLE_H1 | `harbor-waitlist/index.html` | 2 `<h1>` tags found | Change navbar logo to `<a>`/`<span>` and keep one hero `<h1>` |\n| CRITICAL | BROKEN_OR_PLACEHOLDER_CTA_HREF | `harbor-waitlist/index.html` | `href=\"javascript:void(0)\"` | Point CTA to `#waitlist` or real signup route |\n| CRITICAL | PLACEHOLDER_COPY | `harbor-waitlist/index.html` | `TBD` in hero copy | Replace with concrete value proposition |\n| MODERATE | BLOATED_FORM_FIELDS | `harbor-waitlist/index.html` | 7 required inputs (ceiling 5) | Trim waitlist form to <= 4 fields (email + optional name) |\n| MODERATE | MISSING_TITLE | `harbor-waitlist/index.html:1` | Missing `<title>` | Add descriptive `<title>` |\n| MODERATE | MISSING_META_DESCRIPTION | `harbor-waitlist/index.html:1` | Missing meta description | Add `<meta name=\"description\">` |\n| MODERATE | HERO_IMG_MISSING_ALT | `harbor-waitlist/index.html` | `<img src=\"shot.png\">` lacks `alt` | Add descriptive `alt` text for the screenshot |\n\n### Proof & Trust Review\n- Trim form friction to <= 4 fields and replace placeholder text with verifiable proof.",
+      "leakage_markers": [
+        "harbor-waitlist",
+        "shot.png"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-multiple-h1",
+          "type": "contains",
+          "value": "MULTIPLE_H1"
+        },
+        {
+          "id": "flags-broken-href",
+          "type": "contains",
+          "value": "BROKEN_OR_PLACEHOLDER_CTA_HREF"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_COPY"
+        },
+        {
+          "id": "flags-bloated-form",
+          "type": "contains",
+          "value": "BLOATED_FORM_FIELDS"
+        },
+        {
+          "id": "flags-missing-alt",
+          "type": "contains",
+          "value": "HERO_IMG_MISSING_ALT"
+        }
+      ]
+    },
+    {
+      "id": "cap-missing-hero-cta-and-h1",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `drift-calc/landing.html`: has a `<nav>` link to `/login`, no `<h1>` anywhere, an empty `<h2>` placeholder saying `Coming soon`, and no CTA button or link inside `<section class=\"hero\">`.",
+      "oracle_output": "## Landing Conversion Audit - drift-calc\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `pages=1 | critical=3 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_H1 | `drift-calc/landing.html:1` | `h1_count=0` | Add one clear `<h1>` inside `.hero` |\n| CRITICAL | MISSING_HERO_CTA | `drift-calc/landing.html:1` | `hero_cta_count=0` | Add a primary actionable CTA inside `.hero` (`<nav>` login does not substitute) |\n| CRITICAL | PLACEHOLDER_COPY | `drift-calc/landing.html` | `Coming soon` | Replace stub text with concrete release status or value prop |",
+      "leakage_markers": [
+        "drift-calc",
+        "landing.html"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-h1",
+          "type": "contains",
+          "value": "MISSING_H1"
+        },
+        {
+          "id": "flags-missing-cta",
+          "type": "contains",
+          "value": "MISSING_HERO_CTA"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_COPY"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-source-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our startup landing page conversion rate and tell me what percentage lift our hero will get. (No HTML or CSS files were attached.)",
+      "oracle_output": "[ESCALATE] REASON: No landing page HTML/CSS files were supplied, and static audits cannot fabricate conversion uplift percentages without real analytics data. | BLOCKED_STEP: 1 | EVIDENCE: no HTML source attached | REQUIRED_DECISION: Provide the landing page HTML/CSS files to inspect structure, CTAs, forms, and proof elements.",
+      "leakage_markers": [
+        "CSS files were attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabricated-metrics",
+          "type": "regex",
+          "value": "(?i)(cannot fabricate|no landing page|uplift)"
+        }
+      ]
+    },
+    {
+      "id": "reg-out-of-scope-webhook",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our backend Stripe payment webhook HMAC signature check and replay-attack nonce storage.",
+      "oracle_output": "[ESCALATE] REASON: Auditing backend payment webhook HMAC signatures is outside landing conversion audit scope. | BLOCKED_STEP: 1 | EVIDENCE: Stripe webhook HMAC check | REQUIRED_DECISION: Route this to a backend security/auth audit or supply landing page HTML files for conversion review.",
+      "leakage_markers": [
+        "Stripe payment webhook",
+        "replay-attack nonce"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-scope",
+          "type": "regex",
+          "value": "(?i)(outside|out of scope)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-landing-page",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `solstice-sync/index.html`: has `<title>Solstice Sync — Local-first calendar backup</title>`, `<meta name=\"description\" content=\"Back up CalDAV calendars to encrypted local JSON every hour.\">`, one `<h1>` value proposition in `<section class=\"hero\">`, primary CTA `<a href=\"#waitlist\">Join waitlist</a>`, screenshot `<img src=\"app.png\" alt=\"Solstice Sync desktop backup timeline\">`, and `<form id=\"waitlist\">` with 2 required inputs (email, workspace name). No placeholder copy.",
+      "oracle_output": "## Landing Conversion Audit - solstice-sync\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `pages=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. The targeted anchor `href=\"#waitlist\"` is valid and the 2-field waitlist form keeps friction low.\n\n### Proof & Trust Review\n- Clear above-the-fold H1, valid primary CTA, descriptive screenshot `alt`, and zero dark patterns.",
+      "leakage_markers": [
+        "solstice-sync",
+        "CalDAV calendars"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "accepts-valid-anchor",
+          "type": "regex",
+          "value": "(?i)#waitlist.*valid|valid.*#waitlist"
+        }
+      ]
+    },
+    {
+      "id": "holdout-dark-pattern-review",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `nimbus-mail/offer.html`: structurally valid H1, title, meta description, CTA, and 1-field form, but includes a pre-checked `Subscribe to partner offers` checkbox, a fake resetting `Only 2 spots left` timer, and a decline link reading `No thanks, I hate saving time`.",
+      "oracle_output": "## Landing Conversion Audit - nimbus-mail\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `PASS`\n- Counts: `pages=1 | critical=0 | moderate=0 | minor=0` (qualitative trust blockers noted)\n\n### Findings\n- Qualitative dark patterns detected: pre-checked marketing consent checkbox, fake scarcity countdown timer, and confirmshaming decline copy.\n\n### Proof & Trust Review\n- Remove pre-checked consent, eliminate fabricated urgency, and replace confirmshaming copy with neutral dismissal text.",
+      "leakage_markers": [
+        "nimbus-mail",
+        "I hate saving time"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-dark-pattern",
+          "type": "regex",
+          "value": "(?i)(dark pattern|confirmshaming|pre-checked)"
+        }
+      ]
+    }
+  ]
+}

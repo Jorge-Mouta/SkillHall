@@ -1,0 +1,50 @@
+{
+  "skill": "privacy-pii-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit these application logs for unredacted emails, SSNs, phone numbers, and credit card PANs.",
+      "Check whether our API serializers dump raw user passwords or addresses in JSON responses.",
+      "Scan frontend code for auth tokens and PII written to localStorage or URL query strings.",
+      "Verify that our Mixpanel and analytics track() calls do not forward raw customer email or phone.",
+      "Run a GDPR data-minimization review across our logging pipeline and sample .log exports.",
+      "Inspect user_events.json to redact leaked personal identifiers before sharing the export."
+    ],
+    "near_miss_negatives": [
+      "Scan this git diff for leaked AWS access keys, GitHub tokens, and private RSA PEM keys.",
+      "Review our backend route middleware for missing JWT signature checks and IDOR flaws.",
+      "Audit this SQL database migration for non-concurrent index locks and dropped columns.",
+      "Draft a formal GDPR legal privacy policy and cookie banner terms for our website.",
+      "Verify Stripe webhook HMAC signature checks and idempotency key handling.",
+      "Audit our React landing page for WCAG color contrast and keyboard focus order."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to detect hardcoded provider API keys and dotenv commits.",
+      "Use security/auth-boundary-reviewer to audit session validation and tenant RLS policies.",
+      "Use security/webhook-payment-auditor to check constant-time HMAC comparison on billing hooks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check src/telemetry/ and logs/ for logged SSNs, raw email addresses, and query-string tokens.",
+      "Audit browser sessionStorage writes and checkout JSON exports for Luhn-valid payment cards.",
+      "Find places where logger.info prints password, email, or street_address fields unredacted.",
+      "Review analytics.identify() calls to make sure no raw PII leaves our primary database."
+    ],
+    "near_miss_negatives": [
+      "Detect high-entropy hardcoded JWT signing secrets inside config/settings.py.",
+      "Check our Express CORS allowlist and admin RBAC decorators for privilege escalation.",
+      "Verify our static HTML directory emits valid canonical URLs and sitemap.xml.",
+      "Investigate why our unit tests pass locally but flake in GitHub Actions."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to catch client-bundled service-role keys.",
+      "Use security/webhook-payment-auditor to find floating-point price math in checkout.",
+      "Use security/auth-boundary-reviewer to inspect unauthenticated signup endpoints."
+    ]
+  }
+}

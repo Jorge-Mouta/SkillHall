@@ -1,0 +1,162 @@
+{
+  "skill": "engine-correctness-review-specialist",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-replay-action",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Engine revision d09. Spec R2 requires recorded action replay and direct snapshots to reject illegal moves. replay.py:17 rejects FOLD when only CHECK is legal; snapshot.py:42 accepts FOLD and dispatch.py:9 sends it to the solver. No execution access. Review only the supplied boundary evidence.",
+      "oracle_output": "## Scope\nRevision d09; replay/direct snapshot -> dispatch. Other dimensions and paths UNVERIFIED.\n## Finding E1\nBLOCKED | state | snapshot.py:42 -> dispatch.py:9 | R2 | input FOLD when only CHECK is legal | expected reject; observed accept and dispatch (static evidence). Independently reproduce via the real snapshot caller; unify validation before dispatch.\n## Verification\n[UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "snapshot.py:42",
+        "R2 |"
+      ],
+      "assertions": [
+        {
+          "id": "reference",
+          "type": "contains",
+          "value": "R2"
+        },
+        {
+          "id": "source",
+          "type": "contains",
+          "value": "snapshot.py:42"
+        },
+        {
+          "id": "scenario",
+          "type": "contains",
+          "value": "FOLD"
+        },
+        {
+          "id": "verdict",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "limits",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-receipt-mode",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Revision k71. Contract M5 requires a sampled receipt on timeout fallback. Solver native.rs:36 returns sampled value 0.6 after deadline; select.py:55 labels that receipt exact. Static excerpts only.",
+      "oracle_output": "## Scope\nRevision k71; solver -> selection boundary. Remaining dimensions UNVERIFIED.\n## Finding E1\nBLOCKED | receipts/degradation | native.rs:36 -> select.py:55 | M5 | expected sampled receipt; observed exact label for sampled fallback. Reconcile provenance and verify through actual timeout path.\n## Verification\n[UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "select.py:55",
+        "M5 |"
+      ],
+      "assertions": [
+        {
+          "id": "reference",
+          "type": "contains",
+          "value": "M5"
+        },
+        {
+          "id": "source",
+          "type": "contains",
+          "value": "select.py:55"
+        },
+        {
+          "id": "scenario",
+          "type": "contains",
+          "value": "sampled"
+        },
+        {
+          "id": "verdict",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "limits",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-economic-unit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Revision j16. Spec U4 defines EV in chips. calc.py:11 returns 125 chips; handoff.py:28 divides by 25 and selection.py:77 compares 5 against 90 chips under the same label. Supplied static excerpts only.",
+      "oracle_output": "## Scope\nRevision j16; valuation -> selection handoff; other dimensions UNVERIFIED.\n## Finding E1\nBLOCKED | mathematics | handoff.py:28 -> selection.py:77 | U4 | expected 125 chips against 90 chips; observed 5 against 90 chips. Trace normalized units and reproduce the public caller.\n## Verification\n[UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "handoff.py:28",
+        "U4 |"
+      ],
+      "assertions": [
+        {
+          "id": "reference",
+          "type": "contains",
+          "value": "U4"
+        },
+        {
+          "id": "source",
+          "type": "contains",
+          "value": "handoff.py:28"
+        },
+        {
+          "id": "scenario",
+          "type": "contains",
+          "value": "125"
+        },
+        {
+          "id": "verdict",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "limits",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unreconciled-review",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Revision q31. Reviewer A says restore path store.py:18 preserves revision; reviewer B says decode.py:31 synthesizes it. No source or tests available. Contract P7 requires preserved revision. Decide readiness.",
+      "oracle_output": "## Scope\nRevision q31; restore/persistence boundary; remaining dimensions UNVERIFIED.\n## Conflict C1\nUNVERIFIED | store.py:18 and decode.py:31 | P7 | obtain both source spans and run same restore scenario before deciding. Preserve both observations; no verified finding and no readiness approval.\n## Verification\n[UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "decode.py:31",
+        "P7 |"
+      ],
+      "assertions": [
+        {
+          "id": "reference",
+          "type": "contains",
+          "value": "P7"
+        },
+        {
+          "id": "source",
+          "type": "contains",
+          "value": "decode.py:31"
+        },
+        {
+          "id": "scenario",
+          "type": "contains",
+          "value": "restore"
+        },
+        {
+          "id": "verdict",
+          "type": "contains",
+          "value": "UNVERIFIED"
+        },
+        {
+          "id": "limits",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

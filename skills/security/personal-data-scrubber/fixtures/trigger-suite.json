@@ -1,0 +1,44 @@
+{
+  "skill": "personal-data-scrubber",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review Git authors and committers before public release.",
+      "Inspect ZIPs and screenshots for personal identifiers.",
+      "Remove home directories from debug publication artifacts.",
+      "Review real-user fixture consent before posting.",
+      "Plan remediation of personal data in published history."
+    ],
+    "near_miss_negatives": [
+      "Audit application runtime PII flows.",
+      "Scan only credentials.",
+      "Rewrite published history without authorization.",
+      "Provide a legal compliance opinion.",
+      "Tune a database."
+    ],
+    "sibling_distractors": [
+      "Audit application runtime PII flows. Use the corresponding specialist.",
+      "Scan only credentials. Select the existing specialist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check public artifact identity against approved names.",
+      "Audit consent for a specific store listing screenshot.",
+      "Identify personal paths in build output."
+    ],
+    "near_miss_negatives": [
+      "Prepare manifest permissions.",
+      "Review a carousel.",
+      "Design a brand."
+    ],
+    "sibling_distractors": [
+      "Rewrite published history without authorization. Choose the relevant existing skill.",
+      "Provide a legal compliance opinion. Use the specialist workflow."
+    ]
+  }
+}

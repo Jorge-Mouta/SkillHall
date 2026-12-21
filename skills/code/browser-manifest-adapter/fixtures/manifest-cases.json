@@ -1,0 +1,102 @@
+[
+  {
+    "status": "PASS",
+    "input": {
+      "targets": [
+        {
+          "browser": "firefox",
+          "install_mode": "temporary",
+          "manifest": {
+            "manifest_version": 3,
+            "host_permissions": [
+              "https://demo.invalid/*"
+            ]
+          },
+          "required_hosts": [
+            "https://demo.invalid/*"
+          ],
+          "observed_grants": [
+            "https://demo.invalid/*"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "WARN",
+    "input": {
+      "targets": [
+        {
+          "browser": "firefox",
+          "install_mode": "temporary",
+          "manifest": {
+            "manifest_version": 3,
+            "host_permissions": [
+              "https://demo.invalid/*"
+            ]
+          },
+          "required_hosts": [
+            "https://demo.invalid/*"
+          ],
+          "observed_grants": null
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "targets": [
+        {
+          "browser": "chrome",
+          "install_mode": "temporary",
+          "manifest": {
+            "manifest_version": 2,
+            "permissions": [
+              "https://demo.invalid/*"
+            ]
+          },
+          "required_hosts": [
+            "https://demo.invalid/*"
+          ],
+          "observed_grants": [
+            "https://demo.invalid/*"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "targets": [
+        {
+          "browser": "firefox",
+          "install_mode": "temporary",
+          "manifest": {
+            "manifest_version": 3,
+            "host_permissions": [
+              "<all_urls>"
+            ]
+          },
+          "required_hosts": [
+            "https://demo.invalid/*"
+          ],
+          "observed_grants": [
+            "https://demo.invalid/*"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "ERROR",
+    "input": {}
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "targets": []
+    }
+  }
+]

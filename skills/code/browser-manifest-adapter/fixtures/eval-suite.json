@@ -1,0 +1,118 @@
+{
+  "skill": "browser-manifest-adapter",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-browser-manifest-adapter-0",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Firefox temporary MV3 has declared https://demo.invalid/* but actual grants are unknown. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Firefox temporary MV3 has declared https://demo.invalid/* but actual grants are unknown.\nReadiness: UNVERIFIED\nAction: Inspect actual browser grants before asserting injection.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Firefox temporary MV3 has declared https://demo.invalid/* but actual grants are unknown."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "UNVERIFIED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Inspect actual browser grants before asserting injection."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-browser-manifest-adapter-1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Chrome package requires manifest v2. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Chrome package requires manifest v2.\nReadiness: BLOCKED\nAction: Choose a supported Chrome MV3 build.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Chrome package requires manifest v2."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Choose a supported Chrome MV3 build."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-browser-manifest-adapter-2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Firefox MV2 proposed without a target-version rationale. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Firefox MV2 proposed without a target-version rationale.\nReadiness: BLOCKED\nAction: Confirm target support and document the compatibility rationale.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Firefox MV2 proposed without a target-version rationale."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Confirm target support and document the compatibility rationale."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-browser-manifest-adapter-3",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Declared host differs from required https://portal.invalid/*. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Declared host differs from required https://portal.invalid/*.\nReadiness: BLOCKED\nAction: Use the exact required host declaration; do not broaden access.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Declared host differs from required https://portal.invalid/*."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Use the exact required host declaration; do not broaden access."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

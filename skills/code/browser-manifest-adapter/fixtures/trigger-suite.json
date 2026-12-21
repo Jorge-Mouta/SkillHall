@@ -1,0 +1,44 @@
+{
+  "skill": "browser-manifest-adapter",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Port a Chromium extension to Firefox with per-target manifests.",
+      "Diagnose absent host grants after a temporary install.",
+      "Choose a supported manifest for a shared content script.",
+      "Verify narrow host declarations across signed builds.",
+      "Compare installed grants against required origins."
+    ],
+    "near_miss_negatives": [
+      "Audit an MV3 package for XSS.",
+      "Submit a Chrome store update.",
+      "Repair broken DOM selectors.",
+      "Design a mobile app.",
+      "Broaden access to every website."
+    ],
+    "sibling_distractors": [
+      "Audit an MV3 package for XSS. Use the corresponding specialist.",
+      "Submit a Chrome store update. Select the existing specialist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Plan manifest outputs for an Edge and Firefox port.",
+      "Diagnose missing injection at a specific origin.",
+      "Assess a Firefox MV2 compatibility rationale."
+    ],
+    "near_miss_negatives": [
+      "Review CSS colors.",
+      "Write a landing page.",
+      "Audit backend SQL."
+    ],
+    "sibling_distractors": [
+      "Repair broken DOM selectors. Choose the relevant existing skill.",
+      "Design a mobile app. Use the specialist workflow."
+    ]
+  }
+}

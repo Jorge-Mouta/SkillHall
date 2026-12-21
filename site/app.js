@@ -168,6 +168,7 @@ const state = {
   curatedFilter: "all",
   catalogTab: "skills",
   expandedBundleIds: new Set(),
+  expandedTagCardIds: new Set(),
   rawCache: new Map(),
   query: "",
   tagQuery: "",
@@ -1998,7 +1999,8 @@ function renderSkillsView() {
     const highlighted = idx === state.highlightedIndex;
     const archiveHref = resolveDownloadHref(skill.archive_url);
     const tags = Array.isArray(skill.tags) ? skill.tags : [];
-    const shownTags = tags.slice(0, CARD_TAG_LIMIT);
+    const tagsExpanded = state.expandedTagCardIds.has(id);
+    const shownTags = tagsExpanded ? tags : tags.slice(0, CARD_TAG_LIMIT);
     const extraTagCount = Math.max(0, tags.length - CARD_TAG_LIMIT);
     const relatedCount = getSkillOverlapMeta(id, skill, null).overlaps.length;
     const liftLabel = verifiedLiftLabel(skill);
@@ -2075,12 +2077,20 @@ function renderSkillsView() {
                 ? h("button", {
                     class: "tag-chip tag-chip-more",
                     type: "button",
-                    text: `+${extraTagCount}`,
-                    title: `View all ${tags.length} tags`,
+                    "aria-expanded": String(tagsExpanded),
+                    "aria-label": tagsExpanded
+                      ? `Show fewer tags for ${id}`
+                      : `Show ${extraTagCount} more tags for ${id}`,
+                    text: tagsExpanded ? "Show less" : `+${extraTagCount}`,
+                    title: tagsExpanded ? "Collapse extra tags" : `Show all ${tags.length} tags`,
                     onClick: (ev) => {
                       ev.stopPropagation();
-                      state.highlightedIndex = idx;
-                      openModal(id);
+                      if (state.expandedTagCardIds.has(id)) {
+                        state.expandedTagCardIds.delete(id);
+                      } else {
+                        state.expandedTagCardIds.add(id);
+                      }
+                      renderSkillsView();
                     },
                   })
                 : null
@@ -2437,6 +2447,39 @@ function renderModalPanels() {
     h("span", { text: "Copy Raw" })
   );
 
+  const modalTags = Array.isArray(manifest.tags) && manifest.tags.length
+    ? manifest.tags
+    : Array.isArray(skill.tags)
+      ? skill.tags
+      : [];
+  const modalTagsRow = modalTags.length
+    ? h(
+        "div",
+        { class: "modal-tags-row", "aria-label": "Skill tags" },
+        h("span", { class: "modal-tags-label", text: "Tags" }),
+        h(
+          "div",
+          { class: "modal-tags-list" },
+          modalTags.map((tag) =>
+            h("button", {
+              class: `tag-chip${state.tag === tag ? " active" : ""}`,
+              type: "button",
+              text: tag,
+              title: `Filter catalog by tag "${tag}"`,
+              onClick: () => {
+                state.tag = state.tag === tag ? "all" : tag;
+                state.catalogTab = "skills";
+                state.highlightedIndex = -1;
+                closeModal();
+                syncUrlState();
+                render();
+              },
+            })
+          )
+        )
+      )
+    : null;
+
   const panelContract = h(
     "div",
     {
@@ -2447,6 +2490,7 @@ function renderModalPanels() {
       hidden: state.modalTab !== "contract",
     },
     contractStrip,
+    modalTagsRow,
     sampleExample ? h("button", { class: "btn btn-sm", type: "button", text: "See example", onClick: () => setModalTab("example", true) }) : null,
     overlapMeta.overlaps.length ? h("section", { class: "contract-overlaps" }, h("h3", { text: `${overlapMeta.overlaps.length} related contracts` }), overlapMeta.overlaps.map((item) => h("p", null, h("strong", { text: item.skill }), `: ${item.reason}`))) : null,
     h(

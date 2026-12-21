@@ -1,0 +1,49 @@
+{
+  "skill": "test-suite-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our pytest suite for assertion-free tests and tautological assert True statements.",
+      "Scan these Jest and Vitest specs for expect(true).toBe(true), skipped tests, and setTimeout flakiness.",
+      "Check if our unit tests are over-mocking collaborators with a mock-to-assert ratio above 3.0.",
+      "Find swallowed except pass blocks inside Python unittest methods that hide regressions.",
+      "Review tests/ before release to catch green-but-hollow test illusions.",
+      "Detect disabled xit and @pytest.mark.skip tests plus brittle time.sleep waits across our suite."
+    ],
+    "near_miss_negatives": [
+      "Review the production billing calculation diff in src/billing.py for off-by-one bugs.",
+      "Benchmark our LLM skill package pass rate across holdout eval tasks.",
+      "Design a zero-downtime PostgreSQL schema migration for the invoices table.",
+      "Triage our GitHub Actions runner YAML for overly broad token permissions.",
+      "Check this OpenAPI 3.0 JSON spec for removed endpoints and narrowed enums.",
+      "Scan this repository for stray backup files, UTF-8 BOMs, and missing .gitignore entries."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to inspect PR #104 patch hunks for logic regressions.",
+      "Use code/api-contract-checker to compare baseline and candidate REST API payloads.",
+      "Use code/repo-hygiene-auditor to produce a dry-run repository cleanup plan."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect tests/unit/ for fake green pytest functions with zero assertions or self-equality checks.",
+      "Audit our TypeScript vitest files for empty catch blocks, mock-heavy setup, and timer sleeps.",
+      "Flag any test.skip, unittest.skip, or tautological assertions hiding broken code in this suite.",
+      "Run a read-only test quality audit on our Python and JS test directories."
+    ],
+    "near_miss_negatives": [
+      "Refactor the authentication middleware in src/auth.ts for clearer error handling.",
+      "Write a Show HN launch post describing our open-source CLI tool.",
+      "Optimize SQL query latency on the user_events analytics table.",
+      "Audit CI workflow secrets and pinned action SHA digests."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to detect breaking field removals between v1 and v2 JSON schemas.",
+      "Use code/modular-architecture-designer to separate domain logic from HTTP handlers."
+    ]
+  }
+}

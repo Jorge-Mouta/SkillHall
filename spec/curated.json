@@ -10,6 +10,7 @@
     "code.implementation_quality": "Apply disciplined coding standards for clarity, minimal changes, safety, and maintainability.",
     "code.diff_regression": "Inspect code diffs for behavioral regressions, broken invariants, and missing tests.",
     "code.api_contract": "Verify backward compatibility and schema conformance across public API boundaries.",
+    "code.test_suite_audit": "Audit automated test suites for assertion-free tests, tautologies, over-mocking, and timing flakiness.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
     "code.repo_hygiene": "Audit repository organization, stray or temporary files, .gitignore boundaries, encoding consistency, and safe cleanup plans.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
@@ -53,6 +54,7 @@
     "research.competitor_landscape": "Conduct evidence-backed comparative analysis of competing tools across features, licensing, and friction.",
     "research.deep_protocol": "Conduct multi-angle primary-source technical and design research that extracts concrete measurable specs, tradeoffs, and action plans.",
     "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
+    "data.database_migrations": "Audit SQL, Prisma, and Alembic database migrations for destructive DDL, table locking, rollback gaps, and missing RLS.",
     "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
     "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
@@ -576,10 +578,108 @@
         "writing/corpus-repair",
         "writing/cross-reference-integrity"
       ]
+    },
+    "security/secret-leak-scanner": {
+      "job_id": "security.secret_scanning",
+      "replaces": [],
+      "complements": [
+        "security/auth-boundary-reviewer",
+        "security/code-boundary-auditor",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "security/auth-boundary-reviewer": {
+      "job_id": "security.auth_boundary",
+      "replaces": [],
+      "complements": [
+        "security/code-boundary-auditor",
+        "security/secret-leak-scanner",
+        "data/database-migration-auditor"
+      ]
+    },
+    "code/api-contract-checker": {
+      "job_id": "code.api_contract",
+      "replaces": [],
+      "complements": [
+        "data/schema-drift-auditor",
+        "code/diff-regression-auditor",
+        "code/test-suite-auditor"
+      ]
+    },
+    "code/test-suite-auditor": {
+      "job_id": "code.test_suite_audit",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/api-contract-checker",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "data/database-migration-auditor": {
+      "job_id": "data.database_migrations",
+      "replaces": [],
+      "complements": [
+        "security/auth-boundary-reviewer",
+        "data/schema-drift-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "ops/release-rollback-planner": {
+      "job_id": "ops.release_rollback",
+      "replaces": [],
+      "complements": [
+        "data/database-migration-auditor",
+        "ops/infra-ci-auditor",
+        "code/test-suite-auditor"
+      ]
     }
   },
   "allowed_overlaps": [],
   "packs": [
+    {
+      "id": "fullstack-saas-starter",
+      "title": "Full-Stack SaaS Starter",
+      "description": "End-to-end guardrails for shipping a full-stack web app: UI layout & tactile craft, API contract checks, safe database migrations, auth/RLS boundary review, secret leak scanning, and real test-suite verification.",
+      "skills": [
+        "design/ui-architecture-designer",
+        "design/ui-craft-details",
+        "code/api-contract-checker",
+        "data/database-migration-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "backend-api-and-security",
+      "title": "Backend API & Security",
+      "description": "Production backend toolkit covering clean modular architecture, backward-compatible API contracts, safe database migrations, auth/IDOR & OWASP boundary reviews, secret scanning, and reversible release runbooks.",
+      "skills": [
+        "code/modular-architecture-designer",
+        "code/api-contract-checker",
+        "data/database-migration-auditor",
+        "security/auth-boundary-reviewer",
+        "security/code-boundary-auditor",
+        "security/secret-leak-scanner",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "production-ship-guard",
+      "title": "Production Ship & PR Guard",
+      "description": "Pre-merge and pre-deploy safety stack catching diff regressions, hollow or flaky tests, leaked secrets, CI/Docker risks, doc-vs-code drift, and missing rollback plans before anything ships.",
+      "skills": [
+        "code/diff-regression-auditor",
+        "code/test-suite-auditor",
+        "security/secret-leak-scanner",
+        "ops/infra-ci-auditor",
+        "ops/release-rollback-planner",
+        "writing/docs-code-drift-auditor"
+      ],
+      "status": "active"
+    },
     {
       "id": "core-maintainer",
       "title": "Core Maintainer",

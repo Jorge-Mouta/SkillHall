@@ -1,0 +1,50 @@
+{
+  "skill": "auth-boundary-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review our FastAPI authentication middleware for disabled JWT signature verification and alg none bypasses.",
+      "Audit these Supabase SQL migrations to catch permissive Row-Level Security policies using true on writes.",
+      "Check our REST endpoints for IDOR bugs where users can read or delete another tenant's records by ID.",
+      "Inspect our CORS configuration to make sure wildcard origins are never paired with credentials.",
+      "Audit admin and invite routes for missing server-side role checks or hardcoded skip_auth flags.",
+      "Verify that no browser-exposed NEXT_PUBLIC_ service-role key bypasses our RLS authorization boundary."
+    ],
+    "near_miss_negatives": [
+      "Scan this repository for leaked Stripe keys, AWS tokens, and high-entropy literals.",
+      "Check our PostgreSQL schema migration for table locks and rollback safety.",
+      "Run a WCAG color contrast and keyboard focus audit on the login page.",
+      "Audit our Dockerfile and GitHub Actions workflow YAML for pinned SHAs.",
+      "Review README CLI flags to check if they match argparse definitions.",
+      "Optimize SQL query indexes on the orders table to reduce latency."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to detect committed dotenv files and PEM private keys.",
+      "Use security/code-boundary-auditor to check subprocess shell=True and eval calls.",
+      "Use security/static-site-auditor to review Content-Security-Policy headers and XSS sinks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our Express auth middleware and JWT helper for fail-open catch blocks or unverified token decoding.",
+      "Audit these SQL CREATE POLICY statements to make sure multi-tenant UPDATE and DELETE checks enforce ownership.",
+      "Review our signup and billing endpoints to verify role elevation and tenant_id spoofing are blocked.",
+      "Find any hardcoded admin bypasses or CORS wildcard credential mistakes in backend/."
+    ],
+    "near_miss_negatives": [
+      "Find every committed private key and high-entropy secret across our docs and build artifacts.",
+      "Check if our migration script drops a column without backward compatibility.",
+      "Audit heading hierarchy and alt text on our marketing landing page.",
+      "Harden docker-compose.yml and CI workflow write permissions."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to redact leaked provider API keys before pushing.",
+      "Use security/skill-supply-auditor to check SHA-256 integrity digests on skill archives.",
+      "Use data/schema-drift-auditor to diff v1 and v2 JSON schemas for removed fields."
+    ]
+  }
+}

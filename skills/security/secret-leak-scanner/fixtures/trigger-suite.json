@@ -1,0 +1,50 @@
+{
+  "skill": "secret-leak-scanner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Scan this pull request diff for leaked API keys, cloud tokens, and hardcoded JWT signing secrets.",
+      "Check our dist/ frontend bundle to make sure no service-role key got inlined under a NEXT_PUBLIC_ prefix.",
+      "Audit config files and fixtures for committed PEM private keys or dotenv credential files.",
+      "Run an entropy scan over src/ to catch unknown hardcoded secrets before pushing to GitHub.",
+      "Verify that our docs and example configs only contain redacted placeholders instead of real-looking tokens.",
+      "Find any leaked Slack, Stripe, or AWS keys accidentally checked into this repository."
+    ],
+    "near_miss_negatives": [
+      "Review our Express middleware for IDOR bugs and missing tenant ownership checks.",
+      "Audit this SQL query builder for string-concatenated SQL injection sinks.",
+      "Check if our Supabase RLS policies allow unauthenticated writes.",
+      "Rotate our compromised AWS IAM access keys directly in production.",
+      "Audit package.json dependencies for GPL or incompatible open-source licenses.",
+      "Review our Dockerfile and GitHub Actions workflow for overly broad permissions."
+    ],
+    "sibling_distractors": [
+      "Use security/code-boundary-auditor to inspect subprocess and eval taint paths.",
+      "Use security/skill-supply-auditor to verify SHA-256 digests on downloaded skill bundles.",
+      "Use security/static-site-auditor to check Content-Security-Policy and inline XSS sinks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check this repository for committed dotenv files, private keys, and high-entropy token strings before publishing.",
+      "Scan static build outputs to confirm no VITE_ or REACT_APP_ service-role credentials leaked into JS assets.",
+      "Audit our test fixtures and markdown guides for accidentally pasted API keys and redact them safely.",
+      "Run a pre-push credential leak check with redacted output and flag anything needing rotation."
+    ],
+    "near_miss_negatives": [
+      "Verify JWT signature enforcement and alg none protections in auth_middleware.py.",
+      "Audit our checkout form for DOM-based XSS and unsafe innerHTML sinks.",
+      "Inspect our repo root clutter and generate a .gitignore cleanup plan for .DS_Store files.",
+      "Check PostgreSQL migration scripts for lock timeouts and rollback safety."
+    ],
+    "sibling_distractors": [
+      "Use security/auth-boundary-reviewer to audit missing role checks on admin routes.",
+      "Use code/repo-hygiene-auditor to find empty folders and stray backup files.",
+      "Use ops/infra-ci-auditor to harden GitHub Actions token permissions."
+    ]
+  }
+}

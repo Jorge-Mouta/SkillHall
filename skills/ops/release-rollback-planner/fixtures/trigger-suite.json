@@ -1,0 +1,49 @@
+{
+  "skill": "release-rollback-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this deployment runbook for pre-flight checks, rollback steps, and abort trigger thresholds.",
+      "Draft a staged canary rollout and reversible rollback plan for our v2.8.0 API release.",
+      "Check whether our release plan pins immutable artifact digests and avoids mutable :latest tags.",
+      "Review this JSON deploy checklist to verify smoke tests, health probes, and RTO bounds are included.",
+      "We are shipping a release coupled with a schema migration; plan forward-fix vs revert criteria.",
+      "Build a fail-closed production release checklist with clear step-by-step rollback commands."
+    ],
+    "near_miss_negatives": [
+      "Write a raw PostgreSQL migration script to add a tenant_id column and index.",
+      "Audit our Dockerfile and GitHub Actions workflow for privilege escalation risks.",
+      "Draft a Show HN launch title and maker first comment for our open-source CLI.",
+      "Triage three flaky integration tests failing intermittently on pull requests.",
+      "Design an OKLCH dark and light color token palette for our docs site.",
+      "Refactor a tangled Python billing service into smaller cohesive modules."
+    ],
+    "sibling_distractors": [
+      "Use ops/oss-launch-planner to prepare our public GitHub release and Hacker News announcement.",
+      "Use ops/infra-ci-auditor to check CI workflows for unpinned actions and broad permissions.",
+      "Use data/database-migration-auditor to audit SQL migration files for table-locking DDL."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Validate release-runbook.md before Friday's cutover for rollback triggers, pinning, and smoke checks.",
+      "Create a canary deployment and backout plan with numeric error-rate abort thresholds.",
+      "Check this release plan for missing pre-flight gates and unverified database reversibility notes.",
+      "Confirm our Kubernetes rollout runbook specifies an immutable sha256 image digest and rollback RTO."
+    ],
+    "near_miss_negatives": [
+      "Audit Alembic upgrade scripts for unguarded DELETE statements without WHERE.",
+      "Check our GitHub Actions YAML for secret exposure and script injection.",
+      "Write social launch posts announcing our 1.0 open-source milestone.",
+      "Fix a flaky Playwright timeout inside the checkout end-to-end test suite."
+    ],
+    "sibling_distractors": [
+      "Use ops/oss-launch-planner to review README above-the-fold conversion before launch day.",
+      "Use code/diff-regression-auditor to inspect PR #105 code hunks for silent error swallowing."
+    ]
+  }
+}

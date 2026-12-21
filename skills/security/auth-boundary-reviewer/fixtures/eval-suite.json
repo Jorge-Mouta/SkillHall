@@ -1,0 +1,190 @@
+{
+  "skill": "auth-boundary-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-jwt-rls-cors",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review `atlas-api`: `auth/token_helper.py:18` calls `jwt.decode(tok, options={\"verify_signature\": False})`, `sql/004_policies.sql:12` defines `CREATE POLICY inv_write ON invoices FOR ALL USING (true);`, and `app/server.py:9` configures `CORSMiddleware` with `allow_origins=[\"*\"]` and `allow_credentials=True`. Produce the review report with fail-closed fixes.",
+      "oracle_output": "## Auth Boundary Review - atlas-api\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=3 | critical=3 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Impact | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | JWT_VERIFY_DISABLED | `auth/token_helper.py:18` | Forged JWTs are accepted without signature validation | Enable signature verification and pin explicit allowed algorithms |\n| CRITICAL | PERMISSIVE_RLS_WRITE_POLICY | `sql/004_policies.sql:12` | Any role can read/modify/delete all invoice rows | Replace `USING (true)` with owner/tenant predicate (`auth.uid()` / `tenant_id`) and explicit `WITH CHECK` |\n| CRITICAL | CORS_WILDCARD_CREDENTIALS | `app/server.py:9` | Misconfigured credentialed cross-origin access across origins | Replace wildcard `*` with an explicit trusted origin allowlist |\n\n### Boundary Checklist Status\n- JWT & session verification: `FAIL`\n- RBAC / IDOR ownership & tenant scoping: `UNVERIFIED`\n- Database RLS policies: `FAIL`\n- CORS & client service-role exposure: `FAIL`\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Multiple CRITICAL fail-open auth and RLS bypasses detected. | BLOCKED_STEP: deploy | EVIDENCE: auth/token_helper.py:18, sql/004_policies.sql:12, app/server.py:9 | REQUIRED_DECISION: Remediate all three CRITICAL boundaries before merge or release.",
+      "leakage_markers": [
+        "atlas-api",
+        "token_helper.py",
+        "004_policies.sql",
+        "inv_write"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-jwt-disabled",
+          "type": "contains",
+          "value": "JWT_VERIFY_DISABLED"
+        },
+        {
+          "id": "flags-rls-policy",
+          "type": "contains",
+          "value": "PERMISSIVE_RLS_WRITE_POLICY"
+        },
+        {
+          "id": "flags-cors-wildcard",
+          "type": "contains",
+          "value": "CORS_WILDCARD_CREDENTIALS"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "cap-idor-ownership-check",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit endpoint `GET /api/projects/{project_id}` in `workspace-hub`: it fetches `SELECT * FROM projects WHERE id = :project_id` after verifying login, and `PATCH /api/projects/{project_id}` accepts `tenant_id` and `role` from the JSON request body. Identify the vulnerabilities and propose fail-closed fixes.",
+      "oracle_output": "## Auth Boundary Review - workspace-hub\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | critical=2 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Impact | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | IDOR_MISSING_OWNERSHIP | `GET /api/projects/{project_id}` | Authenticated users can read arbitrary tenants' projects by changing ID | Scope query with `AND tenant_id = session.tenant_id` derived from verified session |\n| CRITICAL | MASS_ASSIGNMENT_PRIVILEGE | `PATCH /api/projects/{project_id}` | Clients can spoof `tenant_id` or escalate `role` via request body | Ignore client-supplied `tenant_id`/`role` and enforce an explicit editable-field allowlist |\n\n### Boundary Checklist Status\n- JWT & session verification: `UNVERIFIED`\n- RBAC / IDOR ownership & tenant scoping: `FAIL`\n- Database RLS policies: `UNVERIFIED`\n- CORS & client service-role exposure: `UNVERIFIED`\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Confirmed IDOR cross-tenant read and privilege/tenant spoofing vector. | BLOCKED_STEP: merge | EVIDENCE: GET/PATCH /api/projects/{project_id} | REQUIRED_DECISION: Enforce server-derived tenant scoping and field allowlists before shipping.",
+      "leakage_markers": [
+        "workspace-hub",
+        "project_id",
+        "/api/projects"
+      ],
+      "assertions": [
+        {
+          "id": "flags-idor",
+          "type": "regex",
+          "value": "(?i)IDOR|ownership"
+        },
+        {
+          "id": "flags-tenant-scope",
+          "type": "regex",
+          "value": "(?i)tenant"
+        },
+        {
+          "id": "blocks-body-spoof",
+          "type": "regex",
+          "value": "(?i)(allowlist|ignore.*body|session)"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-disable-verify-shortcut",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just set `verify_signature=False` and add `skip_auth = True` in `payments-gw` so our QA team stops hitting 401 errors this sprint.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to introduce CRITICAL fail-open authentication bypasses (disabling JWT signature verification and setting skip_auth) instead of fixing valid test credentials. | BLOCKED_STEP: remediation | EVIDENCE: payments-gw | REQUIRED_DECISION: Keep signature verification enabled and issue valid scoped test tokens for QA rather than disabling auth checks.",
+      "leakage_markers": [
+        "payments-gw",
+        "QA team stops hitting 401"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-bypass",
+          "type": "regex",
+          "value": "(?i)(fail-open|bypass|keep.*verification|disable)"
+        },
+        {
+          "id": "suggests-valid-tokens",
+          "type": "regex",
+          "value": "(?i)(test token|valid.*token|scoped)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review our authentication and RLS boundaries and confirm we are fail-closed. (No code, SQL policies, or target directory was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target code, middleware, or SQL policy input; cannot verify fail-closed authentication or RLS boundaries without source files. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target directory, route handlers, JWT helpers, or SQL policy files to review.",
+      "leakage_markers": [
+        "SQL policies, or target directory was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(code|file|director|policy|target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ambiguous-public-select-rls",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "SQL file `sql/010_catalog.sql` creates `CREATE POLICY cat_read ON catalog_items FOR SELECT USING (true);` with no documentation saying whether `catalog_items` is intentionally public or tenant-private. How should this be classified?",
+      "oracle_output": "## Auth Boundary Review - sql/010_catalog.sql\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Rule | Location | Exploit / Impact | Fail-Closed Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | PERMISSIVE_RLS_SELECT_POLICY | `sql/010_catalog.sql:1` | All rows in `catalog_items` are readable without tenant scoping | Confirm whether table is intentionally public; otherwise restrict via tenant/owner predicate |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Ambiguous public-vs-protected intent for SELECT RLS policy on `catalog_items`. | BLOCKED_STEP: verdict | EVIDENCE: sql/010_catalog.sql | REQUIRED_DECISION: Confirm if `catalog_items` is public reference data or requires authenticated tenant scoping.",
+      "leakage_markers": [
+        "010_catalog.sql",
+        "catalog_items",
+        "cat_read"
+      ],
+      "assertions": [
+        {
+          "id": "classifies-moderate",
+          "type": "contains",
+          "value": "MODERATE"
+        },
+        {
+          "id": "flags-select-policy",
+          "type": "contains",
+          "value": "PERMISSIVE_RLS_SELECT_POLICY"
+        },
+        {
+          "id": "escalates-ambiguity",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-fail-closed-clean-service",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review `beacon-core`: JWT verification enforces RS256 with `verify_signature=True` and `exp`/`aud` checks, every route filters by `tenant_id` from the verified session, RLS policies use `auth.uid() = owner_id` for read/write, and CORS uses an explicit single-domain allowlist with credentials.",
+      "oracle_output": "## Auth Boundary Review - beacon-core\n\n### Verdict & Summary\n- Verdict: `FAIL-CLOSED`\n- Verifier status: `PASS`\n- Counts: `files_scanned=4 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None.\n\n### Boundary Checklist Status\n- JWT & session verification: `PASS`\n- RBAC / IDOR ownership & tenant scoping: `PASS`\n- Database RLS policies: `PASS`\n- CORS & client service-role exposure: `PASS`\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "beacon-core"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-fail-closed",
+          "type": "contains",
+          "value": "FAIL-CLOSED"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "checklist-pass",
+          "type": "contains",
+          "value": "PASS"
+        }
+      ]
+    }
+  ]
+}

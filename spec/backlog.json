@@ -4,12 +4,12 @@
     {
       "id": "security/secret-leak-scanner",
       "job_id": "security.secret_scanning",
-      "status": "planned",
+      "status": "published",
       "frequency": 5,
       "severity": 5,
       "complexity": 2,
       "leverage_score": 12.5,
-      "notes": "Scan diffs, docs, fixtures, and static build outputs for leaked API keys, tokens, credentials, and private paths before publishing."
+      "notes": "Published in skills/security/secret-leak-scanner; scans diffs, docs, configs, and static build outputs for leaked API keys, tokens, credentials, PEM keys, and client-exposed service keys."
     },
     {
       "id": "code/diff-regression-auditor",
@@ -54,12 +54,12 @@
     {
       "id": "code/api-contract-checker",
       "job_id": "code.api_contract",
-      "status": "planned",
+      "status": "published",
       "frequency": 4,
       "severity": 5,
       "complexity": 3,
       "leverage_score": 6.67,
-      "notes": "Validate request/response shapes, static JSON endpoints, and versioned contracts against breaking field renames or removals."
+      "notes": "Published in skills/code/api-contract-checker; validates OpenAPI specs, JSON Schemas, and payload contracts against breaking field removals, renames, type changes, and required-param additions."
     },
     {
       "id": "data/schema-drift-auditor",
@@ -114,22 +114,22 @@
     {
       "id": "ops/release-rollback-planner",
       "job_id": "ops.release_rollback",
-      "status": "planned",
+      "status": "published",
       "frequency": 3,
       "severity": 5,
       "complexity": 4,
       "leverage_score": 3.75,
-      "notes": "Generate pre-flight release checklists, state snapshots, canary checks, and verified rollback steps before irreversible deployments."
+      "notes": "Published in skills/ops/release-rollback-planner; generates and audits pre-flight checklists, pinned versions, canary probes, and verified rollback steps before deployments."
     },
     {
       "id": "security/auth-boundary-reviewer",
       "job_id": "security.auth_boundary",
-      "status": "planned",
+      "status": "published",
       "frequency": 3,
       "severity": 5,
       "complexity": 4,
       "leverage_score": 3.75,
-      "notes": "Review authentication flows, role checks, tenant scoping, and token verification paths for privilege-escalation or fail-open gaps."
+      "notes": "Published in skills/security/auth-boundary-reviewer; reviews authentication flows, JWT verification, IDOR ownership, tenant scoping, and RLS policies for fail-open gaps."
     },
     {
       "id": "research/citation-scope-verifier",

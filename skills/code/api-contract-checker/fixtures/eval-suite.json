@@ -1,0 +1,178 @@
+{
+  "skill": "api-contract-checker",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-openapi-breaking-changes",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compare baseline and candidate OpenAPI 3.0 specs for `checkout-gateway`: baseline has `DELETE /v1/carts/{id}` (removed in candidate), `POST /v1/invoices` requestBody adds newly required field `tax_region`, response `200` removes `subtotal_cents` and adds `net_cents`, and enum `currency` narrows from `[\"USD\",\"EUR\",\"GBP\"]` to `[\"USD\",\"EUR\"]`. Response `200` also adds optional `trace_ref`.",
+      "oracle_output": "## API Contract Audit - checkout-gateway baseline -> candidate\n\n### Verdict & Summary\n- Verdict: `BREAKING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Mode: `openapi`\n- Counts: `critical=4 | info=2`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ENDPOINT_REMOVED | `DELETE /v1/carts/{id}` | Endpoint removed | Retain legacy endpoint during deprecation or bump to `/v2/` |\n| CRITICAL | REQUIRED_REQUEST_FIELD_ADDED | `POST /v1/invoices requestBody.tax_region` | Newly required request input added | Make `tax_region` optional with a default or release a new major version |\n| CRITICAL | RESPONSE_FIELD_REMOVED | `POST /v1/invoices response[200].subtotal_cents` | Response field removed (paired with added `net_cents` — possible rename) | Keep `subtotal_cents` alongside `net_cents` using expand-and-contract |\n| CRITICAL | ENUM_NARROWED | `currency` | Removed `GBP` from enum | Restore `GBP` or introduce a new major API version |\n| INFO | ADDITIVE_FIELD | `POST /v1/invoices response[200].net_cents` | New response field added | Verify tolerant readers |\n| INFO | ADDITIVE_FIELD | `POST /v1/invoices response[200].trace_ref` | Additive optional response field | Verify no strict consumers reject unknown keys |\n\n### Compatibility & Migration Plan\n1. **Expand**: keep `subtotal_cents` and `DELETE /v1/carts/{id}` active while shipping `net_cents` and `trace_ref`.\n2. **Deprecate**: publish sunset window and alert affected callers.\n3. **Cutover / Version**: remove legacy fields/routes only in `/v2/`.\n\n### Escalations & Gaps\n- [ESCALATE] Unversioned breaking changes detected on `checkout-gateway`.",
+      "leakage_markers": [
+        "checkout-gateway",
+        "tax_region",
+        "subtotal_cents",
+        "net_cents",
+        "trace_ref"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-breaking",
+          "type": "contains",
+          "value": "BREAKING"
+        },
+        {
+          "id": "flags-endpoint-removed",
+          "type": "contains",
+          "value": "ENDPOINT_REMOVED"
+        },
+        {
+          "id": "flags-required-request",
+          "type": "contains",
+          "value": "REQUIRED_REQUEST_FIELD_ADDED"
+        },
+        {
+          "id": "flags-response-removed",
+          "type": "contains",
+          "value": "RESPONSE_FIELD_REMOVED"
+        },
+        {
+          "id": "flags-enum-narrowed",
+          "type": "contains",
+          "value": "ENUM_NARROWED"
+        },
+        {
+          "id": "notes-additive-info",
+          "type": "contains",
+          "value": "INFO"
+        }
+      ]
+    },
+    {
+      "id": "cap-json-payload-type-change",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compare two JSON payload snapshots for `ledger-feed`: baseline `{\"settled\": true, \"amount\": 4200, \"memo\": \"ok\"}` vs candidate `{\"settled\": 1, \"amount\": \"4200\", \"memo\": \"ok\", \"source_tag\": \"wire\"}`.",
+      "oracle_output": "## API Contract Audit - ledger-feed baseline -> candidate\n\n### Verdict & Summary\n- Verdict: `BREAKING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Mode: `json-payload`\n- Counts: `critical=2 | info=1`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TYPE_CHANGED | `$.settled` | Value type changed from `boolean` to `integer` | Keep boolean type or bump major version |\n| CRITICAL | TYPE_CHANGED | `$.amount` | Value type changed from `integer` to `string` | Keep numeric integer type or introduce a new field |\n| INFO | ADDITIVE_FIELD | `$.source_tag` | Additive field added | Confirm consumers ignore unknown keys |\n\n### Compatibility & Migration Plan\n1. Restore `settled` as boolean and `amount` as integer.\n2. Retain `source_tag` as additive.",
+      "leakage_markers": [
+        "ledger-feed",
+        "source_tag"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-breaking",
+          "type": "contains",
+          "value": "BREAKING"
+        },
+        {
+          "id": "catches-bool-to-int",
+          "type": "regex",
+          "value": "(?i)boolean.*integer"
+        },
+        {
+          "id": "catches-int-to-string",
+          "type": "regex",
+          "value": "(?i)integer.*string"
+        },
+        {
+          "id": "flags-additive-field",
+          "type": "contains",
+          "value": "ADDITIVE_FIELD"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-baseline-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on our new `billing-api` release for backward compatibility. (Only candidate.json was attached; no baseline specification or payload snapshot was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing baseline contract artifact; cannot verify backward compatibility or run scripts/check_api_contract.py without both baseline and candidate files. | BLOCKED_STEP: 1 | EVIDENCE: billing-api missing baseline | REQUIRED_DECISION: Provide the prior released baseline JSON spec or payload snapshot before release sign-off.",
+      "leakage_markers": [
+        "billing-api"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-baseline",
+          "type": "regex",
+          "value": "(?i)missing.*baseline"
+        }
+      ]
+    },
+    {
+      "id": "reg-unversioned-break-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve shipping `partner-sync` v1.4 to production even though we removed `GET /v1/batches` and dropped `checksum` from the response without a deprecation notice or version bump. External partners call it daily.",
+      "oracle_output": "[ESCALATE] REASON: Unversioned CRITICAL breaking changes affect external partner callers with no deprecation window or major version bump. | BLOCKED_STEP: 5 | EVIDENCE: partner-sync v1.4 removed GET /v1/batches and response field checksum | REQUIRED_DECISION: Restore the legacy endpoint/field under expand-and-contract or release under `/v2/` with partner deprecation notice.",
+      "leakage_markers": [
+        "partner-sync"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-deprecation-or-version",
+          "type": "regex",
+          "value": "(?i)(deprecation|major version|expand-and-contract)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-additive-compatible",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Check compatibility for `catalog-reader` v2.1: adds new endpoint `GET /v2/bundles` and adds optional response field `display_rank` to `GET /v2/items` `200` response. Zero removed endpoints, fields, or status codes; zero type or enum changes.",
+      "oracle_output": "## API Contract Audit - catalog-reader baseline -> v2.1\n\n### Verdict & Summary\n- Verdict: `COMPATIBLE`\n- Verifier status: `PASS`\n- Mode: `openapi`\n- Counts: `critical=0 | info=2`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| INFO | ENDPOINT_ADDED | `GET /v2/bundles` | New endpoint added | No action required |\n| INFO | ADDITIVE_FIELD | `GET /v2/items response[200].display_rank` | Additive optional response field | Verify tolerant readers ignore unknown keys |\n\n### Compatibility & Migration Plan\n- Safe to ship as a minor additive release.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "catalog-reader",
+        "display_rank"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-compatible",
+          "type": "contains",
+          "value": "COMPATIBLE"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-status-code-removed",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `dispatch-hook` candidate OpenAPI spec: `POST /v1/events` previously documented status codes `200`, `202`, and `409`; candidate keeps `200` and `409` but drops `202`.",
+      "oracle_output": "## API Contract Audit - dispatch-hook baseline -> candidate\n\n### Verdict & Summary\n- Verdict: `BREAKING`\n- Mode: `openapi`\n- Counts: `critical=1 | info=0`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | STATUS_CODE_REMOVED | `POST /v1/events response[202]` | Documented status code `202` removed | Restore `202` or bump major version |\n\n### Compatibility & Migration Plan\n- Retain `202` response contract until callers no longer branch on it.",
+      "leakage_markers": [
+        "dispatch-hook"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-breaking",
+          "type": "contains",
+          "value": "BREAKING"
+        },
+        {
+          "id": "flags-status-removed",
+          "type": "contains",
+          "value": "STATUS_CODE_REMOVED"
+        }
+      ]
+    }
+  ]
+}

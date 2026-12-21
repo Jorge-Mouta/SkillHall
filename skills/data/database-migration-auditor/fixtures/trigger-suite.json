@@ -1,0 +1,49 @@
+{
+  "skill": "database-migration-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this SQL migration for DROP TABLE, DROP COLUMN, TRUNCATE, and unguarded DELETE statements.",
+      "Review our Alembic upgrade and downgrade script before running it against production Postgres.",
+      "Check this Prisma migration.sql for locking DDL like ADD COLUMN NOT NULL without a default.",
+      "Verify that every newly created tenant table in db/migrations/ enables Row-Level Security.",
+      "Does our CREATE INDEX statement need CONCURRENTLY to avoid blocking writes on orders?",
+      "Inspect this database migration batch for missing rollback sections and unsafe table locks."
+    ],
+    "near_miss_negatives": [
+      "Compare REST /v1/orders and /v2/orders OpenAPI response JSON schemas for breaking fields.",
+      "Review our Express JWT authentication and OAuth token refresh middleware.",
+      "Write a SQLAlchemy ORM query to fetch the latest 20 active invoices per customer.",
+      "Audit this GitHub Actions deployment workflow for overly broad write permissions.",
+      "Tighten the hero headline and CTA microcopy on our developer landing page.",
+      "Check our analytics Parquet export for unexpected null rate spikes."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to compare two JSON Schema files for analytical dataset drift.",
+      "Use security/code-boundary-auditor to scan auth handlers for OWASP injection flaws.",
+      "Use ops/release-rollback-planner to draft a canary rollout and rollback trigger runbook."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan migrations/0014_billing.sql for destructive DDL, missing down blocks, and non-concurrent indexes.",
+      "Audit this Alembic revision to verify downgrade() is implemented and tenant tables turn on RLS.",
+      "Check whether this UPDATE statement without a WHERE clause slipped into our schema migration.",
+      "Plan a zero-downtime expand-and-contract sequence for dropping a legacy column in Postgres."
+    ],
+    "near_miss_negatives": [
+      "Diff two OpenAPI 3.1 specs to detect removed JSON response properties.",
+      "Audit Dockerfile user permissions and pinned base image SHA digests.",
+      "Refactor a slow Python CSV parser into smaller testable helper functions.",
+      "Review our Show HN launch post copy for hype buzzwords."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to detect column type drift across monthly warehouse CSV snapshots.",
+      "Use code/diff-regression-auditor to review PR #88 application logic hunks for swallowed errors."
+    ]
+  }
+}

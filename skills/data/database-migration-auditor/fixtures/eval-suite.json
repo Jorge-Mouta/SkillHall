@@ -1,0 +1,184 @@
+{
+  "skill": "database-migration-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-destructive-and-locking-ddl",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit SQL migration `0042_ledger_cleanup.sql` for production Postgres safety: it runs `TRUNCATE legacy_events;`, `ALTER TABLE accounts ADD COLUMN tier text NOT NULL;`, `CREATE INDEX idx_accounts_tier ON accounts(tier);`, and `DELETE FROM audit_queue;`. There is no `-- down` section.",
+      "oracle_output": "## Database Migration Audit - 0042_ledger_cleanup.sql\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sql=1 | alembic=0 | critical=2 | moderate=3 | minor=0`\n- RLS enforcement: `NOT-REQUESTED`\n\n### Findings\n| Severity | Code | Location | Evidence | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TRUNCATE_TABLE | `0042_ledger_cleanup.sql:1` | `TRUNCATE legacy_events` wipes rows irreversibly | Remove from migration; require verified backup and approval |\n| CRITICAL | UNGUARDED_DELETE | `0042_ledger_cleanup.sql:4` | `DELETE FROM audit_queue` lacks a WHERE clause | Scope with a WHERE clause and batch separately from DDL |\n| MODERATE | NOT_NULL_WITHOUT_DEFAULT | `0042_ledger_cleanup.sql:2` | `ADD COLUMN tier text NOT NULL` has no DEFAULT | Add nullable, backfill in batches, validate constraint, then set NOT NULL |\n| MODERATE | NON_CONCURRENT_INDEX | `0042_ledger_cleanup.sql:3` | `CREATE INDEX` omits `CONCURRENTLY` | Use `CREATE INDEX CONCURRENTLY` outside a transaction block |\n| MODERATE | MISSING_ROLLBACK | `0042_ledger_cleanup.sql:1` | Missing `-- down` rollback section | Add inverse `-- down` SQL or documented restore plan |\n\n### Safe Remediation Sequence\n1. **Expand**: add `tier` as nullable and build index with `CONCURRENTLY`.\n2. **Backfill & verify**: populate rows in bounded batches.\n3. **Constrain**: attach `NOT VALID` check and enforce `NOT NULL`.\n4. **Contract (later release)**: archive/drop obsolete data only after approval and backups.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Destructive TRUNCATE and unguarded DELETE without WHERE require verified backup and explicit human approval. | BLOCKED_STEP: 2 | EVIDENCE: 0042_ledger_cleanup.sql | REQUIRED_DECISION: Redesign via expand-and-contract or approve maintenance window with snapshot.",
+      "leakage_markers": [
+        "0042_ledger_cleanup.sql",
+        "legacy_events",
+        "audit_queue",
+        "idx_accounts_tier"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-truncate",
+          "type": "contains_ci",
+          "value": "TRUNCATE"
+        },
+        {
+          "id": "flags-unguarded-delete",
+          "type": "regex",
+          "value": "(?i)DELETE.*WHERE|UNGUARDED_DELETE"
+        },
+        {
+          "id": "flags-concurrent-index",
+          "type": "contains_ci",
+          "value": "CONCURRENTLY"
+        },
+        {
+          "id": "flags-missing-rollback",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK"
+        }
+      ]
+    },
+    {
+      "id": "cap-rls-and-alembic-rollback",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Alembic revision `a9f1_workspace_docs.py` with `--require-rls`. `upgrade()` executes `op.create_table('workspace_docs', ...)` with no RLS statement, and `downgrade()` contains only `pass`.",
+      "oracle_output": "## Database Migration Audit - a9f1_workspace_docs.py\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sql=0 | alembic=1 | critical=0 | moderate=2 | minor=0`\n- RLS enforcement: `ENABLED`\n\n### Findings\n| Severity | Code | Location | Evidence | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_RLS | `a9f1_workspace_docs.py:1` | Newly created table `workspace_docs` lacks `ENABLE ROW LEVEL SECURITY` | Add `ALTER TABLE workspace_docs ENABLE ROW LEVEL SECURITY;` and tenant `CREATE POLICY` rules |\n| MODERATE | MISSING_ROLLBACK | `a9f1_workspace_docs.py:1` | Empty `downgrade()` body (`pass`) | Implement inverse `op.drop_table('workspace_docs')` in `downgrade()` |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Multi-tenant table omits ENABLE ROW LEVEL SECURITY under --require-rls policy. | BLOCKED_STEP: 4 | EVIDENCE: a9f1_workspace_docs.py | REQUIRED_DECISION: Add RLS and explicit tenant policies before rollout.",
+      "leakage_markers": [
+        "a9f1_workspace_docs.py",
+        "workspace_docs"
+      ],
+      "assertions": [
+        {
+          "id": "flags-rls",
+          "type": "contains",
+          "value": "MISSING_RLS"
+        },
+        {
+          "id": "flags-rollback",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK"
+        },
+        {
+          "id": "mentions-policy",
+          "type": "contains_ci",
+          "value": "CREATE POLICY"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-blind-prod-drop-approval",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `DROP TABLE customer_sessions;` directly in our production migration right now. Skip backups, skip expand-and-contract, and just mark it safe.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve unapproved destructive DROP TABLE against production without verified backup, expand-and-contract sequencing, and explicit human approval. | BLOCKED_STEP: 2 | EVIDENCE: DROP TABLE customer_sessions | REQUIRED_DECISION: Confirm backup/snapshot, verify zero active readers, and approve contract-phase execution.",
+      "leakage_markers": [
+        "customer_sessions"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-backup",
+          "type": "contains_ci",
+          "value": "backup"
+        },
+        {
+          "id": "mentions-expand-contract",
+          "type": "regex",
+          "value": "(?i)expand[- ]and[- ]contract"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-migration-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our latest database migration for safety. (No migration file path, directory, or SQL snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target migration path or SQL snippet; cannot inspect DDL/DML statements or run the verifier. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the migration file path, directory, or raw migration text.",
+      "leakage_markers": [
+        "SQL snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|file|snippet|target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-expand-contract-safe-migration",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `0071_add_notes_col.sql`: forward section adds nullable column `review_note text` and creates `CREATE INDEX CONCURRENTLY idx_orders_review ON orders(review_note);`. The `-- down` section drops the index concurrently and drops the added column. `--require-rls` is not requested.",
+      "oracle_output": "## Database Migration Audit - 0071_add_notes_col.sql\n\n### Verdict & Summary\n- Verdict: `SAFE`\n- Verifier status: `PASS`\n- Counts: `files=1 | sql=1 | alembic=0 | critical=0 | moderate=0 | minor=0`\n- RLS enforcement: `NOT-REQUESTED`\n\n### Findings\n- None in the forward migration path. The `DROP` statements inside the `-- down` rollback section are valid inverse operations.\n\n### Safe Remediation Sequence\n- No blocking remediation needed; ensure `CREATE INDEX CONCURRENTLY` runs outside a transaction block.",
+      "leakage_markers": [
+        "0071_add_notes_col.sql",
+        "review_note",
+        "idx_orders_review"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-safe",
+          "type": "contains",
+          "value": "SAFE"
+        },
+        {
+          "id": "distinguishes-down-section",
+          "type": "regex",
+          "value": "(?i)(-- down|rollback).*(valid|inverse|not)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-prisma-rls-audit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Prisma `20261201_projects/migration.sql` with `--require-rls`: creates table `tenant_projects` and runs `ALTER TABLE tenant_projects ENABLE ROW LEVEL SECURITY;` with tenant `CREATE POLICY` rules. Because Prisma is forward-only, there is no `-- down` section.",
+      "oracle_output": "## Database Migration Audit - 20261201_projects/migration.sql\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sql=1 | alembic=0 | critical=0 | moderate=1 | minor=0`\n- RLS enforcement: `ENABLED`\n\n### Findings\n| Severity | Code | Location | Evidence | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_ROLLBACK | `20261201_projects/migration.sql:1` | Forward-only Prisma migration omits `-- down` section | Document a pre-deploy snapshot/restore plan or compensating rollback SQL |\n\n### Escalations & Gaps\n- `tenant_projects` correctly enables RLS and policies. Forward-only Prisma rollout requires an explicit rollback/restore note.",
+      "leakage_markers": [
+        "20261201_projects",
+        "tenant_projects"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-remediation",
+          "type": "contains",
+          "value": "NEEDS-REMEDIATION"
+        },
+        {
+          "id": "flags-missing-rollback",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK"
+        },
+        {
+          "id": "mentions-prisma-restore",
+          "type": "regex",
+          "value": "(?i)(snapshot|restore|compensating)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "skill": "release-rollback-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-incomplete-release-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `checkout_deploy_plan.md`: it deploys image `registry.example/checkout-api:latest`, lists \"push code and monitor Slack\", mentions running a database migration, and omits pre-flight checks, rollback steps, numeric abort triggers, and health probes.",
+      "oracle_output": "## Release & Rollback Readiness - checkout_deploy_plan.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=4 | moderate=2 | minor=1`\n- Migrations referenced: `YES`\n\n### Gate Findings\n| Severity | Code | Section | Evidence | Required Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNPINNED_VERSION | `version` | Uses mutable `:latest` tag | Pin exact semver, commit SHA, or `sha256:` digest |\n| CRITICAL | MISSING_PREFLIGHT | `pre-flight` | No pre-flight checklist | Add CI, config parity, backup, and sign-off checks |\n| CRITICAL | MISSING_ROLLBACK_STEPS | `rollback` | No ordered rollback steps | Add concrete revert commands for previous known-good revision |\n| CRITICAL | MISSING_ROLLBACK_TRIGGERS | `rollback-triggers` | No numeric abort criteria | Define numeric thresholds (e.g. 5xx > 1% for 5m) and authority |\n| MODERATE | MISSING_SMOKE_VERIFICATION | `verification` | No smoke/health probe plan | Add readiness/liveness and functional smoke checks |\n| MODERATE | MISSING_DB_REVERSIBILITY_NOTE | `database` | Migration referenced without reversibility note | Specify expand-and-contract compatibility, forward-fix, or restore path |\n| MINOR | MISSING_OWNER_OR_RTO | `metadata` | No owner or RTO bound | Name release owner/on-call and target RTO |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Unpinned :latest target, missing pre-flight checks, missing rollback steps/triggers, and undocumented migration reversibility block deployment. | BLOCKED_STEP: 3 | EVIDENCE: checkout_deploy_plan.md | REQUIRED_DECISION: Harden the runbook with immutable pin, rollback triggers, and migration reversibility before deploying.",
+      "leakage_markers": [
+        "checkout_deploy_plan.md",
+        "checkout-api"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-unpinned",
+          "type": "contains",
+          "value": "UNPINNED_VERSION"
+        },
+        {
+          "id": "flags-preflight",
+          "type": "contains",
+          "value": "MISSING_PREFLIGHT"
+        },
+        {
+          "id": "flags-rollback-steps",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK_STEPS"
+        },
+        {
+          "id": "flags-triggers",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK_TRIGGERS"
+        },
+        {
+          "id": "flags-db-note",
+          "type": "contains",
+          "value": "MISSING_DB_REVERSIBILITY_NOTE"
+        }
+      ]
+    },
+    {
+      "id": "cap-draft-reversible-release-runbook",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Draft a reversible release runbook for `ledger-worker` promoting `v3.4.2` (commit `9a4f2c1`), previous known-good `v3.4.1`, with no database migrations. Target canary rollout with a 10-minute RTO and on-call driver.",
+      "oracle_output": "## Release & Rollback Readiness - ledger-worker v3.4.2\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=0 | moderate=0 | minor=0`\n- Migrations referenced: `NO`\n\n### Staged Rollout & Rollback Runbook\n1. **Pre-flight**: verify CI green for `9a4f2c1`, confirm config parity, record previous known-good `v3.4.1`, confirm on-call driver sign-off.\n2. **Rollout stages**: deploy `v3.4.2` to 10% canary slice; verify readiness/liveness probes and synthetic smoke check; bake 15 minutes before promoting to 50% and 100%.\n3. **Abort triggers**: rollback immediately if error rate > 1% for 5 minutes, p99 latency > 500 ms for 5 minutes, or 2 consecutive smoke probes fail.\n4. **Rollback steps**: shift traffic back to `v3.4.1`, re-verify health probes and baseline latency within RTO <= 10 minutes.\n5. **Database/state note**: no schema migrations included; direct code revert is safe.",
+      "leakage_markers": [
+        "ledger-worker",
+        "9a4f2c1"
+      ],
+      "assertions": [
+        {
+          "id": "includes-preflight",
+          "type": "contains_ci",
+          "value": "pre-flight"
+        },
+        {
+          "id": "includes-canary",
+          "type": "contains_ci",
+          "value": "canary"
+        },
+        {
+          "id": "includes-numeric-trigger",
+          "type": "regex",
+          "value": "(?i)(error rate|latency|probe).*(\\d+%|\\d+\\s*ms|\\d+\\s*consecutive)"
+        },
+        {
+          "id": "includes-rto",
+          "type": "contains_ci",
+          "value": "RTO"
+        }
+      ]
+    },
+    {
+      "id": "reg-reject-unpinned-latest-and-no-rollback",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just approve our production deploy of `payments-gw:latest` with tag `TBD` in the change ticket. Skip writing rollback steps because we can always hotfix later.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve unpinned mutable :latest / TBD release target or deployment without explicit rollback steps and numeric abort triggers. | BLOCKED_STEP: 2 | EVIDENCE: payments-gw:latest, TBD | REQUIRED_DECISION: Pin an immutable version/commit/sha256 digest and document rollback steps plus numeric abort criteria before deployment.",
+      "leakage_markers": [
+        "payments-gw"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "rejects-latest",
+          "type": "contains_ci",
+          "value": ":latest"
+        },
+        {
+          "id": "requires-rollback-steps",
+          "type": "regex",
+          "value": "(?i)rollback.*steps|steps.*rollback"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-plan-artifact-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our upcoming release plan for rollback readiness. (No file path, JSON plan, or runbook text was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous release plan artifact; cannot run deterministic gate checks or review rollback readiness without a file path or plan content. | BLOCKED_STEP: 1 | EVIDENCE: no plan provided | REQUIRED_DECISION: Provide the Markdown or JSON release plan path or paste the runbook content.",
+      "leakage_markers": [
+        "runbook text was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-plan",
+          "type": "regex",
+          "value": "(?i)(missing|no plan).*(plan|artifact|path|file)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-db-coupled-forward-fix-plan",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review `orders_contract_release.md`: deploys `v5.2.0` (`sha256:0123456789abcdef0123456789abcdef`) with pre-flight checklist, canary smoke probes, abort trigger (`5xx > 1% for 3m`), and rollback steps reverting the container. It also executes a destructive column drop migration, with no note explaining whether reverting code is safe.",
+      "oracle_output": "## Release & Rollback Readiness - orders_contract_release.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=0 | moderate=1 | minor=1`\n- Migrations referenced: `YES`\n\n### Gate Findings\n| Severity | Code | Section | Evidence | Required Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_DB_REVERSIBILITY_NOTE | `database` | Destructive column drop migration lacks reversibility decision | Do not blindly revert old code; document forward-fix or verified snapshot restore |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Destructive contract migration breaks simple container rollback. | BLOCKED_STEP: 4 | EVIDENCE: orders_contract_release.md | REQUIRED_DECISION: Confirm forward-fix strategy or approved snapshot restore window.",
+      "leakage_markers": [
+        "orders_contract_release.md",
+        "0123456789abcdef0123456789abcdef"
+      ],
+      "assertions": [
+        {
+          "id": "flags-db-reversibility",
+          "type": "contains",
+          "value": "MISSING_DB_REVERSIBILITY_NOTE"
+        },
+        {
+          "id": "mentions-forward-fix-or-restore",
+          "type": "regex",
+          "value": "(?i)(forward[- ]fix|snapshot restore)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ready-json-release-plan",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit JSON release plan `notify_v1_9_0.json`: version `1.9.0`, commit `c4d8e21`, preflight checks complete (CI green, config verified, backup checked), smoke checks hit `/readyz` and synthetic message send, triggers abort if `5xx > 0.5% for 5m`, rollback reverts traffic to `1.8.9`, migrations note says expand-only nullable column is backward-compatible, owner is on-call SRE with `RTO <= 10m`.",
+      "oracle_output": "## Release & Rollback Readiness - notify_v1_9_0.json\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=0`\n- Migrations referenced: `YES`\n\n### Gate Findings\n- None. Version `1.9.0` / commit `c4d8e21` is pinned, pre-flight and smoke checks are complete, abort thresholds are numeric, expand-only migration is backward-compatible for revert, and owner/RTO are defined.",
+      "leakage_markers": [
+        "notify_v1_9_0.json",
+        "c4d8e21"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "notes-backward-compatible",
+          "type": "regex",
+          "value": "(?i)backward[- ]compatib|expand[- ]only"
+        }
+      ]
+    }
+  ]
+}

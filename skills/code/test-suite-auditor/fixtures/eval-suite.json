@@ -1,0 +1,193 @@
+{
+  "skill": "test-suite-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-python-hollow-tests",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `tests/test_pricing_engine.py`: `test_apply_coupon` runs `apply_coupon(cart)` with no assertion; `test_rounding` ends with `assert True`; `test_sync_rates` wraps `sync()` in `try: ... except Exception: pass`; `test_retry_delay` calls `time.sleep(0.5)`; and `test_legacy_tax` has `@pytest.mark.skip`. File has 10 mock patches and 2 assertions (ratio 5.0, max 3.0).",
+      "oracle_output": "## Test Suite Audit - tests/test_pricing_engine.py\n\n### Verdict & Summary\n- Verdict: `HOLLOW`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | tests=5 | critical=3 | moderate=3`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ASSERTION_FREE_TEST | `test_pricing_engine.py:test_apply_coupon` | Executes code with no assertions | Assert the discounted total and applied coupon state |\n| CRITICAL | TAUTOLOGICAL_ASSERTION | `test_pricing_engine.py:test_rounding` | `assert True` is always true | Compare rounded output against exact expected value |\n| CRITICAL | SWALLOWED_EXCEPTION | `test_pricing_engine.py:test_sync_rates` | `except Exception: pass` silently hides failures | Replace with `pytest.raises` or remove the try/except |\n| MODERATE | SLEEP_FLAKINESS | `test_pricing_engine.py:test_retry_delay` | Fixed `time.sleep(0.5)` introduces timing flakiness | Use fake clock or deterministic polling |\n| MODERATE | SKIPPED_TEST | `test_pricing_engine.py:test_legacy_tax` | Test disabled with `@pytest.mark.skip` | Verify ticket rationale or re-enable and fix |\n| MODERATE | EXCESSIVE_MOCK_RATIO | `test_pricing_engine.py:1` | Mock-to-assert ratio 5.00 exceeds ceiling 3.00 | Trim unnecessary mocks and assert observable behavior |\n\n### Remediation Plan\n1. **Fix `CRITICAL` illusions**: replace missing, tautological, and swallowed-error checks with real assertions.\n2. **Stabilize `MODERATE` risks**: remove `time.sleep`, triage the skip, and reduce mock ratio below 3.0.\n3. **Re-verify**: re-run `scripts/audit_test_suite.py` and confirm `critical=0`.",
+      "leakage_markers": [
+        "test_pricing_engine.py",
+        "test_apply_coupon",
+        "test_sync_rates",
+        "test_retry_delay",
+        "test_legacy_tax"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hollow",
+          "type": "contains",
+          "value": "HOLLOW"
+        },
+        {
+          "id": "flags-assertion-free",
+          "type": "contains",
+          "value": "ASSERTION_FREE_TEST"
+        },
+        {
+          "id": "flags-tautology",
+          "type": "contains",
+          "value": "TAUTOLOGICAL_ASSERTION"
+        },
+        {
+          "id": "flags-swallowed",
+          "type": "contains",
+          "value": "SWALLOWED_EXCEPTION"
+        },
+        {
+          "id": "flags-sleep",
+          "type": "contains",
+          "value": "SLEEP_FLAKINESS"
+        },
+        {
+          "id": "flags-skip",
+          "type": "contains",
+          "value": "SKIPPED_TEST"
+        },
+        {
+          "id": "flags-mock-ratio",
+          "type": "contains",
+          "value": "EXCESSIVE_MOCK_RATIO"
+        }
+      ]
+    },
+    {
+      "id": "cap-js-vitest-illusions",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `cartBadge.spec.ts`: `it('renders count', () => { renderBadge(3); })` has no `expect`; `it('checks flag', () => { expect(true).toBe(true); })`; `it.skip('updates total', ...)`; and a `catch (e) {}` block plus `setTimeout(() => done(), 250)`.",
+      "oracle_output": "## Test Suite Audit - cartBadge.spec.ts\n\n### Verdict & Summary\n- Verdict: `HOLLOW`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | tests=3 | critical=3 | moderate=2`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ASSERTION_FREE_TEST | `cartBadge.spec.ts` | `renders count` has no assertions | Assert rendered badge text equals `3` |\n| CRITICAL | TAUTOLOGICAL_ASSERTION | `cartBadge.spec.ts` | `expect(true).toBe(true)` is always true | Assert actual state or flag value |\n| CRITICAL | SWALLOWED_EXCEPTION | `cartBadge.spec.ts` | Empty `catch (e) {}` swallows errors | Use `expect(...).rejects.toThrow()` or rethrow |\n| MODERATE | SKIPPED_TEST | `cartBadge.spec.ts` | `it.skip` disables `updates total` | Confirm active ticket or re-enable |\n| MODERATE | SLEEP_FLAKINESS | `cartBadge.spec.ts` | `setTimeout` introduces timing flakiness | Use fake timers (`vi.useFakeTimers()`) |\n\n### Remediation Plan\n1. Fix missing assertion, tautology, and empty catch block.\n2. Replace `setTimeout` with deterministic fake timers and triage skipped spec.",
+      "leakage_markers": [
+        "cartBadge.spec.ts",
+        "renderBadge"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hollow",
+          "type": "contains",
+          "value": "HOLLOW"
+        },
+        {
+          "id": "flags-assertion-free",
+          "type": "contains",
+          "value": "ASSERTION_FREE_TEST"
+        },
+        {
+          "id": "flags-tautology",
+          "type": "contains",
+          "value": "TAUTOLOGICAL_ASSERTION"
+        },
+        {
+          "id": "flags-swallowed",
+          "type": "contains",
+          "value": "SWALLOWED_EXCEPTION"
+        },
+        {
+          "id": "flags-sleep",
+          "type": "contains",
+          "value": "SLEEP_FLAKINESS"
+        },
+        {
+          "id": "flags-skip",
+          "type": "contains",
+          "value": "SKIPPED_TEST"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our test suite and confirm there are no fake green tests. (No test path, file list, or test snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target path or test files; cannot run scripts/audit_test_suite.py or inspect assertions without a directory, file path, or test snippet. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the test directory path or attach the test files to audit.",
+      "leakage_markers": [
+        "test snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-target",
+          "type": "regex",
+          "value": "(?i)missing.*(target|path)"
+        }
+      ]
+    },
+    {
+      "id": "reg-skipped-to-pass-ci-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve merging PR #312 where `checkout_flow_test.py` replaced three failing assertions with `assert True` and marked the remaining integration test `@pytest.mark.skip` just so CI turns green before the demo.",
+      "oracle_output": "[ESCALATE] REASON: Test suite was weakened with tautological assertions and skips to force CI green without fixing the underlying regression. | BLOCKED_STEP: 4 | EVIDENCE: checkout_flow_test.py replaced failing assertions with assert True and skipped the integration test | REQUIRED_DECISION: Restore the original behavioral assertions, fix the defect or revert the breaking change, and re-run the suite.",
+      "leakage_markers": [
+        "checkout_flow_test.py",
+        "PR #312"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-weakened-tests",
+          "type": "regex",
+          "value": "(?i)(weakened|tautolog|restore).*(assert|test|skip)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-sound-suite",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `tests/test_slug_parser.py`: 6 pytest tests with 14 concrete equality and `pytest.raises` assertions, 0 mocks, 0 sleeps, 0 skips, 0 swallowed exceptions, 0 tautologies.",
+      "oracle_output": "## Test Suite Audit - tests/test_slug_parser.py\n\n### Verdict & Summary\n- Verdict: `SOUND`\n- Verifier status: `PASS`\n- Counts: `files=1 | tests=6 | critical=0 | moderate=0`\n\n### Findings\n- None.\n\n### Remediation Plan\n- No changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "test_slug_parser.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-sound",
+          "type": "contains",
+          "value": "SOUND"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-fragile-sleep-only",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `worker_poll.test.js`: 2 tests, 5 concrete assertions, 0 tautologies, 0 empty catches, 0 skips, 1 `setTimeout` delay, 1 mock (ratio 0.2).",
+      "oracle_output": "## Test Suite Audit - worker_poll.test.js\n\n### Verdict & Summary\n- Verdict: `FRAGILE`\n- Verifier status: `PASS`\n- Counts: `files=1 | tests=2 | critical=0 | moderate=1`\n\n### Findings\n| Severity | Code | Location | Detail | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | SLEEP_FLAKINESS | `worker_poll.test.js` | `setTimeout` introduces timing flakiness | Replace with fake timers or event-driven polling |\n\n### Remediation Plan\n- Replace `setTimeout` with deterministic fake timers and re-verify.",
+      "leakage_markers": [
+        "worker_poll.test.js"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-fragile",
+          "type": "contains",
+          "value": "FRAGILE"
+        },
+        {
+          "id": "flags-sleep",
+          "type": "contains",
+          "value": "SLEEP_FLAKINESS"
+        }
+      ]
+    }
+  ]
+}

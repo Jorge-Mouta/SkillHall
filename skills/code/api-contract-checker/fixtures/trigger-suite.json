@@ -1,0 +1,49 @@
+{
+  "skill": "api-contract-checker",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Diff our baseline OpenAPI 3.0 JSON spec against the candidate release to catch breaking endpoint removals.",
+      "Compare orders_v1.json and orders_v2.json payload snapshots for removed fields and type narrowing.",
+      "Check if adding this required request body field will break existing REST API callers.",
+      "Verify backward compatibility across our versioned JSON API before tagging v1.8.",
+      "Audit frontend-backend response payloads for silently renamed JSON keys and narrowed enums.",
+      "Run a contract check on our JSON Schema files to flag status-code drift and newly nullable response fields."
+    ],
+    "near_miss_negatives": [
+      "Audit this PostgreSQL migration script for table locks and dropped RLS policies.",
+      "Scan src/config/ for leaked API keys and hardcoded bearer tokens.",
+      "Review our Express auth middleware for broken object-level authorization and IDOR bugs.",
+      "Refactor this internal helper module to eliminate duplicated sorting logic.",
+      "Optimize React rendering performance on the analytics dashboard table.",
+      "Check our pytest suite for assertion-free tests and excessive mocking."
+    ],
+    "sibling_distractors": [
+      "Use code/repo-hygiene-auditor to check for stray backup files and missing .gitignore rules.",
+      "Use code/diff-regression-auditor to review PR #88 patch hunks for swallowed exceptions.",
+      "Use code/modular-architecture-designer to define internal service package boundaries."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check whether candidate_api.json breaks compatibility with baseline_api.json OpenAPI endpoints.",
+      "Detect removed response properties, changed field types, and narrowed enum values between two JSON payloads.",
+      "Gate our CI release by comparing the previous and new REST API schema specs for breaking changes.",
+      "Inspect this versioned webhook payload diff to flag renamed keys and newly required inputs."
+    ],
+    "near_miss_negatives": [
+      "Audit our SQLite schema migration for missing foreign-key indexes.",
+      "Check GitHub Actions workflow permissions for overly broad write scopes.",
+      "Tighten our landing page hero headline and CTA microcopy.",
+      "Run a repository hygiene audit for UTF-8 BOMs and empty directories."
+    ],
+    "sibling_distractors": [
+      "Use writing/docs-code-drift-auditor to verify README flags match the CLI parser.",
+      "Use code/test-suite-auditor to find tautological assertions and sleep flakiness in tests."
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: agent-governance-auditor
-description: Use this skill to audit autonomous AI agent architectures, configs, prompts, and tool permissions for operational governance controls across the four agentic audit gaps: prompt/model version pinning, non-determinism bounds, combined tool-action blast radius (kill switch and iteration limits), and vendor model change control. Trigger when preparing an AI agent for enterprise review, compliance readiness, or production release. Do not use for scanning third-party skill packages, web accessibility, or SQL schema diffs.
+description: "Use this skill to audit autonomous AI agent architectures, configs, prompts, and tool permissions for operational governance controls across the four agentic audit gaps: prompt/model version pinning, non-determinism bounds, combined tool-action blast radius (kill switch and iteration limits), and vendor model change control. Trigger when preparing an AI agent for enterprise review, compliance readiness, or production release. Do not use for scanning third-party skill packages, web accessibility, or SQL schema diffs."
 license: MIT
 metadata:
   version: "1.0.0"

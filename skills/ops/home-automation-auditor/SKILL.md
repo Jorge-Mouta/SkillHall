@@ -1,6 +1,6 @@
 ---
 name: home-automation-auditor
-description: Audit Home Assistant and smart-home YAML automations (automations.yaml, configuration.yaml, blueprints) for reliability and safety defects including hardcoded passwords, API tokens, or webhooks instead of !secret, infinite trigger-action feedback loops, missing id or alias fields, unbounded wait_for_trigger or delay steps without timeouts, deprecated service syntax, and broad entity_id: all targets on safety-sensitive domains (lock, alarm_control_panel, cover). Use when reviewing Home Assistant configs or gating smart-home YAML changes. Do not use for auditing cloud n8n business webhook workflows, auditing Kubernetes cluster manifests, auditing Terraform cloud state, or scanning general web application source code.
+description: "Audit Home Assistant and smart-home YAML automations (automations.yaml, configuration.yaml, blueprints) for reliability and safety defects including hardcoded passwords, API tokens, or webhooks instead of !secret, infinite trigger-action feedback loops, missing id or alias fields, unbounded wait_for_trigger or delay steps without timeouts, deprecated service syntax, and broad entity_id: all targets on safety-sensitive domains (lock, alarm_control_panel, cover). Use when reviewing Home Assistant configs or gating smart-home YAML changes. Do not use for auditing cloud n8n business webhook workflows, auditing Kubernetes cluster manifests, auditing Terraform cloud state, or scanning general web application source code."
 license: MIT
 metadata:
   version: "1.0.0"

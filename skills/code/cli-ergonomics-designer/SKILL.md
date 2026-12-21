@@ -1,6 +1,6 @@
 ---
 name: cli-ergonomics-designer
-description: Design and audit command-line tools (Python, Node, Go, Rust) for developer-grade CLI ergonomics: clear --help usage and examples, deterministic non-zero exit codes, machine-readable --json or --format output, --dry-run for mutating actions, strict stdout data versus stderr logs and errors separation, and cross-platform path handling. Use when building, reviewing, or refactoring CLI entrypoints, argument parsers, and terminal automation tools. Do not use for designing web browser hero onboarding widgets, writing REST API OpenAPI contracts, auditing Docker container privileges, or building graphical desktop UIs.
+description: "Design and audit command-line tools (Python, Node, Go, Rust) for developer-grade CLI ergonomics: clear --help usage and examples, deterministic non-zero exit codes, machine-readable --json or --format output, --dry-run for mutating actions, strict stdout data versus stderr logs and errors separation, and cross-platform path handling. Use when building, reviewing, or refactoring CLI entrypoints, argument parsers, and terminal automation tools. Do not use for designing web browser hero onboarding widgets, writing REST API OpenAPI contracts, auditing Docker container privileges, or building graphical desktop UIs."
 license: MIT
 metadata:
   version: "1.0.0"

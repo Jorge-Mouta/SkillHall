@@ -1,6 +1,6 @@
 ---
 name: python-api-auditor
-description: Audit Python backend web APIs (FastAPI, Starlette, Flask, Django REST) for reliability and safety defects: missing outbound HTTP timeouts, bare except or swallowed exceptions, mutable default arguments, unvalidated raw request dicts, blocking sync I/O inside async def routes, and debug mode left enabled. Use when reviewing Python API handlers, backend services, or route modules before release. Do not use for diffing OpenAPI JSON schemas for backward compatibility, auditing SQL migration DDL locks, reviewing OAuth/JWT RBAC policies, or auditing React frontend code.
+description: "Audit Python backend web APIs (FastAPI, Starlette, Flask, Django REST) for reliability and safety defects: missing outbound HTTP timeouts, bare except or swallowed exceptions, mutable default arguments, unvalidated raw request dicts, blocking sync I/O inside async def routes, and debug mode left enabled. Use when reviewing Python API handlers, backend services, or route modules before release. Do not use for diffing OpenAPI JSON schemas for backward compatibility, auditing SQL migration DDL locks, reviewing OAuth/JWT RBAC policies, or auditing React frontend code."
 license: MIT
 metadata:
   version: "1.0.0"

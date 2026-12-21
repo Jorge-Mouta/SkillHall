@@ -1,6 +1,6 @@
 ---
 name: programming-best-practices
-description: Apply disciplined programming best practices when writing, reviewing, or refactoring code. Use for implementation quality: clarity, minimal changes, explicit state and errors, input validation, security, performance awareness, dependency hygiene, and tests. Do not use for prose editing, system architecture ownership decisions, or product prioritisation.
+description: "Apply disciplined programming best practices when writing, reviewing, or refactoring code. Use for implementation quality: clarity, minimal changes, explicit state and errors, input validation, security, performance awareness, dependency hygiene, and tests. Do not use for prose editing, system architecture ownership decisions, or product prioritisation."
 license: MIT
 metadata:
   version: "1.0.0"

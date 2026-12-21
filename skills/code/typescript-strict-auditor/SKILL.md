@@ -1,6 +1,6 @@
 ---
 name: typescript-strict-auditor
-description: Audit TypeScript codebases and tsconfig.json configs for type-safety erosion: explicit any leaks, unsafe double casts (as unknown as or as any), @ts-ignore and @ts-nocheck suppressions, non-null assertion abuse (!.), disabled strict or noUncheckedIndexedAccess compiler flags, empty catch blocks, and floating unhandled promises. Use when reviewing TypeScript strictness, gating PRs against type erosion, or hardening tsconfig.json compiler options. Do not use for auditing React render lifecycle hooks or "use client" boundaries, optimizing CSS layout craft, scanning for hardcoded API keys, or auditing Python type hints.
+description: "Audit TypeScript codebases and tsconfig.json configs for type-safety erosion: explicit any leaks, unsafe double casts (as unknown as or as any), @ts-ignore and @ts-nocheck suppressions, non-null assertion abuse (!.), disabled strict or noUncheckedIndexedAccess compiler flags, empty catch blocks, and floating unhandled promises. Use when reviewing TypeScript strictness, gating PRs against type erosion, or hardening tsconfig.json compiler options. Do not use for auditing React render lifecycle hooks or \"use client\" boundaries, optimizing CSS layout craft, scanning for hardcoded API keys, or auditing Python type hints."
 license: MIT
 metadata:
   version: "1.0.0"

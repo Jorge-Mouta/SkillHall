@@ -1,6 +1,6 @@
 ---
 name: concept-development
-description: Use this skill to grow a raw technical or philosophical note into a rigorous, publication-grade concept dossier through the five-stage loop: notes -> claim -> mechanism -> gaps -> develop. Trigger when turning fragmented observations, outlines, or marginalia into an articulated claim, explicit causal/structural mechanism, enumerated gaps, and targeted draft text. Do not use for ordering book chapters (use conceptual-architect), repairing corrupted identifiers, or polishing finished prose.
+description: "Use this skill to grow a raw technical or philosophical note into a rigorous, publication-grade concept dossier through the five-stage loop: notes -> claim -> mechanism -> gaps -> develop. Trigger when turning fragmented observations, outlines, or marginalia into an articulated claim, explicit causal/structural mechanism, enumerated gaps, and targeted draft text. Do not use for ordering book chapters (use conceptual-architect), repairing corrupted identifiers, or polishing finished prose."
 license: MIT
 metadata:
   version: "1.0.0"

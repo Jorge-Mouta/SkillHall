@@ -1,0 +1,1130 @@
+[
+  {
+    "status": "PASS",
+    "kind": null,
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "inconsistent-comparison",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": "reject",
+          "observed": "accept",
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "observed-failure",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "fail",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": 125,
+          "observed": 5
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "WARN",
+    "kind": "unknown-evidence",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "unknown",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": null,
+          "observed": null,
+          "rationale": "No receipt access"
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "unreviewed-dimension",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "insufficient-independent-evidence",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "engine.py:13",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "conflicting-conclusions",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C-repeated",
+          "dimension": "state",
+          "component": "solver",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": false,
+          "observed": false,
+          "boundary": "input-to-solver"
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "unreviewed-boundary",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "unknown-boundary-endpoint",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "other",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "kind": "invalid-boundary-ownership",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "other"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  },
+  {
+    "status": "ERROR",
+    "kind": "invalid-ledger",
+    "input": {
+      "revision": "fixture-r1",
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        }
+      ]
+    }
+  },
+  {
+    "status": "ERROR",
+    "kind": "invalid-ledger",
+    "input": {
+      "components": [
+        {
+          "id": "input",
+          "owner": "reviewer-a"
+        },
+        {
+          "id": "solver",
+          "owner": "reviewer-b"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "input-to-solver",
+          "producer": "input",
+          "consumer": "solver"
+        }
+      ],
+      "checks": [
+        {
+          "id": "C0",
+          "dimension": "state",
+          "component": "input",
+          "scenario": "S0",
+          "status": "pass",
+          "source": "engine.py:10",
+          "reference": "contract section 1",
+          "expected": true,
+          "observed": true,
+          "boundary": "input-to-solver"
+        },
+        {
+          "id": "C1",
+          "dimension": "mathematics",
+          "component": "solver",
+          "scenario": "S1",
+          "status": "pass",
+          "source": "engine.py:11",
+          "reference": "contract section 2",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C2",
+          "dimension": "receipts",
+          "component": "solver",
+          "scenario": "S2",
+          "status": "pass",
+          "source": "engine.py:12",
+          "reference": "contract section 3",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C3",
+          "dimension": "degradation",
+          "component": "solver",
+          "scenario": "S3",
+          "status": "pass",
+          "source": "engine.py:13",
+          "reference": "contract section 4",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C4",
+          "dimension": "native",
+          "component": "solver",
+          "scenario": "S4",
+          "status": "pass",
+          "source": "engine.py:14",
+          "reference": "contract section 5",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "id": "C5",
+          "dimension": "persistence",
+          "component": "solver",
+          "scenario": "S5",
+          "status": "pass",
+          "source": "engine.py:15",
+          "reference": "contract section 6",
+          "expected": true,
+          "observed": true
+        }
+      ]
+    }
+  }
+]

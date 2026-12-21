@@ -133,7 +133,8 @@
     "new.code.browser_manifest_adapter": "Per-browser extension manifest and permission adaptation",
     "new.code.dynamic_host_dom_adapter": "Structural selectors and idempotent injection on rebuilt SPA hosts",
     "new.ops.extension_store_publishing": "Extension store submission and package preparation",
-    "new.security.personal_data_scrubbing": "Publication-boundary personal identifier and consent audit"
+    "new.security.personal_data_scrubbing": "Publication-boundary personal identifier and consent audit",
+    "new.ops.engine_correctness_review": "Review end-to-end stateful decision engine correctness across replay, numerical models, solver receipts, fallback, native boundaries and persistence."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1280,6 +1281,16 @@
       "complements": [
         "security/privacy-pii-auditor"
       ]
+    },
+    "ops/engine-correctness-review-specialist": {
+      "job_id": "new.ops.engine_correctness_review",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/test-suite-auditor",
+        "code/systematic-bug-debugger",
+        "code/modular-architecture-designer"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -1331,6 +1342,34 @@
         "security/privacy-pii-auditor"
       ],
       "reason": "Publication identities, artifacts and consent differ from runtime PII flows."
+    },
+    {
+      "skills": [
+        "ops/engine-correctness-review-specialist",
+        "code/diff-regression-auditor"
+      ],
+      "reason": "Whole-engine invariant and boundary review differs from changed-diff regression review."
+    },
+    {
+      "skills": [
+        "ops/engine-correctness-review-specialist",
+        "code/test-suite-auditor"
+      ],
+      "reason": "End-to-end correctness and independent mathematical evidence differ from isolated test quality auditing."
+    },
+    {
+      "skills": [
+        "ops/engine-correctness-review-specialist",
+        "code/systematic-bug-debugger"
+      ],
+      "reason": "Read-only system review identifies cross-component defects; debugging follows a specific defect through reproduction and repair."
+    },
+    {
+      "skills": [
+        "ops/engine-correctness-review-specialist",
+        "code/modular-architecture-designer"
+      ],
+      "reason": "Review of implemented engine behavior differs from design of module structure."
     }
   ],
   "packs": [

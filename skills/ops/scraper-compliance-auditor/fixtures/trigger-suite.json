@@ -1,0 +1,50 @@
+{
+  "skill": "scraper-compliance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Python web scraper for missing robots.txt checks, missing request timeouts, and verify=False TLS bypasses.",
+      "Review crawler.js before we schedule it nightly: check for tight fetch loops without rate limiting or backoff.",
+      "Check our TypeScript scraping script for spoofed User-Agent headers and hardcoded file overwrites without checkpointing.",
+      "Inspect this BeautifulSoup pagination loop to make sure it honors Retry-After and stops hammering the origin.",
+      "Audit scripts/fetch_catalog.py for ethical crawling compliance and anti-abuse engineering before production.",
+      "Check whether our async httpx crawler sets timeouts, identifies itself cleanly, and persists resume state."
+    ],
+    "near_miss_negatives": [
+      "Audit our nightly SQL ETL warehouse job for slow full-table scans and missing partition pruning.",
+      "Scan the frontend checkout form for WCAG color contrast and keyboard focus defects.",
+      "Search this repository for leaked AWS access keys and committed private PEM certificates.",
+      "Audit this n8n webhook automation workflow JSON for unauthenticated triggers and infinite cycles.",
+      "Review this React component for unnecessary re-renders and stale closure bugs.",
+      "Verify that our OpenAPI v2 spec didn't drop any required response properties."
+    ],
+    "sibling_distractors": [
+      "Use ops/infra-ci-auditor to check GitHub Actions workflow permissions and pinned SHAs.",
+      "Use security/secret-leak-scanner to detect leaked API tokens in source diffs.",
+      "Use ops/email-deliverability-auditor to review SPF, DKIM, and DMARC records."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run a compliance audit on spider.py to catch disabled SSL checks, missing timeouts inside loops, and zero backoff.",
+      "Check our Node.js crawler for rejectUnauthorized: false, missing User-Agent, and lack of robots.txt awareness.",
+      "Audit this web scraping pipeline before rollout for idempotent checkpoint storage and polite pacing.",
+      "Inspect scrape_listings.ts to confirm every fetch call in a retry loop uses AbortSignal timeout and rate limiting."
+    ],
+    "near_miss_negatives": [
+      "Optimize this Python pandas script that aggregates local CSV sales logs into parquet.",
+      "Audit our PostgreSQL migration diff for blocking CREATE INDEX statements.",
+      "Check this GitHub Actions YAML file for unpinned third-party action tags.",
+      "Review our landing page hero copy for clarity and verb-first CTAs."
+    ],
+    "sibling_distractors": [
+      "Use ops/workflow-automation-auditor to audit an exported n8n JSON graph for loops and missing timeouts.",
+      "Use security/auth-boundary-reviewer to verify IDOR ownership checks on Express routes.",
+      "Use ops/release-rollback-planner to build a canary rollout checklist."
+    ]
+  }
+}

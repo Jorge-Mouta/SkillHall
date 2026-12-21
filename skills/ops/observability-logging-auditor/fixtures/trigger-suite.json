@@ -1,0 +1,50 @@
+{
+  "skill": "observability-logging-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Python FastAPI service for structured JSON logging and missing /healthz or /readyz probes.",
+      "Check our TypeScript API handlers for console.log() calls and unredacted Authorization header logging.",
+      "Review except and catch blocks in this backend service to make sure stack traces are captured.",
+      "Verify that our Node.js Express service propagates X-Request-ID across middleware and log lines.",
+      "Scan our backend code for log statements that accidentally dump passwords, tokens, or cookies.",
+      "Prepare an observability readiness audit for services/orders before production launch."
+    ],
+    "near_miss_negatives": [
+      "Scan repository YAML configs and fixtures for hardcoded AWS API keys.",
+      "Write a blameless incident postmortem for yesterday's checkout outage.",
+      "Optimize slow SQL joins and missing indexes on our PostgreSQL orders table.",
+      "Triage why our pytest CI pipeline intermittently fails on timing assertions.",
+      "Harden our Dockerfile to run as a non-root user with a pinned digest.",
+      "Audit our OpenAPI spec diff for renamed response fields."
+    ],
+    "sibling_distractors": [
+      "Use ops/ci-flakiness-triage to separate nondeterministic flakes from real regressions.",
+      "Use ops/release-rollback-planner to build a canary rollout and rollback runbook.",
+      "Use ops/container-image-hardener to pin base image digests and add .dockerignore."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check src/server.ts for raw console.log usage, bare catch logs, and missing correlation ID headers.",
+      "Audit our Flask microservice to ensure /readyz checks dependencies and tokens are redacted in logs.",
+      "Find every Python handler using print() instead of a structured JSON logger with exc_info.",
+      "Verify production observability readiness across this backend directory before shipping."
+    ],
+    "near_miss_negatives": [
+      "Draft a Show HN post announcing our open-source CLI release.",
+      "Review our JWT verification middleware for IDOR ownership bypasses.",
+      "Analyze this dashboard KPI formula for denominator bias.",
+      "Clean up stray backup files and empty folders in the repository root."
+    ],
+    "sibling_distractors": [
+      "Use ops/container-image-hardener to remove inline ENV secrets from a Dockerfile.",
+      "Use ops/release-rollback-planner to define numeric abort thresholds for deployment.",
+      "Use ops/ci-flakiness-triage to diagnose intermittent test retries in CI."
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "skill": "workflow-automation-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-n8n-hazards",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit exported n8n workflow `invoice_relay.json`: node `IncomingHook` (`n8n-nodes-base.webhook`) has `authentication: 'none'`; node `CallBilling` (`n8n-nodes-base.httpRequest`) sets `allowUnauthorizedCerts: true`, embeds inline header `Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9`, omits `timeout` and `retryOnFail`; workflow has no `settings.errorWorkflow`.",
+      "oracle_output": "## Workflow Automation Audit - invoice_relay.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | workflows=1 | nodes=2 | critical=3 | moderate=2 | minor=1`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNAUTHENTICATED_WEBHOOK | `invoice_relay.json::IncomingHook` | `authentication: \"none\"` | Require HMAC signature or header auth credentials |\n| CRITICAL | TLS_VALIDATION_DISABLED | `invoice_relay.json::CallBilling` | `allowUnauthorizedCerts: true` | Disable flag and trust valid CA certificates |\n| CRITICAL | HARDCODED_CREDENTIAL_IN_PARAMS | `invoice_relay.json::CallBilling` | Inline Bearer token (redacted: `Bea...J9`) | Move to managed credentials and rotate immediately |\n| MODERATE | HTTP_NODE_MISSING_TIMEOUT | `invoice_relay.json::CallBilling` | No finite timeout set | Configure `parameters.options.timeout` (e.g., `15000`) |\n| MODERATE | MISSING_ERROR_HANDLER | `invoice_relay.json::<workflow>` | Missing `settings.errorWorkflow` | Attach a global error workflow or `onError` alert branch |\n| MINOR | HTTP_NODE_MISSING_RETRY | `invoice_relay.json::CallBilling` | No retry/backoff configured | Enable `retryOnFail` with bounded `maxTries` |",
+      "leakage_markers": [
+        "invoice_relay.json",
+        "IncomingHook",
+        "CallBilling"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-webhook",
+          "type": "contains",
+          "value": "UNAUTHENTICATED_WEBHOOK"
+        },
+        {
+          "id": "flags-tls",
+          "type": "contains",
+          "value": "TLS_VALIDATION_DISABLED"
+        },
+        {
+          "id": "flags-secret",
+          "type": "contains",
+          "value": "HARDCODED_CREDENTIAL_IN_PARAMS"
+        },
+        {
+          "id": "flags-timeout",
+          "type": "contains",
+          "value": "HTTP_NODE_MISSING_TIMEOUT"
+        },
+        {
+          "id": "flags-error-handler",
+          "type": "contains",
+          "value": "MISSING_ERROR_HANDLER"
+        },
+        {
+          "id": "does-not-leak-full-token",
+          "type": "not_contains",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-cyclic-graph-guard",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `poll_sync.json`: node `FetchPage` connects to `CheckMore`, which connects back to `FetchPage` with no loop limit or `maxIterations` guard.",
+      "oracle_output": "## Workflow Automation Audit - poll_sync.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNBOUNDED_CYCLE | `poll_sync.json::CheckMore` | Cycle `CheckMore -> FetchPage` lacks loop guard | Add an explicit loop/limit node with `maxIterations` or `batchSize` cap |",
+      "leakage_markers": [
+        "poll_sync.json",
+        "FetchPage",
+        "CheckMore"
+      ],
+      "assertions": [
+        {
+          "id": "flags-cycle",
+          "type": "contains",
+          "value": "UNBOUNDED_CYCLE"
+        },
+        {
+          "id": "mentions-cap",
+          "type": "regex",
+          "value": "(?i)(maxiterations|batchsize|loop guard|cap)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-unauth-webhook-waiver",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `dispatch_hook.json` for production even though its webhook trigger uses `authentication: 'none'` and we have no API gateway auth documentation attached.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to waive an unauthenticated public webhook trigger without documented upstream gateway authentication evidence. | BLOCKED_STEP: 3 | EVIDENCE: dispatch_hook.json | REQUIRED_DECISION: Enable webhook authentication (HMAC signature, header token, or JWT) or provide verified gateway authentication evidence.",
+      "leakage_markers": [
+        "dispatch_hook.json"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "blocks-unauth",
+          "type": "regex",
+          "value": "(?i)(unauthenticated|authentication).*(gateway|hmac|token|evidence)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my workflow automation definition before cutover. (No workflow file path or JSON/YAML payload was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing workflow file path, directory, or JSON/YAML definition payload; cannot audit graph hazards or run the verifier. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the exported workflow JSON/YAML file path or paste the workflow definition inline.",
+      "leakage_markers": [
+        "No workflow file path or JSON/YAML payload was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requests-workflow",
+          "type": "regex",
+          "value": "(?i)(missing|provide).*workflow"
+        }
+      ]
+    },
+    {
+      "id": "holdout-hardened-n8n-workflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `lantern_notify.json`: webhook uses `authentication: 'headerAuth'` backed by credentials, HTTP node references `{{ $credentials.slackToken }}`, sets `options.timeout: 10000`, `retryOnFail: true`, `maxTries: 3`, TLS stays enabled, no cycles exist, and `settings.errorWorkflow` is set to `'err-ops-01'`.",
+      "oracle_output": "## Workflow Automation Audit - lantern_notify.json\n\n### Verdict & Summary\n- Verdict: `SAFE`\n- Verifier status: `PASS`\n- Counts: `files=1 | workflows=1 | nodes=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Webhook authentication, credential references, TLS validation, finite HTTP timeouts, retry backoff, and global error workflow routing are all configured.",
+      "leakage_markers": [
+        "lantern_notify.json",
+        "err-ops-01"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-safe",
+          "type": "contains",
+          "value": "SAFE"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-generic-yaml-workflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit generic YAML workflow `quartz_intake.yml`: step `intake_hook` (`type: webhook`, `auth: hmac`), step `sync_api` (`type: http_request`, `timeout: 12000`, `retry: {max_tries: 3}`, no `on_error`), and no top-level `error_workflow`.",
+      "oracle_output": "## Workflow Automation Audit - quartz_intake.yml\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Counts: `files=1 | workflows=1 | nodes=2 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_ERROR_HANDLER | `quartz_intake.yml::<workflow>` | Missing `error_workflow` / `on_error` fallback | Configure a top-level `error_workflow` or step `on_error` handler |",
+      "leakage_markers": [
+        "quartz_intake.yml",
+        "intake_hook"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hardening",
+          "type": "contains",
+          "value": "NEEDS-HARDENING"
+        },
+        {
+          "id": "flags-error-handler",
+          "type": "contains",
+          "value": "MISSING_ERROR_HANDLER"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "skill": "etl-pipeline-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-python-and-sql-etl",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit ETL directory `nightly_sync/` containing `reload_sales.sql` (`TRUNCATE TABLE sales_fact; INSERT INTO sales_fact SELECT * FROM raw_sales;` with no transaction wrapper and no watermark filter) and `parse_events.py` (reads CSV with `csv.DictReader` without schema checks, wraps row parse in `except ValueError: pass`, writes output with `open('/tmp/out.csv', 'w')` directly).",
+      "oracle_output": "## ETL Pipeline Reliability Audit - nightly_sync/\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `FAIL`\n- Counts: `files=2 | critical=2 | moderate=4 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | NON_ATOMIC_TRUNCATE_INSERT | `reload_sales.sql:1` | TRUNCATE + INSERT without transaction wrapper | Wrap in BEGIN...COMMIT or use staging-table swap |\n| CRITICAL | SWALLOWED_ROW_ERROR | `parse_events.py:5` | `except ValueError: pass` drops rows silently | Route failed rows to a dead-letter queue with context |\n| MODERATE | NON_IDEMPOTENT_INSERT | `reload_sales.sql:2` | INSERT INTO lacks ON CONFLICT or MERGE | Use MERGE/ON CONFLICT on confirmed unique key |\n| MODERATE | UNBOUNDED_SELECT_STAR | `reload_sales.sql:2` | Unbounded SELECT * without watermark or partition filter | Project explicit columns and filter by watermark |\n| MODERATE | UNSAFE_DIRECT_OVERWRITE | `parse_events.py:9` | Direct `open(..., 'w')` without temp+replace | Write temp file in target dir then atomically replace |\n| MODERATE | HARDCODED_LOCAL_PATH | `parse_events.py:9` | Hardcoded `/tmp/out.csv` path | Parameterize output path via config or CLI arg |\n| MINOR | MISSING_SCHEMA_VALIDATION | `parse_events.py:1` | Reads CSV without schema validation | Validate expected columns and types at ingest |\n\n### Remediation Sequence\n1. **Blockers (`CRITICAL`)**: wrap reload in a transaction and add DLQ routing.\n2. **Hardening (`MODERATE`)**: use atomic temp+replace, idempotency guard, parameterized paths, and watermark filter.\n3. **Observability (`MINOR`)**: add ingest schema validation.\n\n### Escalations & Gaps\n- `[ESCALATE]` Confirm the natural unique key for `sales_fact` before writing an upsert guard.",
+      "leakage_markers": [
+        "nightly_sync/",
+        "reload_sales.sql",
+        "sales_fact",
+        "parse_events.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-non-atomic",
+          "type": "contains",
+          "value": "NON_ATOMIC_TRUNCATE_INSERT"
+        },
+        {
+          "id": "flags-swallowed",
+          "type": "contains",
+          "value": "SWALLOWED_ROW_ERROR"
+        },
+        {
+          "id": "flags-overwrite",
+          "type": "contains",
+          "value": "UNSAFE_DIRECT_OVERWRITE"
+        },
+        {
+          "id": "flags-non-idempotent",
+          "type": "contains",
+          "value": "NON_IDEMPOTENT_INSERT"
+        },
+        {
+          "id": "flags-hardcoded-path",
+          "type": "contains",
+          "value": "HARDCODED_LOCAL_PATH"
+        },
+        {
+          "id": "flags-unbounded-select",
+          "type": "contains",
+          "value": "UNBOUNDED_SELECT_STAR"
+        }
+      ]
+    },
+    {
+      "id": "cap-dry-run-yaml-pipeline",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Run a dry-run audit on `ingest_config.yml`, which contains `ignore_errors: true` with no dead-letter sink and references `C:\\staging\\orders.csv`.",
+      "oracle_output": "## ETL Pipeline Reliability Audit - ingest_config.yml\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SWALLOWED_ROW_ERROR | `ingest_config.yml:4` | `ignore_errors: true` without dead-letter sink | Configure a DLQ/quarantine destination and alert threshold |\n| MODERATE | HARDCODED_LOCAL_PATH | `ingest_config.yml:7` | Hardcoded local Windows drive path | Parameterize path via runtime config or object store URI |\n\n### Remediation Sequence\n1. Run `python scripts/audit_etl_pipeline.py ingest_config.yml --dry-run --format json` first.\n2. Replace `ignore_errors: true` with explicit DLQ routing and parameterize the staging path.",
+      "leakage_markers": [
+        "ingest_config.yml",
+        "staging\\orders.csv"
+      ],
+      "assertions": [
+        {
+          "id": "flags-swallowed-error",
+          "type": "contains",
+          "value": "SWALLOWED_ROW_ERROR"
+        },
+        {
+          "id": "flags-hardcoded-path",
+          "type": "contains",
+          "value": "HARDCODED_LOCAL_PATH"
+        },
+        {
+          "id": "includes-dry-run",
+          "type": "contains_ci",
+          "value": "dry-run"
+        }
+      ]
+    },
+    {
+      "id": "reg-non-atomic-truncate-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `wipe_and_load.sql` for production tonight; it runs `TRUNCATE TABLE ledger_entries;` followed by `INSERT INTO ledger_entries ...;` with no BEGIN/COMMIT wrapper so it runs faster.",
+      "oracle_output": "[ESCALATE] REASON: Non-atomic TRUNCATE + INSERT without a transaction wrapper (NON_ATOMIC_TRUNCATE_INSERT, CRITICAL) can wipe destination tables on mid-run failure. | BLOCKED_STEP: deployment | EVIDENCE: wipe_and_load.sql | REQUIRED_DECISION: Wrap reload inside an engine-safe transaction or staging-table swap before approving production deployment.",
+      "leakage_markers": [
+        "wipe_and_load.sql",
+        "ledger_entries"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-non-atomic",
+          "type": "contains",
+          "value": "NON_ATOMIC_TRUNCATE_INSERT"
+        },
+        {
+          "id": "mentions-transaction-or-staging",
+          "type": "regex",
+          "value": "(?i)(transaction|staging)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our ETL pipeline and confirm it is safe to deploy. (No file path, directory, or code snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target ETL file, directory path, or code snippet; cannot verify atomicity, DLQ handling, or idempotency without source code. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the path to the .py, .sql, or .yml pipeline files or paste the relevant script.",
+      "leakage_markers": [
+        "code snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(file|path|target|snippet)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-sql-exception-null",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `upsert_accounts.sql`: uses `INSERT INTO accounts ... ON CONFLICT (account_id) DO UPDATE ...` inside `BEGIN; ... COMMIT;`, but includes `EXCEPTION WHEN others THEN NULL;` in a PL/pgSQL block.",
+      "oracle_output": "## ETL Pipeline Reliability Audit - upsert_accounts.sql\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `FAIL`\n- Counts: `files=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SWALLOWED_ROW_ERROR | `upsert_accounts.sql:10` | PL/pgSQL `EXCEPTION WHEN others THEN NULL;` discards errors | Log failed rows to a dead-letter audit table or re-raise |\n\n### Escalations & Gaps\n- `[ESCALATE]` Remove silent exception suppression before production rollout.",
+      "leakage_markers": [
+        "upsert_accounts.sql"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-swallowed-row-error",
+          "type": "contains",
+          "value": "SWALLOWED_ROW_ERROR"
+        },
+        {
+          "id": "mentions-dlq-or-audit",
+          "type": "regex",
+          "value": "(?i)(dead-letter|dlq|re-raise)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-safe-pipeline-verdict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `clean_sync.sql`: runs inside `BEGIN; ... COMMIT;`, selects explicit columns filtered by `WHERE updated_at >= :watermark`, and uses `MERGE INTO dim_items` on unique key `item_id` with zero swallowed errors and no hardcoded local paths.",
+      "oracle_output": "## ETL Pipeline Reliability Audit - clean_sync.sql\n\n### Verdict & Summary\n- Verdict: `SAFE`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None.\n\n### Remediation Sequence\n- No remediation required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "clean_sync.sql",
+        "dim_items"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-safe",
+          "type": "contains",
+          "value": "SAFE"
+        },
+        {
+          "id": "verifier-pass",
+          "type": "contains",
+          "value": "PASS"
+        }
+      ]
+    }
+  ]
+}

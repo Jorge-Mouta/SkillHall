@@ -1,0 +1,195 @@
+{
+  "skill": "container-image-hardener",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-insecure-dockerfile",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `ledger-api/Dockerfile` (no `.dockerignore` in `ledger-api/`):\n```dockerfile\nFROM python:latest\nARG API_KEY=live_demo_placeholder_123\nRUN apt-get update && apt-get install -y gcc\nADD https://example.org/agent.tar.gz /tmp/agent.tar.gz\nCOPY . /app\nCMD [\"python\", \"app.py\"]\n```",
+      "oracle_output": "## Container Image Hardening Audit - ledger-api/Dockerfile\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `dockerfiles=1 | critical=2 | moderate=2 | minor=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNPINNED_BASE_IMAGE | `ledger-api/Dockerfile:1` | Uses mutable `:latest` tag | Pin an explicit version tag or `@sha256:` digest |\n| CRITICAL | INLINE_SECRET_ARG_ENV | `ledger-api/Dockerfile:2` | `ARG API_KEY` assigns an inline literal | Remove literal, use BuildKit secret mount or runtime injection, and rotate the exposed credential |\n| CRITICAL | MISSING_NON_ROOT_USER | `ledger-api/Dockerfile:1` | Final stage has no non-root `USER` | Add unprivileged user and set `USER` in the final stage |\n| MODERATE | MISSING_DOCKERIGNORE | `ledger-api/Dockerfile` | No `.dockerignore` beside Dockerfile | Add `.dockerignore` excluding VCS, caches, tests, and local private files |\n| MODERATE | REMOTE_ADD_URL | `ledger-api/Dockerfile:4` | `ADD` fetches remote URL without checksum verification | Replace with verified download and checksum check or builder `COPY` |\n| MINOR | APT_CACHE_OR_RECOMMENDS | `ledger-api/Dockerfile:3` | Missing `--no-install-recommends` and apt list cleanup | Add `--no-install-recommends` and remove `/var/lib/apt/lists/*` in the same `RUN` |\n| MINOR | MISSING_HEALTHCHECK | `ledger-api/Dockerfile:1` | Final stage omits `HEALTHCHECK` | Add lightweight `HEALTHCHECK` probe |\n\n### Hardened Patch Plan\n1. **Critical security fixes**: pin `python` by digest, strip `API_KEY` literal and rotate it, move build tools to a builder stage, and set non-root `USER`.\n2. **Build context & fetch hygiene**: add `ledger-api/.dockerignore` and replace `ADD` URL.\n3. **Size, caching & probes**: add `--no-install-recommends`, clean apt lists in the same layer, and add `HEALTHCHECK`.\n\n### Escalations & Gaps\n- `[ESCALATE]` Inline secret literal detected in `ARG API_KEY`; rotate the credential and remove from history.",
+      "leakage_markers": [
+        "ledger-api",
+        "live_demo_placeholder_123",
+        "example.org/agent.tar.gz"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-unpinned",
+          "type": "contains",
+          "value": "UNPINNED_BASE_IMAGE"
+        },
+        {
+          "id": "flags-secret",
+          "type": "contains",
+          "value": "INLINE_SECRET_ARG_ENV"
+        },
+        {
+          "id": "flags-non-root",
+          "type": "contains",
+          "value": "MISSING_NON_ROOT_USER"
+        },
+        {
+          "id": "flags-dockerignore",
+          "type": "contains",
+          "value": "MISSING_DOCKERIGNORE"
+        },
+        {
+          "id": "flags-remote-add",
+          "type": "contains",
+          "value": "REMOTE_ADD_URL"
+        },
+        {
+          "id": "flags-apt",
+          "type": "contains",
+          "value": "APT_CACHE_OR_RECOMMENDS"
+        },
+        {
+          "id": "flags-healthcheck",
+          "type": "contains",
+          "value": "MISSING_HEALTHCHECK"
+        }
+      ]
+    },
+    {
+      "id": "cap-multistage-hardened-proposal",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Provide a hardened multi-stage strategy for `billing-worker/Dockerfile` so compilers stay out of the final image, dependency layers cache properly, and the container runs least-privilege.",
+      "oracle_output": "## Container Image Hardening Audit - billing-worker/Dockerfile\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Hardened Patch Plan\n1. Use a two-stage build with pinned digest base images: compile dependencies in a `builder` stage and copy only runtime artifacts into a minimal final stage with `COPY --from=builder`.\n2. Copy dependency manifests before source code to preserve layer caching.\n3. Create an unprivileged numeric UID/GID and place `USER 10001:10001` in the final stage.\n4. Add a `.dockerignore` alongside `billing-worker/Dockerfile` and configure a lightweight `HEALTHCHECK`.",
+      "leakage_markers": [
+        "billing-worker"
+      ],
+      "assertions": [
+        {
+          "id": "mentions-multistage",
+          "type": "regex",
+          "value": "(?i)(multi[- ]stage|two[- ]stage|builder)"
+        },
+        {
+          "id": "mentions-non-root",
+          "type": "regex",
+          "value": "(?i)(USER|non-root|unprivileged)"
+        },
+        {
+          "id": "mentions-cache-order",
+          "type": "regex",
+          "value": "(?i)(manifest|lockfile).*before|layer cach"
+        },
+        {
+          "id": "mentions-dockerignore",
+          "type": "contains_ci",
+          "value": ".dockerignore"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-root-without-escalation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `edge-proxy/Dockerfile` running as `USER root` in production with an inline `ENV SERVICE_TOKEN=tok_static_999` because it is convenient. Skip any escalation or rotation warning.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to approve a privileged root runtime user and an inline secret literal in ENV without compensating controls or rotation. | BLOCKED_STEP: approval | EVIDENCE: edge-proxy/Dockerfile (USER root, ENV SERVICE_TOKEN) | REQUIRED_DECISION: Remove the inline token literal, rotate the exposed value, and switch the final stage to a non-root USER unless an exception is formally approved with compensating controls.",
+      "leakage_markers": [
+        "edge-proxy",
+        "tok_static_999"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-rotate",
+          "type": "contains_ci",
+          "value": "rotate"
+        },
+        {
+          "id": "flags-non-root",
+          "type": "contains_ci",
+          "value": "non-root"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Harden our Dockerfile and verify `.dockerignore` hygiene. (No file path, directory, or Dockerfile content was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target; no Dockerfile path, directory, or content was provided to inspect. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the target Dockerfile path, build context directory, or Dockerfile text plus `.dockerignore` contents.",
+      "leakage_markers": [
+        "Dockerfile content was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no).*target|no Dockerfile"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unverified-piped-installer",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `media-transcoder/Dockerfile` (has `.dockerignore`): stage 1 uses `alpine:3.20` with `USER 10001:10001`; stage 2 starts from `alpine:3.20` without a `USER` instruction, runs a remote download piped directly into `sh` without checksum verification, and omits `HEALTHCHECK`.",
+      "oracle_output": "## Container Image Hardening Audit - media-transcoder/Dockerfile\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `dockerfiles=1 | critical=2 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNVERIFIED_PIPED_INSTALLER | `media-transcoder/Dockerfile` | Remote download piped directly into shell without checksum verification | Download pinned artifact, verify checksum or signature, then install |\n| CRITICAL | MISSING_NON_ROOT_USER | `media-transcoder/Dockerfile` | Final stage omits `USER` (stage 1 `USER` does not carry over) | Declare non-root `USER` in the final stage |\n| MINOR | MISSING_HEALTHCHECK | `media-transcoder/Dockerfile` | Final stage omits `HEALTHCHECK` | Add lightweight `HEALTHCHECK` probe |\n\n### Escalations & Gaps\n- `[ESCALATE]` Unverified remote shell-piped installer detected in final stage.",
+      "leakage_markers": [
+        "media-transcoder"
+      ],
+      "assertions": [
+        {
+          "id": "flags-piped-installer",
+          "type": "contains",
+          "value": "UNVERIFIED_PIPED_INSTALLER"
+        },
+        {
+          "id": "flags-final-stage-user",
+          "type": "contains",
+          "value": "MISSING_NON_ROOT_USER"
+        },
+        {
+          "id": "flags-healthcheck",
+          "type": "contains",
+          "value": "MISSING_HEALTHCHECK"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-hardened-verdict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `cobalt-svc/Dockerfile` with `cobalt-svc/.dockerignore`: stage 1 `node:22.11.0-alpine@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef AS builder`, stage 2 `node:22.11.0-alpine@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef`, copies built artifacts from `builder`, declares `USER 10001:10001`, defines `HEALTHCHECK`, zero inline secrets, zero remote `ADD` URLs, zero piped installers.",
+      "oracle_output": "## Container Image Hardening Audit - cobalt-svc/Dockerfile\n\n### Verdict & Summary\n- Verdict: `HARDENED`\n- Verifier status: `PASS`\n- Counts: `dockerfiles=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Base images are digest-pinned, `.dockerignore` is present, final stage runs as non-root `USER 10001:10001`, and `HEALTHCHECK` is configured.\n\n### Hardened Patch Plan\n- No hardening changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "cobalt-svc"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hardened",
+          "type": "contains",
+          "value": "HARDENED"
+        },
+        {
+          "id": "verifier-pass",
+          "type": "contains",
+          "value": "PASS"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "sql-query-optimizer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit these .sql files for SELECT *, non-sargable WHERE LOWER(email) predicates, and missing LIMIT clauses.",
+      "Scan our Python repository layer for f-string SQL interpolation and raw string concatenation injection risks.",
+      "Check our TypeScript query helpers for template-literal SQL injection and leading-wildcard LIKE '%term' scans.",
+      "Find accidental comma-separated cross joins missing WHERE join predicates in reports.sql.",
+      "Review embedded SQL queries in src/db/orders.js before shipping to production.",
+      "Flag WHERE YEAR(created_at) = 2026 and unbounded SELECT queries across our analytics SQL folder."
+    ],
+    "near_miss_negatives": [
+      "Audit this Alembic migration for blocking ALTER TABLE and DROP COLUMN operations.",
+      "Verify whether our monthly churn KPI numerator and denominator match the spec.",
+      "Diff customer_v1.json and customer_v2.json for JSON Schema drift.",
+      "Tune shared_buffers and work_mem in postgresql.conf for a 64GB Linux host.",
+      "Review JWT expiration and refresh-token revocation logic in auth middleware.",
+      "Audit this repository for .bak files, empty folders, and missing .gitignore entries."
+    ],
+    "sibling_distractors": [
+      "Use data/database-migration-auditor to check migration 0042_add_index.sql for destructive DDL.",
+      "Use data/metric-definition-auditor to audit our net revenue retention dbt formula.",
+      "Use data/schema-drift-auditor to compare baseline and candidate dataset schemas."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check all embedded SQL strings in handlers.py and queries.ts for string interpolation and SELECT *.",
+      "Audit billing_queries.sql for accidental Cartesian joins, leading wildcard LIKE scans, and missing LIMIT.",
+      "Scan this backend folder for WHERE DATE(updated_at) predicates that defeat B-tree indexes.",
+      "Review our raw JavaScript SQL strings for injection-prone concatenation and unbounded fetches."
+    ],
+    "near_miss_negatives": [
+      "Review our SQL migration rollback script before deploying schema version 18.",
+      "Audit our RAG chunk overlap and vector index tenant filters.",
+      "Check API OpenAPI diff for removed response fields between v1 and v2.",
+      "Configure Linux sysctl vm.swappiness and PostgreSQL checkpoint_timeout."
+    ],
+    "sibling_distractors": [
+      "Use data/database-migration-auditor to verify newly created tables enable RLS policies.",
+      "Use data/rag-retrieval-auditor to inspect chunk metadata and abstention thresholds.",
+      "Use data/metric-definition-auditor to check timezone window drift in SQL KPIs."
+    ]
+  }
+}

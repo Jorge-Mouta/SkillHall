@@ -1,0 +1,50 @@
+{
+  "skill": "container-image-hardener",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Harden this Dockerfile to use a multi-stage build, pinned base digest, and non-root USER.",
+      "Review our Containerfile and .dockerignore before shipping this service image to production.",
+      "Check our Dockerfile for :latest tags, inline ARG or ENV secrets, and missing HEALTHCHECK.",
+      "Optimize apt-get install layers and layer cache ordering in our backend Dockerfile.",
+      "Audit this container build context for remote ADD URLs and unverified piped installers.",
+      "Shrink our container image size and enforce least-privilege runtime identity in Dockerfile.prod."
+    ],
+    "near_miss_negatives": [
+      "Audit our Kubernetes Deployment YAML pods and NetworkPolicies for privilege escalation.",
+      "Check our GitHub Actions workflow YAML for overly broad write permissions.",
+      "Review our Terraform cloud state and IAM role modules for least privilege.",
+      "Scan this Python Flask handler for SQL injection vulnerabilities.",
+      "Check our release rollback runbook for abort thresholds and canary pacing.",
+      "Audit our backend service logs for missing correlation IDs and secret redaction."
+    ],
+    "sibling_distractors": [
+      "Use ops/infra-ci-auditor to audit GitHub Actions workflow permissions and pinned SHAs.",
+      "Use ops/release-rollback-planner to write a staged rollout and rollback checklist.",
+      "Use code/repo-hygiene-auditor to clean up stray backup files and update .gitignore."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect services/api/Dockerfile for root runtime execution, missing .dockerignore, and unpinned base images.",
+      "Harden this Node Dockerfile to remove inline API_KEY build args and add a HEALTHCHECK probe.",
+      "Audit our multi-stage Dockerfile.worker so secrets never bake into image layers.",
+      "Check whether our container build context leaks caches and installs extra apt recommends."
+    ],
+    "near_miss_negatives": [
+      "Review this Helm chart NetworkPolicy and podSecurityContext spec.",
+      "Audit our Terraform S3 bucket policies for public read exposure.",
+      "Triage why our pytest CI job intermittently flakes on timeout.",
+      "Rewrite our landing page hero headline to be sharper and more concrete."
+    ],
+    "sibling_distractors": [
+      "Use ops/observability-logging-auditor to check structured JSON logging and /readyz probes.",
+      "Use ops/release-rollback-planner to verify immutable artifact pinning in our deploy runbook.",
+      "Use ops/infra-ci-auditor to lock down CI job tokens and runner permissions."
+    ]
+  }
+}

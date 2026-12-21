@@ -42,6 +42,7 @@
     "design.web_color": "Architect dark and light CSS color token systems with deterministic contrast and polarity safety.",
     "design.mobile_ux": "Audit mobile web and responsive UIs for touch target sizing, safe-area insets, iOS input zoom, and viewport overflow.",
     "design.landing_conversion": "Audit SaaS and waitlist landing pages for above-the-fold hierarchy, CTA integrity, form friction, and proof clarity.",
+    "design.slide_deck_audit": "Audit PowerPoint .pptx and Markdown/HTML slide decks for text overload, tiny fonts, missing titles, and placeholder copy.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
     "ops.programmatic_seo": "Pre-render crawlable static skill, domain, and pack HTML directories with self-canonicals, sitemaps, and strict JSON-LD.",
     "ops.dev_monetization_slots": "Architect zero-CLS, disclosure-labeled sponsor and ethical-ad slots strictly isolated from verification rankings.",
@@ -52,6 +53,10 @@
     "ops.ci_triage": "Diagnose intermittent CI failures and isolate root causes from transient noise.",
     "ops.git_pr_workflow": "Enforce conventional commits, atomic diffs, branch safety, and verified pull-request descriptions.",
     "ops.email_deliverability": "Audit SPF, DKIM, DMARC DNS exports and HTML email templates for deliverability and client-blocking traps.",
+    "ops.scraper_compliance": "Audit web scrapers for TLS integrity, robots.txt awareness, rate limiting, identifying User-Agents, and safe checkpointing.",
+    "ops.workflow_automation": "Audit n8n and webhook automation workflows for unauthenticated triggers, inline secrets, unbounded cycles, and missing error paths.",
+    "ops.container_hardening": "Harden Dockerfiles and build contexts with pinned base images, non-root USER, .dockerignore, and secret-free build args.",
+    "ops.observability_logging": "Audit backend services for structured logging, secret redaction, correlation IDs, exception capture, and health probes.",
     "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
     "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
     "ops.oss_launch": "Plan, audit, and package anti-hype open-source developer tool launches across README conversion, repo discoverability, Show HN, and community channels.",
@@ -72,6 +77,7 @@
     "writing.technical_prd": "Author and audit concise engineering PRDs with explicit non-goals, testable acceptance criteria, and measurable metrics.",
     "writing.changelog_notes": "Generate and audit Keep-a-Changelog SemVer release notes separating breaking changes, features, fixes, and migration steps.",
     "writing.content_repurposing": "Adapt verified long-form source material into channel-native threads, newsletters, and summaries with zero invented stats.",
+    "writing.document_structure": "Audit Word .docx and structured Markdown documents for unresolved tracked changes, open comments, heading jumps, and placeholders.",
     "research.contradiction_audit": "Cross-check multiple sources to surface conflicting claims, assumptions, and dates.",
     "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
@@ -81,6 +87,10 @@
     "data.database_migrations": "Audit SQL, Prisma, and Alembic database migrations for destructive DDL, table locking, rollback gaps, and missing RLS.",
     "data.rag_retrieval": "Audit RAG chunking hygiene, citation metadata, tenant filters, and low-score abstention thresholds.",
     "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias.",
+    "data.spreadsheet_formulas": "Audit Excel .xlsx workbooks and CSV tables for formula errors, magic numbers, volatile refs, and CSV formula injection.",
+    "data.sql_optimization": "Statically audit SQL queries and embedded SQL for raw string interpolation, SELECT *, non-sargable predicates, and cross joins.",
+    "data.tabular_profiling": "Profile CSV, TSV, and JSONL datasets offline for ragged rows, duplicate keys, missingness spikes, type drift, outliers, and PII.",
+    "data.etl_reliability": "Audit ETL and batch data pipelines for non-atomic writes, swallowed row errors, missing idempotency, and hardcoded paths.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
     "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
     "writing.claim_evidence": "Grade empirical and historical claims against cited sources and validate citation integrity.",
@@ -919,10 +929,141 @@
         "ops/oss-launch-planner",
         "writing/changelog-release-notes"
       ]
+    },
+    "data/spreadsheet-formula-auditor": {
+      "job_id": "data.spreadsheet_formulas",
+      "replaces": [],
+      "complements": [
+        "data/tabular-dataset-profiler",
+        "data/metric-definition-auditor",
+        "writing/document-structure-auditor"
+      ]
+    },
+    "writing/document-structure-auditor": {
+      "job_id": "writing.document_structure",
+      "replaces": [],
+      "complements": [
+        "design/slide-deck-auditor",
+        "data/spreadsheet-formula-auditor",
+        "writing/structure-style-linter"
+      ]
+    },
+    "design/slide-deck-auditor": {
+      "job_id": "design.slide_deck_audit",
+      "replaces": [],
+      "complements": [
+        "writing/document-structure-auditor",
+        "writing/developer-copy-editor",
+        "design/brand-identity-architect"
+      ]
+    },
+    "data/sql-query-optimizer": {
+      "job_id": "data.sql_optimization",
+      "replaces": [],
+      "complements": [
+        "data/database-migration-auditor",
+        "code/performance-bottleneck-auditor",
+        "data/etl-pipeline-auditor"
+      ]
+    },
+    "data/tabular-dataset-profiler": {
+      "job_id": "data.tabular_profiling",
+      "replaces": [],
+      "complements": [
+        "data/schema-drift-auditor",
+        "data/spreadsheet-formula-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "data/etl-pipeline-auditor": {
+      "job_id": "data.etl_reliability",
+      "replaces": [],
+      "complements": [
+        "data/tabular-dataset-profiler",
+        "data/sql-query-optimizer",
+        "ops/workflow-automation-auditor"
+      ]
+    },
+    "ops/scraper-compliance-auditor": {
+      "job_id": "ops.scraper_compliance",
+      "replaces": [],
+      "complements": [
+        "data/etl-pipeline-auditor",
+        "ops/workflow-automation-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "ops/workflow-automation-auditor": {
+      "job_id": "ops.workflow_automation",
+      "replaces": [],
+      "complements": [
+        "ops/scraper-compliance-auditor",
+        "data/etl-pipeline-auditor",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "ops/container-image-hardener": {
+      "job_id": "ops.container_hardening",
+      "replaces": [],
+      "complements": [
+        "ops/infra-ci-auditor",
+        "ops/observability-logging-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "ops/observability-logging-auditor": {
+      "job_id": "ops.observability_logging",
+      "replaces": [],
+      "complements": [
+        "ops/container-image-hardener",
+        "security/privacy-pii-auditor",
+        "ops/release-rollback-planner"
+      ]
     }
   },
   "allowed_overlaps": [],
   "packs": [
+    {
+      "id": "office-docs-spreadsheets-decks",
+      "title": "Office Docs, Spreadsheets & Decks",
+      "description": "Zero-dependency offline audit kit for real .xlsx workbooks, .docx documents, .pptx slide decks, and tabular CSV/JSONL exports — catching formula errors, tracked changes, wall-of-text slides, and data drift.",
+      "skills": [
+        "data/spreadsheet-formula-auditor",
+        "writing/document-structure-auditor",
+        "design/slide-deck-auditor",
+        "data/tabular-dataset-profiler",
+        "writing/developer-copy-editor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "scraping-etl-workflow-automation",
+      "title": "Scraping, ETL & Workflow Automation",
+      "description": "Reliability and safety stack for n8n/webhook automations, polite web scrapers, idempotent ETL pipelines, tabular dataset profiling, schema drift checks, and secret scanning.",
+      "skills": [
+        "ops/workflow-automation-auditor",
+        "ops/scraper-compliance-auditor",
+        "data/etl-pipeline-auditor",
+        "data/tabular-dataset-profiler",
+        "data/schema-drift-auditor",
+        "security/secret-leak-scanner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "devops-containers-observability",
+      "title": "DevOps, Containers & Observability",
+      "description": "Production infrastructure hardening covering multi-stage Dockerfiles, structured logging and health probes, CI/CD security, flakiness triage, reversible rollbacks, and architecture decision records.",
+      "skills": [
+        "ops/container-image-hardener",
+        "ops/observability-logging-auditor",
+        "ops/infra-ci-auditor",
+        "ops/ci-flakiness-triage",
+        "ops/release-rollback-planner",
+        "code/architecture-decision-writer"
+      ],
+      "status": "active"
+    },
     {
       "id": "indie-micro-saas-payments",
       "title": "Indie Micro-SaaS & Payments",

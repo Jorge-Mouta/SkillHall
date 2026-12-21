@@ -1,0 +1,50 @@
+{
+  "skill": "workflow-automation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this exported n8n workflow JSON for unauthenticated webhook triggers and hardcoded API keys in node parameters.",
+      "Check our webhook orchestration YAML graph for infinite loop cycles missing a max-iteration cap.",
+      "Review billing_sync_workflow.json before activating it: verify error workflow routing, HTTP timeouts, and TLS settings.",
+      "Scan these exported automation workflows for allowUnauthorizedCerts: true and inline bearer tokens.",
+      "Check whether our n8n HTTP Request nodes configure retry backoff and fallback error branches.",
+      "Inspect this multi-step webhook automation definition for production reliability and auth hazards."
+    ],
+    "near_miss_negatives": [
+      "Audit our GitHub Actions release.yml workflow for overly permissive write-all token scopes.",
+      "Review this Python ETL batch script that loads daily CSV exports into Postgres.",
+      "Check my Home Assistant automations.yaml file for motion-sensor lighting triggers.",
+      "Compare our REST OpenAPI v2 contract against v1 for removed response fields.",
+      "Audit this web scraping script for missing robots.txt checks and rate limiting.",
+      "Optimize a slow SQL join query on our warehouse analytics dashboard."
+    ],
+    "sibling_distractors": [
+      "Use ops/infra-ci-auditor to audit GitHub Actions CI workflow YAML and Dockerfile hardening.",
+      "Use security/secret-leak-scanner to scan git diffs and source repos for leaked cloud credentials.",
+      "Use ops/scraper-compliance-auditor to inspect a Python crawler for timeouts and backoff."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run an audit on exported_lead_router.json to catch authentication: none webhooks and missing errorWorkflow settings.",
+      "Verify this generic YAML workflow graph has no unbounded A -> B -> A cycles and sets HTTP node timeouts.",
+      "Inspect our n8n automation export for inline credentials inside headerParameters and disabled SSL checks.",
+      "Audit webhook_orchestrator.yml before production cutover for error handlers, retries, and auth hygiene."
+    ],
+    "near_miss_negatives": [
+      "Audit .github/workflows/ci.yml for unpinned third-party action tags.",
+      "Debug this Python Airflow DAG task reading Parquet files from object storage.",
+      "Review my Home Assistant thermostat YAML scene schedule.",
+      "Tighten the onboarding command bar microcopy on our developer docs homepage."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to verify backward compatibility between OpenAPI specs.",
+      "Use security/auth-boundary-reviewer to audit Express JWT middleware and RLS policies.",
+      "Use ops/release-rollback-planner to build a staged rollout and rollback checklist."
+    ]
+  }
+}

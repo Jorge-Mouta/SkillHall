@@ -1,0 +1,50 @@
+{
+  "skill": "spreadsheet-formula-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Excel .xlsx financial model for #REF!, #DIV/0!, and #N/A formula errors before we send it to leadership.",
+      "Scan Q4_budget.xlsx offline without openpyxl to find volatile INDIRECT and OFFSET formulas.",
+      "Check our pricing workbook for hardcoded magic numbers embedded inside arithmetic formulas like =A2*0.185.",
+      "Find inconsistent column formulas and unguarded divisions in revenue_forecast.xlsx.",
+      "Audit this untrusted CSV export for formula injection prefixes such as =CMD and =HYPERLINK.",
+      "Verify that this workbook has no broken range references or cached #VALUE! errors."
+    ],
+    "near_miss_negatives": [
+      "Audit our PostgreSQL migration scripts for destructive DROP TABLE statements.",
+      "Check this ML training CSV for train-test target leakage and class imbalance.",
+      "Design a dark-mode OKLCH color palette for our financial analytics dashboard.",
+      "Review this Word .docx executive memo for unresolved tracked changes and comments.",
+      "Optimize a slow React table rendering 10,000 rows in the browser.",
+      "Write a SQL window function to calculate 30-day rolling customer retention."
+    ],
+    "sibling_distractors": [
+      "Use data/database-migration-auditor to check Alembic migrations for table-locking DDL.",
+      "Use data/metric-definition-auditor to verify our dbt ARR KPI formula for denominator bias.",
+      "Use data/schema-drift-auditor to compare v1 and v2 Parquet/JSON schemas before ingestion."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect payroll_export.csv with CSV injection checks enabled for dangerous leading =, +, -, or @ cells.",
+      "Check our .xlsx spreadsheet for volatile NOW/RAND functions, magic constants, and #NAME? errors.",
+      "Audit every worksheet in board_pack.xlsx for column formula drift where a hardcoded number overwrote a formula.",
+      "Scan this tabular export offline for unguarded cell divisions missing IFERROR or zero checks."
+    ],
+    "near_miss_negatives": [
+      "Audit a Python ETL script for N+1 database queries inside a loop.",
+      "Check this Markdown whitepaper for skipped H1 to H3 heading jumps and TBD markers.",
+      "Verify that our RAG chunking config attaches tenant metadata filters.",
+      "Review a REST OpenAPI diff for removed response fields."
+    ],
+    "sibling_distractors": [
+      "Use data/rag-retrieval-auditor to audit vector index chunk overlap and citation grounding.",
+      "Use data/metric-definition-auditor to check timezone drift in a revenue dashboard SQL query.",
+      "Use data/schema-drift-auditor to detect narrowed JSON Schema enums between dataset releases."
+    ]
+  }
+}

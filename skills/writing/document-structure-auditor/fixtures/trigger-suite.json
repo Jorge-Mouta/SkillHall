@@ -1,0 +1,50 @@
+{
+  "skill": "document-structure-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Word .docx proposal for unresolved tracked changes, open review comments, and TBD placeholders before we email the client.",
+      "Check board_report.docx offline without python-docx for w:ins and w:del revisions.",
+      "Scan this structured Markdown report for skipped heading jumps like H1 to H3 and missing top-level H1.",
+      "Find leftover TODO, Lorem ipsum, and [INSERT] markers across our policy drafts in Word and Markdown.",
+      "Inspect final_handbook.docx for empty consecutive heading sections and open comment threads.",
+      "Run a pre-delivery QA check on our vendor RFP response in .docx format to verify clean structure."
+    ],
+    "near_miss_negatives": [
+      "Audit Q4_budget.xlsx for #REF! formula errors and volatile INDIRECT functions.",
+      "Evaluate our PowerPoint deck for slide text density and visual clutter.",
+      "Critique the logical soundness and philosophical rigor of this essay argument.",
+      "Clean up redundant TODO comments inside our Python backend source code.",
+      "Check this JSON API diff for backward-incompatible schema changes.",
+      "Rewrite our landing page hero headline for sharper conversion microcopy."
+    ],
+    "sibling_distractors": [
+      "Use writing/docs-code-drift-auditor to verify that README CLI flags match our Python parser.",
+      "Use writing/consistency-auditor to detect conflicting terminology and dates across five chapters.",
+      "Use writing/technical-document-architect to design the outline for a new API guide."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify that contract_v3.docx has zero unaccepted tracked insertions/deletions and zero open Word comments.",
+      "Check release_brief.md for broken heading hierarchy, empty trailing headings, and leftover [INSERT] text.",
+      "Audit this folder of .docx and .md deliverables for placeholder markers before external handoff.",
+      "Scan annual_review.docx offline for missing Title heading and skipped H2 to H4 jumps."
+    ],
+    "near_miss_negatives": [
+      "Audit revenue_model.xlsx for hardcoded magic numbers inside formulas.",
+      "Review our Dockerfile for running containers as root.",
+      "Generate alt text captions for marketing product screenshots.",
+      "Inspect src/auth/jwt.ts for weak signature verification."
+    ],
+    "sibling_distractors": [
+      "Use writing/structure-style-linter to check sentence rhythm and prose style across a Markdown draft.",
+      "Use writing/manuscript-handoff-packet to package verified chapter artifacts for publication.",
+      "Use writing/release-readiness-assembler to compile a Go/No-Go checklist across multiple engineering audits."
+    ]
+  }
+}

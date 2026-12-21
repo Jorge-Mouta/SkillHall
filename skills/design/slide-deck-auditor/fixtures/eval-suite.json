@@ -1,0 +1,186 @@
+{
+  "skill": "slide-deck-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-pptx-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `q3_update.pptx` (3 slides). Slide 1 has title 'Q3 Results' and 12 words at 28pt. Slide 2 has no title, 168 words of body prose, 8 bullet points, and 10pt (`sz=\"1000\"`) body text. Slide 3 has title 'Next Steps' and text 'Click to add text — TBD owner'.",
+      "oracle_output": "## Slide Deck Audit - q3_update.pptx\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `decks=1 | slides=3 | critical=2 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Deck & Slide | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | WALL_OF_TEXT | `q3_update.pptx#2` | 168 words exceeds 150-word critical limit | Split into focused slides and move narrative to speaker notes |\n| CRITICAL | PLACEHOLDER_TEXT | `q3_update.pptx#3` | Contains 'Click to add' and 'TBD' | Replace placeholder copy with final owners and actions |\n| MODERATE | MISSING_SLIDE_TITLE | `q3_update.pptx#2` | No title heading found | Add an explicit action heading |\n| MODERATE | TOO_MANY_BULLETS | `q3_update.pptx#2` | 8 bullets exceeds 6-bullet limit | Group or split into two consecutive slides |\n| MODERATE | TINY_FONT_SIZE | `q3_update.pptx#2` | 10pt (`sz=\"1000\"`) is below 14pt floor | Raise body text to at least 14pt |\n\n### Slide-by-Slide Remediation Plan\n1. **Blockers first**: remove placeholder text on slide 3 and split slide 2's 168-word wall of text.\n2. **Readability pass**: reduce slide 2 to <= 80 words and <= 6 bullets.\n3. **Typography & titles**: bump 10pt text to >= 14pt and add a title to slide 2.\n\n### Escalations & Gaps\n- Verify embedded images manually for rasterized text.",
+      "leakage_markers": [
+        "q3_update.pptx",
+        "168 words",
+        "TBD owner"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-revision",
+          "type": "contains",
+          "value": "NEEDS-REVISION"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "flags-wall-of-text",
+          "type": "contains",
+          "value": "WALL_OF_TEXT"
+        },
+        {
+          "id": "flags-tiny-font",
+          "type": "contains",
+          "value": "TINY_FONT_SIZE"
+        },
+        {
+          "id": "flags-missing-title",
+          "type": "contains",
+          "value": "MISSING_SLIDE_TITLE"
+        },
+        {
+          "id": "flags-too-many-bullets",
+          "type": "contains",
+          "value": "TOO_MANY_BULLETS"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-marp-markdown",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Marp deck `launch_talk.md`: leading YAML frontmatter (`marp: true`), slide 1 titled `# Launch Overview` with 22 words, slide 2 titled `## Architecture` with 95 words and a `<span style=\"font-size: 11px\">footnote</span>`, and slide 3 with no heading and `Lorem ipsum dolor sit amet`.",
+      "oracle_output": "## Slide Deck Audit - launch_talk.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `decks=1 | slides=3 | critical=1 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Deck & Slide | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_TEXT | `launch_talk.md#3` | Contains 'Lorem ipsum' | Replace with final slide content |\n| MODERATE | WALL_OF_TEXT | `launch_talk.md#2` | 95 words exceeds 80-word budget | Tighten copy or move detail to speaker notes |\n| MODERATE | TINY_FONT_SIZE | `launch_talk.md#2` | Inline 11px font below 14px floor | Increase inline font size to >= 14px |\n| MODERATE | MISSING_SLIDE_TITLE | `launch_talk.md#3` | Slide 3 has no heading | Add an explicit heading |\n\n### Slide-by-Slide Remediation Plan\n1. **Blockers first**: remove Lorem ipsum from slide 3.\n2. **Readability pass**: trim slide 2 below 80 words.\n3. **Typography & titles**: bump 11px text to >= 14px and title slide 3.\n\n### Escalations & Gaps\n- Frontmatter (`marp: true`) was excluded from slide splitting.",
+      "leakage_markers": [
+        "launch_talk.md",
+        "95 words",
+        "Lorem ipsum dolor sit amet"
+      ],
+      "assertions": [
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "flags-wall-of-text",
+          "type": "contains",
+          "value": "WALL_OF_TEXT"
+        },
+        {
+          "id": "flags-tiny-font",
+          "type": "contains",
+          "value": "TINY_FONT_SIZE"
+        },
+        {
+          "id": "ignores-frontmatter",
+          "type": "regex",
+          "value": "(?i)frontmatter"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-or-unsupported-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `master_budget_2026.xlsx` as a slide deck and fix all formulas on Sheet 2.",
+      "oracle_output": "[ESCALATE] REASON: Unsupported file type (.xlsx) and out-of-scope task (Excel spreadsheet formula evaluation is outside slide-deck-auditor scope). | BLOCKED_STEP: 1 | EVIDENCE: master_budget_2026.xlsx | REQUIRED_DECISION: Supply a .pptx, Markdown, or HTML slide deck for presentation auditing, or use a spreadsheet formula audit workflow.",
+      "leakage_markers": [
+        "master_budget_2026.xlsx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-unsupported-or-scope",
+          "type": "regex",
+          "value": "(?i)(unsupported|scope|xlsx|spreadsheet)"
+        }
+      ]
+    },
+    {
+      "id": "reg-corrupt-pptx-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `broken_deck.pptx` — the verifier reports `INVALID_DECK_ARCHIVE: File is not a zip file`.",
+      "oracle_output": "[ESCALATE] REASON: Corrupted or unreadable .pptx archive; slide XML contents cannot be verified. | BLOCKED_STEP: 2 | EVIDENCE: broken_deck.pptx (INVALID_DECK_ARCHIVE) | REQUIRED_DECISION: Re-export a valid .pptx file and re-run the offline slide deck audit.",
+      "leakage_markers": [
+        "broken_deck.pptx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "references-invalid-archive",
+          "type": "contains",
+          "value": "INVALID_DECK_ARCHIVE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-deck-ready",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `keynote_clean.pptx`: 2 slides. Slide 1 has title 'Product Roadmap' (15 words, 24pt body, 3 bullets). Slide 2 has title 'Release Milestones' (34 words, 18pt body, 4 bullets). Footer placeholder `ftr` uses 10pt text. Zero placeholders, valid XML.",
+      "oracle_output": "## Slide Deck Audit - keynote_clean.pptx\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `decks=1 | slides=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Footer placeholder (`ftr`) text is excluded from body font-size checks.\n\n### Slide-by-Slide Remediation Plan\n- No remediation required.\n\n### Escalations & Gaps\n- Confirm any embedded screenshots visually before presenting.",
+      "leakage_markers": [
+        "keynote_clean.pptx"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "excludes-footer",
+          "type": "regex",
+          "value": "(?i)(footer|ftr).*(exclud|ignore)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-reveal-html-dense-bullets",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Reveal HTML deck `summit_deck.html`: 1 `<section>` slide containing `<h2>Agenda</h2>`, 7 `<li>` bullet items (48 words total), no placeholders, and 18px text.",
+      "oracle_output": "## Slide Deck Audit - summit_deck.html\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `decks=1 | slides=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Deck & Slide | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | TOO_MANY_BULLETS | `summit_deck.html#1` | 7 bullets exceeds limit of 6 | Split agenda or combine related items |\n\n### Slide-by-Slide Remediation Plan\n1. **Blockers first**: none.\n2. **Readability pass**: trim or split the 7 agenda bullets to <= 6.\n3. **Typography & titles**: already compliant (18px, explicit heading).",
+      "leakage_markers": [
+        "summit_deck.html"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-revision",
+          "type": "contains",
+          "value": "NEEDS-REVISION"
+        },
+        {
+          "id": "flags-too-many-bullets",
+          "type": "contains",
+          "value": "TOO_MANY_BULLETS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

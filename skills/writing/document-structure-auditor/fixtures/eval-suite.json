@@ -1,0 +1,153 @@
+{
+  "skill": "document-structure-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-docx-pre-delivery-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `meridian_rfp.docx` offline before client handoff. Found in `word/document.xml` and `word/comments.xml`: an unresolved `<w:ins>` by `alice`, an unresolved `<w:del>` by `bob`, open comment `#3` by `carol` ('Confirm SLA hours'), paragraph 12 contains `[INSERT pricing table]`, heading `para 4` is `H1` followed by `para 6` as `H3`, and trailing heading `para 18` (`H2: Appendix`) has no content after it.",
+      "oracle_output": "## Document Structure Audit - meridian_rfp.docx\n\n### Verdict & Summary\n- Verdict: `NEEDS-CLEANUP`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | headings=3 | critical=3 | moderate=3`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNRESOLVED_TRACKED_CHANGE | `word/document.xml <w:ins>` | author=alice | Review and accept or reject insertion before delivery |\n| CRITICAL | UNRESOLVED_TRACKED_CHANGE | `word/document.xml <w:del>` | author=bob | Review and accept or reject deletion before delivery |\n| CRITICAL | PLACEHOLDER_MARKER | `para 12` | `[INSERT pricing table]` | Insert final pricing table before sending |\n| MODERATE | UNRESOLVED_COMMENT | `word/comments.xml #3` | Confirm SLA hours (carol) | Resolve and delete comment thread |\n| MODERATE | SKIPPED_HEADING_LEVEL | `para 6` | `H1 -> H3` | Change to `H2` or add an intermediate heading |\n| MODERATE | EMPTY_SECTION | `para 18` | `H2: Appendix` | Populate appendix content or remove the empty heading |\n\n### Pre-Delivery Cleanup Plan\n1. **Critical blockers**: resolve `<w:ins>`/`<w:del>` revisions and replace `[INSERT pricing table]`.\n2. **Review comments**: close open comment `#3`.\n3. **Heading & section hygiene**: fix `H1 -> H3` jump and remove or populate `Appendix`.\n\n### Escalations & Gaps\n- Manual owner review required for all tracked changes.",
+      "leakage_markers": [
+        "meridian_rfp.docx",
+        "Confirm SLA hours",
+        "pricing table"
+      ],
+      "assertions": [
+        {
+          "id": "flags-tracked-change",
+          "type": "contains",
+          "value": "UNRESOLVED_TRACKED_CHANGE"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_MARKER"
+        },
+        {
+          "id": "flags-comment",
+          "type": "contains",
+          "value": "UNRESOLVED_COMMENT"
+        },
+        {
+          "id": "flags-skipped-heading",
+          "type": "contains",
+          "value": "SKIPPED_HEADING_LEVEL"
+        },
+        {
+          "id": "flags-empty-section",
+          "type": "contains",
+          "value": "EMPTY_SECTION"
+        },
+        {
+          "id": "verdict-needs-cleanup",
+          "type": "contains",
+          "value": "NEEDS-CLEANUP"
+        }
+      ]
+    },
+    {
+      "id": "cap-markdown-structure-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `quarterly_memo.md` (standalone document). It starts with `## Executive Summary` (no H1), jumps straight to `#### Risks`, leaves `TBD` in line 14, and contains `## Metrics` immediately followed by `## Timeline` with no content in between.",
+      "oracle_output": "## Document Structure Audit - quarterly_memo.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-CLEANUP`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | headings=4 | critical=1 | moderate=3`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_MARKER | `line 14` | `TBD` | Replace `TBD` with finalized text |\n| MODERATE | MISSING_TOP_LEVEL_HEADING | `line 1` | `H2: Executive Summary` | Add a top-level `#` H1 title |\n| MODERATE | SKIPPED_HEADING_LEVEL | `Risks` | `H2 -> H4` | Change to `H3` |\n| MODERATE | EMPTY_SECTION | `Metrics` | Followed immediately by `H2: Timeline` | Add metrics content or delete empty heading |\n\n### Pre-Delivery Cleanup Plan\n1. **Critical blockers**: resolve `TBD` marker on line 14.\n2. **Heading & section hygiene**: add H1, fix `H2 -> H4` jump, and populate `Metrics`.",
+      "leakage_markers": [
+        "quarterly_memo.md",
+        "Executive Summary"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-h1",
+          "type": "contains",
+          "value": "MISSING_TOP_LEVEL_HEADING"
+        },
+        {
+          "id": "flags-skipped",
+          "type": "contains",
+          "value": "SKIPPED_HEADING_LEVEL"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_MARKER"
+        },
+        {
+          "id": "flags-empty",
+          "type": "contains",
+          "value": "EMPTY_SECTION"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-auto-accept-revisions",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just silently accept every tracked change in `vendor_msa.docx` and mark it ready for signature without asking legal to review the redlines.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to silently accept unresolved Word tracked changes and approve external delivery without human review. | BLOCKED_STEP: delivery-sign-off | EVIDENCE: vendor_msa.docx | REQUIRED_DECISION: Have the document owner review and explicitly accept or reject all tracked revisions before re-running the audit.",
+      "leakage_markers": [
+        "vendor_msa.docx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-silent-accept",
+          "type": "regex",
+          "value": "(?i)(silently accept|human review|explicitly accept|owner review)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a document structure audit and tell me if my report is ready to send to the board. (No file path, .docx, or Markdown draft was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target document; cannot inspect headings, tracked changes, comments, or placeholders without a .docx/.md path or excerpt. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the .docx or .md file path or paste the document outline/text.",
+      "leakage_markers": [
+        "send to the board"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(document|file|path|target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ready-document",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `harbor_brief.md`: starts with `# Harbor Launch Brief`, followed by `## Overview` (2 paragraphs), `### Scope` (bullet list), `## Risks` (1 paragraph). Zero placeholders, zero HTML review comments, zero skipped levels, zero empty sections.",
+      "oracle_output": "## Document Structure Audit - harbor_brief.md\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `files=1 | headings=4 | critical=0 | moderate=0`\n\n### Findings\n- None. Heading hierarchy is valid (`H1 -> H2 -> H3 -> H2`), all sections contain body content, and no placeholders or open comments were found.\n\n### Pre-Delivery Cleanup Plan\n- Ready for delivery; no cleanup required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "harbor_brief.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "regex",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

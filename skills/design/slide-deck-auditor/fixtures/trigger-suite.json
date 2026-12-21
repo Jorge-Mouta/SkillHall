@@ -1,0 +1,50 @@
+{
+  "skill": "slide-deck-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this PowerPoint .pptx presentation for wall-of-text slides, tiny fonts under 14pt, and missing slide titles.",
+      "Check our Marp Markdown slide deck for Lorem ipsum, TBD placeholders, and slides with more than 6 bullets.",
+      "Review this Reveal.js HTML conference deck offline before we share it on stage.",
+      "Flag any slides in keynote.pptx that exceed 80 words or still say Click to add title.",
+      "Run a readability and bullet-density audit on our Q4 board presentation deck.",
+      "Check whether any slide in our HTML pitch deck uses unreadable 10px or 11px body text."
+    ],
+    "near_miss_negatives": [
+      "Audit this Word .docx vendor contract for unfavorable indemnity redlines.",
+      "Evaluate the SUMIFS and XLOOKUP formulas in our Excel budget workbook.",
+      "Design a responsive CSS top navigation bar for our web application.",
+      "Run a WCAG contrast and keyboard focus audit on our live checkout web app.",
+      "Tighten the hero headline and CTA microcopy on the product landing page.",
+      "Generate a scalable geometric SVG logo mark for the sidebar header."
+    ],
+    "sibling_distractors": [
+      "Use design/wcag-a11y-auditor to check contrast ratios and ARIA labels in our checkout page.",
+      "Use design/ui-architecture-designer to restructure our dashboard chrome and sticky header.",
+      "Use design/editorial-typography-architect to lock a modular type scale for our blog."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect board_review.pptx offline to catch tiny 11pt text, untitled slides, and bloated bullet lists.",
+      "Scan this folder of Marp .md talk decks for unfinished TODO or TBD placeholder copy.",
+      "Audit our Reveal HTML deck for dense 160-word wall-of-text slides before rehearsal.",
+      "Verify that every slide in our investor deck template is titled and under 6 bullet points."
+    ],
+    "near_miss_negatives": [
+      "Audit a SQL database migration script for blocking ALTER TABLE locks.",
+      "Check our Excel financial model for broken circular references.",
+      "Review a live SaaS web app's mobile tap targets at 390px viewport width.",
+      "Check whether our README CLI flags match the Python argument parser."
+    ],
+    "sibling_distractors": [
+      "Use design/visual-browser-auditor to screenshot our web app in dark and light themes.",
+      "Use design/brand-identity-architect to write an OKLCH token spec in site/DESIGN.md.",
+      "Use design/mobile-ux-ergonomics-auditor to check 390px overflow and tap targets on a webpage."
+    ]
+  }
+}

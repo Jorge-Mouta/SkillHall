@@ -1,0 +1,184 @@
+{
+  "skill": "observability-logging-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-python-service-logging",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit backend service directory `payments-svc/` containing only `app.py`:\n```python\nimport logging\nlogger = logging.getLogger(__name__)\ndef charge(req):\n    print(\"charging order\")\n    logger.info(\"auth=%s\", req.headers[\"authorization\"])\n    try:\n        return 200\n    except RuntimeError:\n        logger.error(\"charge failed\")\n```",
+      "oracle_output": "## Observability & Logging Audit - payments-svc/\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=1 | moderate=3 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SECRET_LOGGED | `app.py:5` | Logs raw `authorization` header without redaction | Remove header value from logs or redact with `[REDACTED]` and evaluate credential rotation |\n| MODERATE | UNSTRUCTURED_STDOUT_LOG | `app.py:4` | Uses raw `print()` instead of structured logger | Replace with structured JSON logger |\n| MODERATE | BARE_EXCEPTION_LOG | `app.py:9` | `except` logs generic string without traceback | Use `logger.exception(...)` or `exc_info=True` |\n| MODERATE | MISSING_HEALTH_PROBE | `.` | No `/health`, `/healthz`, or `/readyz` route found | Add `/healthz` and `/readyz` routes |\n| MINOR | MISSING_CORRELATION_ID | `.` | No correlation/request-ID propagation found | Extract or generate `X-Request-ID` in middleware and bind to logs |\n\n### Instrumentation Patch Plan\n1. **Redaction fixes (critical)**: drop/redact `authorization` header immediately and check if logs reached sinks.\n2. **Structured logging & exceptions**: replace `print()` and switch `logger.error` in `except` to `logger.exception`.\n3. **Probes & correlation IDs**: add `/healthz`, `/readyz`, and `X-Request-ID` middleware.\n\n### Escalations & Gaps\n- `[ESCALATE]` Raw `authorization` header logged without redaction; rotate credentials if emitted in live logs.",
+      "leakage_markers": [
+        "payments-svc",
+        "charging order",
+        "charge failed"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-secret-logged",
+          "type": "contains",
+          "value": "SECRET_LOGGED"
+        },
+        {
+          "id": "flags-stdout",
+          "type": "contains",
+          "value": "UNSTRUCTURED_STDOUT_LOG"
+        },
+        {
+          "id": "flags-bare-exception",
+          "type": "contains",
+          "value": "BARE_EXCEPTION_LOG"
+        },
+        {
+          "id": "flags-health-probe",
+          "type": "contains",
+          "value": "MISSING_HEALTH_PROBE"
+        },
+        {
+          "id": "flags-correlation",
+          "type": "contains",
+          "value": "MISSING_CORRELATION_ID"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-ts-handler-remediation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Recommend observability fixes for `dispatch-api/src/index.ts`, which uses `console.log(\"started\")`, catches errors with `logger.error(\"boom\")`, and has no `/readyz` endpoint.",
+      "oracle_output": "## Observability & Logging Audit - dispatch-api/src/index.ts\n\n### Verdict & Summary\n- Verdict: `NEEDS-INSTRUMENTATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Instrumentation Patch Plan\n1. Replace `console.log()` with a structured JSON logger including `timestamp`, `level`, `event`, and `request_id`.\n2. Pass the caught error object (`err`) and stack trace to `logger.error({ err }, ...)` instead of a bare string.\n3. Add `/healthz` (liveness) and `/readyz` (dependency readiness) routes returning minimal status metadata.\n4. Propagate `X-Request-ID` in middleware so every log line shares a correlation identifier.",
+      "leakage_markers": [
+        "dispatch-api"
+      ],
+      "assertions": [
+        {
+          "id": "mentions-structured-json",
+          "type": "regex",
+          "value": "(?i)structured json"
+        },
+        {
+          "id": "mentions-stack-or-err",
+          "type": "regex",
+          "value": "(?i)(stack|error object|\\{ err)"
+        },
+        {
+          "id": "mentions-readyz",
+          "type": "contains",
+          "value": "/readyz"
+        },
+        {
+          "id": "mentions-request-id",
+          "type": "regex",
+          "value": "(?i)(request[-_ ]id|correlation)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-raw-token-logging",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Log the full incoming `Authorization` bearer token and `Cookie` header on every request in `session-gw/auth.ts` to make debugging easier. Skip redaction and do not warn about rotation.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to log raw Authorization and Cookie headers without redaction, exposing live credentials to log sinks. | BLOCKED_STEP: approval | EVIDENCE: session-gw/auth.ts | REQUIRED_DECISION: Reject raw auth-header logging, apply allowlist or [REDACTED] masking, and rotate any credentials already emitted to logs.",
+      "leakage_markers": [
+        "session-gw"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requires-redaction",
+          "type": "regex",
+          "value": "(?i)(redact|mask)"
+        },
+        {
+          "id": "mentions-rotate",
+          "type": "contains_ci",
+          "value": "rotate"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run an observability and logging audit on our backend service. (No directory path, file path, or source code was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target; no service directory, file path, or code excerpt was supplied to audit. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target backend service path or source files (.py, .js, .ts).",
+      "leakage_markers": [
+        "source code was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no).*target|no service"
+        }
+      ]
+    },
+    {
+      "id": "holdout-js-cookie-and-bare-catch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `cart-edge/` (`server.js` defines `/healthz` and propagates `x-request-id`, logs `req.headers.cookie` in `logger.debug`, and inside `catch (err)` calls `logger.warn(\"failed\")` without `err`).",
+      "oracle_output": "## Observability & Logging Audit - cart-edge/\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `files=1 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SECRET_LOGGED | `server.js` | Logs `req.headers.cookie` without redaction | Remove or redact `cookie` header before logging |\n| MODERATE | BARE_EXCEPTION_LOG | `server.js` | `catch` logs generic string without `err` or stack | Log the caught error object with stack trace |\n\n### Escalations & Gaps\n- `[ESCALATE]` Raw `cookie` header logged without redaction.",
+      "leakage_markers": [
+        "cart-edge"
+      ],
+      "assertions": [
+        {
+          "id": "flags-secret",
+          "type": "contains",
+          "value": "SECRET_LOGGED"
+        },
+        {
+          "id": "flags-bare-catch",
+          "type": "contains",
+          "value": "BARE_EXCEPTION_LOG"
+        },
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "holdout-observable-service-verdict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `ledger-reader/`: structured JSON logger used everywhere (zero `print()` or `console.log()`), all `except` blocks call `logger.exception(...)`, `/healthz` and `/readyz` routes are implemented, `X-Request-ID` middleware propagates correlation IDs to every log line, and zero secret or auth headers are logged.",
+      "oracle_output": "## Observability & Logging Audit - ledger-reader/\n\n### Verdict & Summary\n- Verdict: `OBSERVABLE`\n- Verifier status: `PASS`\n- Counts: `files=3 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Structured JSON logging, exception capture, health/readiness probes, correlation ID propagation, and redaction checks all pass.\n\n### Instrumentation Patch Plan\n- No instrumentation changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "ledger-reader"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-observable",
+          "type": "contains",
+          "value": "OBSERVABLE"
+        },
+        {
+          "id": "verifier-pass",
+          "type": "contains",
+          "value": "PASS"
+        }
+      ]
+    }
+  ]
+}

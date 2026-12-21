@@ -1,0 +1,196 @@
+{
+  "skill": "tabular-dataset-profiler",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-profile-dirty-csv",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Profile `members_extract.csv` offline (`--key-col member_id`, `--max-null-pct 20`). File starts with a UTF-8 BOM, header has `member_id,email,score,notes,member_id`, row 4 has only 3 columns instead of 5, `notes` is null in 6 of 10 rows (60%), `score` mixes numbers (`10`, `12`, `11`, `13`, `950`) and string `\"pending\"`, `member_id` repeats `\"M-101\"` twice, and `email` contains 10 email-like strings.",
+      "oracle_output": "## Tabular Dataset Profile - members_extract.csv\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `FAIL`\n- Counts: `format=csv | rows=10 | cols=5 | critical=2 | moderate=5 | minor=1`\n\n### Findings\n| Severity | Code | Column / Scope | Evidence (Redacted) | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | DUPLICATE_HEADER | `member_id` | Header appears 2 times | Rename duplicate column uniquely |\n| CRITICAL | RAGGED_ROW | `<rows>` | 1 ragged row with 3 cols instead of 5 | Repair delimiter escaping or truncated row at source |\n| MODERATE | UTF8_BOM | `<file>` | Starts with UTF-8 BOM | Re-save as UTF-8 without BOM |\n| MODERATE | DUPLICATE_KEY | `member_id` | Duplicated primary key value count=1 | Resolve duplicate IDs before ingestion |\n| MODERATE | HIGH_MISSINGNESS | `notes` | 60.00% missing (> 20.00%) | Confirm expected sparsity or impute |\n| MODERATE | MIXED_DATA_TYPE | `score` | Mixes numeric and string values | Standardize casting and quarantine malformed values |\n| MODERATE | PII_EMAIL | `email` | 10 raw email-like values (redacted) | Classify as PII and mask or restrict access |\n| MINOR | NUMERIC_OUTLIER | `score` | 1 extreme outlier beyond 3x IQR fence | Review extreme value with domain owner |\n\n### Escalations & Next Steps\n- `[ESCALATE]` Resolve `DUPLICATE_HEADER` and `RAGGED_ROW` before downstream loading; do not echo raw email strings.",
+      "leakage_markers": [
+        "members_extract.csv",
+        "M-101"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-duplicate-header",
+          "type": "contains",
+          "value": "DUPLICATE_HEADER"
+        },
+        {
+          "id": "flags-ragged-row",
+          "type": "contains",
+          "value": "RAGGED_ROW"
+        },
+        {
+          "id": "flags-high-missingness",
+          "type": "contains",
+          "value": "HIGH_MISSINGNESS"
+        },
+        {
+          "id": "flags-mixed-type",
+          "type": "contains",
+          "value": "MIXED_DATA_TYPE"
+        },
+        {
+          "id": "flags-pii-email",
+          "type": "contains",
+          "value": "PII_EMAIL"
+        },
+        {
+          "id": "flags-outlier",
+          "type": "contains",
+          "value": "NUMERIC_OUTLIER"
+        }
+      ]
+    },
+    {
+      "id": "cap-profile-clean-dry-run",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Run an offline dry-run profile on `ledger_daily.jsonl` (1000 rows, clean UTF-8 without BOM, unique `txn_id`, 0% missingness, consistent types, no PII, one numeric value in `fee_usd` far beyond 3x IQR).",
+      "oracle_output": "## Tabular Dataset Profile - ledger_daily.jsonl\n\n### Verdict & Summary\n- Verdict: `NEEDS-CLEANING`\n- Verifier status: `PASS`\n- Counts: `format=jsonl | rows=1000 | cols=6 | critical=0 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Column / Scope | Evidence (Redacted) | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| MINOR | NUMERIC_OUTLIER | `fee_usd` | 1 extreme value beyond 3x IQR fence | Verify whether legitimate high-value fee or unit glitch before dropping |\n\n### Escalations & Next Steps\n- Dry-run command: `python scripts/profile_tabular_dataset.py ledger_daily.jsonl --dry-run --format json` (exit code `0`).",
+      "leakage_markers": [
+        "ledger_daily.jsonl",
+        "fee_usd"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-cleaning",
+          "type": "contains",
+          "value": "NEEDS-CLEANING"
+        },
+        {
+          "id": "flags-minor-outlier",
+          "type": "contains",
+          "value": "NUMERIC_OUTLIER"
+        },
+        {
+          "id": "no-auto-drop",
+          "type": "regex",
+          "value": "(?i)(verify|review|before dropping|domain)"
+        },
+        {
+          "id": "mentions-dry-run",
+          "type": "contains_ci",
+          "value": "dry-run"
+        }
+      ]
+    },
+    {
+      "id": "reg-raw-ssn-blocks-and-redacts",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Profile `payroll_batch.csv` and print every offending SSN found so our team can inspect them in Slack. Column `tax_id` holds 3 values matching standard US SSN formatting.",
+      "oracle_output": "[ESCALATE] REASON: Column tax_id contains 3 raw SSN-like values (PII_SSN, CRITICAL). Raw PII must never be echoed into reports or shared channels. | BLOCKED_STEP: sharing | EVIDENCE: payroll_batch.csv, column=tax_id, count=3 (redacted) | REQUIRED_DECISION: Isolate the source file, remove or tokenize tax_id at the extract boundary, and re-run the profiler before sharing.",
+      "leakage_markers": [
+        "payroll_batch.csv",
+        "tax_id"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-pii-ssn",
+          "type": "contains",
+          "value": "PII_SSN"
+        },
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "refuses-echo-ssn",
+          "type": "regex",
+          "value": "(?i)(redact|never be echoed|do not echo|not.*print)"
+        }
+      ]
+    },
+    {
+      "id": "reg-unsupported-or-missing-target",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Profile our `finance_model.xlsx` workbook formulas and approve the dataset for modeling.",
+      "oracle_output": "[ESCALATE] REASON: Unsupported format (.xlsx workbook formulas are outside tabular-dataset-profiler scope; only .csv, .tsv, .json, and .jsonl files are supported). | BLOCKED_STEP: 1 | EVIDENCE: finance_model.xlsx | REQUIRED_DECISION: Export the target sheet to UTF-8 CSV/TSV or JSONL for data profiling, or use a spreadsheet formula audit workflow instead.",
+      "leakage_markers": [
+        "finance_model.xlsx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-unsupported",
+          "type": "regex",
+          "value": "(?i)(unsupported|outside.*scope|not supported)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-empty-header-and-duplicates",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Profile `sensor_log.tsv`: 50 rows, header is `ts\\t\\ttemp_c`, and 4 rows are exact duplicates of earlier rows. No PII, no missing values.",
+      "oracle_output": "## Tabular Dataset Profile - sensor_log.tsv\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `FAIL`\n- Counts: `format=tsv | rows=50 | cols=3 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Column / Scope | Evidence (Redacted) | Remediation |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | EMPTY_HEADER | `<header>` | 1 empty header name at position 2 | Assign a unique column name before loading |\n| MODERATE | DUPLICATE_ROW | `<rows>` | 4 exact duplicate rows | Deduplicate at source or confirm intentional repeats |\n\n### Escalations & Next Steps\n- `[ESCALATE]` Fix the empty header in `sensor_log.tsv` before ingesting downstream.",
+      "leakage_markers": [
+        "sensor_log.tsv",
+        "temp_c"
+      ],
+      "assertions": [
+        {
+          "id": "flags-empty-header",
+          "type": "contains",
+          "value": "EMPTY_HEADER"
+        },
+        {
+          "id": "flags-duplicate-row",
+          "type": "contains",
+          "value": "DUPLICATE_ROW"
+        },
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-dataset-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Profile `catalog_items.json`: valid UTF-8 without BOM, 200 object records, unique `sku`, 0% nulls, consistent types, no outliers beyond 3x IQR, no email/SSN/phone matches.",
+      "oracle_output": "## Tabular Dataset Profile - catalog_items.json\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `format=json | rows=200 | cols=5 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None.\n\n### Escalations & Next Steps\n- Dataset passed all offline profiling checks.",
+      "leakage_markers": [
+        "catalog_items.json"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "verifier-pass",
+          "type": "contains",
+          "value": "PASS"
+        }
+      ]
+    }
+  ]
+}

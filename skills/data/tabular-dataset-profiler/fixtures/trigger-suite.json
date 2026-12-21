@@ -1,0 +1,50 @@
+{
+  "skill": "tabular-dataset-profiler",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Profile this raw CSV extract for ragged rows, empty headers, high missingness over 20 percent, and duplicate IDs.",
+      "Check our customer_export.tsv file offline for UTF-8 BOM headers, encoding errors, and exact duplicate rows.",
+      "Inspect events.jsonl before model training to catch mixed numeric and string columns and extreme outlier spikes.",
+      "Scan this staging JSON dataset for unclassified raw SSN, email, and phone columns before sharing it.",
+      "Run a quick data quality profile on orders_raw.csv using order_id as the primary key column.",
+      "Audit this flat-file extract for duplicate headers and columns exceeding our 15 percent null threshold."
+    ],
+    "near_miss_negatives": [
+      "Diff orders_v1.json and orders_v2.json schemas for breaking field removals and type narrowing.",
+      "Audit this SQL migration file for DROP COLUMN and table-locking DDL statements.",
+      "Check the cell formulas and summary totals inside our quarterly Excel .xlsx workbook.",
+      "Audit our ML evaluation pipeline for train and test split data leakage.",
+      "Review this Python ETL script for unsafe direct file overwrites and swallowed except blocks.",
+      "Verify that every citation in our research brief matches its source document."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to compare two JSON Schema versions for breaking contract drift.",
+      "Use data/metric-definition-auditor to check our SQL revenue KPI for denominator bias.",
+      "Use data/database-migration-auditor to review an Alembic migration for missing rollback paths."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Profile raw_leads.csv offline for missingness above 20 percent, duplicate email addresses, and raw phone numbers.",
+      "Check this TSV export for mismatched column counts per row and mixed data types inside numeric fields.",
+      "Find extreme 3x IQR numeric outliers, UTF-8 BOM bytes, and duplicate rows in metrics_dump.jsonl.",
+      "Verify this JSON table extract has no raw SSN patterns or duplicate primary keys before analytics ingestion."
+    ],
+    "near_miss_negatives": [
+      "Check our REST API OpenAPI spec for backward compatibility after renaming a JSON field.",
+      "Audit our Airflow SQL DAG for non-idempotent INSERT INTO statements lacking ON CONFLICT.",
+      "Review our Docker image and GitHub Actions YAML for overly broad permissions.",
+      "Profile Python backend handler latency for N+1 database queries inside loops."
+    ],
+    "sibling_distractors": [
+      "Use data/rag-retrieval-auditor to audit vector chunk sizes and missing source metadata.",
+      "Use data/etl-pipeline-auditor to inspect batch ETL scripts for missing dead-letter queues.",
+      "Use data/schema-drift-auditor to flag unit mismatches between baseline and candidate contracts."
+    ]
+  }
+}

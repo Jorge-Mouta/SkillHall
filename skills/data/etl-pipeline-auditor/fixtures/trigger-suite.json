@@ -1,0 +1,50 @@
+{
+  "skill": "etl-pipeline-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Python and SQL ETL pipeline scripts for non-atomic TRUNCATE plus INSERT and non-idempotent loads.",
+      "Check this batch ingestion job for swallowed except pass handlers that drop rows without a dead-letter queue.",
+      "Review load_orders.py for unsafe direct open write overwrites instead of atomic temp-file plus rename.",
+      "Scan our Airflow SQL and YAML DAGs for hardcoded /tmp/ paths and unbounded SELECT * full-table reloads.",
+      "Inspect this warehouse batch loader for missing schema validation at ingest and INSERT INTO without ON CONFLICT.",
+      "Run a dry-run ETL reliability audit across pipelines/ before deploying the nightly backfill job."
+    ],
+    "near_miss_negatives": [
+      "Profile raw_events.csv for missingness above 20 percent, mixed column types, and 3x IQR outliers.",
+      "Audit our web crawler script for robots.txt compliance and rate-limit etiquette.",
+      "Tune PostgreSQL index hints and execution plans for this slow BI dashboard query.",
+      "Review our GitHub Actions workflow YAML for overly broad write permissions.",
+      "Scan src/auth/ for hardcoded JWT signing secrets and SQL injection flaws.",
+      "Audit our README documentation for drift against CLI flags."
+    ],
+    "sibling_distractors": [
+      "Use data/tabular-dataset-profiler to inspect a CSV extract for ragged rows and raw SSN columns.",
+      "Use data/database-migration-auditor to check schema DDL migrations for missing rollback scripts.",
+      "Use data/metric-definition-auditor to catch denominator bias in SQL KPI definitions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit pipelines/billing_etl.sql for TRUNCATE TABLE followed by INSERT INTO outside a transaction block.",
+      "Check ingest_events.py for except Exception: continue blocks dropping bad rows without DLQ logging.",
+      "Review our YAML batch pipeline config for ignore_errors: true, hardcoded C:\\ paths, and full-table reloads.",
+      "Verify our Python ETL jobs use atomic temp-file replacement and validate schemas on ingest."
+    ],
+    "near_miss_negatives": [
+      "Check whether our customer_export.tsv file has duplicate primary keys and raw email addresses.",
+      "Compare orders_v1.json and orders_v2.json schemas for removed optional fields.",
+      "Audit a Dockerfile for running processes as root.",
+      "Design a staged canary rollout and rollback checklist for our API release."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to detect breaking field removals between JSON contract versions.",
+      "Use data/rag-retrieval-auditor to audit vector index tenant scoping and chunk overlap.",
+      "Use data/tabular-dataset-profiler to profile missingness and outlier spikes in a JSONL file."
+    ]
+  }
+}

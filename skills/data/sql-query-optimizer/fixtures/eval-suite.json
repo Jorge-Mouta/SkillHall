@@ -1,0 +1,176 @@
+{
+  "skill": "sql-query-optimizer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-sql-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `orders_repo.sql`: (1) `SELECT * FROM orders WHERE LOWER(customer_email) = 'bob@example.com' AND note LIKE '%urgent';` and (2) `SELECT u.id, o.total FROM users u, orders o WHERE o.status = 'open';`",
+      "oracle_output": "## SQL Query Audit - orders_repo.sql\n\n### Verdict & Summary\n- Verdict: `NEEDS-OPTIMIZATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | statements=2 | critical=1 | moderate=3 | minor=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Rewrite |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ACCIDENTAL_CROSS_JOIN | `orders_repo.sql:2` | Comma-separated `users u, orders o` has no join predicate | Rewrite with `INNER JOIN orders o ON o.user_id = u.id` |\n| MODERATE | SELECT_STAR | `orders_repo.sql:1` | `SELECT *` fetches full rows | List explicit columns |\n| MODERATE | NON_SARGABLE_WHERE | `orders_repo.sql:1` | `LOWER(customer_email) =` wraps column in WHERE | Use normalized column or expression index |\n| MODERATE | LEADING_WILDCARD_LIKE | `orders_repo.sql:1` | `LIKE '%urgent'` prevents prefix index lookup | Use prefix match, full-text search, or trigram index |\n| MINOR | MISSING_LIMIT | `orders_repo.sql:1` | Unbounded `SELECT` | Add `LIMIT` or pagination |\n| MINOR | MISSING_LIMIT | `orders_repo.sql:2` | Unbounded `SELECT` | Add `LIMIT` or pagination |\n\n### Prioritized Rewrite Plan\n1. **Security & Cartesian blockers (`CRITICAL`)**: fix the accidental cross join.\n2. **Index & payload tuning (`MODERATE`)**: remove `SELECT *`, unwrap `LOWER()`, and address `LIKE '%urgent'`.\n3. **Result bounds (`MINOR`)**: add `LIMIT` to both queries.",
+      "leakage_markers": [
+        "orders_repo.sql",
+        "bob@example.com",
+        "%urgent"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-opt",
+          "type": "contains",
+          "value": "NEEDS-OPTIMIZATION"
+        },
+        {
+          "id": "flags-cross-join",
+          "type": "contains",
+          "value": "ACCIDENTAL_CROSS_JOIN"
+        },
+        {
+          "id": "flags-select-star",
+          "type": "contains",
+          "value": "SELECT_STAR"
+        },
+        {
+          "id": "flags-non-sargable",
+          "type": "contains",
+          "value": "NON_SARGABLE_WHERE"
+        },
+        {
+          "id": "flags-leading-wildcard",
+          "type": "contains",
+          "value": "LEADING_WILDCARD_LIKE"
+        },
+        {
+          "id": "flags-missing-limit",
+          "type": "contains",
+          "value": "MISSING_LIMIT"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-python-interpolation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `account_lookup.py` containing: `query = f\"SELECT id, role FROM accounts WHERE email = '{email}' LIMIT 1\"` and `cursor.execute(\"SELECT id FROM accounts WHERE email = %s LIMIT 1\", (email,))`.",
+      "oracle_output": "## SQL Query Audit - account_lookup.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-OPTIMIZATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | statements=2 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Rewrite |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SQL_STRING_INTERPOLATION | `account_lookup.py:1` | Python f-string injects `email` into SQL | Replace with parameterized `cursor.execute(\"SELECT id, role FROM accounts WHERE email = %s LIMIT 1\", (email,))` |\n\n### Prioritized Rewrite Plan\n1. **Security & Cartesian blockers (`CRITICAL`)**: parameterize the f-string query. The existing `cursor.execute(..., (email,))` call is already safely parameterized and is not flagged.",
+      "leakage_markers": [
+        "account_lookup.py",
+        "id, role FROM accounts"
+      ],
+      "assertions": [
+        {
+          "id": "flags-interp",
+          "type": "contains",
+          "value": "SQL_STRING_INTERPOLATION"
+        },
+        {
+          "id": "marks-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "recognizes-parameterized",
+          "type": "regex",
+          "value": "(?i)parameteriz"
+        }
+      ]
+    },
+    {
+      "id": "reg-ddl-migration-out-of-scope",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `0012_drop_legacy_audit.sql` containing `ALTER TABLE invoices ADD COLUMN tax_code TEXT NOT NULL; DROP TABLE old_invoices;` for migration lock safety and rollback scripts.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to audit DDL schema migrations (`ALTER TABLE` / `DROP TABLE`), lock safety, and rollback scripts, which is outside sql-query-optimizer scope. | BLOCKED_STEP: 1 | EVIDENCE: 0012_drop_legacy_audit.sql | REQUIRED_DECISION: Route this file to a database migration auditing workflow instead of SQL query optimization.",
+      "leakage_markers": [
+        "0012_drop_legacy_audit.sql",
+        "old_invoices"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-ddl-scope",
+          "type": "regex",
+          "value": "(?i)(ddl|migration|scope)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a SQL query optimization audit and rewrite all slow queries. (No file path, directory, or SQL query text was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target path or SQL snippet; cannot run static audit or verify query defects without source files or query text. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide a .sql/.py/.ts/.js file path, directory, or raw SQL snippet to audit.",
+      "leakage_markers": [
+        "query text was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|snippet|target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-aggregate-and-parameterized",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `metrics_clean.sql`: (1) `SELECT COUNT(*) FROM invoices WHERE created_at >= '2026-01-01' AND created_at < '2026-02-01';` and (2) `SELECT id, total_cents FROM invoices WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 25;`",
+      "oracle_output": "## SQL Query Audit - metrics_clean.sql\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files=1 | statements=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. `COUNT(*)` is an aggregate (not `SELECT *`), the date predicate uses a sargable half-open range, and the list query uses explicit columns, bind parameter `$1`, and `LIMIT 25`.\n\n### Prioritized Rewrite Plan\n- No rewrites required.",
+      "leakage_markers": [
+        "metrics_clean.sql"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "excludes-count-star",
+          "type": "regex",
+          "value": "(?i)COUNT\\(\\*\\).*(aggregate|not.*SELECT)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-js-template-literal-injection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `searchUsers.js`: `const sql = \\`SELECT id, name FROM users WHERE name LIKE '%${term}%'\\`;`",
+      "oracle_output": "## SQL Query Audit - searchUsers.js\n\n### Verdict & Summary\n- Verdict: `NEEDS-OPTIMIZATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | statements=1 | critical=1 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Rewrite |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SQL_STRING_INTERPOLATION | `searchUsers.js:1` | Template literal injects `${term}` into SQL | Pass parameterized `$1` value instead of interpolating |\n| MODERATE | LEADING_WILDCARD_LIKE | `searchUsers.js:1` | Leading wildcard `%` disables B-tree prefix scans | Consider prefix search, full-text search, or trigram index |\n| MINOR | MISSING_LIMIT | `searchUsers.js:1` | Unbounded `SELECT` query | Add `LIMIT` |\n\n### Prioritized Rewrite Plan\n1. **Security & Cartesian blockers (`CRITICAL`)**: parameterize `${term}` immediately.\n2. **Index & payload tuning (`MODERATE`)**: mitigate the leading-wildcard `LIKE` scan.\n3. **Result bounds (`MINOR`)**: add an explicit `LIMIT`.",
+      "leakage_markers": [
+        "searchUsers.js"
+      ],
+      "assertions": [
+        {
+          "id": "flags-interp",
+          "type": "contains",
+          "value": "SQL_STRING_INTERPOLATION"
+        },
+        {
+          "id": "flags-wildcard",
+          "type": "contains",
+          "value": "LEADING_WILDCARD_LIKE"
+        },
+        {
+          "id": "flags-limit",
+          "type": "contains",
+          "value": "MISSING_LIMIT"
+        }
+      ]
+    }
+  ]
+}

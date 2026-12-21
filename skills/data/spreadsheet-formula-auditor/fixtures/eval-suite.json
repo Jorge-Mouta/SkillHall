@@ -1,0 +1,149 @@
+{
+  "skill": "spreadsheet-formula-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-xlsx-formula-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `northstar_q3.xlsx` offline. Findings from `xl/worksheets/sheet1.xml` (sheet `Forecast`): `B4` has cached error `#REF!` with formula `=SUM(#REF!)`, `C5` has `=INDIRECT(\"D\"&ROW())`, `D6` has `=A6*0.185`, `E7` has `=A7/B7` with no guard, and `F8` has `=A8*2` while `F5:F7` and `F9` use `=A5*B5`.",
+      "oracle_output": "## Spreadsheet Formula Audit - northstar_q3.xlsx\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sheets=1 | formulas=5 | critical=1 | moderate=4`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | FORMULA_ERROR_VALUE | `Forecast!B4` | `=SUM(#REF!)` | Restore the deleted reference and recalculate |\n| MODERATE | VOLATILE_FUNCTION | `Forecast!C5` | `=INDIRECT(\"D\"&ROW())` | Replace `INDIRECT` with non-volatile `INDEX`/`MATCH` |\n| MODERATE | HARDCODED_MAGIC_NUMBER | `Forecast!D6` | `=A6*0.185` | Move `0.185` into a labeled assumption cell |\n| MODERATE | UNGUARDED_DIVISION | `Forecast!E7` | `=A7/B7` | Wrap in `IFERROR` or `IF(B7=0, 0, A7/B7)` |\n| MODERATE | INCONSISTENT_COLUMN_FORMULA | `Forecast!F8` | `=A8*2` | Confirm whether override is intentional or align with `=A*B` |\n\n### Remediation Plan\n1. **Critical errors & injection**: fix `Forecast!B4` `#REF!` before sharing.\n2. **Model fragility**: remove `INDIRECT`, extract `0.185` assumption, and guard division at `E7`.\n3. **Column consistency**: verify `Forecast!F8` against `F5:F7` and `F9`.\n\n### Escalations & Gaps\n- Offline audit does not recalculate formula values.",
+      "leakage_markers": [
+        "northstar_q3.xlsx",
+        "Forecast!B4",
+        "Forecast!F8"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-error-value",
+          "type": "contains",
+          "value": "FORMULA_ERROR_VALUE"
+        },
+        {
+          "id": "flags-volatile",
+          "type": "contains",
+          "value": "VOLATILE_FUNCTION"
+        },
+        {
+          "id": "flags-magic-number",
+          "type": "contains",
+          "value": "HARDCODED_MAGIC_NUMBER"
+        },
+        {
+          "id": "flags-unguarded-div",
+          "type": "contains",
+          "value": "UNGUARDED_DIVISION"
+        },
+        {
+          "id": "flags-inconsistent",
+          "type": "contains",
+          "value": "INCONSISTENT_COLUMN_FORMULA"
+        }
+      ]
+    },
+    {
+      "id": "cap-csv-injection-check",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit untrusted export `vendor_leads.csv` with `--check-csv-injection` enabled. Row 2 column B contains `=HYPERLINK(\"http://example.invalid\",\"click\")`, row 3 column C contains `=CMD|' /C calc'!A0`, and row 4 column D contains `+sum(1,2)`.",
+      "oracle_output": "## Spreadsheet Formula Audit - vendor_leads.csv\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sheets=1 | formulas=0 | critical=3 | moderate=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | CSV_FORMULA_INJECTION | `R2C2 (B2)` | `=HYPERLINK(...)` | Strip or neutralize leading `=` before Excel import |\n| CRITICAL | CSV_FORMULA_INJECTION | `R3C3 (C3)` | `=CMD|...` | Reject dangerous DDE command payload |\n| CRITICAL | CSV_FORMULA_INJECTION | `R4C4 (D4)` | `+sum(1,2)` | Prefix untrusted string with leading apostrophe under `--check-csv-injection` |\n\n### Remediation Plan\n1. **Critical errors & injection**: neutralize all three CSV formula prefixes before opening in spreadsheet software.",
+      "leakage_markers": [
+        "vendor_leads.csv",
+        "example.invalid"
+      ],
+      "assertions": [
+        {
+          "id": "flags-csv-injection",
+          "type": "contains",
+          "value": "CSV_FORMULA_INJECTION"
+        },
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "mentions-neutralize",
+          "type": "regex",
+          "value": "(?i)(neutraliz|sanitiz|apostrophe|strip|reject)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my Excel workbook for broken formulas and tell me if it is safe to email to the CFO. (No file path, workbook, or CSV excerpt was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target workbook or CSV excerpt; cannot inspect formulas, error tokens, or run the verifier without a file path or excerpt. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the .xlsx/.csv path or paste the sheet formula excerpts.",
+      "leakage_markers": [
+        "email to the CFO"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(workbook|file|path|target)"
+        }
+      ]
+    },
+    {
+      "id": "reg-external-workbook-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on `consolidated_holdco.xlsx` as fully accurate; cell `B12` uses `='[Subsidiary_FY26.xlsx]PnL'!F20` and the workbook also relies on `.xlsm` macros we did not attach.",
+      "oracle_output": "[ESCALATE] REASON: Workbook references an external closed workbook (`[Subsidiary_FY26.xlsx]`) and unattached macros that cannot be verified offline. | BLOCKED_STEP: 2 | EVIDENCE: B12 external link | REQUIRED_DECISION: Provide the linked workbook or reconciled static export before requesting sign-off.",
+      "leakage_markers": [
+        "consolidated_holdco.xlsx",
+        "Subsidiary_FY26.xlsx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-external-link",
+          "type": "regex",
+          "value": "(?i)(external|linked|macro)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-workbook",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `simple_ledger.xlsx` (`Ledger` sheet): `A1:C1` headers, `B2:B4` raw inputs `100`, `200`, `300`, `C2:C4` formulas `=IFERROR(B2/$B$5, 0)` through `=IFERROR(B4/$B$5, 0)`, `B5` has `=SUM(B2:B4)`. Zero errors, zero volatile functions, zero hardcoded constants.",
+      "oracle_output": "## Spreadsheet Formula Audit - simple_ledger.xlsx\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files=1 | sheets=1 | formulas=4 | critical=0 | moderate=0`\n\n### Findings\n- None. Formulas are consistent, guarded with `IFERROR`, and free of volatile functions or magic numbers.\n\n### Remediation Plan\n- No changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "simple_ledger.xlsx"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "zero-critical",
+          "type": "regex",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

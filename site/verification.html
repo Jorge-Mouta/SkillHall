@@ -4,26 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Verification Methodology — SkillHall</title>
-  <meta name="description" content="How SkillHall verifies every published agent skill: contract validation, capability portability, static security inspection, trigger and oracle fixture checks, initial benchmark review, dual SHA-256 pinning, and optional extended multi-harness receipts.">
+  <meta name="description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="SkillHall Contributors">
-  <meta name="theme-color" content="#090c12">
+  <meta name="theme-color" content="#0d1527">
   <link rel="canonical" href="{{SITE_URL}}verification.html">
   <meta property="og:site_name" content="SkillHall">
   <meta property="og:title" content="Verification Methodology — SkillHall">
-  <meta property="og:description" content="How SkillHall verifies every published agent skill: contract validation, security inspection, trigger and oracle fixture checks, dual SHA-256 pinning, and optional multi-harness matrix receipts.">
+  <meta property="og:description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{SITE_URL}}verification.html">
   <meta property="og:image" content="{{SITE_URL}}og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="SkillHall Verification Methodology — contract-verified, SHA-256 pinned agent skills">
+  <meta property="og:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Verification Methodology — SkillHall">
-  <meta name="twitter:description" content="How SkillHall verifies every published agent skill: contract validation, security inspection, fixture checks, dual SHA-256 pinning, and optional multi-harness matrix receipts.">
+  <meta name="twitter:description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
   <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
-  <meta name="twitter:image:alt" content="SkillHall verification methodology documentation">
+  <meta name="twitter:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,7 @@
         var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -65,7 +65,7 @@
       </div>
 
       <nav class="navbar-actions" aria-label="Primary actions">
-        <a class="nav-btn nav-btn-star" href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
+        <a class="nav-btn nav-btn-star" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
           <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
           <span class="nav-label">Star</span>
         </a>
@@ -92,10 +92,11 @@
     <section class="hero ver-hero" aria-labelledby="verTitle">
       <div class="hero-grid-bg" aria-hidden="true"></div>
       <div class="container ver-container hero-inner">
+        <span class="bookplate editorial-bookplate" data-domain="research" aria-hidden="true"></span>
         <div class="hero-copy">
           <span class="guide-eyebrow">Verification Methodology</span>
           <h1 class="hero-title" id="verTitle">How SkillHall verifies skills</h1>
-          <p class="hero-subtitle">Every published SkillHall skill is contract-verified before release — combining schema validation, portability enforcement, static security inspection, trigger and fixture checks, initial benchmark review, and dual SHA-256 pinning.</p>
+          <p class="hero-subtitle">The Verified badge records static publication checks on the contract and its fixtures. Empirical multi-harness results require a separate receipt matching the published contract digest.</p>
         </div>
 
         <nav class="ver-toc" aria-label="On this page">
@@ -118,22 +119,24 @@
           <span class="mono-pill is-pass">Required Before Publication</span>
         </div>
         <h2 class="ver-h2" id="contractHeading">Contract verification for every published skill</h2>
-        <p class="ver-lead">Before any skill appears in the public registry, it passes the full deterministic verification pipeline and initial review:</p>
+        <p class="ver-lead">Publication checks inspect contract structure and stored fixtures:</p>
 
         <ul class="ver-check-list">
           <li><strong>Schema &amp; naming validation</strong> — valid <code>agentskills.io/v1</code> frontmatter, semantic versioning, canonical <code>&lt;domain&gt;/&lt;name&gt;</code> directory layout, and explicit <em>Use when</em> / <em>Do not use for</em> trigger boundaries.</li>
           <li><strong>Abstract capability portability</strong> — instructions describe capabilities instead of proprietary tool names, ensuring skills remain portable across agent harnesses with zero vendor lock-in.</li>
           <li><strong>Static AST &amp; Markdown security inspection</strong> — bundled scripts, references, and prose are statically inspected for unsafe execution patterns, hidden instructions, traversal risks, and suspicious links.</li>
-          <li><strong>Trigger &amp; oracle fixture checks</strong> — positive and negative intent suites validate trigger precision, while reference oracle fixtures confirm deterministic grading and expected outputs.</li>
-          <li><strong>Initial benchmark review</strong> — each skill contract is reviewed against concrete failure cases and scoped against adjacent skills to document overlaps clearly.</li>
+          <li><strong>Trigger &amp; oracle fixture checks</strong> — positive and negative intent suites are checked for structure and coverage. Deterministic assertions check the stored oracle output. Live trigger precision and model performance require separate evaluation.</li>
+          <li><strong>Capability and overlap review</strong> — scope, job taxonomy and related contracts document the intended boundaries.</li>
           <li><strong>Dual SHA-256 build pinning</strong> — build tooling computes and publishes independent digests for both the raw <code>SKILL.md</code> contract and the packaged <code>.zip</code> archive.</li>
         </ul>
 
         <div class="notice-box ver-note-verified" role="note">
           <span class="notice-title">Single source of truth</span>
-          Every skill listed in the SkillHall catalog has cleared this publication bar. The <strong>Verified</strong> badge confirms contract integrity, security hygiene, fixture validity, and cryptographic pinning for the exact revision served.
+          The <strong>Verified</strong> badge means static contract lint passed for the published revision. A model run, positive lift, successful execution of a local verifier or guaranteed safety requires separate evidence. SHA-256 pins identify the exact published bytes.
         </div>
       </section>
+
+      <p class="ver-body"><a class="guide-card-link" href="./skills/code/diff-regression-auditor/">Read the billing diff worked example</a> and compare its stored expected output with the four assertions.</p>
 
       <section class="ver-section" id="multi-harness" aria-labelledby="multiHarnessHeading">
         <div class="ver-section-head">
@@ -203,7 +206,7 @@
                 <td><span class="ver-status-pass">Pass</span></td>
               </tr>
               <tr>
-                <td>Initial benchmark &amp; overlap review</td>
+                <td>Capability &amp; overlap review</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
               </tr>
@@ -237,7 +240,7 @@
           <span class="notice-title">Dual SHA-256 Pinning &amp; Integrity</span>
           <h2 class="ver-callout-title" id="pinningHeading">Every published skill is cryptographically pinned</h2>
           <p class="ver-body">Every skill manifest exposes two independent SHA-256 digests: <code>skill_md_sha256</code> (covering the exact <code>SKILL.md</code> bytes read by agents) and <code>archive_sha256</code> (covering the exact downloadable <code>.zip</code> bundle).</p>
-          <p class="ver-body">When you install or audit skills with <code>python cli/open_skills_cli.py verify</code>, the CLI recomputes digests locally against your lockfile or pinned manifest and rejects any byte-level modification, corruption, or silent upstream drift.</p>
+          <p class="ver-body">When you install or audit skills with <code>python cli/open_skills_cli.py verify</code>, the CLI compares installed contract bytes with the digest in your lockfile. Installation also checks the downloaded archive digest against the selected index. Review the publisher and instructions before use.</p>
         </div>
       </section>
 
@@ -284,8 +287,8 @@ python scripts/build_site.py --out _site --verify</code></pre>
         <a href="./index.html">Registry</a>
         <a href="./index.html#guide">Guide</a>
         <a href="./about.html">About</a>
-        <a href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Sponsor</a>
+        <a href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./about.html#support">Support maintenance</a>
       </div>
     </div>
   </footer>
@@ -298,7 +301,7 @@ python scripts/build_site.py --out _site --verify</code></pre>
       function applyTheme(theme, persist) {
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
         if (themeBtn) {
           var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
           themeBtn.setAttribute("aria-label", label);

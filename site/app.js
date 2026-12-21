@@ -5,7 +5,7 @@ const DOMAINS_ENDPOINT = "api/v1/domains.json";
 const TAGS_ENDPOINT = "api/v1/tags.json";
 const CURATED_ENDPOINT = "api/v1/curated.json";
 const LLMS_ENDPOINT = "llms.txt";
-const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/Jorge-Mouta/SkillHall.git";
+const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/pipeline-foundry/SkillHall.git";
 
 const THEME_STORAGE_KEY = "skillhall-theme";
 const COPY_MODE_STORAGE_KEY = "skillhall-copy-mode";
@@ -15,10 +15,10 @@ const BUNDLE_SKILL_LIMIT = 4;
 
 const APPROVED_DOMAINS = ["code", "core", "data", "design", "ops", "research", "security", "writing"];
 const DEFAULT_REPO_META = {
-  owner: "Jorge-Mouta",
+  owner: "pipeline-foundry",
   name: "SkillHall",
-  url: "https://github.com/Jorge-Mouta/SkillHall",
-  issues_url: "https://github.com/Jorge-Mouta/SkillHall/issues/new",
+  url: "https://github.com/pipeline-foundry/SkillHall",
+  issues_url: "https://github.com/pipeline-foundry/SkillHall/issues/new",
   issue_template: "skill-proposal.yml",
 };
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$/;
@@ -55,7 +55,7 @@ const COPY_MODE_META = {
   curl: {
     label: "curl + SHA",
     buttonLabel: "Copy curl",
-    hint: "Copies a curl command pinned with the expected SHA-256 digest.",
+    hint: "Copies a POSIX shell command that checks the pinned digest before naming SKILL.md.",
   },
   raw: {
     label: "Raw MD",
@@ -153,117 +153,6 @@ const DOMAIN_ICONS = {
   ],
 };
 
-/* Architectural geometric background motifs (viewBox 0 0 180 120, monochrome) */
-const DOMAIN_MOTIFS = {
-  // Diagonal angle brackets & AST node lattice
-  code: [
-    ["path", { d: "M96 18L76 38L96 58", "stroke-width": "1.2" }],
-    ["path", { d: "M148 18L168 38L148 58", "stroke-width": "1.2" }],
-    ["path", { d: "M130 12L112 66", "stroke-width": "1.05" }],
-    ["path", { d: "M108 72L134 72L150 92", "stroke-width": "0.95" }],
-    ["path", { d: "M134 72L118 96L86 96", "stroke-width": "0.95" }],
-    ["path", { d: "M150 92L172 92", "stroke-width": "0.9", "stroke-dasharray": "3 3" }],
-    ["circle", { cx: "108", cy: "72", r: "2.8", "stroke-width": "1.05" }],
-    ["circle", { cx: "134", cy: "72", r: "2.8", "stroke-width": "1.05" }],
-    ["circle", { cx: "150", cy: "92", r: "2.6", "stroke-width": "1.05" }],
-    ["circle", { cx: "118", cy: "96", r: "2.6", "stroke-width": "1.05" }],
-    ["circle", { cx: "86", cy: "96", r: "2.2", "stroke-width": "1" }],
-    ["path", { d: "M48 14L66 14M56 26L74 26", "stroke-width": "0.85", "stroke-dasharray": "2 3" }],
-  ],
-  // Concentric compass arcs & precision crosshairs
-  core: [
-    ["circle", { cx: "148", cy: "30", r: "16", "stroke-width": "1.05" }],
-    ["circle", { cx: "148", cy: "30", r: "34", "stroke-width": "0.95" }],
-    ["circle", { cx: "148", cy: "30", r: "54", "stroke-width": "0.9", "stroke-dasharray": "4 4" }],
-    ["circle", { cx: "148", cy: "30", r: "76", "stroke-width": "0.85" }],
-    ["path", { d: "M64 30H180M148 0V114", "stroke-width": "0.85" }],
-    ["path", { d: "M148 21L157 30L148 39L139 30Z", "stroke-width": "1.15" }],
-    ["path", { d: "M122 4L126 12M174 4L170 12M94 54L100 58", "stroke-width": "0.9" }],
-    ["circle", { cx: "148", cy: "30", r: "2.2", fill: "currentColor", stroke: "none" }],
-  ],
-  // Golden-ratio modular wireframe rectangles & guide ticks
-  design: [
-    ["rect", { x: "66", y: "10", width: "104", height: "64", "stroke-width": "1.05" }],
-    ["rect", { x: "130", y: "10", width: "40", height: "64", "stroke-width": "0.95" }],
-    ["rect", { x: "130", y: "50", width: "40", height: "24", "stroke-width": "0.9" }],
-    ["rect", { x: "130", y: "50", width: "16", height: "24", "stroke-width": "0.85" }],
-    ["path", { d: "M66 74L170 10", "stroke-width": "0.85", "stroke-dasharray": "3 3" }],
-    ["path", { d: "M170 74A40 40 0 0 0 130 34", "stroke-width": "0.95" }],
-    ["path", { d: "M66 4H170M82 4V10M98 4V10M114 4V10M130 4V10M146 4V10M162 4V10", "stroke-width": "0.85" }],
-    ["path", { d: "M176 10V74M170 26H176M170 42H176M170 58H176", "stroke-width": "0.85" }],
-    ["path", { d: "M96 92H170M96 86V98M130 88V96", "stroke-width": "0.85", "stroke-dasharray": "2 2" }],
-  ],
-  // Telemetry dot matrix & terminal pulse lines
-  ops: [
-    ["path", { d: "M56 38H88L98 22L108 52L118 14L128 46L138 30L148 38H178", "stroke-width": "1.2", "stroke-linejoin": "round" }],
-    ["path", { d: "M64 66H110L116 58L124 74L132 66H178", "stroke-width": "0.95", "stroke-linejoin": "round" }],
-    ["path", { d: "M56 88H178", "stroke-width": "0.8", "stroke-dasharray": "2 3" }],
-    ["circle", { cx: "118", cy: "14", r: "2.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "138", cy: "30", r: "2", "stroke-width": "1" }],
-    ["circle", { cx: "148", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "160", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "172", cy: "8", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "148", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "160", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "172", cy: "20", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "148", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "160", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "172", cy: "52", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "160", cy: "78", r: "1.4", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "172", cy: "78", r: "1.4", fill: "currentColor", stroke: "none" }],
-  ],
-  // Crisp hexagonal cryptographic shield mesh
-  security: [
-    ["polygon", { points: "146,8 168,20 168,46 146,58 124,46 124,20", "stroke-width": "1.15" }],
-    ["polygon", { points: "102,8 124,20 124,46 102,58 80,46 80,20", "stroke-width": "0.95" }],
-    ["polygon", { points: "124,46 146,58 146,84 124,96 102,84 102,58", "stroke-width": "1.05" }],
-    ["polygon", { points: "168,46 180,53 180,78 168,84 146,84 146,58", "stroke-width": "0.9" }],
-    ["polygon", { points: "146,20 158,27 158,40 146,47 134,40 134,27", "stroke-width": "0.9", "stroke-dasharray": "2 2" }],
-    ["path", { d: "M146 29V37M142 33H150", "stroke-width": "1" }],
-    ["circle", { cx: "124", cy: "46", r: "2", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "146", cy: "58", r: "2", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "102", cy: "58", r: "1.8", "stroke-width": "0.95" }],
-  ],
-  // Clean editorial baseline rules & margin ticks
-  writing: [
-    ["path", { d: "M74 16H174M74 30H168M74 44H174M74 58H154M74 72H170M74 86H142M74 100H162", "stroke-width": "0.9" }],
-    ["path", { d: "M90 6V108M94 6V108", "stroke-width": "0.9" }],
-    ["path", { d: "M90 16H94M90 30H94M90 44H94M90 58H94M90 72H94M90 86H94M90 100H94", "stroke-width": "0.9" }],
-    ["path", { d: "M164 10V22M160 10H168", "stroke-width": "1.05" }],
-    ["rect", { x: "102", y: "22", width: "42", height: "5", "stroke-width": "0.85" }],
-    ["path", { d: "M168 68L174 74M174 68L168 74", "stroke-width": "0.9" }],
-  ],
-  // Precision matrix grid & column bars
-  data: [
-    ["path", { d: "M74 22H174M74 40H174M74 58H174M74 76H174M74 94H174", "stroke-width": "0.8", "stroke-dasharray": "2 3" }],
-    ["path", { d: "M92 10V98M112 10V98M132 10V98M152 10V98M172 10V98", "stroke-width": "0.8" }],
-    ["rect", { x: "96", y: "60", width: "12", height: "34", "stroke-width": "1.05" }],
-    ["rect", { x: "116", y: "42", width: "12", height: "52", "stroke-width": "1.05" }],
-    ["rect", { x: "136", y: "26", width: "12", height: "68", "stroke-width": "1.1" }],
-    ["rect", { x: "156", y: "16", width: "12", height: "78", "stroke-width": "1.15" }],
-    ["path", { d: "M70 94H176", "stroke-width": "1.1" }],
-    ["circle", { cx: "162", cy: "16", r: "2", fill: "currentColor", stroke: "none" }],
-  ],
-  // Optical focal rings & prism lines
-  research: [
-    ["circle", { cx: "140", cy: "36", r: "14", "stroke-width": "1.1" }],
-    ["circle", { cx: "140", cy: "36", r: "28", "stroke-width": "0.95" }],
-    ["circle", { cx: "140", cy: "36", r: "44", "stroke-width": "0.85", "stroke-dasharray": "3 3" }],
-    ["polygon", { points: "116,74 140,22 164,74", "stroke-width": "1.05" }],
-    ["path", { d: "M64 56L140 36L178 16", "stroke-width": "0.9" }],
-    ["path", { d: "M74 22L140 36L178 60", "stroke-width": "0.85", "stroke-dasharray": "2 3" }],
-    ["path", { d: "M108 92L172 92", "stroke-width": "0.85" }],
-    ["circle", { cx: "140", cy: "36", r: "2.2", fill: "currentColor", stroke: "none" }],
-    ["circle", { cx: "116", cy: "74", r: "2", "stroke-width": "1" }],
-    ["circle", { cx: "164", cy: "74", r: "2", "stroke-width": "1" }],
-  ],
-};
-
-const DEFAULT_MOTIF = [
-  ["path", { d: "M84 20H176M84 44H176M84 68H176M84 92H176", "stroke-width": "0.8" }],
-  ["path", { d: "M104 8V104M128 8V104M152 8V104", "stroke-width": "0.8" }],
-  ["circle", { cx: "152", cy: "44", r: "14", "stroke-width": "1" }],
-];
 
 const state = {
   index: null,
@@ -379,11 +268,11 @@ const els = {
   modalBackdrop: document.getElementById("modalBackdrop"),
   modal: document.getElementById("modal"),
   modalHeader: document.getElementById("modalHeader"),
-  modalMotif: document.getElementById("modalMotif"),
   modalTitle: document.getElementById("modalTitle"),
   modalBadges: document.getElementById("modalBadges"),
   modalSubtitle: document.getElementById("modalSubtitle"),
   modalCopyLink: document.getElementById("modalCopyLink"),
+  modalPermanentPage: document.getElementById("modalPermanentPage"),
   modalPackToggle: document.getElementById("modalPackToggle"),
   modalPackLabel: document.getElementById("modalPackLabel"),
   modalDownload: document.getElementById("modalDownload"),
@@ -493,30 +382,6 @@ function domainIcon(domain, extraClass) {
   return svg;
 }
 
-function motifSvg(domain) {
-  const key = String(domain || "").trim().toLowerCase();
-  const spec = DOMAIN_MOTIFS[key] || DEFAULT_MOTIF;
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", "motif-svg");
-  svg.setAttribute("viewBox", "0 0 180 120");
-  svg.setAttribute("width", "180");
-  svg.setAttribute("height", "120");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("aria-hidden", "true");
-  for (const [tag, attrs] of spec) {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    svg.appendChild(el);
-  }
-  return svg;
-}
-
-function makeMotifWrap(domain, className) {
-  return h("div", { class: className, "aria-hidden": "true" }, motifSvg(domain));
-}
 
 function clearNode(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
@@ -758,16 +623,23 @@ function cliInstallCommand(skillOrIds) {
 function curlVerifyCommand(skill) {
   const resolved = liveUrl(skill.skill_url);
   const sha = String(skill.skill_md_sha256 || "").trim();
-  return `curl -fsSL ${resolved} -o SKILL.md && sha256sum SKILL.md  # expected: ${sha || "<unavailable>"}`;
+  if (!/^https?:\/\//i.test(resolved) || !/^[a-f0-9]{64}$/i.test(sha)) {
+    return "printf '%s\\n' 'No pinned SHA-256 or skill URL available; obtain the manifest before downloading.' >&2; false";
+  }
+  const quotedUrl = "'" + resolved.replace(/'/g, "'\\''") + "'";
+  return `curl -fsSL --output SKILL.md.download -- ${quotedUrl} && printf '%s  %s\\n' '${sha.toLowerCase()}' SKILL.md.download | sha256sum -c - && mv -- SKILL.md.download SKILL.md`;
 }
 
 function agentPromptText(skill) {
   const manifestHref = liveUrl(skill.manifest_url);
-  const sha = String(skill.skill_md_sha256 || "").trim() || "<unavailable>";
+  const sha = String(skill.skill_md_sha256 || "").trim();
+  const pin = /^[a-f0-9]{64}$/i.test(sha)
+    ? `The expected skill_md_sha256 is ${sha.toLowerCase()}. Verify it matches the manifest and the SHA-256 of the downloaded SKILL.md bytes.`
+    : "Obtain the expected skill_md_sha256 from the referenced manifest before downloading. If unavailable, stop.";
   return [
     `Read the SkillHall manifest at ${manifestHref}.`,
-    `Verify that skill_md_sha256 equals ${sha} before trusting the instructions (reject on mismatch).`,
-    `Fetch the referenced SKILL.md, check the "Use when" and "Do not use for" contract boundaries, and apply it to this task.`,
+    pin,
+    "Reject a mismatch. Review the publisher, the instructions, and the Use when / Do not use for boundaries before applying the contract.",
   ].join(" ");
 }
 
@@ -993,7 +865,7 @@ async function copyByCurrentMode(skill) {
 function applyTheme(theme, persist = false) {
   document.documentElement.setAttribute("data-theme", theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+  if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
   const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
   els.themeToggle.setAttribute("aria-label", label);
   els.themeToggle.setAttribute("title", label);
@@ -1191,7 +1063,7 @@ function updateHighlightDom(scrollIntoView = false) {
     const isActive = idx === state.highlightedIndex;
     node.classList.toggle("is-highlighted", isActive);
     if (isActive && scrollIntoView) {
-      node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      node.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
   });
 }
@@ -1203,8 +1075,8 @@ function showLoadError(detail) {
   clearNode(els.errorBanner);
   els.errorBanner.append(
     h("strong", { text: "Unable to load ./api/v1/index.json" }),
-    h("span", { text: "Run a local static server from the built site directory:" }),
-    h("code", { text: "python -m http.server --directory _site 8000" }),
+    ["file:", "localhost", "127.0.0.1"].some((value) => location.protocol === value || location.hostname === value) ? h("span", { text: "For local previews, run python -m http.server --directory _site 8000" }) : null,
+    h("button", { class: "btn btn-sm", type: "button", text: "Retry", onClick: () => location.reload() }),
     detail ? h("span", { text: `Details: ${detail}` }) : null
   );
   els.errorBanner.hidden = false;
@@ -1385,6 +1257,15 @@ function renderActiveFiltersBar() {
     );
   }
 
+  for (const [label, value, defaultValue, reset] of [
+    ["Copy", COPY_MODE_META[state.copyMode].buttonLabel, "Copy CLI", () => els.copyModeControl.querySelector('[data-copy-mode="cli"]').click()],
+    ["Sort", state.sort, "name", () => { els.sort.value = "name"; els.sort.dispatchEvent(new Event("change")); }],
+    ["View", state.view, "grid", () => els.viewGridBtn.click()],
+  ]) {
+    if (value === defaultValue) continue;
+    chips.push(h("span", { class: "active-chip" }, h("span", { text: `${label}: ${value}` }),
+      h("button", { class: "active-chip-remove", type: "button", "aria-label": `Reset ${label.toLowerCase()}`, onClick: reset }, svgIcon("close"))));
+  }
   const anyActive = hasActiveFilters();
   if (!anyActive && !chips.length) {
     els.activeFiltersBar.hidden = true;
@@ -1392,7 +1273,8 @@ function renderActiveFiltersBar() {
   }
 
   chips.forEach((chip) => els.activeFilterChips.appendChild(chip));
-  els.activeFiltersBar.hidden = !anyActive;
+  els.activeFiltersBar.hidden = !anyActive && !chips.length;
+  els.clearFilters.hidden = !anyActive;
 }
 
 function updateDomainTabsOverflow() {
@@ -1403,11 +1285,42 @@ function updateDomainTabsOverflow() {
   el.classList.toggle("is-overflowing", overflows && !atEnd);
 }
 
+function renderHall(domains) {
+  const bays = document.getElementById("hallBays");
+  const ticks = document.getElementById("hallPortraitTicks");
+  clearNode(bays);
+  clearNode(ticks);
+  if (!domains.length || domains.length > 12) return;
+  const width = 288 / domains.length;
+  const tickWidth = 80 / domains.length;
+  const make = (tag, attrs) => {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
+    return node;
+  };
+  domains.forEach(([domain], i) => {
+    const x = 12 + i * width;
+    const active = state.catalogTab === "skills" && state.domain === domain;
+    const attrs = { "data-domain": domain, class: active ? "hall-bay active" : "hall-bay" };
+    const bay = make("g", attrs);
+    const left = x + 3;
+    const right = x + width - 3;
+    const half = (right - left) / 2;
+    bay.append(make("path", { class: "hall-face", d: `M${left} 84V60a${half} ${half} 0 0 1 ${2 * half} 0V84Z` }),
+      make("rect", { class: "hall-tick", x: x + width / 2 - 4, y: 87, width: 8, height: 4 }));
+    bays.append(bay);
+    const portrait = make("g", attrs);
+    portrait.append(make("rect", { class: "hall-tick", x: 8 + i * tickWidth, y: 82, width: tickWidth - 3, height: 4 }));
+    ticks.append(portrait);
+  });
+}
+
 function renderDomainTabs() {
   clearNode(els.domainPills);
   const counts = new Map();
   state.skills.forEach((s) => counts.set(s.domain, (counts.get(s.domain) || 0) + 1));
   const sortedDomains = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  renderHall(sortedDomains);
 
   const makeTab = (domain, count, isAll) => {
     const active = state.domain === domain;
@@ -1418,12 +1331,14 @@ function renderDomainTabs() {
         role: "tab",
         type: "button",
         "aria-selected": String(active),
+        tabindex: active ? 0 : -1,
         "data-domain": domain,
         onClick: () => {
           state.domain = domain;
           state.highlightedIndex = -1;
           syncUrlState();
           render();
+          [...els.domainPills.children].find((tab) => tab.dataset.domain === domain)?.focus();
         },
       },
       !isAll ? domainIcon(domain) : null,
@@ -1668,6 +1583,7 @@ function renderBundlesView() {
       h(
         "div",
         { class: "bundle-card-head" },
+        h("span", { class: "bookplate bookplate-bundle", "aria-hidden": "true" }),
         h(
           "div",
           { class: "bundle-card-title-row" },
@@ -1684,7 +1600,8 @@ function renderBundlesView() {
             packStatus && packStatus !== "active"
               ? h("span", { class: "mono-pill", text: packStatus })
               : null,
-            makeBundleVerifiedPill()
+            skills.length && skills.every((id) => state.skillMap.get(id)?.verification?.lint_status === "PASS")
+              ? makeBundleVerifiedPill() : null
           )
         ),
         h(
@@ -1847,8 +1764,12 @@ function makeDeprecationLineage(skill) {
   );
 }
 
-function makeStatusPill() {
-  const tip = "Verified skill contract — checked for clarity, safety, and portability. Click for methodology.";
+function makeStatusPill(skill) {
+  const lintStatus = skill?.verification?.lint_status;
+  if (lintStatus !== "PASS") {
+    return h("span", { class: "status-pill" }, h("span", { class: "status-dot", "aria-hidden": "true" }), h("span", { text: lintStatus ? "Unverified" : "Unknown" }));
+  }
+  const tip = "Verified means static contract lint passed. Empirical results require a matching receipt. Click for methodology."
   return h(
     "a",
     {
@@ -1866,7 +1787,7 @@ function makeStatusPill() {
 }
 
 function makeBundleVerifiedPill() {
-  const tip = "Verified project bundle — every included skill contract is verified and SHA-256 pinned. Click for methodology.";
+  const tip = "Verified bundle — static contract lint passed for every included skill. Click for methodology.";
   return h(
     "a",
     {
@@ -1918,12 +1839,12 @@ function renderSkillsView() {
   }
 
   const total = state.skills.length;
-  if (!total || items.length === total) {
+  if (!state.index) {
     els.resultCount.textContent = "";
     els.resultCount.hidden = true;
   } else {
     els.resultCount.hidden = false;
-    els.resultCount.textContent = `${items.length} of ${total} skills`;
+    els.resultCount.textContent = items.length === total ? `${total} skills` : `${items.length} of ${total} skills`;
   }
 
   renderControlStates();
@@ -1933,7 +1854,7 @@ function renderSkillsView() {
   if (!items.length) {
     els.grid.hidden = true;
     els.tableWrap.hidden = true;
-    if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No matching skills";
+    if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No skills match these filters";
     if (els.emptyStateSubtitle) {
       els.emptyStateSubtitle.textContent = "Try broadening your query or clearing domain, tag, or pack filters.";
     }
@@ -1980,7 +1901,7 @@ function renderSkillsView() {
               h("span", { class: "table-skill-name", text: skill.name }),
               h("span", { class: "table-skill-ver", text: `v${skill.version || "0.0.0"}` })
             ),
-            h("span", { class: "table-skill-summary", text: skill.summary || "" }),
+            h("span", { class: "table-skill-summary", text: skill.use_when || skill.summary || "" }),
             makeDeprecationLineage(skill)
           )
         ),
@@ -2023,11 +1944,11 @@ function renderSkillsView() {
                   const btn = ev.currentTarget;
                   const label = btn.querySelector("span");
                   const ok = await copyByCurrentMode(skill);
-                  if (ok) flashCopiedButton(btn, label, "Copy");
+                  if (ok) flashCopiedButton(btn, label, copyMeta.buttonLabel);
                 },
               },
               svgIcon("copy"),
-              h("span", { text: "Copy" })
+              h("span", { text: copyMeta.buttonLabel })
             ),
             archiveHref
               ? h(
@@ -2046,7 +1967,7 @@ function renderSkillsView() {
             h(
               "button",
               {
-                class: "icon-btn",
+                class: "btn btn-sm inspect-btn",
                 type: "button",
                 "aria-label": `Inspect ${id}`,
                 "data-tooltip": "Inspect",
@@ -2056,7 +1977,7 @@ function renderSkillsView() {
                   openModal(id);
                 },
               },
-              svgIcon("inspect")
+              h("span", { text: "Inspect" })
             ),
             makePackIconBtn(skill)
           )
@@ -2079,6 +2000,7 @@ function renderSkillsView() {
     const tags = Array.isArray(skill.tags) ? skill.tags : [];
     const shownTags = tags.slice(0, CARD_TAG_LIMIT);
     const extraTagCount = Math.max(0, tags.length - CARD_TAG_LIMIT);
+    const relatedCount = getSkillOverlapMeta(id, skill, null).overlaps.length;
     const liftLabel = verifiedLiftLabel(skill);
 
     const card = h(
@@ -2094,40 +2016,35 @@ function renderSkillsView() {
           openModal(id);
         },
       },
-      makeMotifWrap(skill.domain, "card-motif"),
-      // Zone 1: Header
       h(
         "div",
         { class: "card-header" },
+        h("span", { class: "bookplate", "aria-hidden": "true" }),
         h(
           "div",
           { class: "card-title-group" },
           h(
-            "span",
-            { class: "card-domain" },
-            domainIcon(skill.domain),
-            h("span", { text: `${skill.domain} /` })
+            "div",
+            { class: "card-header-line" },
+            h("span", { class: "card-domain", text: `${skill.domain} /` }),
+            h("span", { class: "card-version", text: `v${skill.version || "0.0.0"}` }),
+            h("div", { class: "card-header-right" }, makeStatusPill(skill))
           ),
           h("h3", { class: "card-name", text: skill.name })
-        ),
-        h(
-          "div",
-          { class: "card-header-right" },
-          makeStatusPill(skill),
-          h("span", { class: "card-version", text: `v${skill.version || "0.0.0"}` })
         )
       ),
       // Zone 2: Body
       h(
         "div",
         { class: "card-body" },
-        h("p", { class: "card-summary", text: skill.summary || "" }),
+        h("p", { class: "card-summary", text: skill.use_when || skill.summary || "" }),
         h(
           "div",
           { class: "card-meta-line" },
           h("span", { text: formatTokens(skill.token_estimate) }),
           h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
           h("span", { text: footprintText(skill) }),
+          relatedCount ? h("span", { text: ` · ${relatedCount} related` }) : null,
           liftLabel
             ? [
                 h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
@@ -2211,7 +2128,7 @@ function renderSkillsView() {
           h(
             "button",
             {
-              class: "icon-btn",
+              class: "btn btn-sm inspect-btn",
               type: "button",
               "aria-label": `Inspect contract for ${id}`,
               "data-tooltip": "Inspect Contract",
@@ -2221,7 +2138,7 @@ function renderSkillsView() {
                 openModal(id);
               },
             },
-            svgIcon("inspect")
+            h("span", { text: "Inspect" })
           ),
           makePackIconBtn(skill)
         )
@@ -2469,9 +2386,9 @@ function renderModalPanels() {
   const jobDesc = overlapMeta.jobId ? state.curatedJobTaxonomy.get(overlapMeta.jobId) || "" : "";
   const archiveHref = resolveDownloadHref(manifest.archive_url || skill.archive_url);
   const verification = manifest.verification || skill.verification || {};
-  const lintStatus = String(verification.lint_status || "PASS").toUpperCase();
+  const lintStatus = String(verification.lint_status || "UNKNOWN");
   const lintPass = lintStatus === "PASS";
-  const matrix = Array.isArray(manifest.gate7_matrix) ? manifest.gate7_matrix : null;
+  const matrix = isVerified2x2(manifest) && Array.isArray(manifest.gate7_matrix) ? manifest.gate7_matrix : null;
   const sampleExample =
     manifest.sample_example && typeof manifest.sample_example === "object"
       ? manifest.sample_example
@@ -2530,6 +2447,8 @@ function renderModalPanels() {
       hidden: state.modalTab !== "contract",
     },
     contractStrip,
+    sampleExample ? h("button", { class: "btn btn-sm", type: "button", text: "See example", onClick: () => setModalTab("example", true) }) : null,
+    overlapMeta.overlaps.length ? h("section", { class: "contract-overlaps" }, h("h3", { text: `${overlapMeta.overlaps.length} related contracts` }), overlapMeta.overlaps.map((item) => h("p", null, h("strong", { text: item.skill }), `: ${item.reason}`))) : null,
     h(
       "div",
       { class: "code-window" },
@@ -2552,12 +2471,12 @@ function renderModalPanels() {
   let exampleContent;
   if (state.modalLoading && !state.modalManifest && !sampleExample) {
     exampleContent = [
-      h("p", { class: "preview-status", text: "Loading verified example…" }),
+      h("p", { class: "preview-status", text: "Loading public fixture…" }),
     ];
   } else if (sampleExample) {
-    const assertionCount = Number.isFinite(Number(sampleExample.assertion_count))
+    const assertionCount = sampleExample.assertion_count != null && Number.isFinite(Number(sampleExample.assertion_count))
       ? Math.max(0, Math.round(Number(sampleExample.assertion_count)))
-      : 0;
+      : null;
     const taskId = String(sampleExample.task_id || "sample").trim() || "sample";
     const promptText = String(sampleExample.prompt ?? "");
     const outputText = String(sampleExample.output ?? "");
@@ -2571,7 +2490,7 @@ function renderModalPanels() {
         onClick: async (ev) => {
           const btn = ev.currentTarget;
           const span = btn.querySelector("span");
-          const ok = await copyText(outputText, `Copied verified output · ${id}`);
+          const ok = await copyText(outputText, `Copied expected output · ${id}`);
           if (ok) flashCopiedButton(btn, span, "Copy output");
         },
       },
@@ -2585,11 +2504,10 @@ function renderModalPanels() {
         { class: "example-meta-bar" },
         h(
           "span",
-          { class: "status-pill is-verified" },
-          h("span", { class: "status-dot", "aria-hidden": "true" }),
-          h("span", { text: "Verified Example" })
+          { class: "mono-pill" },
+          h("span", { text: "Stored fixture" })
         ),
-        h("span", {
+        assertionCount === null ? null : h("span", {
           class: "mono-pill",
           text: `${assertionCount} deterministic assertion${assertionCount === 1 ? "" : "s"}`,
         }),
@@ -2600,6 +2518,7 @@ function renderModalPanels() {
             })
           : null
       ),
+      h("p", { class: "preview-status example-evidence-note", text: "Assertions check this stored expected output. Model runs and local verifier execution require separate evidence." }),
       h(
         "div",
         { class: "example-prompt-box" },
@@ -2615,7 +2534,7 @@ function renderModalPanels() {
           h(
             "div",
             { class: "code-window-meta" },
-            h("span", { class: "code-window-title", text: "Verified output" }),
+            h("span", { class: "code-window-title", text: "Expected output" }),
             h("span", { class: "code-window-tokens", text: taskId })
           ),
           copyOutputBtn
@@ -2627,7 +2546,7 @@ function renderModalPanels() {
     exampleContent = [
       h("p", {
         class: "example-empty-note",
-        text: "No public capability example is attached to this skill yet. Inspect the Contract tab to read the full SKILL.md specification.",
+        text: state.modalManifestError ? `Could not load example (${state.modalManifestError}).` : "No public capability example is attached to this skill yet. Inspect the Contract tab to read the full SKILL.md specification.",
       }),
     ];
   }
@@ -2654,6 +2573,7 @@ function renderModalPanels() {
       "aria-labelledby": "tab-install",
       hidden: state.modalTab !== "install",
     },
+    h("p", { class: "preview-status example-evidence-note", text: "Run the CLI from a checkout of the SkillHall repository. The shell command checks the digest before naming the downloaded file SKILL.md." }),
     makeCodeWindow("CLI Install", cliInstallCommand(manifest), { copyLabel: `Copied CLI install · ${id}` }),
     makeCodeWindow("curl + SHA-256 Verify", curlVerifyCommand(manifest), {
       copyLabel: `Copied curl + SHA-256 · ${id}`,
@@ -2802,6 +2722,7 @@ function renderModalPanels() {
     gate7Node = h(
       "div",
       { class: "methodology-link-row" },
+      h("span", { class: "text-muted", text: "No matching empirical receipt available." }),
       h(
         "a",
         { class: "methodology-link", href: "./verification.html" },
@@ -2956,9 +2877,15 @@ async function openModal(id) {
   if (els.modalHeader) {
     els.modalHeader.setAttribute("data-domain", skill.domain);
   }
-  if (els.modalMotif) {
-    clearNode(els.modalMotif);
-    els.modalMotif.appendChild(motifSvg(skill.domain));
+
+  const pageParts = skillId(skill).split("/");
+  const validPage = pageParts.length === 2 && pageParts.every((part) => /^[a-z][a-z0-9-]*$/.test(part));
+  els.modalPermanentPage.hidden = !validPage;
+  if (validPage) {
+    els.modalPermanentPage.href = `./skills/${pageParts.join("/")}/`;
+    els.modalPermanentPage.setAttribute("aria-label", `Open permanent page for ${id}`);
+  } else {
+    els.modalPermanentPage.removeAttribute("href");
   }
 
   clearNode(els.modalTitle);
@@ -3037,7 +2964,6 @@ function closeModal() {
   if (els.modalHeader) {
     els.modalHeader.removeAttribute("data-domain");
   }
-  if (els.modalMotif) clearNode(els.modalMotif);
   if (els.modalDeprecationBanner) {
     clearNode(els.modalDeprecationBanner);
     els.modalDeprecationBanner.hidden = true;
@@ -3709,6 +3635,8 @@ function closeSuggestModal(options = {}) {
   syncBodyOverlayClass();
   syncUrlState();
   if (restoreFocus && state.lastSuggestFocus && typeof state.lastSuggestFocus.focus === "function") {
+    const more = state.lastSuggestFocus.closest?.("details");
+    if (more) more.open = true;
     state.lastSuggestFocus.focus();
   }
 }
@@ -3737,9 +3665,28 @@ function trapFocusIn(container, event) {
    Event Wiring
    ===================================================================== */
 function bindEvents() {
+  const navMore = document.getElementById("navMore");
+  navMore.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !navMore.open) return;
+    ev.stopPropagation();
+    navMore.open = false;
+    navMore.querySelector("summary").focus();
+  });
+  document.addEventListener("click", (ev) => {
+    if (!navMore.contains(ev.target) && !els.suggestBackdrop.classList.contains("open")) navMore.open = false;
+  });
   els.navApiBtn.addEventListener("click", openApiDrawer);
   if (els.domainPills) {
     els.domainPills.addEventListener("scroll", updateDomainTabsOverflow, { passive: true });
+    els.domainPills.addEventListener("keydown", (ev) => {
+      const tabs = [...els.domainPills.children];
+      const index = tabs.indexOf(document.activeElement);
+      if (index < 0) return;
+      const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[ev.key];
+      if (next === undefined) return;
+      ev.preventDefault();
+      tabs[next].click();
+    });
   }
   window.addEventListener("resize", updateDomainTabsOverflow, { passive: true });
   if (els.browseModeSwitch) {

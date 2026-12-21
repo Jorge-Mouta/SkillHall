@@ -7,7 +7,7 @@
   <meta name="description" content="About SkillHall and its creator, Jorge Mouta — an open, vendor-free registry of contract-tested agent skills.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Jorge Mouta">
-  <meta name="theme-color" content="#090c12">
+  <meta name="theme-color" content="#0d1527">
   <link rel="canonical" href="{{SITE_URL}}about.html">
   <meta property="og:site_name" content="SkillHall">
   <meta property="og:title" content="About — SkillHall">
@@ -18,12 +18,12 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="About SkillHall — Open, vendor-free registry of contract-tested agent skills">
+  <meta property="og:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About — SkillHall">
   <meta name="twitter:description" content="About SkillHall and its creator, Jorge Mouta — an open, vendor-free registry of contract-tested agent skills.">
   <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
-  <meta name="twitter:image:alt" content="About SkillHall and its creator, Jorge Mouta">
+  <meta name="twitter:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,7 @@
         var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -65,7 +65,7 @@
       </div>
 
       <nav class="navbar-actions" aria-label="Primary actions">
-        <a class="nav-btn nav-btn-star" href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
+        <a class="nav-btn nav-btn-star" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
           <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
           <span class="nav-label">Star</span>
         </a>
@@ -92,6 +92,7 @@
     <section class="hero ver-hero" aria-labelledby="aboutTitle">
       <div class="hero-grid-bg" aria-hidden="true"></div>
       <div class="container ver-container hero-inner">
+        <span class="bookplate editorial-bookplate" data-domain="writing" aria-hidden="true"></span>
         <div class="hero-copy">
           <span class="guide-eyebrow">About</span>
           <h1 class="hero-title" id="aboutTitle">Built for repeatable agent work.</h1>
@@ -107,43 +108,23 @@
         </div>
         <h2 class="ver-h2" id="skillhallHeading">About SkillHall</h2>
         <p class="ver-lead">Prompts copy-pasted across sessions drift, lock into specific harnesses, and fail silently. SkillHall replaces ad-hoc snippets with <strong>contract-tested, versioned, SHA-256-pinned <code>SKILL.md</code> specifications</strong>.</p>
-        <p class="ver-body">Every skill pairs static Layer 1 verification with honest Gate 7 <code>Verified 2×2</code> benchmarks, exposed through a zero-dependency Static Agent API (<code>api/v1/</code> and <code>llms.txt</code>) with zero vendor lock-in.</p>
+        <p class="ver-body">The <strong>Verified</strong> badge reports Layer 1 static contract checks. Gate 7 <code>Verified 2×2</code> results require a matching empirical receipt. The static Agent API (<code>api/v1/</code> and <code>llms.txt</code>) exposes the evidence available for each skill.</p>
 
         <div class="about-principles-grid">
           <article class="about-principle-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 3.5h8.5L19 8v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/>
-                <path d="M14 3.5V8h4.5"/>
-                <path d="M8.5 12h7M8.5 15.5h5"/>
-              </svg>
-            </span>
+            <span class="bookplate" data-domain="sheet" aria-hidden="true"></span>
             <h3 class="guide-card-title">Vendor-Free Contracts</h3>
             <p class="guide-card-text">Abstract capability verbs (<code>agentskills.io/v1</code>) that run cleanly across agents and model tiers.</p>
           </article>
 
           <article class="about-principle-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
-                <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
-                <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
-                <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.12"/>
-                <path d="M15.4 17l1.2 1.2 2.2-2.4"/>
-              </svg>
-            </span>
+            <span class="bookplate" data-domain="research" aria-hidden="true"></span>
             <h3 class="guide-card-title">Honest Verification</h3>
             <p class="guide-card-text">Static lint (<code>Layer 1</code>) and empirical matrix proof (<code>Verified 2×2</code>) clearly separated — never fake metrics.</p>
           </article>
 
           <article class="about-principle-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l7.5 3v5.4c0 4.6-3.1 8.5-7.5 9.8-4.4-1.3-7.5-5.2-7.5-9.8V6L12 3z"/>
-                <rect x="9.2" y="11" width="5.6" height="4.4" rx="1"/>
-                <path d="M10.4 11V9.5a1.6 1.6 0 0 1 3.2 0V11"/>
-              </svg>
-            </span>
+            <span class="bookplate" data-domain="security" aria-hidden="true"></span>
             <h3 class="guide-card-title">Zero-Trust &amp; Static First</h3>
             <p class="guide-card-text">Pure static HTML/CSS/JS, Python stdlib CLI, dual SHA-256 pinning, and no external CDNs or tracking.</p>
           </article>
@@ -172,13 +153,13 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
               <span>GitHub (@Jorge-Mouta)</span>
             </a>
-            <a class="btn btn-secondary" href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               <span>SkillHall Repo</span>
             </a>
-            <a class="btn btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-sponsor" href="#support">
               <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
-              <span>Sponsor</span>
+              <span>Support maintenance</span>
             </a>
             <a class="btn btn-primary" href="./index.html">
               <span aria-hidden="true">←</span>
@@ -186,6 +167,12 @@
             </a>
           </div>
         </article>
+      </section>
+      <section class="ver-section" id="support" aria-labelledby="supportHeading">
+        <h2 class="ver-h2" id="supportHeading">Support SkillHall</h2>
+        <p class="ver-body">Voluntary sponsorship helps maintain the public catalogue, review new skills, improve examples and keep verification tools working. Skills, tooling and fixes stay available under MIT. Sponsorship buys no placement, verification status or influence over reviews.</p>
+        <p class="ver-body">You can also help by reporting a broken example or contributing a test.</p>
+        <a class="btn btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Support Jorge on GitHub Sponsors</a>
       </section>
     </div>
   </main>
@@ -204,8 +191,8 @@
         <a href="./index.html#guide">Guide</a>
         <a href="./verification.html">Verification</a>
         <a href="./about.html" aria-current="page">About</a>
-        <a href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Sponsor</a>
+        <a href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./about.html#support">Support maintenance</a>
       </div>
     </div>
   </footer>
@@ -218,7 +205,7 @@
       function applyTheme(theme, persist) {
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
         if (themeBtn) {
           var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
           themeBtn.setAttribute("aria-label", label);

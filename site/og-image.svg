@@ -1,73 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   <defs>
-    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="1" fill="#94a3b8" fill-opacity="0.14"/>
-    </pattern>
-    <radialGradient id="cobalt-glow" cx="22%" cy="8%" r="60%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="emerald-glow" cx="85%" cy="18%" r="48%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-    </radialGradient>
+<circle id="archivist-disk" fill="#f37b50" cx="83" cy="43" r="41"/>
+            <g id="archivist-head">
+              <path fill="#fff1cf" d="M92 88C69 83 63 70 70 60C78 48 94 43 90 31C87 22 77 19 68 23L61 29L15 51L63 37C70 36 76 32 78 35C81 40 65 47 60 59C51 77 66 91 88 95Z"/>
+              <path fill="#101c38" d="M64 29L12 52L63 37L74 28Z"/>
+              <path fill="#fff1cf" d="M68 23L61 19L77 22L89 17L85 26L98 24L89 30Z"/>
+              <path fill="#101c38" d="M71 29L77 27L76 30L72 31Z"/>
+              <path fill="#fff1cf" stroke="#101c38" stroke-width="1.15" d="M4 51L25 48L33 56L30 78L8 80Z"/>
+              <path fill="#315ce4" d="M25 48L24 57L33 56Z"/>
+              <path fill="none" stroke="#101c38" stroke-width="1.2" d="M10 60L22 59M11 65L26 63M12 70L23 69"/>
+            </g>
+            <g id="archivist-wing">
+              <path fill="#fff1cf" d="M76 84C97 74 105 53 130 58C153 60 163 75 188 85L188 100H94C82 98 73 92 76 84Z"/>
+              <path fill="#101c38" d="M100 83Q122 63 149 70L114 79Z M111 87Q137 73 160 77L126 85Z M122 91Q144 82 173 84L139 91Z M140 95L182 90L161 98Z M106 93L117 89L115 95Z"/>
+              <path fill="#101c38" d="M89 95L110 98L104 100H87Z"/>
+            </g>
+
   </defs>
-
-  <!-- Deep midnight-slate base with cobalt & emerald ambient light -->
-  <rect width="1200" height="630" fill="#090c12"/>
-  <rect width="1200" height="630" fill="url(#cobalt-glow)"/>
-  <rect width="1200" height="630" fill="url(#emerald-glow)"/>
-  <rect width="1200" height="630" fill="url(#dot-grid)"/>
-
-  <!-- Outer hairline frame -->
-  <rect x="40" y="40" width="1120" height="550" rx="16" fill="#0e121a" fill-opacity="0.72" stroke="#94a3b8" stroke-opacity="0.18"/>
-  <line x1="40" y1="120" x2="1160" y2="120" stroke="#94a3b8" stroke-opacity="0.12"/>
-  <line x1="40" y1="510" x2="1160" y2="510" stroke="#94a3b8" stroke-opacity="0.12"/>
-  <line x1="40" y1="40" x2="1160" y2="40" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="2"/>
-
-  <!-- Top architectural eyebrow bar -->
-  <text x="96" y="88" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="1.6">OPEN AGENT SKILL REGISTRY</text>
-
-  <!-- Signature SkillHall Split-S Contract Seal mark (scaled 3x from 32x32) -->
-  <g transform="translate(96, 178) scale(3)">
-    <path d="M11 4H26L21.5 9.5H12.5L10.5 11.5V13H18L12.5 18.5H8.5L5 15V10L11 4Z" fill="#3b82f6"/>
-    <path d="M19.5 13.5H23.5L27 17V22L21 28H6L10.5 22.5H19.5L21.5 20.5V19H14L19.5 13.5Z" fill="#f8fafc"/>
+  <rect width="1200" height="630" fill="#101c38"/>
+  <path fill="#315ce4" d="M0 530L192 387H1200V435H205L0 591Z"/>
+  <path fill="#fff1cf" d="M0 604H1138L1200 558V596L1155 630H0Z"/>
+  <g transform="translate(735 97) scale(3.55)">
+    <use href="#archivist-disk"/>
+    <use href="#archivist-wing"/>
+    <use href="#archivist-head"/>
   </g>
-
-  <!-- Wordmark -->
-  <text x="218" y="251" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="78" font-weight="700" letter-spacing="-2.4">SkillHall</text>
-
-  <!-- Subtitle -->
-  <text x="96" y="346" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">Contract-tested agent skills — linted,</text>
-  <text x="96" y="388" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif" font-size="30" font-weight="400" letter-spacing="-0.4">benchmarked, and vendor-free.</text>
-
-  <!-- Spec pills -->
-  <g font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="500">
-    <rect x="96" y="434" width="224" height="42" rx="8" fill="#131823" stroke="#3b82f6" stroke-opacity="0.34"/>
-    <circle cx="118" cy="455" r="4" fill="#3b82f6"/>
-    <text x="134" y="460" fill="#f8fafc">agentskills.io/v1</text>
-
-    <rect x="336" y="434" width="198" height="42" rx="8" fill="#131823" stroke="#10b981" stroke-opacity="0.34"/>
-    <circle cx="358" cy="455" r="4" fill="#10b981"/>
-    <text x="374" y="460" fill="#f8fafc">Tamper-Checked</text>
-
-    <rect x="550" y="434" width="218" height="42" rx="8" fill="#131823" stroke="#a78bfa" stroke-opacity="0.34"/>
-    <circle cx="572" cy="455" r="4" fill="#a78bfa"/>
-    <text x="588" y="460" fill="#f8fafc">Static Agent API</text>
-  </g>
-
-  <!-- Bottom architectural footer row -->
-  <text x="96" y="556" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">SKILL.md · Contract-Verified · Portable · Zero External Dependencies</text>
-  <text x="1104" y="556" text-anchor="end" fill="#8b9bb4" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">MIT License</text>
-
-  <!-- Subtle architectural Split-S blueprint mark on the right -->
-  <g transform="translate(868, 178)" opacity="0.22">
-    <rect x="0" y="0" width="236" height="236" rx="14" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 5"/>
-    <line x1="118" y1="0" x2="118" y2="236" stroke="#3b82f6" stroke-width="1" stroke-dasharray="3 6"/>
-    <line x1="0" y1="118" x2="236" y2="118" stroke="#3b82f6" stroke-width="1" stroke-dasharray="3 6"/>
-    <g transform="translate(38, 38) scale(5)">
-      <path d="M11 4H26L21.5 9.5H12.5L10.5 11.5V13H18L12.5 18.5H8.5L5 15V10L11 4Z" fill="#3b82f6"/>
-      <path d="M19.5 13.5H23.5L27 17V22L21 28H6L10.5 22.5H19.5L21.5 20.5V19H14L19.5 13.5Z" fill="#93c5fd"/>
-    </g>
-  </g>
+  <text x="72" y="106" fill="#fff1cf" font-family="Georgia, serif" font-size="35" font-weight="bold">SkillHall</text>
+  <path fill="#315ce4" d="M73 135H222L210 145H73Z"/>
+  <text x="70" y="240" fill="#fff1cf" font-family="Georgia, serif" font-size="70" font-weight="bold">Contract-tested</text>
+  <text x="70" y="319" fill="#fff1cf" font-family="Georgia, serif" font-size="70" font-weight="bold" font-style="italic">agent skills</text>
+  <text x="73" y="528" fill="#fff1cf" font-family="monospace" font-size="23">Portable · Tamper-checked · Vendor-free</text>
 </svg>

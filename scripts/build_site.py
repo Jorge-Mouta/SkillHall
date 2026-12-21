@@ -11,11 +11,13 @@ import hashlib
 import html
 import json
 import re
+import shlex
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from xml.sax.saxutils import escape as xml_escape
@@ -29,8 +31,9 @@ import build_catalog  # noqa: E402
 import lint_skill  # noqa: E402
 
 API_SCHEMA_VERSION = "1.0.0"
-DEFAULT_SITE_URL = "https://jorge-mouta.github.io/SkillHall/"
-DEFAULT_REPO_OWNER = "Jorge-Mouta"
+DEFAULT_SITE_URL = "https://pipeline-foundry.github.io/SkillHall/"
+DEFAULT_REPO_OWNER = "pipeline-foundry"
+DEFAULT_SPONSOR_URL = "https://github.com/sponsors/Jorge-Mouta"
 DEFAULT_REPO_NAME = "SkillHall"
 REPO_URL = f"https://github.com/{DEFAULT_REPO_OWNER}/{DEFAULT_REPO_NAME}"
 DEFAULT_ISSUE_TEMPLATE = "skill-proposal.yml"
@@ -39,10 +42,17 @@ SITE_URL_PLACEHOLDER = "{{SITE_URL}}"
 JSONLD_PLACEHOLDER = "<!-- SKILLHALL_JSONLD -->"
 NOSCRIPT_PLACEHOLDER = "<!-- SKILLHALL_NOSCRIPT -->"
 SITE_NAME = "SkillHall"
-SITE_SUBTITLE = "Contract-tested agent skills \u2014 linted, benchmarked, and vendor-free."
+SITE_SUBTITLE = "Browse portable AI agent skills by task. Inspect contract checks and sample outputs, then install a skill with a SHA-256 lockfile."
+WORKED_EXAMPLE_LINKS = (
+    "./skills/code/diff-regression-auditor/",
+    "./domains/code/",
+    "./packs/production-ship-guard/",
+    "./verification.html",
+)
+SOCIAL_IMAGE_ALT = "SkillHall title beside a heron carrying a folded contract against a persimmon moon."
 SECURITY_NOTE = (
-    "Verify skill_md_sha256 or archive_sha256 before loading; "
-    "never silently execute mutable remote instructions."
+    "Verify SKILL.md bytes against skill_md_sha256 or the archive bytes against archive_sha256 before loading; "
+    "review the publisher and contract before trusting the instructions."
 )
 FORBIDDEN_ROOT_PREFIXES = ("/api/", "/catalog.json", "/dist/", "/archives/")
 DEPRECATED_SCHEMA_TYPES = frozenset({"FAQPage", "HowTo"})
@@ -75,7 +85,7 @@ THEME_BOOTSTRAP_SCRIPT = (
     '        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");\n'
     '        document.documentElement.setAttribute("data-theme", theme);\n'
     '        var meta = document.querySelector(\'meta[name="theme-color"]\');\n'
-    '        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");\n'
+    '        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");\n'
     "      } catch (e) {\n"
     '        document.documentElement.setAttribute("data-theme", "dark");\n'
     "      }\n"
@@ -416,8 +426,8 @@ def extract_eval_preview(
         sample_example = {
             "task_id": str(chosen_task.get("id") or ""),
             "kind": str(chosen_task.get("kind") or fallback_kind),
-            "prompt": str(chosen_task["prompt"]).strip(),
-            "output": str(chosen_task["oracle_output"]).strip(),
+            "prompt": chosen_task["prompt"],
+            "output": chosen_task["oracle_output"],
             "assertion_count": len(chosen_assertions) if isinstance(chosen_assertions, list) else 0,
         }
     return sample_example, eval_summary
@@ -655,6 +665,11 @@ def build_llms_txt(
         "- Domains index: api/v1/domains.json",
         "- Tags index: api/v1/tags.json",
         "- Bulk archive: archives/all-skills.zip",
+        "- Verification methodology: verification.html",
+        "- Worked fixture example: skills/code/diff-regression-auditor/",
+        "",
+        "Evidence: VERIFIED denotes Layer 1 static contract lint passing. VERIFIED_2X2 requires a matching empirical receipt. Public examples contain stored inputs and expected outputs with deterministic assertions.",
+        "The sha256 field on each skill line is the raw SKILL.md digest (skill_md_sha256). Check the archive_sha256 field before unpacking its archive.",
         "",
     ]
     active_packs = [
@@ -696,7 +711,9 @@ def build_llms_txt(
             f"\u2014 {summary_single_line} "
             f"| manifest: {skill['manifest_url']} "
             f"| raw: {skill['skill_url']} "
-            f"| sha256: {skill['skill_md_sha256']}"
+            f"| sha256: {skill['skill_md_sha256']} "
+            f"| archive: {skill['archive_url']} | archive_sha256: {skill['archive_sha256']} "
+            f"| page: skills/{skill['domain']}/{skill['name']}/"
         )
     return "\n".join(lines) + "\n"
 
@@ -714,7 +731,6 @@ def build_sitemap_xml(
     include_verification: bool = False,
     include_about: bool = False,
 ) -> str:
-    lastmod = generated_at[:10]
     entries: List[Tuple[str, str, Optional[str]]] = [
         (site_url, "1.0", "weekly"),
     ]
@@ -744,7 +760,6 @@ def build_sitemap_xml(
     for loc, priority, changefreq in entries:
         lines.append("  <url>")
         lines.append(f"    <loc>{xml_escape(loc)}</loc>")
-        lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
         if changefreq:
             lines.append(f"    <changefreq>{xml_escape(changefreq)}</changefreq>")
         lines.append(f"    <priority>{xml_escape(priority)}</priority>")
@@ -857,7 +872,7 @@ def _render_static_head(
         f'  <meta name="description" content="{desc_esc}">\n'
         '  <meta name="robots" content="index, follow">\n'
         '  <meta name="author" content="SkillHall Contributors">\n'
-        '  <meta name="theme-color" content="#090c12">\n'
+        '  <meta name="theme-color" content="#0d1527">\n'
         f'  <link rel="canonical" href="{canon_esc}">\n'
         '  <meta property="og:site_name" content="SkillHall">\n'
         f'  <meta property="og:title" content="{title_esc}">\n'
@@ -945,7 +960,7 @@ def _render_static_footer(
             f'<a href="{html.escape(rel_root + "llms.txt", quote=True)}">llms.txt</a>',
             f'<a href="{html.escape(rel_root + "api/v1/index.json", quote=True)}">API v1</a>',
             f'<a href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener noreferrer">GitHub</a>',
-            f'<a href="{html.escape(sponsor_url, quote=True)}" target="_blank" rel="noopener noreferrer">Sponsor</a>',
+            f'<a href="{html.escape(rel_root + "about.html#support", quote=True)}">Support maintenance</a>',
         ]
     )
     return (
@@ -973,7 +988,7 @@ def _render_static_script() -> str:
         "      function applyTheme(theme, persist) {\n"
         '        document.documentElement.setAttribute("data-theme", theme);\n'
         '        var meta = document.querySelector(\'meta[name="theme-color"]\');\n'
-        '        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");\n'
+        '        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");\n'
         "        if (themeBtn) {\n"
         '          var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";\n'
         '          themeBtn.setAttribute("aria-label", label);\n'
@@ -1035,16 +1050,18 @@ def _render_skill_card(skill: Dict[str, Any], rel_root: str) -> str:
     tokens = skill["token_estimate"]
     runtime = str(skill["runtime_footprint"])
     summary = _collapse_ws(str(skill["summary"]))
-    verified = skill["verification"].get("lint_status") == "PASS"
+    lint_status = (skill.get("verification") or {}).get("lint_status")
+    verified = lint_status == "PASS"
     href = f"{rel_root}skills/{domain}/{name}/index.html"
     badge = (
         '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
         if verified
-        else '<span class="mono-pill">Check</span>'
+        else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
     )
     return (
         f'          <a class="dir-skill-card" data-domain="{html.escape(domain, quote=True)}" href="{html.escape(href, quote=True)}">\n'
         '            <div class="dir-skill-card-head">\n'
+        '              <span class="bookplate" aria-hidden="true"></span>\n'
         f'              <h3 class="dir-skill-card-title">{html.escape(name)}</h3>\n'
         f"              {badge}\n"
         "            </div>\n"
@@ -1086,7 +1103,8 @@ def render_skill_page(
     summary = _collapse_ws(str(skill["summary"]))
     tokens = skill["token_estimate"]
     runtime = str(skill["runtime_footprint"])
-    verified = skill["verification"].get("lint_status") == "PASS"
+    lint_status = (skill.get("verification") or {}).get("lint_status")
+    verified = lint_status == "PASS"
     canonical_url = f"{site_url}skills/{domain}/{name}/"
 
     title = f"{name} ({domain}) \u2014 SkillHall"
@@ -1151,7 +1169,7 @@ def render_skill_page(
         rel_root=rel_root,
         css_ver=css_ver,
         og_type="article",
-        og_image_alt=f"{skill_id} \u2014 SkillHall contract-verified agent skill",
+        og_image_alt=SOCIAL_IMAGE_ALT,
         jsonld_payload=jsonld_payload,
     )
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
@@ -1160,7 +1178,7 @@ def render_skill_page(
     status_pill = (
         '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
         if verified
-        else '<span class="mono-pill">Check</span>'
+        else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
     )
     license_pill = (
         f'<span class="mono-pill">{html.escape(license_val)}</span>'
@@ -1195,24 +1213,21 @@ def render_skill_page(
             "      </section>\n"
         )
 
-    install_cmd = (
-        f"python cli/open_skills_cli.py install {skill_id}\n"
-        f"curl -fsSLO {site_url}{skill['skill_url']}"
-    )
+    install_cmd = f"python cli/open_skills_cli.py install {skill_id} --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
     example_html = ""
     if isinstance(sample_example, dict):
         ex_task_id = str(sample_example.get("task_id") or "").strip()
         ex_kind = str(sample_example.get("kind") or "capability").strip().lower()
-        ex_prompt = str(sample_example.get("prompt") or "").strip()
-        ex_output = str(sample_example.get("output") or "").strip()
+        ex_prompt = str(sample_example.get("prompt") or "")
+        ex_output = str(sample_example.get("output") or "")
         ex_is_holdout = ex_kind == "holdout" or ex_task_id.startswith("holdout-")
-        if ex_prompt and ex_output and not ex_is_holdout:
+        if ex_prompt.strip() and ex_output.strip() and not ex_is_holdout:
             ex_assertions = sample_example.get("assertion_count", 0)
             if not isinstance(ex_assertions, int) or isinstance(ex_assertions, bool):
                 ex_assertions = 0
             assertion_word = "assertion" if ex_assertions == 1 else "assertions"
             meta_items: List[str] = [
-                '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified example</span></span>',
+                '<span class="mono-pill">Stored fixture</span>',
                 f'<span class="mono-pill">{ex_assertions} deterministic {assertion_word}</span>',
             ]
             scripts_list = [
@@ -1228,19 +1243,20 @@ def render_skill_page(
             example_html = (
                 '      <section class="dir-section" aria-labelledby="skillExampleHeading">\n'
                 '        <div class="dir-section-head">\n'
-                '          <h2 class="dir-h2" id="skillExampleHeading">See it in action</h2>\n'
+                '          <h2 class="dir-h2" id="skillExampleHeading">Public fixture example</h2>\n'
                 "        </div>\n"
                 '        <div class="dir-meta-row dir-example-meta">\n'
                 f"          {example_meta_html}\n"
                 "        </div>\n"
+                '        <p class="dir-summary">Assertions check this stored expected output. Model runs and local verifier execution require separate evidence.</p>\n'
                 '        <div class="dir-example-prompt">\n'
                 '          <span class="dir-example-label">Sample input</span>\n'
-                f"          <p>{html.escape(ex_prompt)}</p>\n"
+                f'          <p id="skillSampleInput">{html.escape(ex_prompt)}</p>\n'
                 "        </div>\n"
                 '        <div class="code-window">\n'
                 '          <div class="code-window-header">\n'
                 '            <div class="code-window-meta">\n'
-                '              <span class="code-window-title">Verified output</span>\n'
+                '              <span class="code-window-title">Expected output</span>\n'
                 f'              <span class="code-window-tokens">{html.escape(ex_task_id)}</span>\n'
                 "            </div>\n"
                 '            <button class="btn btn-sm" type="button" data-copy-target="skillSampleOutput">\n'
@@ -1304,6 +1320,7 @@ def render_skill_page(
         '          <span aria-hidden="true">/</span>\n'
         f'          <span aria-current="page">{html.escape(name)}</span>\n'
         "        </nav>\n"
+        '        <span class="bookplate editorial-bookplate" aria-hidden="true"></span>\n'
         f'        <h1 class="dir-title" id="skillTitle"><span class="dir-domain-slash">{html.escape(domain)}/</span>{html.escape(name)}</h1>\n'
         f'        <p class="dir-summary">{html.escape(summary)}</p>\n'
         '        <div class="dir-meta-row">\n'
@@ -1314,6 +1331,7 @@ def render_skill_page(
         f'          <span class="mono-pill">{html.escape(runtime)}</span>\n'
         f"          {license_pill}\n"
         "        </div>\n"
+        '        <p class="dir-summary">Verified denotes static contract lint passing. Empirical results require a matching receipt.</p>\n'
         '        <div class="dir-action-strip">\n'
         f'          <a class="btn btn-primary" href="{explorer_href}">Open in Interactive Explorer</a>\n'
         f'          <a class="btn btn-secondary" href="{zip_href}" download>Download .zip</a>\n'
@@ -1327,10 +1345,11 @@ def render_skill_page(
         f"{boundaries_html}"
         '      <section class="dir-section" aria-labelledby="installHeading">\n'
         '        <h2 class="dir-h2" id="installHeading">Install &amp; pin</h2>\n'
+        '        <p class="dir-summary">Run the CLI from a checkout of SkillHall. The raw SKILL.md link above is separate for inspection.</p>\n'
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
-        '              <span class="code-window-title">CLI &amp; direct download</span>\n'
+        '              <span class="code-window-title">CLI install</span>\n'
         '              <span class="code-window-tokens">shell</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="installCmd">\n'
@@ -1454,12 +1473,14 @@ def render_domain_page(
         rel_root=rel_root,
         css_ver=css_ver,
         og_type="website",
-        og_image_alt=f"{domain_title} Agent Skills ({count}) \u2014 SkillHall",
+        og_image_alt=SOCIAL_IMAGE_ALT,
         jsonld_payload=jsonld_payload,
     )
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
     footer = _render_static_footer(rel_root, repo_url, sponsor_url, domain=domain)
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in domain_skills)
+    all_verified = bool(domain_skills) and all((s.get("verification") or {}).get("lint_status") == "PASS" for s in domain_skills)
+    verification_badge = '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>All Verified</span></span>' if all_verified else ""
     other_links = "\n".join(
         f'          <a class="dir-related-link" data-domain="{html.escape(d, quote=True)}" '
         f'href="{html.escape(f"{rel_root}domains/{d}/index.html", quote=True)}">{html.escape(format_domain_title(d))}</a>'
@@ -1483,12 +1504,13 @@ def render_domain_page(
         '          <span aria-hidden="true">/</span>\n'
         f'          <span aria-current="page">{html.escape(domain)}</span>\n'
         "        </nav>\n"
+        '        <span class="bookplate editorial-bookplate" aria-hidden="true"></span>\n'
         f'        <h1 class="dir-title" id="domainTitle">{html.escape(domain_title)} Agent Skills</h1>\n'
         f'        <p class="dir-summary">{html.escape(base_desc)}</p>\n'
         '        <div class="dir-meta-row">\n'
         f'          <span class="dir-domain-pill">{html.escape(domain)}</span>\n'
         f'          <span class="mono-pill">{count} {noun}</span>\n'
-        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>All Verified</span></span>\n'
+        f"          {verification_badge}\n"
         "        </div>\n"
         '        <div class="dir-action-strip">\n'
         f'          <a class="btn btn-primary" href="{html.escape(f"{rel_root}?domain={domain}", quote=True)}">Filter in Interactive Explorer</a>\n'
@@ -1595,7 +1617,7 @@ def render_pack_page(
         rel_root=rel_root,
         css_ver=css_ver,
         og_type="website",
-        og_image_alt=f"{pack_title} Bundle \u2014 SkillHall",
+        og_image_alt=SOCIAL_IMAGE_ALT,
         jsonld_payload=jsonld_payload,
     )
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
@@ -1626,8 +1648,10 @@ def render_pack_page(
         f"Skills ({count}): {skills_csv}\n"
         "Verify skill_md_sha256 or archive_sha256 before loading any remote instructions."
     )
-    combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids)
+    combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids) + f" --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
+    all_verified = bool(pack_skills) and all((s.get("verification") or {}).get("lint_status") == "PASS" for s in pack_skills)
+    verification_badge = '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Bundle</span></span>' if all_verified else ""
     other_packs = "\n".join(
         f'          <a class="dir-related-link" href="{html.escape(rel_root + "packs/" + str(p["id"]) + "/index.html", quote=True)}">'
         f'{html.escape(str(p["title"]))}</a>'
@@ -1651,12 +1675,13 @@ def render_pack_page(
         '          <span aria-hidden="true">/</span>\n'
         f'          <span aria-current="page">{html.escape(pack_title)}</span>\n'
         "        </nav>\n"
+        '        <span class="bookplate editorial-bookplate bookplate-bundle" aria-hidden="true"></span>\n'
         f'        <h1 class="dir-title" id="packTitle">{html.escape(pack_title)} Bundle</h1>\n'
         f'        <p class="dir-summary">{html.escape(pack_desc)}</p>\n'
         '        <div class="dir-meta-row">\n'
         f'          <span class="mono-pill">{count} {noun}</span>\n'
         f'          <span class="mono-pill">~{total_tokens} tok total</span>\n'
-        '          <span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Bundle</span></span>\n'
+        f"          {verification_badge}\n"
         "        </div>\n"
         '        <div class="dir-action-strip">\n'
         f"{action_strip_html}\n"
@@ -1666,6 +1691,7 @@ def render_pack_page(
         '    <div class="container dir-container dir-content">\n'
         '      <section class="dir-section" aria-labelledby="packInstallHeading">\n'
         '        <h2 class="dir-h2" id="packInstallHeading">Install or load this bundle</h2>\n'
+        '        <p class="dir-summary">Run the CLI from a checkout of SkillHall. The command installs each listed contract using the selected API index.</p>\n'
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
@@ -1758,7 +1784,6 @@ def build_jsonld_script(
                 "name": "SkillHall Agent Skill Registry",
                 "url": site_url,
                 "license": "https://opensource.org/licenses/MIT",
-                "dateModified": generated_at,
             },
             {
                 "@type": "ItemList",
@@ -2238,7 +2263,7 @@ def assemble(
     all_domains_sorted = sorted(by_domain.keys())
     css_ver = sha256_file(out_dir / "styles.css")[:10] if (out_dir / "styles.css").is_file() else ""
     js_ver = sha256_file(out_dir / "app.js")[:10] if (out_dir / "app.js").is_file() else ""
-    sponsor_url = f"https://github.com/sponsors/{repo_owner}"
+    sponsor_url = DEFAULT_SPONSOR_URL
 
     write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
     write_text_utf8(
@@ -2343,6 +2368,46 @@ def assemble(
     return index_payload
 
 
+class PageEvidenceParser(HTMLParser):
+    """Read indexable page contracts without executing their scripts."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.canonicals: List[str] = []
+        self.visible_links: Set[str] = set()
+        self.fields: Dict[str, str] = {}
+        self.meta: Dict[str, str] = {}
+        self._noscript = False
+        self._field: Optional[str] = None
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        attributes = dict(attrs)
+        if tag == "noscript":
+            self._noscript = True
+        if tag == "link" and attributes.get("rel") == "canonical":
+            self.canonicals.append(attributes.get("href") or "")
+        if tag == "a" and not self._noscript and attributes.get("href"):
+            self.visible_links.add(attributes["href"])
+        if tag == "meta":
+            key = attributes.get("name") or attributes.get("property")
+            if key:
+                self.meta[key] = attributes.get("content") or ""
+        field = attributes.get("id")
+        if field in {"installCmd", "packInstallCmd", "skillSampleInput", "skillSampleOutput"}:
+            self._field = field
+            self.fields[field] = ""
+
+    def handle_data(self, data: str) -> None:
+        if self._field:
+            self.fields[self._field] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "noscript":
+            self._noscript = False
+        if tag in {"p", "code"}:
+            self._field = None
+
+
 def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
     site_url = normalize_site_url(site_url)
     errors: List[str] = []
@@ -2379,6 +2444,17 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
         "index.html",
         "styles.css",
         "app.js",
+        "art/sheet.svg",
+        "art/bundle.svg",
+        "art/empty.svg",
+        "art/code.svg",
+        "art/core.svg",
+        "art/data.svg",
+        "art/design.svg",
+        "art/ops.svg",
+        "art/research.svg",
+        "art/security.svg",
+        "art/writing.svg",
         ".nojekyll",
         "robots.txt",
         "sitemap.xml",
@@ -2661,6 +2737,7 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
 
     # Verify sitemap.xml has no BOM and parses cleanly with >= 1 <url>.
     sitemap_url_count = 0
+    sitemap_urls: List[str] = []
     sitemap_path = out_dir / "sitemap.xml"
     if sitemap_path.is_file():
         raw_sitemap = sitemap_path.read_bytes()
@@ -2682,6 +2759,12 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                 loc = node.find(f"{{{SITEMAP_NS}}}loc")
                 if loc is None or not (loc.text or "").strip():
                     errors.append(f"sitemap.xml: <url> entry {idx} is missing a non-empty <loc>")
+                else:
+                    sitemap_urls.append(loc.text.strip())
+                if node.find(f"{{{SITEMAP_NS}}}lastmod") is not None:
+                    errors.append("sitemap.xml: lastmod requires page-specific change evidence")
+            if len(sitemap_urls) != len(set(sitemap_urls)):
+                errors.append("sitemap.xml: duplicate URLs")
 
     # Verify index.html SEO markers, og-image.png reference, and JSON-LD blocks.
     jsonld_count = 0
@@ -2801,6 +2884,75 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             for stype in _collect_schema_types(parsed_ld):
                 if stype in DEPRECATED_SCHEMA_TYPES:
                     errors.append(f"{rel_page}: forbidden deprecated schema @type {stype!r}")
+
+    # Verify exact indexable route parity and examples / installer copy from the
+    # actual emitted HTML. A noscript-only link does not satisfy Guide discovery.
+    canonical_urls: List[str] = []
+    page_evidence: Dict[str, PageEvidenceParser] = {}
+    for page in sorted(out_dir.rglob("*.html")):
+        rel_page = page.relative_to(out_dir).as_posix()
+        parser = PageEvidenceParser()
+        try:
+            parser.feed(page.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError) as exc:
+            errors.append(f"{rel_page}: cannot parse HTML ({exc})")
+            continue
+        page_evidence[rel_page] = parser
+        expected_route = rel_page[:-len("index.html")] if rel_page.endswith("index.html") else rel_page
+        expected_canonical = site_url + expected_route
+        if parser.canonicals != [expected_canonical]:
+            errors.append(f"{rel_page}: expected one canonical {expected_canonical!r}, found {parser.canonicals!r}")
+            continue
+        if "noindex" not in parser.meta.get("robots", "").lower():
+            canonical_urls.append(expected_canonical)
+    if len(canonical_urls) != len(set(canonical_urls)):
+        errors.append("duplicate indexable canonical URLs")
+    if set(canonical_urls) != set(sitemap_urls):
+        errors.append(f"canonical/sitemap mismatch: missing={sorted(set(canonical_urls) - set(sitemap_urls))!r}, extra={sorted(set(sitemap_urls) - set(canonical_urls))!r}")
+
+    home = page_evidence.get("index.html")
+    if home:
+        for key in ("description", "og:description", "twitter:description"):
+            if home.meta.get(key) != SITE_SUBTITLE:
+                errors.append(f"index.html: {key} must match the registry subtitle")
+        for href in WORKED_EXAMPLE_LINKS:
+            if href not in home.visible_links:
+                errors.append(f"index.html: missing visible worked-example link {href!r}")
+            target = href[2:] + ("index.html" if href.endswith("/") else "")
+            check_file(target, "worked-example destination")
+    verification_page = page_evidence.get("verification.html")
+    if verification_page and WORKED_EXAMPLE_LINKS[0] not in verification_page.visible_links:
+        errors.append("verification.html: missing visible link to the worked example")
+
+    api_flag = f" --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
+    if isinstance(index_data, dict):
+        for skill in index_data.get("skills", []):
+            skill_id = skill.get("id")
+            page = page_evidence.get(f"skills/{skill_id}/index.html")
+            if not page:
+                continue
+            if page.fields.get("installCmd") != f"python cli/open_skills_cli.py install {skill_id}" + api_flag:
+                errors.append(f"{skill_id}: static CLI command must install from the configured API index")
+            manifest = parsed_json.get(out_dir / str(skill.get("manifest_url", "")), {})
+            sample = manifest.get("sample_example") if isinstance(manifest, dict) else None
+            if isinstance(sample, dict) and sample.get("prompt") and sample.get("output"):
+                if page.fields.get("skillSampleInput") != sample["prompt"] or page.fields.get("skillSampleOutput") != sample["output"]:
+                    errors.append(f"{skill_id}: public fixture input/output disagree with manifest")
+            elif {"skillSampleInput", "skillSampleOutput"} & page.fields.keys():
+                errors.append(f"{skill_id}: rendered example without public fixture evidence")
+    if isinstance(curated_data, dict):
+        for pack in curated_data.get("packs", []):
+            if str(pack.get("status", "active")).lower() == "draft":
+                continue
+            page = page_evidence.get(f"packs/{pack.get('id')}/index.html")
+            if page and page.fields.get("packInstallCmd") != "python cli/open_skills_cli.py install " + " ".join(pack.get("skills", [])) + api_flag:
+                errors.append(f"{pack.get('id')}: static bundle CLI command must use the configured API index")
+
+    social_image = check_file("og-image.png", "shared social image")
+    if social_image:
+        header = social_image.read_bytes()[:24]
+        if header[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or len(header) != 24 or (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) != (1200, 630):
+            errors.append("og-image.png: expected a raster PNG with a 1200 x 630 IHDR")
 
     if errors:
         for err in errors:

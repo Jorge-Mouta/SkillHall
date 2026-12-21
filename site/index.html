@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SkillHall — Contract-Tested Agent Skills</title>
-  <meta name="description" content="Open registry of contract-tested, portable agent skills — linted, benchmarked against no-skill baselines, and vendor-free.">
+  <title>SkillHall — Portable AI agent skills with contract checks</title>
+  <meta name="description" content="Browse portable AI agent skills by task. Inspect contract checks and sample outputs, then install a skill with a SHA-256 lockfile.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="SkillHall Contributors">
-  <meta name="theme-color" content="#090c12">
+  <meta name="theme-color" content="#0d1527">
   <link rel="canonical" href="{{SITE_URL}}">
   <meta property="og:site_name" content="SkillHall">
-  <meta property="og:title" content="SkillHall — Contract-Tested Agent Skills">
-  <meta property="og:description" content="Open registry of contract-tested, portable agent skills — linted, benchmarked against no-skill baselines, and vendor-free.">
+  <meta property="og:title" content="SkillHall — Portable AI agent skills with contract checks">
+  <meta property="og:description" content="Browse portable AI agent skills by task. Inspect contract checks and sample outputs, then install a skill with a SHA-256 lockfile.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{SITE_URL}}">
   <meta property="og:image" content="{{SITE_URL}}og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="SkillHall — Open registry of portable, contract-tested AI agent skills">
+  <meta property="og:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SkillHall — Contract-Tested Agent Skills">
-  <meta name="twitter:description" content="Open registry of contract-tested, portable agent skills — linted, benchmarked against no-skill baselines, and vendor-free.">
+  <meta name="twitter:title" content="SkillHall — Portable AI agent skills with contract checks">
+  <meta name="twitter:description" content="Browse portable AI agent skills by task. Inspect contract checks and sample outputs, then install a skill with a SHA-256 lockfile.">
   <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
-  <meta name="twitter:image:alt" content="SkillHall — Contract-tested, vendor-free agent skills registry">
+  <meta name="twitter:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <!-- SKILLHALL_JSONLD -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +36,7 @@
         var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
       } catch (e) {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -44,7 +44,7 @@
   </script>
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body id="top">
+<body id="top" class="registry">
   <header class="navbar">
     <div class="container navbar-inner">
       <div class="navbar-left">
@@ -66,33 +66,41 @@
       </div>
 
       <nav class="navbar-actions" aria-label="Primary actions">
-        <button class="nav-btn nav-btn-accent" id="suggestSkillBtn" type="button" aria-haspopup="dialog" aria-controls="suggestModal" aria-label="Suggest a skill" title="Suggest a new skill">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
-          <span class="nav-label">Suggest Skill</span>
-        </button>
-
         <button class="nav-btn" id="navApiBtn" type="button" aria-haspopup="dialog" aria-controls="apiDrawer" aria-label="API and Agents" title="Static API / Agents">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
           <span class="nav-label">API / Agents</span>
         </button>
 
-        <a class="nav-btn nav-btn-star" href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
-          <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
-          <span class="nav-label">Star</span>
-        </a>
+        <details class="nav-more" id="navMore">
+          <summary class="nav-btn">More</summary>
+          <div class="nav-more-panel">
+            <button class="nav-btn nav-btn-accent" id="suggestSkillBtn" type="button" aria-haspopup="dialog" aria-controls="suggestModal" aria-label="Suggest a skill" title="Suggest a new skill">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+              <span class="nav-label">Suggest Skill</span>
+            </button>
 
-        <a class="nav-btn nav-btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer" aria-label="Support SkillHall via GitHub Sponsors" title="Support SkillHall on GitHub Sponsors">
-          <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
-          <span class="nav-label">Support</span>
-        </a>
+            <a class="nav-btn nav-btn-star" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
+              <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
+              <span class="nav-label">Star</span>
+            </a>
 
-        <a class="nav-icon-btn nav-icon-action" id="downloadAll" href="#" download aria-disabled="true" aria-label="Download all skills archive (.zip)" data-tooltip="Download All (.zip)">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 18.5h15"/></svg>
-        </a>
+            <a class="nav-btn nav-btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer" aria-label="Support SkillHall via GitHub Sponsors" title="Support SkillHall on GitHub Sponsors">
+              <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
+              <span class="nav-label">Support</span>
+            </a>
 
-        <button class="nav-icon-btn nav-icon-action" id="copyClone" type="button" aria-label="Copy git clone command" data-tooltip="Copy git clone">
-          <svg class="icon" id="copyCloneIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-        </button>
+            <a class="nav-icon-btn nav-icon-action" id="downloadAll" href="#" download aria-disabled="true" aria-label="Download all skills archive (.zip)" data-tooltip="Download All (.zip)">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 18.5h15"/></svg>
+              <span class="nav-label">Download all</span>
+            </a>
+
+            <button class="nav-icon-btn nav-icon-action" id="copyClone" type="button" aria-label="Copy git clone command" data-tooltip="Copy git clone">
+              <svg class="icon" id="copyCloneIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span class="nav-label">Copy git clone</span>
+            </button>
+
+          </div>
+        </details>
 
         <button class="nav-icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" data-tooltip="Toggle theme">
           <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
@@ -107,17 +115,58 @@
       <div class="hero-grid-bg" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <h1 class="hero-title">Contract-tested agent skills</h1>
-          <p class="hero-subtitle">Linted, tested, and vendor-free. Portable SKILL.md playbooks your agent can use anywhere.</p>
-          <div class="hero-meta-row">
+          <h1 class="hero-title">Contract-tested <em>agent skills</em></h1>
+          <p class="hero-subtitle">Find a skill, check its example, and copy it for your agent.</p>
+        </div>
+        <div class="hero-meta-row">
             <div class="hero-stats" id="counters" aria-live="polite">
               <span class="stat-muted">Loading registry…</span>
             </div>
             <span class="meta-sep" aria-hidden="true">·</span>
             <a class="guide-anchor" href="#guide">Why skills? <span aria-hidden="true">↓</span></a>
-          </div>
         </div>
 
+        <!-- Original local vector artwork; the portrait reuses the head, contract and moon. -->
+        <svg class="archivist-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs>
+            <circle id="archivist-disk" class="archivist-moon" cx="83" cy="43" r="41"/>
+            <g id="archivist-head">
+              <path class="archivist-feather" d="M92 88C69 83 63 70 70 60C78 48 94 43 90 31C87 22 77 19 68 23L61 29L15 51L63 37C70 36 76 32 78 35C81 40 65 47 60 59C51 77 66 91 88 95Z"/>
+              <path class="archivist-beak" d="M64 29L12 52L63 37L74 28Z"/>
+              <path class="archivist-feather" d="M68 23L61 19L77 22L89 17L85 26L98 24L89 30Z"/>
+              <path class="archivist-cut" d="M71 29L77 27L76 30L72 31Z"/>
+              <path class="archivist-contract" d="M4 51L25 48L33 56L30 78L8 80Z"/>
+              <path class="archivist-roof" d="M25 48L24 57L33 56Z"/>
+              <path class="archivist-paper-line" d="M10 60L22 59M11 65L26 63M12 70L23 69"/>
+            </g>
+            <g id="archivist-wing">
+              <path class="archivist-feather" d="M76 84C97 74 105 53 130 58C153 60 163 75 188 85L188 100H94C82 98 73 92 76 84Z"/>
+              <path class="archivist-cut" d="M100 83Q122 63 149 70L114 79Z M111 87Q137 73 160 77L126 85Z M122 91Q144 82 173 84L139 91Z M140 95L182 90L161 98Z M106 93L117 89L115 95Z"/>
+              <path class="archivist-beak" d="M89 95L110 98L104 100H87Z"/>
+            </g>
+          </defs>
+        </svg>
+        <svg class="hall-section hall-wide" viewBox="0 0 504 100" aria-hidden="true" focusable="false">
+          <path class="archivist-roof" d="M0 50L54 9L303 9L277 26L65 26L23 56L0 62Z"/>
+          <path class="hall-stone" d="M12 46L61 30H300V84H12Z"/>
+          <path class="archivist-roof" d="M12 46L61 30H300L292 34H62L12 50Z"/>
+          <path class="hall-stone" d="M0 85H283L300 74L300 87L275 100H0L16 94H0Z"/>
+          <g id="hallBays"></g>
+          <g transform="translate(316 0)">
+            <use href="#archivist-disk"/>
+            <use href="#archivist-wing"/>
+            <use href="#archivist-head"/>
+          </g>
+        </svg>
+        <svg class="hall-section hall-portrait" viewBox="0 0 96 88" aria-hidden="true" focusable="false">
+          <g transform="translate(-1 0) scale(.80)">
+            <use href="#archivist-disk"/>
+            <use href="#archivist-head"/>
+          </g>
+          <path class="archivist-roof" d="M0 76L14 67H35L24 74H96V80H12L0 85Z"/>
+          <path class="hall-stone" d="M0 83H84L96 78V85L88 88H0Z"/>
+          <g id="hallPortraitTicks"></g>
+        </svg>
         <div class="spotlight-wrap">
           <div class="spotlight-box" id="spotlightBox">
             <svg class="icon spotlight-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -141,27 +190,7 @@
 
         <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="Auto-pick skills for your project">
           <div class="bootstrap-main">
-            <span class="bootstrap-icon-tile" aria-hidden="true">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
-            </span>
-            <div class="bootstrap-copy">
-              <h2 class="bootstrap-title">Let your agent pick its own skills</h2>
-              <p class="bootstrap-desc">One prompt keeps your agent equipped as you build.</p>
-              <ul class="bootstrap-benefits" aria-label="Key benefits">
-                <li>
-                  <svg class="icon bootstrap-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                  <span>Picks what fits</span>
-                </li>
-                <li>
-                  <svg class="icon bootstrap-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                  <span>Adapts as you pivot</span>
-                </li>
-                <li>
-                  <svg class="icon bootstrap-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                  <span>Always asks first</span>
-                </li>
-              </ul>
-            </div>
+            <p class="bootstrap-title">Want your agent to choose?</p>
             <div class="bootstrap-actions">
               <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
@@ -175,7 +204,7 @@
 
           <div class="bootstrap-preview" id="bootstrapPreviewPanel" hidden>
             <div class="bootstrap-preview-head">
-              <span class="bootstrap-preview-label">Paste this into any coding agent</span>
+              <span class="bootstrap-preview-label">Picks 1–5 skills. Asks before rechecking.</span>
               <button class="bootstrap-link-btn" id="inspectBootstrapSkill" type="button">
                 <span>Inspect full skill &amp; CLI</span>
                 <span aria-hidden="true">→</span>
@@ -314,9 +343,7 @@
       </section>
 
       <div id="emptyState" class="empty-state" hidden>
-        <div class="empty-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8.5 11h5"/></svg>
-        </div>
+        <span class="bookplate bookplate-empty" aria-hidden="true"></span>
         <p class="empty-title" id="emptyStateTitle">No matching skills</p>
         <p class="empty-subtitle" id="emptyStateSubtitle">Try broadening your query or clearing domain, tag, or pack filters.</p>
         <button class="btn btn-secondary" id="resetFilters" type="button">Reset filters</button>
@@ -328,48 +355,41 @@
         <div class="guide-header">
           <span class="guide-eyebrow">Introduction &amp; Guide</span>
           <h2 class="guide-title" id="guideHeading">Why contract-tested skills?</h2>
-          <p class="guide-lead">SkillHall replaces brittle, copy-pasted prompts with portable <code>SKILL.md</code> playbooks checked for clarity, safety, and portability.</p>
+          <p class="guide-lead">SkillHall replaces brittle, copy-pasted prompts with portable <code>SKILL.md</code> playbooks checked for contract structure, portability and static security issues.</p>
         </div>
 
         <div class="guide-grid">
           <article class="guide-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 3.5h8.5L19 8v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/>
-                <path d="M14 3.5V8h4.5"/>
-                <path d="M8.5 12h7M8.5 15.5h5"/>
-                <path d="M8.5 8.5h3"/>
-              </svg>
-            </span>
-            <h3 class="guide-card-title">Reusable Contracts, Not Prompts</h3>
+            <span class="bookplate" data-domain="sheet" aria-hidden="true"></span>
+            <h3 class="guide-card-title">Reusable skill contracts</h3>
             <p class="guide-card-text">Every skill declares explicit <strong>Use when</strong> and <strong>Do not use for</strong> boundaries, keeping agent triggers tight and token footprints predictable.</p>
           </article>
           <article class="guide-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
-                <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
-                <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
-                <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.12"/>
-                <path d="M15.4 17l1.2 1.2 2.2-2.4"/>
-              </svg>
-            </span>
+            <span class="bookplate" data-domain="research" aria-hidden="true"></span>
             <h3 class="guide-card-title">Vendor-Free &amp; Contract-Verified</h3>
-            <p class="guide-card-text">Plain Markdown and stdlib helpers work in any harness. Every published skill passes schema, security, trigger, and fixture verification before release.</p>
+            <p class="guide-card-text">Plain Markdown and stdlib helpers describe portable capabilities. Static publication checks cover schemas, security inspection, trigger-suite structure and stored oracle fixtures.</p>
             <a class="guide-card-link" href="./verification.html">Read verification methodology <span aria-hidden="true">→</span></a>
           </article>
           <article class="guide-card">
-            <span class="guide-card-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l7.5 3v5.4c0 4.6-3.1 8.5-7.5 9.8-4.4-1.3-7.5-5.2-7.5-9.8V6L12 3z"/>
-                <rect x="9.2" y="11" width="5.6" height="4.4" rx="1"/>
-                <path d="M10.4 11V9.5a1.6 1.6 0 0 1 3.2 0V11"/>
-              </svg>
-            </span>
-            <h3 class="guide-card-title">Safe &amp; Tamper-Checked</h3>
-            <p class="guide-card-text">Every skill is checked automatically before loading so remote instructions can't silently change behind your back.</p>
+            <span class="bookplate" data-domain="security" aria-hidden="true"></span>
+            <h3 class="guide-card-title">SHA-256 integrity checks</h3>
+            <p class="guide-card-text">The CLI compares downloaded bytes with the archive and contract digests, then records them in a lockfile. Review the source before loading instructions.</p>
           </article>
         </div>
+
+        <article class="guide-worked-example" id="worked-example" aria-labelledby="workedExampleHeading">
+          <span class="bookplate" data-domain="code" aria-hidden="true"></span>
+          <div>
+            <h3 class="guide-card-title" id="workedExampleHeading">Which callers break in this billing change?</h3>
+            <p class="guide-card-text">A patch drops the default currency argument and returns <code>None</code> when the gateway fails. Inspect the expected contract-break, silent-failure and missing-test findings. Four deterministic assertions check the stored answer; local verifier execution is unverified in this example.</p>
+            <div class="guide-example-links">
+              <a href="./skills/code/diff-regression-auditor/">Inspect the worked example</a>
+              <a href="./domains/code/">Code skills</a>
+              <a href="./packs/production-ship-guard/">Production Ship &amp; PR Guard</a>
+              <a href="./verification.html">Verification methodology</a>
+            </div>
+          </div>
+        </article>
 
         <div class="guide-steps" aria-label="Quickstart steps">
           <div class="guide-step">
@@ -417,8 +437,8 @@
         <a href="./verification.html">Verification</a>
         <a href="./about.html">About</a>
         <button class="footer-link-btn" id="footerApiBtn" type="button">API / Agents</button>
-        <a href="https://github.com/Jorge-Mouta/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Sponsor</a>
+        <a href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./about.html#support">Support maintenance</a>
       </div>
     </div>
   </footer>
@@ -450,7 +470,7 @@
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal" id="modal" tabindex="-1">
       <div class="modal-header" id="modalHeader">
-        <div class="modal-motif" id="modalMotif" aria-hidden="true"></div>
+        <div class="bookplate modal-bookplate" aria-hidden="true"></div>
         <div class="modal-heading">
           <div class="modal-breadcrumb-row">
             <h2 class="modal-title" id="modalTitle"></h2>
@@ -459,6 +479,7 @@
           <p class="modal-subtitle" id="modalSubtitle"></p>
         </div>
         <div class="modal-header-actions">
+          <a class="btn btn-sm inspect-btn" id="modalPermanentPage" href="#" hidden>Page</a>
           <button class="icon-btn" id="modalCopyLink" type="button" aria-label="Copy direct link to skill" title="Copy direct link">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.8 5.13"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.12 2.12a5 5 0 0 0 7.07 7.07l1.31-1.31"/></svg>
           </button>
@@ -492,7 +513,7 @@
   <!-- Suggest a Skill Proposal Modal -->
   <div class="modal-backdrop suggest-backdrop" id="suggestBackdrop" role="dialog" aria-modal="true" aria-labelledby="suggestTitle" aria-hidden="true">
     <div class="modal suggest-modal" id="suggestModal" tabindex="-1">
-      <div class="modal-header" id="modalHeader">
+      <div class="modal-header" id="suggestHeader">
         <div class="modal-heading">
           <div class="modal-breadcrumb-row">
             <h2 class="modal-title" id="suggestTitle">Suggest a Skill</h2>

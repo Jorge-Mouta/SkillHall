@@ -587,8 +587,8 @@
           </div>
 
           <div class="suggest-field">
-            <label class="suggest-label" for="suggestJobId">Job ID <span class="suggest-opt">(optional)</span></label>
-            <input id="suggestJobId" class="suggest-input suggest-mono" type="text" list="suggestJobList" placeholder="e.g. code.diff_regression or new.code.diff_regression" autocomplete="off" spellcheck="false" maxlength="80">
+            <label class="suggest-label" for="suggestJobId">Job ID <span class="suggest-req" aria-hidden="true">*</span></label>
+            <input id="suggestJobId" class="suggest-input suggest-mono" type="text" list="suggestJobList" placeholder="e.g. code.diff_regression or new.code.diff_regression" autocomplete="off" spellcheck="false" maxlength="80" required>
             <datalist id="suggestJobList"></datalist>
             <p class="suggest-hint">Pick an existing taxonomy job to check ownership, or enter <code>new.&lt;domain&gt;.&lt;name&gt;</code>.</p>
           </div>
@@ -630,6 +630,10 @@
             <input id="suggestMechanicalCheck" type="checkbox" required>
             <span>I confirm this task is not purely mechanical (cannot be solved cleanly by a standalone script alone).</span>
           </label>
+          <label class="suggest-check-row" for="suggestDuplicateCheck">
+            <input id="suggestDuplicateCheck" type="checkbox" required>
+            <span>I checked the catalog index, curated catalog and backlog for duplicates.</span>
+          </label>
 
           <div id="suggestValidation" class="suggest-validation" role="alert" hidden></div>
         </section>
@@ -642,10 +646,10 @@
             </div>
           </div>
 
-          <p class="suggest-submit-intro">Pick your preferred submission path. Zero-auth browser filing opens a pre-filled GitHub issue using the repository template; CLI and agent options generate ready-to-run commands.</p>
+          <p class="suggest-submit-intro">Choose how to submit. Open a pre-filled issue on GitHub, sign in to submit it, and tick both required checkboxes there. Alternatively, copy a GitHub CLI command or hand the proposal to your agent.</p>
 
           <div class="suggest-actions">
-            <a id="suggestOpenIssue" class="btn btn-primary suggest-action-primary" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=skill-proposal.yml" target="_blank" rel="noopener noreferrer">
+            <a id="suggestOpenIssue" class="btn btn-primary suggest-action-primary" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4L10 14M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
               <span>Open Pre-Filled GitHub Issue</span>
             </a>
@@ -661,7 +665,8 @@
             </button>
           </div>
 
-          <p class="suggest-submit-note">CLI requires <code>gh auth login</code>. Agent Prompt delegates duplicate verification and filing to <code>core/skill-proposal-filer</code>.</p>
+          <p id="suggestBrowserWarning" class="suggest-submit-note" role="status" aria-live="polite" hidden></p>
+          <p class="suggest-submit-note">The CLI path uses a temporary body file in a POSIX shell and requires <code>gh auth login</code>. Agent Prompt delegates duplicate verification and filing to <code>core/skill-proposal-filer</code>.</p>
         </section>
       </div>
     </div>

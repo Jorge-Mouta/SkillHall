@@ -1,0 +1,571 @@
+{
+  "cases": [
+    {
+      "id": "valid-all-statuses",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "PASS"
+    },
+    {
+      "id": "duplicate-id",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C001",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "wrong-draft-quote",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 5 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "wrong-excerpt",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 5 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing-support",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": null,
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "unsupported-has-anchor",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "unknown-missing-anchor",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "unknown-invented-excerpt",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": "Invented text.",
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing-reason",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": ""
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "excerpt": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "malformed",
+      "input": {
+        "draft": [],
+        "sources": {},
+        "claims": []
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing-null-field",
+      "input": {
+        "draft": {
+          "r:1": "There were 4 tests.",
+          "r:2": "Every client passed.",
+          "r:3": "The contract renewed.",
+          "r:4": "Revenue doubled."
+        },
+        "sources": {
+          "table#4": "There were 4 tests.",
+          "lab#row": "Two clients passed.",
+          "contract#renewal": null
+        },
+        "claims": [
+          {
+            "id": "C001",
+            "location": "r:1",
+            "claim": "There were 4 tests.",
+            "status": "SUPPORTED",
+            "source_anchor": "table#4",
+            "excerpt": "There were 4 tests.",
+            "reason": "Exact source."
+          },
+          {
+            "id": "C002",
+            "location": "r:2",
+            "claim": "Every client passed.",
+            "status": "OVERBROAD",
+            "source_anchor": "lab#row",
+            "excerpt": "Two clients passed.",
+            "reason": "Two is narrower than every client."
+          },
+          {
+            "id": "C003",
+            "location": "r:3",
+            "claim": "The contract renewed.",
+            "status": "UNVERIFIED",
+            "source_anchor": "contract#renewal",
+            "excerpt": null,
+            "reason": "Contract unavailable."
+          },
+          {
+            "id": "C004",
+            "location": "r:4",
+            "claim": "Revenue doubled.",
+            "status": "UNSUPPORTED",
+            "source_anchor": null,
+            "reason": "No revenue evidence."
+          }
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing-draft",
+      "input": {
+        "draft": {},
+        "sources": {},
+        "claims": []
+      },
+      "expected": "FAIL"
+    }
+  ]
+}

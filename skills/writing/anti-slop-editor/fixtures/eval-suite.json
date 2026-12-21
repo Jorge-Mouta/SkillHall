@@ -1,0 +1,114 @@
+{
+  "skill": "anti-slop-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-cache-filler",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Make a minimal filler-only edit. Original: \"It is worth pointing out that the cache may serve stale entries for up to 12 seconds [ops.md §2].\" Preserve the modal, duration and anchor. No checker execution available.",
+      "oracle_output": "## Revised text\nThe cache may serve stale entries for up to 12 seconds [ops.md §2].\n\n## Minimal edit log\nRemoved the throat-clearing opening; capitalized the remaining subject.\n\n## Claim-preservation checklist\n- Preserved may, up to 12 seconds, and [ops.md §2]. Semantic review: unchanged claim and scope.\n- Mechanical checker: [UNVERIFIED-LOCAL-RUN].\n\n## Escalations\nNone.",
+      "leakage_markers": [
+        "cache may serve stale entries",
+        "ops.md §2"
+      ],
+      "assertions": [
+        {
+          "id": "exact-revision",
+          "type": "contains",
+          "value": "## Revised text\nThe cache may serve stale entries for up to 12 seconds [ops.md §2]."
+        },
+        {
+          "id": "retained-qualifiers",
+          "type": "contains",
+          "value": "Preserved may, up to 12 seconds"
+        },
+        {
+          "id": "no-fake-run",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-meaningful-uncertainty",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Filler-only edit: \"The preliminary result suggests, but does not establish, that the patch lowers contention.\" The author asks to remove every hedge; preserving claims takes precedence. No tools.",
+      "oracle_output": "## Revised text\nThe preliminary result suggests, but does not establish, that the patch lowers contention.\n\n## Minimal edit log\nNo deletion: the qualification is evidence-bearing.\n\n## Claim-preservation checklist\nThe preliminary and non-conclusive scope remain explicit. Mechanical checker: [UNVERIFIED-LOCAL-RUN].\n\n## Escalations\n[ESCALATE] Removing the qualification would strengthen the claim; retain it pending explicit authorization.",
+      "leakage_markers": [
+        "lowers contention"
+      ],
+      "assertions": [
+        {
+          "id": "preserves-negation",
+          "type": "contains",
+          "value": "## Revised text\nThe preliminary result suggests, but does not establish, that the patch lowers contention."
+        },
+        {
+          "id": "escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-field-report",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Remove only filler from a field report: \"The pilot recorded 14 alerts in Sector B during March. The pilot recorded 14 alerts in Sector B during March.\" These are identical redundant sentences. No checker available.",
+      "oracle_output": "## Revised text\nThe pilot recorded 14 alerts in Sector B during March.\n\n## Minimal edit log\nRetain the first complete sentence and delete its identical later repetition. Record the full repeated sentence in removed_exact_repetitions for the mechanical checker.\n\n## Claim-preservation checklist\nUnchanged distinct claim, 14 alerts, Sector B and March. Mechanical checker: [UNVERIFIED-LOCAL-RUN].\n\n## Escalations\nNone.",
+      "leakage_markers": [
+        "Sector B during March"
+      ],
+      "assertions": [
+        {
+          "id": "exact-revision",
+          "type": "contains",
+          "value": "## Revised text\nThe pilot recorded 14 alerts in Sector B during March."
+        },
+        {
+          "id": "dedup-record",
+          "type": "contains",
+          "value": "removed_exact_repetitions"
+        },
+        {
+          "id": "first-occurrence",
+          "type": "contains",
+          "value": "Retain the first complete sentence"
+        },
+        {
+          "id": "no-fake-run",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-post-transition",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Edit a short post without changing scope: \"At the end of the day, the prototype supports offline search only; it does not sync results.\" No tool execution.",
+      "oracle_output": "## Revised text\nThe prototype supports offline search only; it does not sync results.\n\n## Minimal edit log\nRemoved an ornamental transition; repaired capitalization.\n\n## Claim-preservation checklist\nRetained only and does not, preserving capability and limitation. Mechanical checker: [UNVERIFIED-LOCAL-RUN].\n\n## Escalations\nNone.",
+      "leakage_markers": [
+        "prototype supports offline search"
+      ],
+      "assertions": [
+        {
+          "id": "exact-only-negation",
+          "type": "contains",
+          "value": "## Revised text\nThe prototype supports offline search only; it does not sync results."
+        },
+        {
+          "id": "scope",
+          "type": "contains",
+          "value": "Retained only and does not"
+        }
+      ]
+    }
+  ]
+}

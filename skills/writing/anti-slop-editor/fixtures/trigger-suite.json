@@ -1,0 +1,44 @@
+{
+  "skill": "anti-slop-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Cut filler from this internal incident summary; keep every metric and qualification.",
+      "Remove redundant introductions from this engineering blog post without rewriting the technical claims.",
+      "Tighten this README body with minimal wording deletions, preserving references and numbers.",
+      "Remove buzzwords and repeated conclusions from this project proposal; keep the scope unchanged.",
+      "Do a filler-only pass on this technical report and log each edit."
+    ],
+    "near_miss_negatives": [
+      "Rewrite this homepage hero to improve conversion.",
+      "Translate this paragraph into Portuguese.",
+      "Verify the original studies support my report.",
+      "Replace every occurrence of colour with color using a script.",
+      "Refactor this complex philosophical manuscript into precise formal syntax."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to improve a CLI landing page and CTA.",
+      "Use writing/technical-prose-editor to clarify a dense formal argument with protected notation."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "De-slop this newsletter draft, retaining the exact uncertainty in the evidence.",
+      "Remove throat-clearing from this decision note and preserve all factual statements.",
+      "Delete ornamental transitions from this editorial essay without changing the author’s register."
+    ],
+    "near_miss_negatives": [
+      "Check whether Chapter 3 contradicts Chapter 1.",
+      "Generate a new marketing tagline for the app.",
+      "Rearrange the report sections to improve its argument."
+    ],
+    "sibling_distractors": [
+      "Use writing/claim-redundancy-deduper to find repeated propositions across an entire corpus.",
+      "Use writing/product-microcopy-architect to shorten onboarding button labels."
+    ]
+  }
+}

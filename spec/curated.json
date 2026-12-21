@@ -548,12 +548,28 @@
         "research/citation-scope-verifier"
       ]
     },
+    "writing/claim-evidence-linker": {
+      "job_id": "audit.evidence",
+      "replaces": [],
+      "complements": [
+        "writing/claim-evidence-auditor",
+        "research/citation-scope-verifier"
+      ]
+    },
     "writing/technical-prose-editor": {
       "job_id": "writing.prose_rigor",
       "replaces": [],
       "complements": [
         "writing/consistency-auditor",
         "writing/developer-copy-editor"
+      ]
+    },
+    "writing/anti-slop-editor": {
+      "job_id": "writing.editorial_tightening",
+      "replaces": [],
+      "complements": [
+        "writing/developer-copy-editor",
+        "writing/technical-prose-editor"
       ]
     },
     "writing/author-voice-mimic": {
@@ -1233,7 +1249,20 @@
       ]
     }
   },
-  "allowed_overlaps": [],
+  "allowed_overlaps": [
+    {
+      "skills": ["writing/anti-slop-editor", "writing/technical-prose-editor"],
+      "reason": "Choose anti-slop-editor for a minimal filler-removal pass with literal claim-preservation checks; choose technical-prose-editor for broader formal analytical prose and syntax correction."
+    },
+    {
+      "skills": ["writing/anti-slop-editor", "writing/developer-copy-editor"],
+      "reason": "Choose anti-slop-editor for claim-preserving editorial draft cleanup; choose developer-copy-editor for developer-facing hero copy, UI labels and documentation messaging."
+    },
+    {
+      "skills": ["writing/claim-evidence-linker", "writing/claim-evidence-auditor"],
+      "reason": "Choose claim-evidence-linker to construct a claim-to-source-anchor map and gap worklist in general reports or proposals; choose claim-evidence-auditor for existing manuscript citations and source-integrity checks."
+    }
+  ],
   "packs": [
     {
       "id": "finance-bookkeeping-quant",

@@ -1,0 +1,184 @@
+[
+  {
+    "frame": {
+      "name": "edge-contact",
+      "size": [
+        280,
+        100
+      ],
+      "art": [
+        0,
+        0,
+        100,
+        100
+      ],
+      "protected": [
+        [
+          100,
+          0,
+          180,
+          100
+        ]
+      ],
+      "features": [
+        {
+          "name": "essential",
+          "rect": [
+            60,
+            40,
+            25,
+            20
+          ],
+          "minimum": [
+            24,
+            16
+          ]
+        }
+      ]
+    },
+    "expected": []
+  },
+  {
+    "frame": {
+      "name": "one-pixel-overlap",
+      "size": [
+        400,
+        180
+      ],
+      "art": [
+        240,
+        0,
+        160,
+        91
+      ],
+      "protected": [
+        [
+          0,
+          90,
+          400,
+          48
+        ]
+      ],
+      "features": [
+        {
+          "name": "essential",
+          "rect": [
+            260,
+            40,
+            20,
+            20
+          ],
+          "minimum": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "expected": [
+      "protected-intersection"
+    ]
+  },
+  {
+    "frame": {
+      "name": "scaled-paper",
+      "size": [
+        400,
+        180
+      ],
+      "art": [
+        0,
+        0,
+        60,
+        11.904762
+      ],
+      "protected": [],
+      "features": [
+        {
+          "name": "essential",
+          "rect": [
+            3,
+            3,
+            2.857142857142857,
+            8
+          ],
+          "minimum": [
+            8,
+            4
+          ]
+        }
+      ]
+    },
+    "expected": [
+      "feature-size"
+    ]
+  },
+  {
+    "frame": {
+      "name": "clipped",
+      "size": [
+        400,
+        180
+      ],
+      "art": [
+        0,
+        0,
+        60,
+        60
+      ],
+      "protected": [],
+      "features": [
+        {
+          "name": "essential",
+          "rect": [
+            50,
+            10,
+            20,
+            20
+          ],
+          "minimum": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "expected": [
+      "feature-containment"
+    ]
+  },
+  {
+    "frame": {
+      "name": "invalid",
+      "size": [
+        400,
+        180
+      ],
+      "art": [
+        0,
+        0,
+        60,
+        0
+      ],
+      "protected": [],
+      "features": [
+        {
+          "name": "essential",
+          "rect": [
+            20,
+            10,
+            20,
+            20
+          ],
+          "minimum": [
+            8,
+            8
+          ]
+        }
+      ]
+    },
+    "expected": [
+      "invalid-geometry"
+    ]
+  }
+]

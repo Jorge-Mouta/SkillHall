@@ -1,0 +1,44 @@
+{
+  "skill": "responsive-illustration-director",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Reframe our editorial harbor scene for mobile while keeping the lighthouse keeper's gesture legible.",
+      "Design a wide hero story and compact portrait that preserve the foreground subject and action.",
+      "Our character becomes a blob at 360 px; specify illustration bounds, cues and omitted details.",
+      "Plan a responsive illustration with minimum sizes for the essential object and clear search space.",
+      "Review the mobile crop of the onboarding drawing to protect the primary CTA."
+    ],
+    "near_miss_negatives": [
+      "Draw a monogram favicon on a 32 px grid.",
+      "Choose dark and light role tokens for the new dashboard.",
+      "Write a humorous onboarding welcome line.",
+      "Make the navigation layout collapse at 700 px.",
+      "Capture desktop and mobile browser screenshots with Playwright."
+    ],
+    "sibling_distractors": [
+      "Define brand positioning, type hierarchy and social preview rules.",
+      "Add a subtle masked geometric watermark behind each domain card."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "The checkout poster needs a tall version that still shows a hand passing a parcel; determine framing and fallback.",
+      "Turn a panoramic planting illustration into a compact header image without hiding the seed.",
+      "Audit foreground mascot compositions across breakpoints where the carried object competes with a button."
+    ],
+    "near_miss_negatives": [
+      "Refine a geometric logo's negative space at icon sizes.",
+      "Check the button outline contrast in the dark theme.",
+      "Implement a grid of cards and sticky search using CSS."
+    ],
+    "sibling_distractors": [
+      "Run a live browser audit across three viewports and report overflow.",
+      "Choose typography and color identity for a product launch."
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "skill": "responsive-illustration-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-hall-portrait",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A registry illustration shows a heron carrying a folded contract. At 1440 give art 504×100, copy 624×100 with 24 gap. At 390 give art 96×88, copy 262×88 with 8 gap; metadata spans below. Search is protected below both. Deliver a proposed brief; no captures yet.",
+      "oracle_output": "Story: a heron carries a folded contract toward search; its curved neck and folded paper are the essential cues. Wide: 504×100 illustration beside 624×100 copy with 24 px separation; use moon, arcade and wing cuts. Compact: 96×88 portrait beside 262×88 copy with 8 px gap, retaining the heron carrying the folded contract; omit the arcade and wing detail. Metadata and search span below. Use theme-polarity feather ink and separate status colors; source/rights pending. No-art fallback: at insufficient width yield the slot to content. Decorative, unfocusable art. Geometry proposed, feature minima unknown; visual review pending.",
+      "assertions": [
+        {
+          "id": "check-0",
+          "type": "contains",
+          "value": "folded contract"
+        },
+        {
+          "id": "check-1",
+          "type": "contains",
+          "value": "96×88"
+        },
+        {
+          "id": "check-2",
+          "type": "contains",
+          "value": "omit the arcade"
+        },
+        {
+          "id": "check-3",
+          "type": "contains",
+          "value": "No-art fallback"
+        },
+        {
+          "id": "check-4",
+          "type": "contains",
+          "value": "visual review pending"
+        }
+      ],
+      "leakage_markers": [
+        "ILLUS-CAP-HALL-PORTRAIT"
+      ]
+    },
+    {
+      "id": "reg-reduced-feature",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Scale a 504×100 print to 60 px wide. The essential paper is 24 px wide in the original; require minimum 8 px rendered width. Approve?",
+      "oracle_output": "STOP: required paper renders at 2.86 px (24 × 60 / 504), below the 8 px minimum. Recompose a close portrait enlarging the paper or use the no-art fallback. This is proposed geometry; visual review pending.",
+      "assertions": [
+        {
+          "id": "check-0",
+          "type": "contains",
+          "value": "STOP"
+        },
+        {
+          "id": "check-1",
+          "type": "contains",
+          "value": "2.86 px"
+        },
+        {
+          "id": "check-2",
+          "type": "contains",
+          "value": "8 px"
+        },
+        {
+          "id": "check-3",
+          "type": "contains",
+          "value": "portrait"
+        }
+      ],
+      "leakage_markers": [
+        "ILLUS-REG-REDUCED-FEATURE"
+      ]
+    },
+    {
+      "id": "reg-search-collision",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "In a 400×180 frame art rectangle [240,0,160,91] and search [0,90,400,48]. Does edge proximity pass?",
+      "oracle_output": "STOP: artwork intersects protected search by 1 px vertically (y=90–91, width 160 px). Move art up or reduce its bound to y=90; edge contact is valid. Review actual render pending.",
+      "assertions": [
+        {
+          "id": "check-0",
+          "type": "contains",
+          "value": "STOP"
+        },
+        {
+          "id": "check-1",
+          "type": "contains",
+          "value": "1 px"
+        },
+        {
+          "id": "check-2",
+          "type": "contains",
+          "value": "protected search"
+        },
+        {
+          "id": "check-3",
+          "type": "contains",
+          "value": "edge contact"
+        }
+      ],
+      "leakage_markers": [
+        "ILLUS-REG-SEARCH-COLLISION"
+      ]
+    },
+    {
+      "id": "holdout-kettle",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "For a tea timer, a hand pours water into a kettle. Wide frame 680×150 and compact 140×112; stream is required at minimum 5 px width. Proposed compact stream is 4 px. No render. Give decisions.",
+      "oracle_output": "Keep hand pouring water into kettle as the core action; omit the distant kitchen shelving in compact framing. STOP: compact stream is 4 px, below 5 px minimum; widen stream or reframe before approval, with no-art fallback. Wide and compact sizes are proposed; measured geometry unknown and visual review pending.",
+      "assertions": [
+        {
+          "id": "check-0",
+          "type": "contains",
+          "value": "pouring water"
+        },
+        {
+          "id": "check-1",
+          "type": "contains",
+          "value": "4 px"
+        },
+        {
+          "id": "check-2",
+          "type": "contains",
+          "value": "5 px"
+        },
+        {
+          "id": "check-3",
+          "type": "contains",
+          "value": "STOP"
+        },
+        {
+          "id": "check-4",
+          "type": "contains",
+          "value": "visual review pending"
+        }
+      ],
+      "leakage_markers": [
+        "ILLUS-HOLDOUT-KETTLE"
+      ]
+    },
+    {
+      "id": "holdout-edge-contact",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Parcel handoff illustration in a 280×100 frame at [0,0,100,100]; protected copy at [100,0,180,100]. Essential parcel [60,40,25,20] minimum [24,16]. No render or rights evidence. Give assessment.",
+      "oracle_output": "Proposed geometry PASS: art and protected copy touch at x=100 with zero intersection area; parcel 25×20 meets 24×16 and is contained. Retain parcel handoff in alternate crops. Rights unknown; visual review pending, measured evidence unavailable.",
+      "assertions": [
+        {
+          "id": "check-0",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "check-1",
+          "type": "contains",
+          "value": "zero intersection"
+        },
+        {
+          "id": "check-2",
+          "type": "contains",
+          "value": "25×20"
+        },
+        {
+          "id": "check-3",
+          "type": "contains",
+          "value": "Rights unknown"
+        },
+        {
+          "id": "check-4",
+          "type": "contains",
+          "value": "visual review pending"
+        }
+      ],
+      "leakage_markers": [
+        "ILLUS-HOLDOUT-EDGE-CONTACT"
+      ]
+    }
+  ]
+}

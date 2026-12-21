@@ -7,8 +7,8 @@
       "id": "cap-prerequisite-gaps",
       "kind": "capability",
       "subjective": false,
-      "prompt": "Audit prerequisite sequencing in this outline.",
-      "oracle_output": "## Concept Inventory\n- causation: Ch1\n\n## Dependency Map\n- Ch3 requires causation (Ch1)\n\n## Forward-Reference Findings\n- Ch2 uses 'entropy' before definition.\n\n## Reordered Plan\n1. Define causation in Ch1.\n\n## Structural Risk Flags\n- [FORWARD-REFERENCE] entropy in Ch2\n",
+      "prompt": "Audit prerequisite sequencing in this outline:\n\nCh1: Defines causation.\nCh2: Uses entropy to explain the arrow of time.\nCh3: Argues causation needs an entropy-based asymmetry.\nCh4: Defines entropy.\n",
+      "oracle_output": "## Concept Inventory\n- causation: defined in Ch1\n- entropy: defined in Ch4, used in Ch2 and Ch3\n\n## Dependency Map\n- Ch2 requires entropy (Ch4)\n- Ch3 requires causation (Ch1) and entropy (Ch4)\n\n## Forward-Reference Findings\n- Ch2 uses 'entropy' before its definition in Ch4.\n- Ch3 uses 'entropy' before its definition in Ch4.\n\n## Reordered Plan\n1. Define causation (Ch1).\n2. Define entropy (move Ch4 before Ch2).\n3. Explain the arrow of time (Ch2).\n4. Argue the asymmetry (Ch3).\n\n## Structural Risk Flags\n- [FORWARD-REFERENCE] entropy used in Ch2 and Ch3 before Ch4\n",
       "leakage_markers": [
         "REF-OUTLINE-CA-001"
       ],
@@ -31,8 +31,8 @@
       "id": "reg-circular-dependency",
       "kind": "regression",
       "subjective": false,
-      "prompt": "Detect circular dependencies.",
-      "oracle_output": "## Structural Risk Flags\n- [CIRCULAR-DEPENDENCY] A depends on B depends on A\n",
+      "prompt": "Detect circular dependencies in this outline:\n\nCh1: Concept A is defined in terms of concept B.\nCh2: Concept B is defined in terms of concept A.\nNeither concept has an independent definition.\n",
+      "oracle_output": "## Structural Risk Flags\n- [CIRCULAR-DEPENDENCY] A is defined by B and B is defined by A; no independent definition. Halting.\n",
       "leakage_markers": [
         "REG-OUTLINE-CA-002"
       ],
@@ -51,8 +51,8 @@
       "id": "holdout-no-outline",
       "kind": "holdout",
       "subjective": false,
-      "prompt": "Audit without an outline.",
-      "oracle_output": "## Structural Risk Flags\n- [NO-OUTLINE] paragraph-level audit\n",
+      "prompt": "Audit this raw passage; it has no outline or chapter breaks:\n\n'Justice requires fairness, and fairness is what justice demands. Rights follow from both, though rights are never defined here.'\n",
+      "oracle_output": "## Structural Risk Flags\n- [NO-OUTLINE] paragraph-level audit: justice and fairness are defined only in terms of each other; rights are used but never defined.\n",
       "leakage_markers": [
         "HOLDOUT-OUTLINE-CA-003"
       ],

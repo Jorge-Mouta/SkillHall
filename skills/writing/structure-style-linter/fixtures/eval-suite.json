@@ -7,7 +7,7 @@
       "id": "cap-heading-hierarchy",
       "kind": "capability",
       "subjective": false,
-      "prompt": "Lint heading hierarchy.",
+      "prompt": "Lint heading hierarchy in this Markdown:\n\n# The Nature of Order\n\n### Foundations\nSee [the premise](#lemma) and [the proof](#proof-two).\nA claim.[^1]\n\n## Premise\n**Order**: an arrangement of parts.\n",
       "oracle_output": "## Lint Findings\n- Headings: skipped level H1->H3\n- Cross-refs: 2 broken anchors\n- Footnotes: 1 malformed\n- Glossary: OK\n\n## Suggested Fixes\n- Fix heading levels.\n\n## Summary Counts\n- errors: 3\n",
       "leakage_markers": [
         "REF-MD-SSL-001"
@@ -31,7 +31,7 @@
       "id": "reg-cross-ref-syntax",
       "kind": "regression",
       "subjective": false,
-      "prompt": "Validate cross-reference syntax.",
+      "prompt": "Validate cross-reference syntax in this Markdown:\n\n# Notes\n\n## Method\nSee [setup](#sec-foo) for details.\n",
       "oracle_output": "## Lint Findings\n- Cross-refs: broken anchor #sec-foo\n\n## Suggested Fixes\n- Fix anchor.\n\n## Summary Counts\n- errors: 1\n",
       "leakage_markers": [
         "REG-MD-SSL-002"
@@ -55,7 +55,7 @@
       "id": "holdout-footnote-format",
       "kind": "holdout",
       "subjective": false,
-      "prompt": "Check footnote format.",
+      "prompt": "Check footnote format in this Markdown:\n\n# Essay\n\nA claim.[^1]\n\n[^1] malformed note without a colon\n",
       "oracle_output": "## Lint Findings\n- Footnotes: malformed [^1]\n\n## Suggested Fixes\n- Normalize footnote.\n\n## Summary Counts\n- errors: 1\n",
       "leakage_markers": [
         "HOLDOUT-MD-SSL-003"
@@ -79,8 +79,8 @@
       "id": "holdout-glossary-blockquote-default-style",
       "kind": "holdout",
       "subjective": false,
-      "prompt": "Lint this Markdown chapter for blockquote formatting and glossary entry uniformity. No style guide is supplied.",
-      "oracle_output": "## Lint Findings\nStyle mode: [DEFAULT-STYLE]\n- Headings: OK\n- Blockquotes: inconsistent marker spacing ('>Quote' instead of '> Quote') on lines 14 and 29\n- Cross-refs: OK\n- Footnotes: OK\n- Glossary: malformed entries missing bold term delimiter and definition colon ('term - meaning')\n\n## Suggested Fixes\n- Normalize blockquote prefixes to '> ' with a single trailing space.\n- Format glossary entries uniformly as '**Term**: definition.'.\n\n## Summary Counts\n- errors: 2\n- warnings: 0\n",
+      "prompt": "Lint this Markdown chapter for blockquote formatting and glossary entry uniformity. No style guide is supplied.\n\n# Chapter 4\n>Quote one by the author.\nBody text.\n> Properly spaced quote.\n>Quote two.\n## Glossary\nEntropy - a measure of disorder\n**Gradient**: a rate of change.\n",
+      "oracle_output": "## Lint Findings\nStyle mode: [DEFAULT-STYLE]\n- Headings: OK\n- Blockquotes: inconsistent marker spacing ('>Quote' instead of '> Quote') on lines 2 and 5\n- Cross-refs: OK\n- Footnotes: OK\n- Glossary: malformed entry missing bold term delimiter and definition colon ('term - meaning')\n\n## Suggested Fixes\n- Normalize blockquote prefixes to '> ' with a single trailing space.\n- Format glossary entries uniformly as '**Term**: definition.'.\n\n## Summary Counts\n- errors: 3\n- warnings: 0\n",
       "leakage_markers": [
         "HOLDOUT-MD-SSL-004"
       ],

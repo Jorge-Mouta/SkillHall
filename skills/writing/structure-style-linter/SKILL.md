@@ -3,7 +3,7 @@ name: structure-style-linter
 description: Enforce structural and typographic uniformity across a long-form Markdown manuscript, checking heading hierarchy, blockquote formatting, cross-reference syntax, footnote format, and glossary entries. Use when linting, formatting, or checking Markdown uniformity. Do not use for argument auditing, prose quality judgment, factual accuracy, or citation verification.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "lint,markdown,structure,formatting,headings,cross-references"
@@ -51,9 +51,13 @@ Halt and emit `[ESCALATE]` instead of guessing when:
 
 ## Output Contract
 
-1. Lint findings by category (headings, blockquotes, cross-refs, footnotes, glossary).
-2. Suggested fixes.
-3. Summary counts.
+Use exactly these three headings, in order:
+
+1. `## Lint Findings` with one bullet per category (Headings, Blockquotes, Cross-refs, Footnotes, Glossary).
+2. `## Suggested Fixes`.
+3. `## Summary Counts` (errors, warnings).
+
+When a style guide is missing, add `Style mode: [DEFAULT-STYLE]` under `## Lint Findings` and still lint.
 
 ## Degraded-Mode Fallbacks
 

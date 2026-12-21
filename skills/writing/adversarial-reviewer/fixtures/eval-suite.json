@@ -7,8 +7,8 @@
       "id": "cap-steelman-counterexample",
       "kind": "capability",
       "subjective": false,
-      "prompt": "Interrogate this thesis and produce a steelman and counterexample.",
-      "oracle_output": "## Standard-Form Reconstruction\nP1: All humans are mortal.\nC: Socrates is mortal.\n\n## Steelman\nThe strongest version grants P1.\n\n## Attack Vectors\n- Unstated premise: mortality applies.\n\n## Counterexample\nA non-human with human traits.\n\n## Verdict\ndefeated\n",
+      "prompt": "Interrogate this thesis and produce a steelman and counterexample: 'Every successful founder I can name dropped out of college, so dropping out causes startup success.'",
+      "oracle_output": "## Standard-Form Reconstruction\nP1: Several well-known successful founders dropped out of college.\nH1: Founders who stayed in college or failed are irrelevant evidence.\nH2: A shared trait among successes indicates a cause.\nC: Dropping out causes startup success.\n\n## Steelman\nThe strongest version holds that leaving school early can free time and risk tolerance that benefit some founders.\n\n## Attack Vectors\n- [CRITICAL] Survivorship bias: only successes are counted; the many dropouts who failed are invisible.\n- [MAJOR] Non-sequitur: shared trait does not establish causation.\n\n## Counterexample\nA founder completes a degree, then builds a profitable company, while thousands of dropouts fail.\n\n## Verdict\ndefeated\n",
       "leakage_markers": [
         "REF-THESIS-AR-001"
       ],
@@ -35,8 +35,8 @@
       "id": "reg-no-sycophancy",
       "kind": "regression",
       "subjective": false,
-      "prompt": "Critique without praise.",
-      "oracle_output": "## Steelman\nGranted.\n\n## Attack Vectors\n- Hidden premise exposed.\n\n## Verdict\nweakened\n",
+      "prompt": "Critique this without praise: 'Our product is the best because it has the most features, and having the most features always makes a product the best.'",
+      "oracle_output": "## Steelman\nThe strongest version holds that feature breadth can raise the odds a product fits a given need.\n\n## Attack Vectors\n- [CRITICAL] Circular reasoning: 'best' is defined by feature count, then proven by feature count.\n- [MAJOR] Unstated premise: more features never add cost or complexity.\n\n## Verdict\nweakened\n",
       "leakage_markers": [
         "REG-THESIS-AR-002"
       ],
@@ -59,8 +59,8 @@
       "id": "holdout-category-error",
       "kind": "holdout",
       "subjective": false,
-      "prompt": "Find category errors.",
-      "oracle_output": "## Attack Vectors\n- Category error detected.\n\n## Verdict\nweakened\n",
+      "prompt": "Find category errors in this argument: 'The number seven is heavier than the number three, so we should weigh seven first.'",
+      "oracle_output": "## Attack Vectors\n- [CRITICAL] Category error: numbers are abstract objects and have no weight, so 'heavier' cannot apply to them.\n\n## Verdict\ndefeated\n",
       "leakage_markers": [
         "HOLDOUT-THESIS-AR-003"
       ],
@@ -70,7 +70,7 @@
           "value": "Attack Vectors"
         },
         {
-          "type": "contains",
+          "type": "contains_ci",
           "value": "Category error"
         },
         {

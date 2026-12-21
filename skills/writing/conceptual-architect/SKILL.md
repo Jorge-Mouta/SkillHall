@@ -3,7 +3,7 @@ name: conceptual-architect
 description: Ensure foundational distinctions, definitions, and premises are established before downstream arguments depend on them, auditing argumentative sequence and prerequisite gaps in long-form philosophical work. Use when outlining, restructuring, or auditing chapter sequencing and forward references. Do not use for prose editing, logic auditing of a single argument, citation verification, or term-consistency auditing.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "structure,argument,prerequisites,sequencing,outline,architecture"
@@ -38,7 +38,7 @@ the Gate 7 matrix passes.
 
 Halt and emit `[ESCALATE]` instead of guessing when:
 
-1. **No structure provided**: The input is a raw passage with no outline or chapter breaks.
+1. **No input**: Nothing to audit. A raw passage with no outline is not a stop condition; degrade per the fallbacks and tag `[NO-OUTLINE]`.
 2. **Circular dependency**: A concept depends on itself with no resolution path (mark `[CIRCULAR-DEPENDENCY]`).
 3. **Missing concept list**: Core concepts are unspecified and cannot be inferred.
 
@@ -52,14 +52,16 @@ Halt and emit `[ESCALATE]` instead of guessing when:
 
 ## Output Contract
 
-1. Concept inventory with locations.
-2. Dependency map.
-3. Forward-reference and gap findings.
-4. Reordered plan.
-5. Structural risk flags.
+Use exactly these headings, in order:
+
+1. `## Concept Inventory` (concept: where defined).
+2. `## Dependency Map`.
+3. `## Forward-Reference Findings`.
+4. `## Reordered Plan`.
+5. `## Structural Risk Flags` (tags such as `[FORWARD-REFERENCE]`, `[CIRCULAR-DEPENDENCY]`, `[NO-OUTLINE]`).
 
 ## Degraded-Mode Fallbacks
 
 - If no outline is provided, audit paragraph-level dependencies and tag `[NO-OUTLINE]`.
-- If circular dependencies are found, mark `[CIRCULAR-DEPENDENCY]` and halt.
+- If circular dependencies are found, mark `[CIRCULAR-DEPENDENCY]` under `## Structural Risk Flags`, then halt.
 - If the checker is unavailable, audit manually and tag `[UNVERIFIED-LOCAL-RUN]`.

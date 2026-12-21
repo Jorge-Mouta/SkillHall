@@ -3,7 +3,7 @@ name: adversarial-reviewer
 description: Interrogate a draft for logical and philosophical soundness, exposing unstated premises, equivocation, category errors, non-sequiturs, and weak analogies, then formulate the strongest counterargument (steelman). Use when reviewing, critiquing, or stress-testing a thesis. Do not use for prose editing, structural reordering, citation verification, or term-consistency auditing.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "adversarial,logic,steelman,critique,philosophy,argument"
@@ -51,11 +51,13 @@ Halt and emit `[ESCALATE]` instead of fabricating objections when:
 
 ## Output Contract
 
-1. Standard-form reconstruction (premises, hidden premises, conclusion).
-2. Steelman statement.
-3. Attack vector findings with severity.
-4. Concrete counterexample.
-5. Verdict: sound / weakened / defeated.
+Use exactly these headings, in order:
+
+1. `## Standard-Form Reconstruction` (P1..Pn, H1..Hm, C).
+2. `## Steelman`.
+3. `## Attack Vectors` (each with severity; name the flaw, for example `Category error`).
+4. `## Counterexample`.
+5. `## Verdict` (one word: sound, weakened, or defeated).
 
 ## Degraded-Mode Fallbacks
 

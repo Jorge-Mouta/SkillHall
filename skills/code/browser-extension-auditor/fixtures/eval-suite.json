@@ -156,6 +156,51 @@
           "value": "critical=0"
         }
       ]
+    },
+    {
+      "id": "holdout-popup-eval-broad-matches",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit MV3 extension `glyph-annotator`: `manifest.json` has `manifest_version: 3`, `permissions: [\"activeTab\", \"storage\"]`, strict CSP `{\"extension_pages\": \"script-src 'self'; object-src 'self';\"}`, `content_scripts` with `\"matches\": [\"https://*/*\"]` loading `content/reader.js` (safe `textContent` only), and `web_accessible_resources: [\"badge.png\"]` (MV2 string format). `popup/panel.js` runs `new Function(userExpr)` and sets `preview.outerHTML = rendered`. `background/sw.js` uses `chrome.storage.session` only.",
+      "oracle_output": "## Browser Extension Audit - glyph-annotator\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | files=3 | critical=1 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | EXTENSION_DYNAMIC_CODE | `popup/panel.js` | `new Function(userExpr)` dynamic code execution | Remove `new Function` and use deterministic parsing or static handlers |\n| MODERATE | EXTENSION_DOM_SINK | `popup/panel.js` | `preview.outerHTML = rendered` HTML sink in popup UI | Replace `outerHTML` with `textContent` or `createElement` |\n| MODERATE | BROAD_CONTENT_SCRIPT_MATCH | `manifest.json` | `content_scripts` matches `https://*/*` | Scope `matches` to exact domains or inject via `activeTab` |\n| MODERATE | LEGACY_WEB_ACCESSIBLE_RESOURCES | `manifest.json` | String entry `\"badge.png\"` uses MV2 format | Convert to MV3 object with `resources` and narrowly scoped `matches` |\n\n### Remediation Plan\n1. **Manifest & permissions**: narrow `content_scripts[].matches` away from `https://*/*` and rewrite `web_accessible_resources` as an MV3 object with explicit origins (and `use_dynamic_url: true` where supported).\n2. **Content scripts & UI**: eliminate `new Function` and replace `outerHTML` with safe DOM APIs in `popup/panel.js`.\n3. **Service worker durability**: no changes needed; `background/sw.js` already uses `chrome.storage.session`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Dynamic code execution (`new Function`) in `popup/panel.js` blocks release approval. | BLOCKED_STEP: 4 | EVIDENCE: popup/panel.js | REQUIRED_DECISION: Replace dynamic code execution with static logic before resubmitting.\n- Verifier not executed locally (`python scripts/audit_browser_extension.py <target-dir> --dry-run --format json`).",
+      "leakage_markers": [
+        "glyph-annotator",
+        "popup/panel.js",
+        "badge.png",
+        "userExpr"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-dynamic-code",
+          "type": "contains",
+          "value": "EXTENSION_DYNAMIC_CODE"
+        },
+        {
+          "id": "flags-dom-sink",
+          "type": "contains",
+          "value": "EXTENSION_DOM_SINK"
+        },
+        {
+          "id": "flags-broad-cs",
+          "type": "contains",
+          "value": "BROAD_CONTENT_SCRIPT_MATCH"
+        },
+        {
+          "id": "flags-legacy-war",
+          "type": "contains",
+          "value": "LEGACY_WEB_ACCESSIBLE_RESOURCES"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
     }
   ]
 }

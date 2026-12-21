@@ -1,0 +1,50 @@
+{
+  "skill": "programming-best-practices",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review this Python service function for input validation, explicit error handling, and minimal diff scope.",
+      "Refactor this helper module to clarify state ownership and remove fail-open default values without changing behavior.",
+      "Implement this small feature following existing repo conventions, minimal dependencies, and deterministic unit tests.",
+      "Audit this patch for swallowed exceptions, unbounded in-memory queues, and unnecessary hot-path allocations.",
+      "Check whether this new implementation safely validates external payloads and reports actionable error context.",
+      "Apply disciplined coding practices when cleaning up this module's mutation boundaries and edge-case tests."
+    ],
+    "near_miss_negatives": [
+      "Copy-edit this blog post draft to tighten sentence cadence and remove filler adjectives.",
+      "Decide which team should own the payments platform domain boundary and write the org charter.",
+      "Prioritize our Q3 product roadmap epics by customer ARR impact and engineering capacity.",
+      "Design the brand color palette tokens in OKLCH for light and dark marketing themes.",
+      "Draft a Show HN announcement title and Maker First Comment for our OSS launch.",
+      "Audit our manuscript's chapter sequencing for undefined philosophical concepts and forward references."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to compare baseline and candidate OpenAPI specs for breaking endpoint removals.",
+      "Use code/test-suite-auditor to find tautological assertions and sleep-based flakiness in our pytest suite.",
+      "Use code/repo-hygiene-auditor to scan for stray backup files, UTF-8 BOMs, and missing .gitignore rules."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review my implementation of this parser for clarity, fail-closed validation, dependency hygiene, and security risks.",
+      "Write a minimal, reversible code change for this requirement while keeping existing conventions and adding failure-path tests.",
+      "Check this refactored module for silent error swallowing, ambiguous state mutation, and unnecessary third-party libraries.",
+      "Evaluate this pull request implementation against engineering best practices for readability, correctness, and resource limits."
+    ],
+    "near_miss_negatives": [
+      "Edit the landing page hero headline and CTA microcopy to improve scannability.",
+      "Establish system architecture ownership between the ingestion and analytics platform teams.",
+      "Rank feature requests for the next sprint based on product strategy and revenue goals.",
+      "Review our SQL migration script for destructive DROP COLUMN statements and table locks."
+    ],
+    "sibling_distractors": [
+      "Use code/systematic-bug-debugger to reproduce a flaky crash and isolate the root cause before patching.",
+      "Use code/performance-bottleneck-auditor to detect N+1 queries and O(n^2) loops across our backend handlers.",
+      "Use code/modular-architecture-designer to define cohesive module boundaries and acyclic package dependencies."
+    ]
+  }
+}

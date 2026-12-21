@@ -149,6 +149,51 @@
           "value": "localhost"
         }
       ]
+    },
+    {
+      "id": "holdout-flutter-deeplink-secret-leak",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Flutter app `meadow-trail`: `android/app/src/main/AndroidManifest.xml` has no cleartext traffic, no debuggable flag, and no dangerous permissions, but its HTTPS `<intent-filter>` (`ACTION_VIEW` + `BROWSABLE` + `scheme=\"https\"`, host `meadowtrail.example`) omits `android:autoVerify=\"true\"`. `ios/Runner/Info.plist` sets `NSAllowsArbitraryLoads: false` but has `NSLocationWhenInUseUsageDescription: \"TBD\"`. `pubspec.yaml` declares `geolocator: any` under `dependencies:`. `lib/payments.dart` embeds a hardcoded key literal `sk_live_REDACTED000`.",
+      "oracle_output": "## Mobile App Readiness Audit - meadow-trail\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=3 | files=1 | critical=2 | moderate=0 | minor=2`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | HARDCODED_PROD_KEY | `lib/payments.dart` | Embedded `sk_live_REDACTED000` key literal | Remove secret from client bundle, rotate key, and proxy via backend API |\n| CRITICAL | IOS_MISSING_USAGE_DESCRIPTION | `ios/Runner/Info.plist` | Placeholder `NSLocationWhenInUseUsageDescription` (`\"TBD\"`) | Write a clear user-facing sentence describing location usage |\n| MINOR | DEEP_LINK_MISSING_AUTOVERIFY | `android/app/src/main/AndroidManifest.xml` | HTTPS `<intent-filter>` for `meadowtrail.example` lacks `android:autoVerify=\"true\"` | Add `android:autoVerify=\"true\"` and host Digital Asset Links |\n| MINOR | FLUTTER_UNPINNED_DEPENDENCY | `pubspec.yaml` | `geolocator: any` unpinned constraint | Pin to an explicit semantic version range |\n\n### Remediation Plan\n1. **Transport & build flags**: rotate and remove the embedded live key from `lib/payments.dart`; proxy payment calls through a server.\n2. **Permissions & privacy strings**: replace `\"TBD\"` in `NSLocationWhenInUseUsageDescription` with specific feature rationale.\n3. **Components, deep links, and resilience**: add `android:autoVerify=\"true\"` for `meadowtrail.example` and pin `geolocator` in `pubspec.yaml`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Embedded production credential (`sk_live_REDACTED000`) and placeholder iOS privacy usage description (`\"TBD\"`) block store submission. | BLOCKED_STEP: 4 | EVIDENCE: lib/payments.dart, ios/Runner/Info.plist | REQUIRED_DECISION: Rotate the key, remove it from client code, and finalize the iOS privacy string before release.\n- Verifier not executed locally (`python scripts/audit_mobile_readiness.py <target-dir> --dry-run --format json`).",
+      "leakage_markers": [
+        "meadow-trail",
+        "lib/payments.dart",
+        "meadowtrail.example",
+        "sk_live_REDACTED000"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-prod-key",
+          "type": "contains",
+          "value": "HARDCODED_PROD_KEY"
+        },
+        {
+          "id": "flags-ios-usage",
+          "type": "contains",
+          "value": "IOS_MISSING_USAGE_DESCRIPTION"
+        },
+        {
+          "id": "flags-autoverify",
+          "type": "contains",
+          "value": "DEEP_LINK_MISSING_AUTOVERIFY"
+        },
+        {
+          "id": "flags-unpinned-dep",
+          "type": "contains",
+          "value": "FLUTTER_UNPINNED_DEPENDENCY"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
     }
   ]
 }

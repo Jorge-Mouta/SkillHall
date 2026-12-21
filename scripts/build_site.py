@@ -197,6 +197,129 @@ def _contains_mock_marker(obj: Any) -> bool:
     return False
 
 
+GATE7_FRONTIER_TIERS = {"frontier", "flagship"}
+GATE7_SMALL_TIERS = {"small", "quantized"}
+GATE7_MIN_K = 3
+GATE7_MIN_REGRESSION = 0.95
+GATE7_MIN_TRIGGER_PR = 0.90
+GATE7_DEFAULT_TOKEN_RATIO_CEILING = 2.0
+
+
+def _validate_gate7_matrix(
+    receipt: Dict[str, Any],
+    skill_md_sha256: str,
+) -> Optional[Tuple[List[Dict[str, Any]], float, float, int]]:
+    """Enforce full documented Gate 7 2x2 thresholds before awarding VERIFIED_2X2."""
+    if receipt.get("decision") != "APPROVE":
+        return None
+    receipt_sha = receipt.get("skill_md_sha256")
+    if not isinstance(receipt_sha, str) or receipt_sha.lower() != skill_md_sha256.lower():
+        return None
+    if bool(receipt.get("mock")):
+        return None
+
+    matrix = receipt.get("matrix")
+    harnesses_top = receipt.get("harnesses")
+    if not isinstance(matrix, list) or len(matrix) < 4:
+        return None
+    if _contains_mock_marker(matrix) or _contains_mock_marker(harnesses_top):
+        return None
+
+    raw_ceiling = receipt.get("token_ratio_ceiling", GATE7_DEFAULT_TOKEN_RATIO_CEILING)
+    token_ceiling = (
+        float(raw_ceiling)
+        if is_real_number(raw_ceiling) and float(raw_ceiling) > 0
+        else GATE7_DEFAULT_TOKEN_RATIO_CEILING
+    )
+
+    models: Set[str] = set()
+    harnesses: Set[str] = set()
+    has_frontier = False
+    has_small = False
+    cell_deltas: List[float] = []
+    cell_pass_ks: List[float] = []
+    cell_ks: List[int] = []
+
+    for cell in matrix:
+        if not isinstance(cell, dict):
+            return None
+        if str(cell.get("status", "")).upper() != "PASS":
+            return None
+
+        model = str(cell.get("model") or "").strip()
+        harness = str(cell.get("harness") or "").strip()
+        tier = str(cell.get("model_tier") or "").strip().lower()
+        if not model or not harness:
+            return None
+        models.add(model)
+        harnesses.add(harness)
+        if tier in GATE7_FRONTIER_TIERS:
+            has_frontier = True
+        elif tier in GATE7_SMALL_TIERS:
+            has_small = True
+        else:
+            return None
+
+        cell_k = cell.get("k")
+        if not isinstance(cell_k, int) or isinstance(cell_k, bool) or cell_k < GATE7_MIN_K:
+            return None
+
+        no_skill = cell.get("no_skill")
+        with_skill = cell.get("with_skill")
+        delta = cell.get("discrim_delta")
+        cell_pk = cell.get("pass_k")
+        tok_ratio = cell.get("token_ratio")
+        reg = cell.get("regression")
+        trig_p = cell.get("val_trigger_precision")
+        trig_r = cell.get("val_trigger_recall")
+
+        if not (
+            is_real_number(no_skill)
+            and is_real_number(with_skill)
+            and is_real_number(delta)
+            and is_real_number(cell_pk)
+            and is_real_number(tok_ratio)
+            and is_real_number(reg)
+            and is_real_number(trig_p)
+            and is_real_number(trig_r)
+        ):
+            return None
+
+        if float(delta) <= 0 or float(with_skill) <= float(no_skill):
+            return None
+        if not (0.0 <= float(cell_pk) <= 1.0):
+            return None
+        if float(tok_ratio) <= 0 or float(tok_ratio) > token_ceiling:
+            return None
+        if float(reg) < GATE7_MIN_REGRESSION:
+            return None
+        if float(trig_p) < GATE7_MIN_TRIGGER_PR or float(trig_r) < GATE7_MIN_TRIGGER_PR:
+            return None
+
+        cell_deltas.append(float(delta))
+        cell_pass_ks.append(float(cell_pk))
+        cell_ks.append(cell_k)
+
+    if len(models) < 2 or len(harnesses) < 2 or not (has_frontier and has_small):
+        return None
+
+    raw_delta = receipt.get("delta_discriminating")
+    raw_pass_k = receipt.get("pass_k")
+    raw_k = receipt.get("k")
+    if not (
+        is_real_number(raw_delta)
+        and float(raw_delta) > 0
+        and is_real_number(raw_pass_k)
+        and 0.0 <= float(raw_pass_k) <= 1.0
+        and isinstance(raw_k, int)
+        and not isinstance(raw_k, bool)
+        and raw_k >= GATE7_MIN_K
+    ):
+        return None
+
+    return matrix, float(raw_delta), float(raw_pass_k), int(raw_k)
+
+
 def evaluate_verification(
     skill_dir: Path,
     skill_md_sha256: str,
@@ -213,40 +336,17 @@ def evaluate_verification(
     gate7_matrix: Optional[List[Any]] = None
 
     receipt_path = skill_dir / "promotion-receipt.json"
-    if receipt_path.is_file():
+    if lint_status == "PASS" and receipt_path.is_file():
         try:
             receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             receipt = None
 
         if isinstance(receipt, dict):
-            decision = receipt.get("decision")
-            receipt_sha = receipt.get("skill_md_sha256")
-            matrix = receipt.get("matrix")
-            harnesses = receipt.get("harnesses")
-            is_mock = bool(receipt.get("mock"))
-            has_mock_entry = _contains_mock_marker(matrix) or _contains_mock_marker(harnesses)
-
-            if (
-                decision == "APPROVE"
-                and isinstance(receipt_sha, str)
-                and receipt_sha.lower() == skill_md_sha256
-                and not is_mock
-                and isinstance(matrix, list)
-                and len(matrix) > 0
-                and not has_mock_entry
-            ):
+            validated = _validate_gate7_matrix(receipt, skill_md_sha256)
+            if validated is not None:
+                gate7_matrix, delta_discriminating, pass_k, k_val = validated
                 tier = "VERIFIED_2X2"
-                gate7_matrix = matrix
-                raw_delta = receipt.get("delta_discriminating")
-                if is_real_number(raw_delta):
-                    delta_discriminating = raw_delta
-                raw_pass_k = receipt.get("pass_k")
-                if is_real_number(raw_pass_k):
-                    pass_k = raw_pass_k
-                raw_k = receipt.get("k")
-                if isinstance(raw_k, int) and not isinstance(raw_k, bool):
-                    k_val = raw_k
 
     verification = {
         "tier": tier,
@@ -1175,11 +1275,34 @@ def render_skill_page(
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
     footer = _render_static_footer(rel_root, repo_url, sponsor_url, domain=domain)
 
+    ver_obj = skill.get("verification") if isinstance(skill.get("verification"), dict) else {}
+    ver_tier = str(ver_obj.get("tier") or "").upper()
+    is_2x2 = verified and ver_tier == "VERIFIED_2X2"
     status_pill = (
-        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
-        if verified
-        else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
+        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>2&times;2 Verified</span></span>'
+        if is_2x2
+        else (
+            '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
+            if verified
+            else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
+        )
     )
+    if is_2x2:
+        delta_v = ver_obj.get("delta_discriminating")
+        pass_k_v = ver_obj.get("pass_k")
+        k_v = ver_obj.get("k")
+        metrics_parts: List[str] = []
+        if isinstance(delta_v, (int, float)) and not isinstance(delta_v, bool):
+            metrics_parts.append(f"+{delta_v:.4f} discriminating lift")
+        if isinstance(pass_k_v, (int, float)) and not isinstance(pass_k_v, bool):
+            k_label = f"pass^{k_v}" if isinstance(k_v, int) and not isinstance(k_v, bool) else "pass^k"
+            metrics_parts.append(f"{k_label} {pass_k_v:.3f}")
+        metrics_clause = f" ({', '.join(metrics_parts)})" if metrics_parts else ""
+        verification_note = (
+            f"2&times;2 Verified: empirical promotion-receipt.json passed across 2 harnesses &times; 2 model tiers{html.escape(metrics_clause)}."
+        )
+    else:
+        verification_note = "Verified denotes static contract lint passing. Empirical results require a matching receipt."
     license_pill = (
         f'<span class="mono-pill">{html.escape(license_val)}</span>'
         if license_val
@@ -1331,7 +1454,7 @@ def render_skill_page(
         f'          <span class="mono-pill">{html.escape(runtime)}</span>\n'
         f"          {license_pill}\n"
         "        </div>\n"
-        '        <p class="dir-summary">Verified denotes static contract lint passing. Empirical results require a matching receipt.</p>\n'
+        f'        <p class="dir-summary">{verification_note}</p>\n'
         '        <div class="dir-action-strip">\n'
         f'          <a class="btn btn-primary" href="{explorer_href}">Open in Interactive Explorer</a>\n'
         f'          <a class="btn btn-secondary" href="{zip_href}" download>Download .zip</a>\n'
@@ -2225,8 +2348,13 @@ def assemble(
         },
     )
 
-    # 7. llms.txt
+    # 7. llms.txt & public Gate-7 receipt schema
     write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills, curated_payload["packs"]))
+    receipt_schema_src = REPO_ROOT / "spec" / "promotion-receipt.schema.json"
+    if receipt_schema_src.is_file():
+        spec_out_dir = out_dir / "spec"
+        spec_out_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(receipt_schema_src, spec_out_dir / "promotion-receipt.schema.json")
 
     # 8. Backward-compatible catalog.json & catalog.ndjson
     packs = [

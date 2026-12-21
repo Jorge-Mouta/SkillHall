@@ -148,6 +148,51 @@
           "value": "critical=0"
         }
       ]
+    },
+    {
+      "id": "holdout-markdown-partial-and-codeblock-nuances",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Markdown partial `handbook_excerpt.md` with `--allow-missing-h1` enabled. Line 1 starts with `## Onboarding` (followed by prose). Line 4 contains Spanish prose `el acceso está abierto a todo el equipo`. Lines 6-8 contain a fenced bash block with `# TODO: export token`. Line 9 has `<!-- REVIEW: verify retention period -->`. Line 11 is `### Accounts` (with content), line 12 is `## Policy` (with prose), and line 14 jumps to `#### Escalation Path`. Line 18 contains `Lorem ipsum dolor sit amet.`.",
+      "oracle_output": "## Document Structure Audit - handbook_excerpt.md\n\n### Verdict & Summary\n- Verdict: `NEEDS-CLEANUP`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | headings=4 | critical=1 | moderate=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_MARKER | `line 18` | `Lorem ipsum` filler text | Replace with finalized prose before publishing |\n| MODERATE | UNRESOLVED_COMMENT | `line 9` | `<!-- REVIEW: verify retention period -->` | Resolve the review question and remove the HTML comment |\n| MODERATE | SKIPPED_HEADING_LEVEL | `line 14` | `H2 -> H4` (`## Policy` -> `#### Escalation Path`) | Change heading level to `###` (`H3`) |\n\n### Pre-Delivery Cleanup Plan\n1. **Critical blockers**: remove `Lorem ipsum` filler text on line 18.\n2. **Review comments**: close and remove the HTML comment on line 9 after confirming the retention period.\n3. **Heading & section hygiene**: adjust `#### Escalation Path` on line 14 to `### Escalation Path`.\n\n### Escalations & Gaps\n- `--allow-missing-h1` is enabled for this Markdown partial, so `MISSING_TOP_LEVEL_HEADING` is suppressed.\n- Fenced code block lines (`# TODO: export token`) are excluded from heading and placeholder checks.\n- Lowercase Spanish word `todo` on line 4 (`abierto a todo el equipo`) is not flagged as a placeholder.\n- Verifier not executed locally (`python scripts/audit_document_structure.py <target> --dry-run --format json`).",
+      "leakage_markers": [
+        "handbook_excerpt.md",
+        "verify retention period",
+        "abierto a todo el equipo",
+        "Escalation Path"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-cleanup",
+          "type": "contains",
+          "value": "NEEDS-CLEANUP"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_MARKER"
+        },
+        {
+          "id": "flags-comment",
+          "type": "contains",
+          "value": "UNRESOLVED_COMMENT"
+        },
+        {
+          "id": "flags-skipped",
+          "type": "contains",
+          "value": "SKIPPED_HEADING_LEVEL"
+        },
+        {
+          "id": "suppresses-missing-h1",
+          "type": "regex",
+          "value": "(?i)allow-missing-h1.*suppress|MISSING_TOP_LEVEL_HEADING.*suppress"
+        },
+        {
+          "id": "skips-fenced-and-spanish",
+          "type": "regex",
+          "value": "(?i)(fenced code block.*exclud|spanish.*not flagged)"
+        }
+      ]
     }
   ]
 }

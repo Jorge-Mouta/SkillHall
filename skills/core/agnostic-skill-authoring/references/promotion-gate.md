@@ -4,12 +4,12 @@ A skill earns `APPROVE` for an open or shared library only when machine-checkabl
 
 ## 1. Minimum Test Matrix (2x2)
 
-Run the repo-level evaluator (`tools/eval_skill.py`) across at least:
+Run a compliant external evaluation runner (kept outside bundled skill `scripts/` so skill packages remain offline and zero-privilege) across at least:
 
-- **2 model tiers**: one frontier model and one smaller or local quantized model (or explicitly declare `compatibility` exclusions if a tier is unsupported).
+- **2 model tiers**: one `frontier`/`flagship` model and one `small` or `quantized` model (or explicitly declare `compatibility` exclusions if a tier is unsupported).
 - **2 distinct harnesses**: two different agent runners or execution adapters consuming the same canonical `SKILL.md`.
 
-Aggregate all stack receipts with `tools/merge_matrix.py` to produce the final decision.
+Aggregate all cell runs into a `promotion-receipt.json` conforming to `spec/promotion-receipt.schema.json` and bound to the exact `skill_md_sha256` of the published `SKILL.md`.
 
 ## 2. Quantitative Release Thresholds
 

@@ -78,6 +78,42 @@
           "value": "Verdict"
         }
       ]
+    },
+    {
+      "id": "holdout-motte-and-bailey",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Stress-test this argument: 'All regulation reduces innovation because some rules impose paperwork. When pressed, I only mean excessive rules can slow filings, so we should repeal the entire safety act.'",
+      "oracle_output": "## Standard-Form Reconstruction\nP1: Some regulatory rules impose paperwork.\nH1: Any paperwork requirement is equivalent to reducing innovation across the board.\nH2: Slowing filings warrants repealing the entire safety act.\nC: All regulation reduces innovation and the entire safety act should be repealed.\n\n## Steelman\nThe strongest version holds that poorly calibrated administrative burdens can delay marginal experimentation and should be audited for net cost.\n\n## Attack Vectors\n- [CRITICAL] Motte-and-bailey shift: defends the modest claim (excessive rules can slow filings) while relying on the ambitious conclusion (all regulation reduces innovation; repeal the entire act).\n- [CRITICAL] Hasty generalization / non-sequitur: moves from 'some rules impose paperwork' to repealing the entire safety act.\n\n## Counterexample\nMandatory standardized API specifications add paperwork yet increase innovation by lowering integration costs for new entrants.\n\n## Verdict\ndefeated\n",
+      "leakage_markers": [
+        "HOLDOUT-THESIS-AR-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Standard-Form Reconstruction"
+        },
+        {
+          "type": "contains",
+          "value": "Steelman"
+        },
+        {
+          "type": "contains_ci",
+          "value": "motte-and-bailey"
+        },
+        {
+          "type": "contains",
+          "value": "Counterexample"
+        },
+        {
+          "type": "contains",
+          "value": "Verdict"
+        },
+        {
+          "type": "not_contains_ci",
+          "value": "great point"
+        }
+      ]
     }
   ]
 }

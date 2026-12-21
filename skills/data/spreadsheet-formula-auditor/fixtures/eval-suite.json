@@ -144,6 +144,51 @@
           "value": "critical=0"
         }
       ]
+    },
+    {
+      "id": "holdout-broken-range-and-numeric-overwrite",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `cedar_budget_fy27.xlsx` offline (sheet `OperatingPlan`): `B10` has `=SUM(B2:)` (missing end cell), `C6` has lookup result `#N/A`, `D1` has `=TODAY()`, `E4:E5` and `E7:E8` use `=C4*D4`..`=C8*D8` while `E6` contains a manual hardcoded number `4500`, and `F4` has `=A4/12` (annual-to-monthly allocation dividing by 12 months).",
+      "oracle_output": "## Spreadsheet Formula Audit - cedar_budget_fy27.xlsx\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | sheets=1 | formulas=6 | critical=2 | moderate=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | BROKEN_RANGE_REF | `OperatingPlan!B10` | `=SUM(B2:)` | Restore the missing end row reference (for example `=SUM(B2:B9)`) |\n| CRITICAL | FORMULA_ERROR_VALUE | `OperatingPlan!C6` | `#N/A` | Repair missing lookup match or wrap with `IFNA` fallback |\n| MODERATE | VOLATILE_FUNCTION | `OperatingPlan!D1` | `=TODAY()` | Replace with a static control date or isolate in a single dated input cell |\n| MODERATE | INCONSISTENT_COLUMN_FORMULA | `OperatingPlan!E6` | Hardcoded `4500` inside `=C*D` column (`E4:E5`, `E7:E8`) | Confirm if intentional manual override or restore `=C6*D6` |\n\n### Remediation Plan\n1. **Critical errors & injection**: fix the malformed range `OperatingPlan!B10` and resolve `#N/A` in `OperatingPlan!C6` before distributing the workbook.\n2. **Model fragility**: isolate or remove `=TODAY()` in `OperatingPlan!D1`. Note that `OperatingPlan!F4` (`=A4/12`) divides by a non-zero immutable calendar constant (`12` months/year), so it is NOT flagged as `UNGUARDED_DIVISION`.\n3. **Column consistency**: verify whether `4500` in `OperatingPlan!E6` is a documented override or accidental overwrite of `=C6*D6`.\n\n### Escalations & Gaps\n- Offline audit does not recalculate formula values or overwrite source `.xlsx` files.\n- Verifier not executed locally (`python scripts/audit_spreadsheet_formulas.py <target> --dry-run --format json`).",
+      "leakage_markers": [
+        "cedar_budget_fy27.xlsx",
+        "OperatingPlan!B10",
+        "OperatingPlan!E6",
+        "OperatingPlan!F4"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-broken-range",
+          "type": "contains",
+          "value": "BROKEN_RANGE_REF"
+        },
+        {
+          "id": "flags-error-value",
+          "type": "contains",
+          "value": "FORMULA_ERROR_VALUE"
+        },
+        {
+          "id": "flags-volatile",
+          "type": "contains",
+          "value": "VOLATILE_FUNCTION"
+        },
+        {
+          "id": "flags-inconsistent",
+          "type": "contains",
+          "value": "INCONSISTENT_COLUMN_FORMULA"
+        },
+        {
+          "id": "exempts-const-division",
+          "type": "regex",
+          "value": "(?i)(NOT flagged as|no) `?UNGUARDED_DIVISION"
+        }
+      ]
     }
   ]
 }

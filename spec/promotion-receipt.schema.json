@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pipeline-foundry.github.io/SkillHall/spec/promotion-receipt.schema.json",
+  "title": "SkillHall Gate 7 Cross-Matrix Promotion Receipt",
+  "description": "Machine-checkable empirical 2x2 benchmark receipt binding a specific SKILL.md SHA-256 digest to multi-model, multi-harness before/after evaluation results.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "skill_id",
+    "skill_md_sha256",
+    "generated_at",
+    "decision",
+    "k",
+    "delta_discriminating",
+    "pass_k",
+    "matrix"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "skill_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    },
+    "skill_md_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["APPROVE", "REJECT"]
+    },
+    "mock": {
+      "type": "boolean",
+      "const": false
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 3
+    },
+    "delta_discriminating": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "pass_k": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "token_ratio_ceiling": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 2.0
+    },
+    "harnesses": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "stack",
+          "harness",
+          "model",
+          "model_tier",
+          "k",
+          "no_skill",
+          "with_skill",
+          "discrim_delta",
+          "pass_k",
+          "token_ratio",
+          "val_trigger_precision",
+          "val_trigger_recall",
+          "regression",
+          "status"
+        ],
+        "properties": {
+          "stack": {
+            "type": "string",
+            "minLength": 1
+          },
+          "harness": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_tier": {
+            "type": "string",
+            "enum": ["frontier", "flagship", "small", "quantized"]
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "no_skill": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "with_skill": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "discrim_delta": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "pass_k": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "token_ratio": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "val_trigger_precision": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1
+          },
+          "val_trigger_recall": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1
+          },
+          "val_trigger_pr": {
+            "type": "string"
+          },
+          "regression": {
+            "type": "number",
+            "minimum": 0.95,
+            "maximum": 1
+          },
+          "blind_ab": {
+            "type": ["number", "string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PASS", "FAIL"]
+          }
+        }
+      }
+    }
+  }
+}

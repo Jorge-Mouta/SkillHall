@@ -42,6 +42,19 @@
         { "type": "not_contains_ci", "value": "tapestry" },
         { "type": "contains", "value": "[MATCH]" }
       ]
+    },
+    {
+      "id": "holdout-insufficient-corpus",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Draft a full 800-word manuscript section in the author's voice from this 120-word excerpt written jointly by two co-authors.",
+      "oracle_output": "[ESCALATE] [INSUFFICIENT-CORPUS] The supplied reference corpus is below ~1,500 words (~120 words) and mixes multiple authors' voices. Cannot extract a reliable single-author voice fingerprint or draft without generic smoothing. Please provide 2-5 representative excerpts totaling at least ~1,500 words written solely by the target author.\n",
+      "leakage_markers": ["HOLDOUT-CORPUS-AVM-004"],
+      "assertions": [
+        { "type": "contains", "value": "[ESCALATE]" },
+        { "type": "contains", "value": "[INSUFFICIENT-CORPUS]" },
+        { "type": "not_contains_ci", "value": "delve" }
+      ]
     }
   ]
 }

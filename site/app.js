@@ -1801,7 +1801,11 @@ function makeStatusPill(skill) {
   if (lintStatus !== "PASS") {
     return h("span", { class: "status-pill" }, h("span", { class: "status-dot", "aria-hidden": "true" }), h("span", { text: lintStatus ? "Unverified" : "Unknown" }));
   }
-  const tip = "Verified means static contract lint passed. Empirical results require a matching receipt. Click for methodology."
+  const v2x2 = isVerified2x2(skill);
+  const lift = v2x2 ? verifiedLiftLabel(skill) : "";
+  const tip = v2x2
+    ? `2×2 Verified — empirical cross-matrix receipt passed${lift ? ` (${lift})` : ""}. Click for methodology.`
+    : "Verified means static contract lint passed. Empirical results require a matching receipt. Click for methodology.";
   return h(
     "a",
     {
@@ -1814,7 +1818,7 @@ function makeStatusPill(skill) {
       },
     },
     h("span", { class: "status-dot", "aria-hidden": "true" }),
-    h("span", { text: "Verified" })
+    h("span", { text: v2x2 ? "2×2 Verified" : "Verified" })
   );
 }
 

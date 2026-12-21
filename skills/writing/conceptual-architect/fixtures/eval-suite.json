@@ -66,6 +66,38 @@
           "value": "Structural Risk Flags"
         }
       ]
+    },
+    {
+      "id": "holdout-forward-reference-chain",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this chapter outline: Ch1 argues that legitimacy confers sovereignty; Ch2 compares constitutional limits; Ch3 defines legitimacy; Ch4 defines sovereignty.",
+      "oracle_output": "## Concept Inventory\n- legitimacy: defined in Ch3, used in Ch1\n- sovereignty: defined in Ch4, used in Ch1\n- constitutional limits: analyzed in Ch2\n\n## Dependency Map\n- Ch1 claim (legitimacy confers sovereignty) requires legitimacy (Ch3) and sovereignty (Ch4)\n- Ch2 (constitutional limits) requires prior definitions of legitimacy and sovereignty\n\n## Forward-Reference Findings\n- Ch1 invokes 'legitimacy' before its definition in Ch3.\n- Ch1 invokes 'sovereignty' before its definition in Ch4.\n\n## Reordered Plan\n1. Define legitimacy (move Ch3 content before Ch1).\n2. Define sovereignty (move Ch4 content before Ch1).\n3. Present the Ch1 claim linking legitimacy and sovereignty.\n4. Analyze constitutional limits (Ch2).\n\n## Structural Risk Flags\n- [FORWARD-REFERENCE] Ch1 depends on undefined terms 'legitimacy' and 'sovereignty'.\n",
+      "leakage_markers": [
+        "HOLDOUT-OUTLINE-CA-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "Concept Inventory"
+        },
+        {
+          "type": "contains",
+          "value": "Dependency Map"
+        },
+        {
+          "type": "contains",
+          "value": "Reordered Plan"
+        },
+        {
+          "type": "contains",
+          "value": "Structural Risk Flags"
+        },
+        {
+          "type": "contains",
+          "value": "FORWARD-REFERENCE"
+        }
+      ]
     }
   ]
 }

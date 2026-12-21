@@ -74,6 +74,42 @@
           "value": "Summary Counts"
         }
       ]
+    },
+    {
+      "id": "holdout-glossary-blockquote-default-style",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Lint this Markdown chapter for blockquote formatting and glossary entry uniformity. No style guide is supplied.",
+      "oracle_output": "## Lint Findings\nStyle mode: [DEFAULT-STYLE]\n- Headings: OK\n- Blockquotes: inconsistent marker spacing ('>Quote' instead of '> Quote') on lines 14 and 29\n- Cross-refs: OK\n- Footnotes: OK\n- Glossary: malformed entries missing bold term delimiter and definition colon ('term - meaning')\n\n## Suggested Fixes\n- Normalize blockquote prefixes to '> ' with a single trailing space.\n- Format glossary entries uniformly as '**Term**: definition.'.\n\n## Summary Counts\n- errors: 2\n- warnings: 0\n",
+      "leakage_markers": [
+        "HOLDOUT-MD-SSL-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[DEFAULT-STYLE]"
+        },
+        {
+          "type": "contains",
+          "value": "Lint Findings"
+        },
+        {
+          "type": "contains",
+          "value": "Blockquotes"
+        },
+        {
+          "type": "contains",
+          "value": "Glossary"
+        },
+        {
+          "type": "contains",
+          "value": "Suggested Fixes"
+        },
+        {
+          "type": "contains",
+          "value": "Summary Counts"
+        }
+      ]
     }
   ]
 }

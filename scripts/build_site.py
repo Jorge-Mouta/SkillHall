@@ -1643,10 +1643,13 @@ def render_pack_page(
 
     skills_csv = ", ".join(skill_ids)
     agent_prompt = (
-        f"Load the {pack_title} project bundle ({pack_id}) from SkillHall.\n"
-        f"Manifest: {site_url}api/v1/curated.json\n"
-        f"Skills ({count}): {skills_csv}\n"
-        "Verify skill_md_sha256 or archive_sha256 before loading any remote instructions."
+        f'Equip my project with the "{pack_title}" SkillHall bundle ({pack_id}). Carry out these steps now.\n'
+        f"1. Inspect my current task and project, then read the bundle manifest at {site_url}api/v1/curated.json and skill index at {site_url}api/v1/index.json. Confirm the bundle ID and membership.\n"
+        f"2. Evaluate these listed skills for applicability: {skills_csv}. Check use_when and do_not_use, and skip deprecated or unrelated entries.\n"
+        "3. For each applicable skill, fetch its manifest and raw SKILL.md using the index URLs. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. Reject missing or mismatched pins; do not load unverifiable content.\n"
+        "4. If downloading a ZIP, verify its archive_sha256 before extraction and verify each enclosed SKILL.md separately. Inspect referenced files before use; respect existing lockfile pins and record versions and hashes if installing locally.\n"
+        "5. Load only the applicable, verified contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.\n"
+        "6. Report the loaded skill IDs, versions, digest checks, applicable tasks, skipped skills and any blockers. Continue any authorized task with the verified skills rather than merely listing them."
     )
     combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids) + f" --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)

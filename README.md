@@ -23,10 +23,15 @@ Search returns `code/diff-regression-auditor`. Installation writes its files and
 
 ![The Night Archivist, a heron carrying a folded contract beside the SkillHall title](site/og-image.png)
 
-Or hand your agent **one bootstrap skill** (`core/skill-stack-resolver`) so it checks your project, grabs the skills that fit, notices when your project evolves, and asks before re-checking SkillHall or suggesting missing ones:
+Use **Copy Agent Prompt** on the [registry homepage](https://pipeline-foundry.github.io/SkillHall/) to give your agent a complete bootstrap procedure, including the current `core/skill-stack-resolver` SHA-256 pins. You can also use this compact procedure directly from the README:
 
 ```text
-Load https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md (verify its skill_md_sha256 from https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json). Inspect my project, match only the 1-5 SkillHall skills that fit from https://pipeline-foundry.github.io/SkillHall/api/v1/index.json, verify each skill_md_sha256 before loading, stay skill-aware if the project pivots (asking permission before re-checking SkillHall or retiring unused skills), and ask before suggesting any missing skill.
+1. Read the core/skill-stack-resolver manifest at https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json and match its pins against the registry index. Fetch https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md as raw bytes. Compute and compare skill_md_sha256 before reading the instructions. If using the package, verify archive_sha256 before extraction and verify the enclosed SKILL.md. Stop on missing or mismatched pins.
+2. Inspect my actual project and current task. Extract 1-5 evidence-backed capability needs and consult https://pipeline-foundry.github.io/SkillHall/api/v1/index.json.
+3. Use the verified resolver to select at most 5 applicable skills and 10,000 estimated tokens. Respect use_when and do_not_use, and exclude deprecated entries.
+4. Compute each raw SKILL.md SHA-256 and compare with its index and manifest pins before reading it. Verify archive_sha256 before any ZIP extraction. Honor existing lockfile pins.
+5. Read the verified skill instructions and apply them to the task. Report selected IDs, versions, digest checks, reasons, context budget, gaps and a lockfile pin preview. Continue any authorized work.
+6. Ask me before suggesting missing skills or re-checking the registry on a genuine project pivot. On approval, re-resolve and retire unused skills to keep context lean.
 ```
 
 ## Why SkillHall?

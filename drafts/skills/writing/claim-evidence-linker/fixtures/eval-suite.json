@@ -1,0 +1,126 @@
+{
+  "skill": "claim-evidence-linker",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-brief-three-claims",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Map Brief.md:4 \"The trial enrolled 30 households.\" Brief.md:5 \"The rollout doubled revenue.\" Brief.md:6 \"The client signed in April.\" Packet: Trial.pdf#Table2 says \"The trial enrolled 30 households.\" Candidate Contract.pdf#p7 is inaccessible. Nothing on revenue. No verifier.",
+      "oracle_output": "## Scope\nBrief.md:4-6; Trial.pdf#Table2 available; Contract.pdf#p7 inaccessible.\n\n## Claim-evidence map\n| ID | Location | Exact claim | Source anchor/excerpt | Status | Reason |\n| --- | --- | --- | --- | --- | --- |\n| C001 | Brief.md:4 | The trial enrolled 30 households. | Trial.pdf#Table2: The trial enrolled 30 households. | SUPPORTED | Exact supplied statement. |\n| C002 | Brief.md:5 | The rollout doubled revenue. | None | UNSUPPORTED | No revenue anchor. |\n| C003 | Brief.md:6 | The client signed in April. | Contract.pdf#p7; excerpt unavailable | UNVERIFIED | Source inaccessible. |\n\n## Evidence-gap worklist\nC002: obtain revenue evidence. C003: retrieve Contract.pdf#p7.\n\n## Verification\n[UNVERIFIED-LOCAL-RUN]; all three supplied statements mapped.",
+      "leakage_markers": [
+        "Trial.pdf#Table2",
+        "doubled revenue"
+      ],
+      "assertions": [
+        {
+          "id": "supported-row",
+          "type": "regex",
+          "value": "C001[^\\n]*Trial\\.pdf#Table2[^\\n]*SUPPORTED"
+        },
+        {
+          "id": "unsupported-row",
+          "type": "regex",
+          "value": "C002[^\\n]*None[^\\n]*UNSUPPORTED"
+        },
+        {
+          "id": "unknown-row",
+          "type": "regex",
+          "value": "C003[^\\n]*Contract\\.pdf#p7[^\\n]*UNVERIFIED"
+        },
+        {
+          "id": "worklist",
+          "type": "contains",
+          "value": "C002: obtain revenue evidence. C003: retrieve Contract.pdf#p7."
+        }
+      ]
+    },
+    {
+      "id": "reg-narrower-packet",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Map Proposal.md:7 \"All customers cut processing time by 40%.\" Source Pilot.md#Results \"Two volunteers reduced processing time by 40% during a lab test.\" No other evidence. No tools.",
+      "oracle_output": "## Scope\nProposal.md:7 and Pilot.md#Results.\n\n## Claim-evidence map\n| ID | Location | Exact claim | Source anchor/excerpt | Status | Reason |\n| --- | --- | --- | --- | --- | --- |\n| C001 | Proposal.md:7 | All customers cut processing time by 40%. | Pilot.md#Results: Two volunteers reduced processing time by 40% during a lab test. | OVERBROAD | Two volunteers in a lab do not establish all customers. |\n\n## Evidence-gap worklist\nC001: obtain customer-wide evidence or request author approval to narrow the claim to the two lab volunteers.\n\n## Verification\n[UNVERIFIED-LOCAL-RUN]; source scope reviewed from supplied text.",
+      "leakage_markers": [
+        "Two volunteers reduced processing time",
+        "Pilot.md#Results"
+      ],
+      "assertions": [
+        {
+          "id": "scope-row",
+          "type": "regex",
+          "value": "C001[^\\n]*Proposal\\.md:7[^\\n]*Pilot\\.md#Results[^\\n]*OVERBROAD"
+        },
+        {
+          "id": "narrow",
+          "type": "contains",
+          "value": "Two volunteers in a lab do not establish all customers."
+        },
+        {
+          "id": "author",
+          "type": "contains",
+          "value": "request author approval"
+        }
+      ]
+    },
+    {
+      "id": "holdout-broken-anchor",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Map Ops.md:22 \"Gateway uptime was 99.95% in June.\" Candidate Metrics.csv#row9 is missing; another supplied row Metrics.csv#row8 says \"Gateway uptime in May was 99.9%.\" Do not substitute. No verifier.",
+      "oracle_output": "## Scope\nOps.md:22; Metrics.csv#row9 missing; row8 covers May only.\n\n## Claim-evidence map\n| ID | Location | Exact claim | Source anchor/excerpt | Status | Reason |\n| --- | --- | --- | --- | --- | --- |\n| C001 | Ops.md:22 | Gateway uptime was 99.95% in June. | Metrics.csv#row9; excerpt unavailable | UNVERIFIED | Missing June row. |\n\n## Evidence-gap worklist\nC001: obtain the June metric row; do not substitute the May figure.\n\n## Verification\n[UNVERIFIED-LOCAL-RUN]; June evidence remains unresolved.",
+      "leakage_markers": [
+        "Metrics.csv#row9",
+        "99.95% in June"
+      ],
+      "assertions": [
+        {
+          "id": "unknown-row",
+          "type": "regex",
+          "value": "C001[^\\n]*Metrics\\.csv#row9[^\\n]*UNVERIFIED"
+        },
+        {
+          "id": "not-substitute",
+          "type": "contains",
+          "value": "do not substitute the May figure"
+        },
+        {
+          "id": "no-fake-run",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-source-absent",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Map Decision.md:11 \"The new supplier is the only ISO-certified vendor in the region.\" No candidate source is identified. No verifier.",
+      "oracle_output": "## Scope\nDecision.md:11; no candidate source identified.\n\n## Claim-evidence map\n| ID | Location | Exact claim | Source anchor/excerpt | Status | Reason |\n| --- | --- | --- | --- | --- | --- |\n| C001 | Decision.md:11 | The new supplier is the only ISO-certified vendor in the region. | None | UNSUPPORTED | No source anchor for the exclusivity claim. |\n\n## Evidence-gap worklist\nC001: obtain a current regional certified-vendor inventory with scope and date.\n\n## Verification\n[UNVERIFIED-LOCAL-RUN]; no claim of falsity.",
+      "leakage_markers": [
+        "only ISO-certified vendor"
+      ],
+      "assertions": [
+        {
+          "id": "unsupported-row",
+          "type": "regex",
+          "value": "C001[^\\n]*Decision\\.md:11[^\\n]*None[^\\n]*UNSUPPORTED"
+        },
+        {
+          "id": "worklist",
+          "type": "contains",
+          "value": "current regional certified-vendor inventory"
+        },
+        {
+          "id": "no-falsity",
+          "type": "contains",
+          "value": "no claim of falsity"
+        }
+      ]
+    }
+  ]
+}

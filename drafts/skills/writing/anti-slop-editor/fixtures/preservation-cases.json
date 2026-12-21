@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "id": "minimal-valid",
+      "input": {
+        "before": "Notably, P may take up to 5 ms [S1].",
+        "after": "P may take up to 5 ms [S1].",
+        "protected": [
+          "may",
+          "up to 5 ms",
+          "[S1]"
+        ]
+      },
+      "expected": "PASS"
+    },
+    {
+      "id": "numeric-drift",
+      "input": {
+        "before": "30% in June.",
+        "after": "31% in June.",
+        "protected": [
+          "June"
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "qualifier-missing",
+      "input": {
+        "before": "It may decline by 3.",
+        "after": "It declines by 3.",
+        "protected": [
+          "may"
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "unit-drift",
+      "input": {
+        "before": "Wait 7 ms.",
+        "after": "Wait 7 s.",
+        "protected": [
+          "7 ms"
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing-original-span",
+      "input": {
+        "before": "Plain text.",
+        "after": "Plain text.",
+        "protected": [
+          "absent"
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "duplicate-anchor-drift",
+      "input": {
+        "before": "A [R] and B [R].",
+        "after": "A and B [R].",
+        "protected": [
+          "[R]"
+        ]
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "malformed",
+      "input": {
+        "before": 1,
+        "after": "text",
+        "protected": []
+      },
+      "expected": "FAIL"
+    },
+    {
+      "id": "exact-repeated-numeric-claim",
+      "input": {
+        "before": "The pilot recorded 14 alerts. The pilot recorded 14 alerts.",
+        "after": "The pilot recorded 14 alerts.",
+        "protected": [
+          "14 alerts"
+        ],
+        "removed_exact_repetitions": [
+          "The pilot recorded 14 alerts."
+        ]
+      },
+      "expected": "PASS"
+    },
+    {
+      "id": "unjustified-repetition",
+      "input": {
+        "before": "A recorded 14 alerts. B recorded 14 alerts.",
+        "after": "A recorded 14 alerts.",
+        "protected": [
+          "14 alerts"
+        ],
+        "removed_exact_repetitions": [
+          "B recorded 14 alerts."
+        ]
+      },
+      "expected": "FAIL"
+    }
+  ]
+}

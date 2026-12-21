@@ -13,6 +13,15 @@
     "code.test_suite_audit": "Audit automated test suites for assertion-free tests, tautologies, over-mocking, and timing flakiness.",
     "code.eval_harness": "Design and audit deterministic evaluation suites covering capability/regression/holdout splits, leakage checks, and oracle assertions.",
     "code.performance_audit": "Statically audit application code for N+1 queries, async blocking I/O, unbounded reads, and loop bottlenecks.",
+    "code.spec_interview": "Drill vague feature requests into concrete, edge-case-hardened specs before coding.",
+    "code.systematic_debugging": "Enforce hypothesis-driven root-cause debugging with minimal failing repros and regression guards.",
+    "code.tdd_workflow": "Guide strict Red-Green-Refactor test-driven development with failing-first evidence.",
+    "code.safe_refactoring": "Plan behavior-preserving refactors with characterization tests, caller maps, and atomic rollback steps.",
+    "code.typescript_strictness": "Audit TypeScript code and tsconfig.json for any leaks, unsafe casts, suppressions, and loose strictness.",
+    "code.react_components": "Audit React and App Router components for client bloat, effect waterfalls, XSS sinks, and state bugs.",
+    "code.python_api": "Audit Python backend APIs for missing HTTP timeouts, bare excepts, mutable defaults, and sync-in-async handlers.",
+    "code.cli_ergonomics": "Design and audit developer CLIs for exit codes, --json, --dry-run, stdout/stderr split, and --help UX.",
+    "code.adr_authoring": "Author and audit agent-optimized Architecture Decision Records with trade-offs and explicit constraints.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
     "code.repo_hygiene": "Audit repository organization, stray or temporary files, .gitignore boundaries, encoding consistency, and safe cleanup plans.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
@@ -26,6 +35,7 @@
     "design.ui_craft_details": "Engineer component-level tactile UI craft across button hierarchy, specular highlights, interactive states, self-hosted variable typography, and proportional SVG icons.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
     "design.wcag_a11y": "Run deterministic static HTML and CSS audits against WCAG 2.2 Level A and AA accessibility criteria.",
+    "design.responsive_illustration": "Direct foreground editorial illustrations across aspect ratios, preserving subject and action, protected content and measured framing evidence.",
     "design.visual_signature": "Add restrained domain motifs, surface elevation, textures, and reduced-motion micro-interactions.",
     "design.web_color": "Architect dark and light CSS color token systems with deterministic contrast and polarity safety.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
@@ -36,6 +46,7 @@
     "ops.task_delegation": "Delegate bounded tasks to worker agents with disjoint ownership and independent verification.",
     "ops.release_rollback": "Plan reversible releases with staged rollouts, checkpoints, and deterministic rollback procedures.",
     "ops.ci_triage": "Diagnose intermittent CI failures and isolate root causes from transient noise.",
+    "ops.git_pr_workflow": "Enforce conventional commits, atomic diffs, branch safety, and verified pull-request descriptions.",
     "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
     "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
     "ops.oss_launch": "Plan, audit, and package anti-hype open-source developer tool launches across README conversion, repo discoverability, Show HN, and community channels.",
@@ -272,6 +283,16 @@
         "design/anti-slop-frontend-builder",
         "design/ux-accessibility-auditor",
         "design/ui-architecture-designer"
+      ]
+    },
+    "design/responsive-illustration-director": {
+      "job_id": "design.responsive_illustration",
+      "replaces": [],
+      "complements": [
+        "design/brand-identity-architect",
+        "design/visual-signature-designer",
+        "design/visual-browser-auditor",
+        "design/progressive-ux-architect"
       ]
     },
     "design/visual-signature-designer": {
@@ -708,10 +729,142 @@
         "data/database-migration-auditor",
         "code/eval-harness-designer"
       ]
+    },
+    "code/spec-interview-planner": {
+      "job_id": "code.spec_interview",
+      "replaces": [],
+      "complements": [
+        "code/architecture-decision-writer",
+        "code/test-driven-implementer",
+        "code/modular-architecture-designer"
+      ]
+    },
+    "code/systematic-bug-debugger": {
+      "job_id": "code.systematic_debugging",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/test-driven-implementer",
+        "ops/ci-flakiness-triage"
+      ]
+    },
+    "code/test-driven-implementer": {
+      "job_id": "code.tdd_workflow",
+      "replaces": [],
+      "complements": [
+        "code/test-suite-auditor",
+        "code/systematic-bug-debugger",
+        "code/safe-refactoring-planner"
+      ]
+    },
+    "code/safe-refactoring-planner": {
+      "job_id": "code.safe_refactoring",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/test-driven-implementer",
+        "code/individual-module-designer"
+      ]
+    },
+    "ops/git-pr-workflow": {
+      "job_id": "ops.git_pr_workflow",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "code/repo-hygiene-auditor",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "code/typescript-strict-auditor": {
+      "job_id": "code.typescript_strictness",
+      "replaces": [],
+      "complements": [
+        "code/react-component-auditor",
+        "code/api-contract-checker",
+        "code/test-suite-auditor"
+      ]
+    },
+    "code/react-component-auditor": {
+      "job_id": "code.react_components",
+      "replaces": [],
+      "complements": [
+        "code/typescript-strict-auditor",
+        "design/ui-craft-details",
+        "design/wcag-a11y-auditor"
+      ]
+    },
+    "code/python-api-auditor": {
+      "job_id": "code.python_api",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "code/performance-bottleneck-auditor",
+        "security/auth-boundary-reviewer"
+      ]
+    },
+    "code/cli-ergonomics-designer": {
+      "job_id": "code.cli_ergonomics",
+      "replaces": [],
+      "complements": [
+        "code/individual-module-designer",
+        "design/dev-onboarding-architect",
+        "writing/docs-code-drift-auditor"
+      ]
+    },
+    "code/architecture-decision-writer": {
+      "job_id": "code.adr_authoring",
+      "replaces": [],
+      "complements": [
+        "code/spec-interview-planner",
+        "code/modular-architecture-designer",
+        "writing/technical-document-architect"
+      ]
     }
   },
   "allowed_overlaps": [],
   "packs": [
+    {
+      "id": "daily-coding-superpowers",
+      "title": "Daily Coding Superpowers",
+      "description": "High-discipline everyday engineering workflow: interactive spec hardening, hypothesis-driven root-cause debugging, strict Red-Green-Refactor TDD, safe refactoring, atomic Git/PR hygiene, and diff regression auditing.",
+      "skills": [
+        "code/spec-interview-planner",
+        "code/systematic-bug-debugger",
+        "code/test-driven-implementer",
+        "code/safe-refactoring-planner",
+        "ops/git-pr-workflow",
+        "code/diff-regression-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "react-typescript-webapp",
+      "title": "React & TypeScript Web App",
+      "description": "Production frontend engineering bundle combining React component audits, strict TypeScript hygiene, tactile UI craft, WCAG 2.2 accessibility, API contract checks, and real test-suite verification.",
+      "skills": [
+        "code/react-component-auditor",
+        "code/typescript-strict-auditor",
+        "design/ui-craft-details",
+        "design/wcag-a11y-auditor",
+        "code/api-contract-checker",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "python-backend-fastapi",
+      "title": "Python Backend & FastAPI",
+      "description": "Backend Python service stack covering API safety and async hygiene, safe database migrations, auth/RLS boundary review, secret scanning, performance bottlenecks, and API contract compatibility.",
+      "skills": [
+        "code/python-api-auditor",
+        "data/database-migration-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner",
+        "code/performance-bottleneck-auditor",
+        "code/api-contract-checker"
+      ],
+      "status": "active"
+    },
     {
       "id": "fullstack-saas-starter",
       "title": "Full-Stack SaaS Starter",

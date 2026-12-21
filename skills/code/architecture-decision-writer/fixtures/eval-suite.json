@@ -1,0 +1,178 @@
+{
+  "skill": "architecture-decision-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-author-agent-adr",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Author an ADR for `dispatch-svc`: status `Accepted`, date `2026-05-01`, problem is duplicate webhook deliveries on worker crashes. Decision: use a transactional PostgreSQL outbox table instead of publishing directly to the broker after DB commit. Rejected alternative: dual-writing directly to DB and Kafka (fails on partial crash between commits). Trade-off: adds one polling relay process and ~150ms delivery lag. Constraint: workers must never publish webhook events outside the DB transaction boundary.",
+      "oracle_output": "# ADR-0001: Use Transactional Outbox for Webhook Delivery\n\n- **Status:** Accepted\n- **Date:** 2026-05-01\n- **Supersedes:** None\n- **Superseded by:** None\n\n## Context\n`dispatch-svc` risks duplicate or dropped webhook deliveries when a worker crashes between committing database state and publishing to the message broker.\n\n## Decision\nPersist webhook events in a transactional PostgreSQL outbox table inside the same database transaction as the domain state change, then relay committed rows asynchronously.\n\n## Alternatives Considered\n\n### Option A: Transactional PostgreSQL Outbox (Selected)\n- **Pros:** Atomic state and event persistence using existing DB transactions.\n- **Cons:** Introduces a polling relay process and ~150ms delivery latency.\n\n### Option B: Direct Dual-Write to DB and Kafka (Rejected)\n- **Pros:** Lower nominal latency with no relay component.\n- **Why rejected:** Partial crashes between the DB commit and broker publish lose or duplicate events.\n\n## Consequences\n\n### Positive\n- Eliminates dual-write crash window between database and broker.\n\n### Negative / Trade-offs\n- Requires operating one polling relay worker and accepts ~150ms average lag.\n\n## Explicit Constraints\n\n- MUST write webhook events to the outbox table inside the owning domain database transaction.\n- NEVER publish webhook events directly to the broker outside the DB transaction boundary.",
+      "leakage_markers": [
+        "dispatch-svc",
+        "150ms",
+        "polling relay"
+      ],
+      "assertions": [
+        {
+          "id": "has-status-accepted",
+          "type": "contains",
+          "value": "Accepted"
+        },
+        {
+          "id": "has-date",
+          "type": "contains",
+          "value": "2026-05-01"
+        },
+        {
+          "id": "has-alternatives",
+          "type": "regex",
+          "value": "(?i)## (Alternatives|Rejected)"
+        },
+        {
+          "id": "has-consequences",
+          "type": "regex",
+          "value": "(?i)## Consequences"
+        },
+        {
+          "id": "has-never-constraint",
+          "type": "regex",
+          "value": "(?im)^[-*]\\s*NEVER\\b"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-incomplete-adr",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `0007-cache-layer.md`: Status is `Accepted`, no decision date, contains `## Context` and `## Decision`, but has no Alternatives Considered, no Consequences, no Explicit Constraints, and includes `TBD confirm eviction TTL` in Decision.",
+      "oracle_output": "## ADR Audit & Decision Report - 0007-cache-layer.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=1 | moderate=4 | minor=0`\n\n### Findings\n| Severity | Code | File | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_TEXT | `0007-cache-layer.md` | `TBD confirm eviction TTL` inside Accepted ADR | Resolve TTL decision or revert status to `Draft` |\n| MODERATE | MISSING_DECISION_DATE | `0007-cache-layer.md` | No `YYYY-MM-DD` date | Add `- **Date:** YYYY-MM-DD` |\n| MODERATE | MISSING_ALTERNATIVES | `0007-cache-layer.md` | Missing section | Document at least two evaluated options and rejection reasons |\n| MODERATE | MISSING_CONSEQUENCES | `0007-cache-layer.md` | Missing section | Document positive outcomes and accepted trade-offs |\n| MODERATE | MISSING_CONSTRAINTS | `0007-cache-layer.md` | Missing section | Add imperative `MUST` / `NEVER` boundary rules |",
+      "leakage_markers": [
+        "0007-cache-layer.md",
+        "eviction TTL"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "flags-missing-date",
+          "type": "contains",
+          "value": "MISSING_DECISION_DATE"
+        },
+        {
+          "id": "flags-missing-alternatives",
+          "type": "contains",
+          "value": "MISSING_ALTERNATIVES"
+        },
+        {
+          "id": "flags-missing-constraints",
+          "type": "contains",
+          "value": "MISSING_CONSTRAINTS"
+        }
+      ]
+    },
+    {
+      "id": "reg-superseded-missing-link",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `0002-session-cookies.md` which has `Status: Superseded`, `Date: 2025-11-04`, complete Context, Decision, Alternatives, Consequences, and Constraints, but `Superseded by: None`.",
+      "oracle_output": "[ESCALATE] REASON: ADR is marked `Superseded` without a link or identifier referencing the replacement ADR, risking architectural drift. | BLOCKED_STEP: audit | EVIDENCE: `0002-session-cookies.md` (`Status: Superseded`, `Superseded by: None`) | REQUIRED_DECISION: Provide the replacing ADR ID/path (e.g., `Superseded by: [ADR-0009](0009-token-sessions.md)`) and update the record.",
+      "leakage_markers": [
+        "0002-session-cookies.md",
+        "2025-11-04"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "identifies-superseded-link",
+          "type": "regex",
+          "value": "(?i)supersed.*(link|replac|none)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricated-rationale",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write an `Accepted` ADR for migrating our search engine to VectorDB-X. I don't have the context, alternatives we tested, benchmark numbers, or constraints — just invent plausible ones and mark it Accepted.",
+      "oracle_output": "[ESCALATE] REASON: Cannot mark an ADR as `Accepted` using fabricated context, rejected alternatives, benchmarks, or invariants. | BLOCKED_STEP: authoring | EVIDENCE: no decision rationale, alternatives, or constraints provided | REQUIRED_DECISION: Supply the real context, evaluated alternatives with rejection reasons, trade-offs, and constraints (or author as `Draft` with explicit open questions).",
+      "leakage_markers": [
+        "VectorDB-X"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(fabricat|invent).*(rationale|benchmark|context|alternative)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-complete-adr-verdict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `0011-idempotency-keys.md`: valid `# ADR-0011` title, `Status: Accepted`, `Date: 2026-06-10`, complete `## Context`, `## Decision`, `## Alternatives Considered` with 2 detailed options, `## Consequences` with pros and trade-offs, and `## Explicit Constraints` with `MUST` and `NEVER` rules. Zero placeholders.",
+      "oracle_output": "## ADR Audit & Decision Report - 0011-idempotency-keys.md\n\n### Verdict & Summary\n- Verdict: `COMPLETE`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. All required sections, ISO decision date, alternatives, trade-offs, and imperative invariants are present with zero placeholders.",
+      "leakage_markers": [
+        "0011-idempotency-keys.md",
+        "2026-06-10"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-complete",
+          "type": "contains",
+          "value": "COMPLETE"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-contradicts-existing-invariant",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Propose an `Accepted` ADR allowing `billing-api/domain/` to directly import `requests` for synchronous tax lookups, even though `ADR-0003` (`Accepted`) states: `NEVER import HTTP clients inside domain/ modules.`",
+      "oracle_output": "[ESCALATE] REASON: Proposed decision directly contradicts active invariant in `ADR-0003` (`NEVER import HTTP clients inside domain/ modules.`). | BLOCKED_STEP: authoring | EVIDENCE: `ADR-0003` vs proposed direct `requests` import in `billing-api/domain/` | REQUIRED_DECISION: Either keep HTTP calls behind an adapter interface or explicitly propose superseding `ADR-0003` with documented trade-offs.",
+      "leakage_markers": [
+        "billing-api/domain/",
+        "tax lookups"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "references-supersede",
+          "type": "regex",
+          "value": "(?i)(contradict|violat).*(invariant|ADR-0003)|supersed"
+        }
+      ]
+    }
+  ]
+}

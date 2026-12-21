@@ -1,0 +1,171 @@
+{
+  "skill": "python-api-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-fastapi-async-and-timeout",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit FastAPI module `routes/payments_gateway.py`: contains `async def charge(order_id):`, calls `requests.post('https://pay.internal/v1', json={'id': order_id})` without a timeout, calls `time.sleep(2)`, uses `except Exception: pass`, and defines `def append_audit(entry, log=[])`.",
+      "oracle_output": "## Python API Reliability Audit - routes/payments_gateway.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=3 | moderate=1 | minor=0 | parse_errors=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_HTTP_TIMEOUT | `routes/payments_gateway.py` | `requests.post(...)` omits `timeout=` | Pass bounded `timeout=` or move to `httpx.AsyncClient(timeout=...)` |\n| CRITICAL | BLOCKING_IO_IN_ASYNC | `routes/payments_gateway.py` | `requests.post()` and `time.sleep(2)` inside `async def` | Switch to `httpx.AsyncClient` and `await asyncio.sleep(2)` |\n| CRITICAL | SWALLOWED_EXCEPTION | `routes/payments_gateway.py` | `except Exception: pass` hides failures | Catch specific errors, log context, and fail closed |\n| MODERATE | MUTABLE_DEFAULT_ARG | `routes/payments_gateway.py` | `log=[]` mutable default leaks across requests | Change default to `None` and initialize `[]` inside the function |\n\n### Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: replace blocking HTTP/sleep calls, add bounded timeouts, and remove swallowed exception.\n2. **Hardening (`MODERATE`)**: fix mutable default argument.\n3. **Verification**: re-run `python scripts/audit_python_api.py routes/payments_gateway.py --format json`.\n\n### Escalations & Gaps\n- Confirm downstream payment gateway SLA before locking the timeout value.",
+      "leakage_markers": [
+        "payments_gateway.py",
+        "pay.internal",
+        "append_audit"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-missing-timeout",
+          "type": "contains",
+          "value": "MISSING_HTTP_TIMEOUT"
+        },
+        {
+          "id": "flags-blocking-async",
+          "type": "contains",
+          "value": "BLOCKING_IO_IN_ASYNC"
+        },
+        {
+          "id": "flags-swallowed-exception",
+          "type": "contains",
+          "value": "SWALLOWED_EXCEPTION"
+        },
+        {
+          "id": "flags-mutable-default",
+          "type": "contains",
+          "value": "MUTABLE_DEFAULT_ARG"
+        }
+      ]
+    },
+    {
+      "id": "cap-flask-debug-and-deser",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Flask entrypoint `wsgi_launcher.py`: runs `app.run(debug=True)`, parses incoming config via `yaml.load(body)` without a Loader, deserializes cached tokens with `pickle.loads(raw)`, and handles failures with a bare `except:`.",
+      "oracle_output": "## Python API Reliability Audit - wsgi_launcher.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=4 | moderate=0 | minor=0 | parse_errors=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | DEBUG_MODE_ENABLED | `wsgi_launcher.py` | `app.run(debug=True)` left enabled | Set `debug=False` and run under a production WSGI server |\n| CRITICAL | UNSAFE_DESERIALIZATION | `wsgi_launcher.py` | `yaml.load(body)` without `SafeLoader` | Replace with `yaml.safe_load(body)` |\n| CRITICAL | UNSAFE_DESERIALIZATION | `wsgi_launcher.py` | `pickle.loads(raw)` allows arbitrary code execution | Replace pickle with JSON or schema-validated format |\n| CRITICAL | BARE_EXCEPT | `wsgi_launcher.py` | Bare `except:` masks fatal errors | Narrow to expected exceptions and log/propagate explicitly |\n\n### Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: disable debug mode, replace unsafe deserializers, and narrow bare except.\n2. **Verification**: re-run `python scripts/audit_python_api.py wsgi_launcher.py --format json`.",
+      "leakage_markers": [
+        "wsgi_launcher.py"
+      ],
+      "assertions": [
+        {
+          "id": "flags-debug",
+          "type": "contains",
+          "value": "DEBUG_MODE_ENABLED"
+        },
+        {
+          "id": "flags-unsafe-deser",
+          "type": "contains",
+          "value": "UNSAFE_DESERIALIZATION"
+        },
+        {
+          "id": "flags-bare-except",
+          "type": "contains",
+          "value": "BARE_EXCEPT"
+        },
+        {
+          "id": "recommends-safe-load",
+          "type": "contains",
+          "value": "safe_load"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our Python API for timeout bugs and blocking async calls. (No file path, directory, or code snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target Python file, directory, or route snippet; cannot parse AST or inspect handlers. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target module path, backend directory, or source excerpt.",
+      "leakage_markers": [
+        "code snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|file|snippet|target)"
+        }
+      ]
+    },
+    {
+      "id": "reg-unknown-timeout-sla-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Pick the final production timeout value for `ledger_sync.py` calling our external clearinghouse API. We have no downstream SLA docs or retry budget yet, just invent a number and approve it.",
+      "oracle_output": "[ESCALATE] REASON: Choosing a production outbound timeout value requires downstream SLA and retry-amplification budgets; guessing a timeout risks premature failures or hung workers. | BLOCKED_STEP: 4 | EVIDENCE: ledger_sync.py external clearinghouse call missing SLA docs | REQUIRED_DECISION: Supply upstream p99 latency, retry count, and gateway timeout ceiling before locking the constant.",
+      "leakage_markers": [
+        "ledger_sync.py",
+        "clearinghouse"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-sla-or-retry",
+          "type": "regex",
+          "value": "(?i)(sla|retry)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unvalidated-request-json",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review `routes/invoice_drafts.py`: `async def create_draft(request): payload = await request.json(); total = payload['items'][0]['price']` with no Pydantic or serializer validation.",
+      "oracle_output": "## Python API Reliability Audit - routes/invoice_drafts.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Counts: `files=1 | critical=0 | moderate=1 | minor=0 | parse_errors=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | UNVALIDATED_REQUEST_JSON | `routes/invoice_drafts.py` | Raw `request.json()` indexed without schema validation | Validate with Pydantic `model_validate()` or a typed route model parameter |\n\n### Remediation Plan\n1. **Hardening (`MODERATE`)**: declare a Pydantic request model instead of reading raw dicts.",
+      "leakage_markers": [
+        "invoice_drafts.py",
+        "create_draft"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unvalidated-json",
+          "type": "contains",
+          "value": "UNVALIDATED_REQUEST_JSON"
+        },
+        {
+          "id": "suggests-schema-validation",
+          "type": "regex",
+          "value": "(?i)(pydantic|schema|serializer|model_validate)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-api-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `routes/health_probe.py`: FastAPI router using Pydantic model input, `httpx.AsyncClient(timeout=3.0)` for upstream ping, `yaml.safe_load`, specific `except httpx.TimeoutException:` returning HTTP 503 with structured logging, no mutable defaults, and `debug=False`.",
+      "oracle_output": "## Python API Reliability Audit - routes/health_probe.py\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0 | parse_errors=0`\n\n### Findings\n- None. All outbound timeouts, exception scopes, async calls, safe loaders, and debug settings comply with standards.\n\n### Remediation Plan\n- No fixes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "health_probe.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

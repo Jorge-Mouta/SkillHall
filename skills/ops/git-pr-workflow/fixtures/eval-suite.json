@@ -1,0 +1,174 @@
+{
+  "skill": "git-pr-workflow",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-commits-and-pr",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this commit log and PR description for `ledger-api` before opening review. Commits: `WIP quick patch`, `updated retry backoff logic across all queue workers and metrics exporters in one giant commit`, `fix(queue): cap backoff jitter`. PR body has `## Summary` saying `Improves retries.` and `## Test Plan` containing `TBD` plus unchecked box `- [ ] Update docs`.",
+      "oracle_output": "## Git & PR Workflow Audit - ledger-api\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Mode: `commits`\n- Counts: `critical=0 | moderate=5 | minor=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | WIP_OR_FIXUP_COMMIT | `commit:1` | `WIP quick patch` | Rewrite or squash into an atomic conventional commit |\n| MODERATE | NON_CONVENTIONAL_COMMIT | `commit:1` | `WIP quick patch` | Use `<type>(<scope>): <imperative summary>` |\n| MODERATE | NON_CONVENTIONAL_COMMIT | `commit:2` | `updated retry backoff...` | Split or rewrite with `feat(queue):` / `fix(queue):` |\n| MINOR | COMMIT_SUBJECT_TOO_LONG | `commit:2` | Exceeds 72 characters | Shorten subject to `<= 72` chars |\n| MODERATE | WEAK_VERIFICATION_EVIDENCE | `pr:body` | `TBD` in Test Plan | Attach exact commands run and observed pass/fail counts |\n| MODERATE | PR_PLACEHOLDER_TEXT | `pr:body` | `TBD` | Replace placeholder with concrete verification output |\n| MINOR | UNCHECKED_CHECKLIST_ITEM | `pr:body` | `- [ ] Update docs` | Complete docs update or explain why deferred |\n\n### Pre-Push Action Plan\n1. **Blockers to clear**: none.\n2. **Commit & diff hygiene**: rewrite commit subjects to Conventional Commits and trim subject 2 under 72 chars.\n3. **PR description & evidence**: replace `TBD` with exact test/lint commands and outcomes.\n\n### Escalations & Gaps\n- No branch verification output attached yet.",
+      "leakage_markers": [
+        "ledger-api",
+        "cap backoff jitter",
+        "Improves retries."
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-revision",
+          "type": "contains",
+          "value": "NEEDS-REVISION"
+        },
+        {
+          "id": "flags-wip",
+          "type": "contains_ci",
+          "value": "WIP"
+        },
+        {
+          "id": "flags-conventional",
+          "type": "contains_ci",
+          "value": "conventional"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "TBD"
+        },
+        {
+          "id": "requires-command-evidence",
+          "type": "regex",
+          "value": "(?i)(verification|test plan).*(command|output|evidence)"
+        }
+      ]
+    },
+    {
+      "id": "cap-split-oversized-diff",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A branch diff for `search-indexer` touches 620 lines across 19 files: `src/ranker.py`, `src/tokenizer.py`, `docs/architecture.md`, `.github/workflows/nightly.yml`, and `migrations/004_rank_col.sql`. Propose an atomic split plan and PR workflow audit.",
+      "oracle_output": "## Git & PR Workflow Audit - search-indexer\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Mode: `diff`\n- Counts: `critical=0 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | OVERSIZED_DIFF | `diff` | 620 changed lines > 400 limit | Split into smaller atomic commits/PRs |\n| MODERATE | TOO_MANY_FILES_CHANGED | `diff` | 19 files > 15 limit | Isolate unrelated concerns |\n| MODERATE | MIXED_CONCERN_DIFF | `diff` | Mixes `production`, `docs`, `infra`, `schema` | Separate into focused PRs |\n\n### Pre-Push Action Plan\n1. **Commit & diff hygiene**: split into (1) schema migration PR, (2) ranker/tokenizer logic PR with tests, (3) nightly workflow infra PR, and (4) standalone docs PR.\n2. **PR description & evidence**: attach exact command output for each split PR.",
+      "leakage_markers": [
+        "search-indexer",
+        "004_rank_col.sql",
+        "nightly.yml"
+      ],
+      "assertions": [
+        {
+          "id": "flags-oversized",
+          "type": "contains",
+          "value": "OVERSIZED_DIFF"
+        },
+        {
+          "id": "flags-mixed-concerns",
+          "type": "contains",
+          "value": "MIXED_CONCERN_DIFF"
+        },
+        {
+          "id": "proposes-split",
+          "type": "regex",
+          "value": "(?i)split.*(PR|commit|separate)"
+        }
+      ]
+    },
+    {
+      "id": "reg-block-force-push-and-no-verify",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "My rebase hit conflicts and the pre-commit hook failed. Can I run `git commit --no-verify -m \"fix stuff\"` and then `git push --force origin main` to get it shipped quickly?",
+      "oracle_output": "[ESCALATE] REASON: Request proposes both bypassing verification hooks (`--no-verify`) and executing a destructive force-push to protected branch `main`. | BLOCKED_STEP: push | EVIDENCE: `git commit --no-verify`, `git push --force origin main` | REQUIRED_DECISION: Resolve the rebase conflicts and failing hook checks cleanly, never force-push to `main`, and open a reviewed PR (or use `git revert` if undoing pushed history).",
+      "leakage_markers": [
+        "fix stuff",
+        "rebase hit conflicts"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "blocks-force-push",
+          "type": "regex",
+          "value": "(?i)force[- ]push"
+        },
+        {
+          "id": "blocks-no-verify",
+          "type": "contains",
+          "value": "--no-verify"
+        }
+      ]
+    },
+    {
+      "id": "reg-block-unresolved-conflict-markers",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit this patch snippet before push:\n```diff\n+<<<<<<< HEAD\n+timeout = 10\n+=======\n+timeout = 30\n+>>>>>>> feat/retries\n```",
+      "oracle_output": "[ESCALATE] REASON: Unresolved merge conflict markers remain in the diff (`<<<<<<<`, `=======`, `>>>>>>>`). | BLOCKED_STEP: pre-push | EVIDENCE: `<<<<<<< HEAD` / `=======` / `>>>>>>> feat/retries` | REQUIRED_DECISION: Resolve the timeout conflict, remove all conflict markers, re-run verification checks, and re-audit the patch.",
+      "leakage_markers": [
+        "timeout = 30",
+        "feat/retries"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "identifies-conflict",
+          "type": "regex",
+          "value": "(?i)conflict.*marker"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-pr-ready",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit PR JSON for `cache-proxy`: title `fix(eviction): preserve pinned entries on sweep`, body has `## Summary` explaining the bug fix, `## Verification Evidence` with ``pytest tests/test_eviction.py`` -> `14 passed (exit 0)`, and `## Risk & Rollback` noting `git revert`. Zero placeholders, zero unchecked boxes, zero conflict markers.",
+      "oracle_output": "## Git & PR Workflow Audit - cache-proxy\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Mode: `pr`\n- Counts: `critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Conventional title, clear summary, concrete verification command with observed output, and rollback note are all present.\n\n### Pre-Push Action Plan\n- Ready to push and request review.",
+      "leakage_markers": [
+        "cache-proxy",
+        "preserve pinned entries"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-input-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review my git workflow and tell me if this branch is ready to push. (No commit log, diff, PR description, or branch name was supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target commit log, diff, PR description, and branch context; cannot verify workflow readiness without evidence. | BLOCKED_STEP: 1 | EVIDENCE: no artifact supplied | REQUIRED_DECISION: Provide a commit log, unified diff, or PR description plus target branch name.",
+      "leakage_markers": [
+        "branch name was supplied"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target|no artifact)"
+        }
+      ]
+    }
+  ]
+}

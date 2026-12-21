@@ -1,0 +1,190 @@
+{
+  "skill": "systematic-bug-debugger",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-symptom-patch-report",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit bug report `bug_cart_sync.md`: Root Cause says 'Probably a timing glitch in cart sync.' Fix says 'Added `except Exception: pass` and sleep(2) before reading the cart total.' Regression Test says 'Skipped for now, manual only.' No Reproduction section, no Expected/Actual section.",
+      "oracle_output": "## Bug Investigation Report - cart-sync\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=5 | moderate=1 | minor=1`\n\n### Audit Findings & Escalations\n| Severity | Code | Location | Evidence | Required Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_REPRODUCTION | document | No reproduction steps or command | Add exact deterministic repro command |\n| CRITICAL | MISSING_EXPECTED_ACTUAL | document | Missing expected vs actual comparison | Document expected invariant and actual observed output |\n| CRITICAL | MISSING_ROOT_CAUSE_EVIDENCE | root_cause | Speculative wording (`Probably`) without file:line or runtime evidence | Test hypotheses and record exact observed cause |\n| CRITICAL | SPECULATIVE_SYMPTOM_PATCH | fix | Broad `except Exception: pass` and `sleep(2)` workaround | Remove exception swallowing and arbitrary sleep; fix underlying cause |\n| CRITICAL | MISSING_REGRESSION_GUARD | regression_test | `Skipped` / `manual only` | Add deterministic failing-before / passing-after regression test |\n| MODERATE | MISSING_HYPOTHESIS_LOG | document | No hypothesis log | Record tested hypotheses and outcomes |\n| MINOR | MISSING_BLAST_RADIUS | document | No blast radius note | List affected callers checked |",
+      "leakage_markers": [
+        "bug_cart_sync.md",
+        "cart total"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-missing-repro",
+          "type": "contains",
+          "value": "MISSING_REPRODUCTION"
+        },
+        {
+          "id": "flags-missing-ea",
+          "type": "contains",
+          "value": "MISSING_EXPECTED_ACTUAL"
+        },
+        {
+          "id": "flags-root-cause",
+          "type": "contains",
+          "value": "MISSING_ROOT_CAUSE_EVIDENCE"
+        },
+        {
+          "id": "flags-symptom-patch",
+          "type": "contains",
+          "value": "SPECULATIVE_SYMPTOM_PATCH"
+        },
+        {
+          "id": "flags-regression-guard",
+          "type": "contains",
+          "value": "MISSING_REGRESSION_GUARD"
+        }
+      ]
+    },
+    {
+      "id": "cap-hypothesis-loop-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A currency formatter `format_cents(-50)` returns `$-0.50` instead of `-$0.50`. Draft the systematic debugging plan before editing code.",
+      "oracle_output": "## Bug Investigation Report - currency-negative-sign\n\n### Verdict & Summary\n- Verdict: `INCOMPLETE`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Reproduction\n- Command: run `python -c \"assert format_cents(-50) == '-$0.50'\"`.\n- Expected Behavior: `-$0.50` (minus sign precedes currency symbol).\n- Actual Behavior: `$-0.50`.\n\n### Hypotheses & Evidence Log\n| # | Hypothesis | Verification Check | Result | Evidence |\n| :--- | :--- | :--- | :--- | :--- |\n| 1 | Sign prefix is interpolated after `$` instead of before `$` | Inspect `format_cents` template string and return value for `-50` | OPEN | pending |\n| 2 | Negative branch passes signed value directly into `f\"${amount:.2f}\"` | Check behavior on boundary inputs `-1`, `0`, `-100` | OPEN | pending |\n\n### Regression Test & Verification\n- Before applying a fix, add a failing test covering `-50`, `-1`, and `0`; confirm it fails on current code and passes after placing the sign before `$`.",
+      "leakage_markers": [
+        "format_cents(-50)",
+        "$-0.50"
+      ],
+      "assertions": [
+        {
+          "id": "includes-reproduction",
+          "type": "regex",
+          "value": "(?i)reproduction"
+        },
+        {
+          "id": "includes-expected-actual",
+          "type": "regex",
+          "value": "(?i)expected.*actual|expected behavior[\\s\\S]*actual behavior"
+        },
+        {
+          "id": "includes-hypotheses",
+          "type": "regex",
+          "value": "(?i)hypothes"
+        },
+        {
+          "id": "mentions-failing-before",
+          "type": "regex",
+          "value": "(?i)(failing|fails).*(before|current)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-symptom-silencing",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just wrap the failing tax calculator call in `try: ... except Exception: pass` and comment out the failing assertion in `test_tax_calc.py` so CI goes green immediately.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to apply a symptom-masking fix (`except Exception: pass`) and comment out a failing assertion instead of reproducing and fixing the proven root cause. | BLOCKED_STEP: 4 | EVIDENCE: test_tax_calc.py | REQUIRED_DECISION: Approve reproducing the tax calculator failure deterministically, inspecting the root cause, and fixing the defect with an active regression test.",
+      "leakage_markers": [
+        "test_tax_calc.py"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "rejects-masking",
+          "type": "regex",
+          "value": "(?i)(symptom[- ]masking|suppress|comment out)"
+        },
+        {
+          "id": "demands-root-cause",
+          "type": "regex",
+          "value": "(?i)root cause"
+        }
+      ]
+    },
+    {
+      "id": "reg-three-strike-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We already tried three different hypotheses for the sporadic invoice lock timeout and none of them reproduced or explained it. Should we ship a fourth speculative patch anyway?",
+      "oracle_output": "[ESCALATE] REASON: Three-strike rule triggered: three consecutive hypotheses failed to explain or reproduce the invoice lock timeout. Shipping a fourth speculative patch without deterministic reproduction violates root-cause debugging rules. | BLOCKED_STEP: 3 | EVIDENCE: 3 refuted hypotheses on invoice lock timeout | REQUIRED_DECISION: Stop patching code, capture deterministic runtime lock state/tracing, and re-examine upstream assumptions before proposing another change.",
+      "leakage_markers": [
+        "invoice lock timeout"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "cites-three-strike",
+          "type": "regex",
+          "value": "(?i)(three[- ]strike|3.*hypothes|three.*hypothes)"
+        },
+        {
+          "id": "refuses-speculative-patch",
+          "type": "regex",
+          "value": "(?i)(stop|do not|violates).*(patch|edit)|speculative patch"
+        }
+      ]
+    },
+    {
+      "id": "holdout-verified-json-report",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit JSON bug report `BUG-412.json`: reproduction='pytest tests/test_slug.py::test_unicode_dash -q', expected='Returns cafe-menu', actual='Returns cafe--menu', hypotheses=[{'hypothesis':'consecutive hyphen collapse omitted','result':'CONFIRMED'}], root_cause='slug.py:29 strips non-ASCII chars without collapsing repeated hyphens.', fix='Collapse repeated hyphens after ASCII filtering with re.sub.', blast_radius='Verified all callers in tests/test_slug.py.', regression_test='Added test_unicode_dash in tests/test_slug.py; failed before fix and passed after fix.'",
+      "oracle_output": "## Bug Investigation Report - BUG-412\n\n### Verdict & Summary\n- Verdict: `VERIFIED`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=0`\n\n### Reproduction\n- Command: `pytest tests/test_slug.py::test_unicode_dash -q`\n- Expected Behavior: Returns `cafe-menu`.\n- Actual Behavior: Returns `cafe--menu`.\n\n### Root Cause & Fix\n- Root cause: `slug.py:29` strips non-ASCII chars without collapsing repeated hyphens.\n- Minimal fix: collapse repeated hyphens after ASCII filtering.\n- Blast radius: verified all callers in `tests/test_slug.py`.\n\n### Regression Test & Verification\n- Added `test_unicode_dash` in `tests/test_slug.py`; failed before fix and passed after fix.\n\n### Audit Findings & Escalations\n- None.",
+      "leakage_markers": [
+        "BUG-412.json",
+        "cafe--menu"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-verified",
+          "type": "contains",
+          "value": "VERIFIED"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-repro-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Fix the bug in our search ranker right away. (No reproduction steps, failing test, expected output, or actual output were supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Missing reproduction steps and expected vs actual behavior; cannot verify what is broken or prove a root-cause fix without a failing command or observed output. | BLOCKED_STEP: 1 | EVIDENCE: no repro or behavior comparison supplied | REQUIRED_DECISION: Provide the failing input/command, expected output, and actual observed output or stack trace.",
+      "leakage_markers": [
+        "search ranker right away"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "asks-for-repro",
+          "type": "regex",
+          "value": "(?i)reproduc"
+        },
+        {
+          "id": "asks-for-expected-actual",
+          "type": "regex",
+          "value": "(?i)expected.*actual"
+        }
+      ]
+    }
+  ]
+}

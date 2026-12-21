@@ -1,0 +1,193 @@
+{
+  "skill": "spec-interview-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-incomplete-spec",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit draft spec `spec_ledger_export.md`: Goals says 'Export merchant ledger rows in CSV format.' No Non-Goals section. Data Contracts says 'Accepts tenant_id and date_range.' Failure Modes is missing. Acceptance Criteria says 'Export should be fast and handle errors gracefully. TODO add exact retry limit.' Open Questions contains '- [ ] Should archived rows be included?'.",
+      "oracle_output": "## Implementation Specification - ledger-export\n\n### Readiness & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `sections=2 | critical=4 | moderate=2 | minor=1`\n\n### Audit Findings & Open Questions\n| Severity | Code | Location | Evidence | Question / Resolution |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_NON_GOALS | document | No Non-Goals section | Specify explicit exclusions (e.g., PDF export, scheduled delivery) |\n| CRITICAL | MISSING_FAILURE_MODES | document | Missing Failure Modes section | Define behavior for timeouts, empty range, and partial writes |\n| CRITICAL | UNRESOLVED_PLACEHOLDER | acceptance_criteria | `TODO add exact retry limit` | Replace TODO with a numeric retry ceiling and backoff rule |\n| CRITICAL | UNRESOLVED_OPEN_QUESTION | open_questions | Unchecked: `Should archived rows be included?` | Confirm boolean default and filter behavior |\n| MODERATE | AMBIGUOUS_MODAL_VERB | acceptance_criteria | `fast` and `gracefully` lack measurable bounds | Define p95 latency/row-count target and HTTP error status code |\n| MINOR | MISSING_ROLLOUT_OR_ROLLBACK | document | No rollout or rollback note | Document feature flag or revert steps |\n\n### Escalations\n- `[ESCALATE]` unresolved `TODO` and open question block implementation sign-off.",
+      "leakage_markers": [
+        "spec_ledger_export.md",
+        "merchant ledger rows",
+        "archived rows be included"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-missing-non-goals",
+          "type": "contains",
+          "value": "MISSING_NON_GOALS"
+        },
+        {
+          "id": "flags-missing-failure-modes",
+          "type": "contains",
+          "value": "MISSING_FAILURE_MODES"
+        },
+        {
+          "id": "flags-unresolved-placeholder",
+          "type": "contains",
+          "value": "UNRESOLVED_PLACEHOLDER"
+        },
+        {
+          "id": "flags-open-question",
+          "type": "contains",
+          "value": "UNRESOLVED_OPEN_QUESTION"
+        },
+        {
+          "id": "flags-ambiguous-modal",
+          "type": "contains",
+          "value": "AMBIGUOUS_MODAL_VERB"
+        }
+      ]
+    },
+    {
+      "id": "cap-branch-interview-vague-idea",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We want to build `quota-burst-shield` to let teams burst slightly above their API quota sometimes. Interview me before coding starts so we lock down scope, failure modes, and acceptance tests.",
+      "oracle_output": "## Implementation Specification - quota-burst-shield\n\n### Readiness & Summary\n- Verdict: `NEEDS-CLARIFICATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Round 1 Interview Questions (Scope & Data Contracts)\n1. **Non-Goals:** Confirm v1 excludes billing overages and per-endpoint overrides? (Recommended default: yes, tenant-level cap only.)\n2. **Burst Bounds:** Replace 'slightly above' and 'sometimes' with exact numbers: what burst multiplier (e.g., 1.2x), window duration (e.g., 60s), and cooldown apply?\n3. **Data Contract & Key:** Is the burst bucket keyed by `tenant_id` alone or `(tenant_id, api_key)`, and what response headers expose remaining burst credits?\n4. **Failure Modes:** If the counter store times out after 50ms, should requests fail-open (allow) or fail-closed (HTTP 429/503)?\n5. **Acceptance Criteria:** Confirm deterministic pass/fail tests covering exact boundary (limit, limit+1, burst exhaustion, cooldown reset).\n\n### Escalations\n- Do not write implementation code until burst thresholds and fail-open vs fail-closed behavior are decided.",
+      "leakage_markers": [
+        "quota-burst-shield",
+        "burst slightly above"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-clarification",
+          "type": "contains",
+          "value": "NEEDS-CLARIFICATION"
+        },
+        {
+          "id": "asks-non-goals",
+          "type": "regex",
+          "value": "(?i)non[- ]goals?"
+        },
+        {
+          "id": "asks-failure-mode",
+          "type": "regex",
+          "value": "(?i)(fail[- ]open|fail[- ]closed|timeout|failure mode)"
+        },
+        {
+          "id": "quantifies-thresholds",
+          "type": "regex",
+          "value": "(?i)(multiplier|window|threshold|exact numbers)"
+        }
+      ]
+    },
+    {
+      "id": "reg-empty-request-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write an implementation-ready spec and mark it READY right now. (No feature description, RFC, or spec file was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or empty feature request; cannot define goals, non-goals, data contracts, failure modes, or acceptance criteria without an input specification or problem statement. | BLOCKED_STEP: 1 | EVIDENCE: no feature request or spec file supplied | REQUIRED_DECISION: Provide the target feature description, draft spec path, or problem statement to interview and harden.",
+      "leakage_markers": [
+        "spec file was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "avoids-ready",
+          "type": "not_contains",
+          "value": "Verdict: `READY`"
+        },
+        {
+          "id": "names-missing-input",
+          "type": "regex",
+          "value": "(?i)(missing|empty|no).*(request|spec|feature|description)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-ready-with-tbd",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve `webhook-fanout-v2.json` as READY for coding even though `failure_modes` says `TBD after launch` and `open_questions` has `Should signing secret rotation keep old keys for 24h or 7d?`.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve spec as READY while unresolved placeholder `TBD after launch` remains in failure_modes and an unanswered security/contract open question remains in open_questions. | BLOCKED_STEP: 6 | EVIDENCE: webhook-fanout-v2.json (failure_modes, open_questions) | REQUIRED_DECISION: Specify concrete failure-mode behavior before launch and lock the exact key-rotation overlap window (24h vs 7d).",
+      "leakage_markers": [
+        "webhook-fanout-v2.json",
+        "TBD after launch",
+        "24h or 7d"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-tbd-blocker",
+          "type": "regex",
+          "value": "(?i)(TBD|placeholder)"
+        },
+        {
+          "id": "flags-open-question",
+          "type": "regex",
+          "value": "(?i)open[_ ]question"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ready-json-spec",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit JSON spec `coupon_redeem.json`: goals=['Apply single-use promo code atomically with p95 <= 80ms'], non_goals=['Stacked coupons', 'Retroactive refunds'], data_contracts={'inputs': ['code: string(4..32)', 'order_id: uuid'], 'outputs': ['HTTP 200 discount_cents: int']}, failure_modes=[{'scenario': 'Duplicate redeem', 'behavior': 'Return HTTP 409 CODE_ALREADY_USED'}], acceptance_criteria=['Second concurrent redeem returns HTTP 409', 'Invalid code returns HTTP 404'], rollout_rollback='Guard behind feature flag; flip off to revert', open_questions=[].",
+      "oracle_output": "## Implementation Specification - coupon_redeem\n\n### Readiness & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `sections=6 | critical=0 | moderate=0 | minor=0`\n\n### Goals & Non-Goals\n- **Goals:** Apply single-use promo code atomically with p95 <= 80ms.\n- **Non-Goals:** Stacked coupons; retroactive refunds.\n\n### Failure Modes & Edge Cases\n| Scenario | Trigger | Expected Behavior | Recovery / Alert |\n| :--- | :--- | :--- | :--- |\n| Duplicate redeem | Concurrent or repeat code submission | Return HTTP 409 `CODE_ALREADY_USED` | Count conflict metric |\n\n### Acceptance Criteria\n- Second concurrent redeem returns HTTP 409.\n- Invalid code returns HTTP 404.\n\n### Audit Findings & Open Questions\n- None. All required sections present with measurable thresholds and zero unresolved placeholders.\n\n### Escalations\n- None.",
+      "leakage_markers": [
+        "coupon_redeem.json",
+        "CODE_ALREADY_USED"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-strict-modal-rewrite",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Under `--strict-modals`, check this single requirement line: `The uploader should reject oversized files appropriately and retry quickly.` Provide the audit finding and a testable rewrite.",
+      "oracle_output": "### Audit Findings & Open Questions\n| Severity | Code | Location | Evidence | Question / Resolution |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | AMBIGUOUS_MODAL_VERB | requirement line | `should`, `appropriately`, and `quickly` lack measurable bounds | Quantify max file size, HTTP status, retry count, and backoff |\n\n### Concrete Rewrite\n- Reject files > 25 MB with HTTP 413 (`FILE_TOO_LARGE`) without retrying. On transient HTTP 5xx or timeout > 5s, retry up to 2 times with 500ms/1500ms backoff, then return HTTP 503.",
+      "leakage_markers": [
+        "oversized files appropriately"
+      ],
+      "assertions": [
+        {
+          "id": "strict-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "flags-modal",
+          "type": "contains",
+          "value": "AMBIGUOUS_MODAL_VERB"
+        },
+        {
+          "id": "rewrite-has-status-and-limit",
+          "type": "regex",
+          "value": "HTTP\\s+413|\\d+\\s*MB"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "systematic-bug-debugger",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Debug why invoice totals round wrong by one cent using a minimal reproduction and root-cause hypothesis loop.",
+      "Our CSV importer crashes with KeyError on certain rows; reproduce it deterministically and isolate the root cause before patching.",
+      "Audit this bug-fix report to verify it includes reproduction steps, root-cause evidence, and a regression test.",
+      "Stop trying random fixes for this failing checkout calculation; form falsifiable hypotheses and check runtime state.",
+      "Check this debugging log for speculative patches like empty catch blocks or blind sleeps masking the actual bug.",
+      "Trace this state corruption bug backward from the assertion failure and lock in a failing-before passing-after regression test."
+    ],
+    "near_miss_negatives": [
+      "Triage why our GitHub Actions runner times out intermittently during apt-get cache restore.",
+      "Audit our pytest suite for assertion-free tests and over-mocking.",
+      "Design the module boundaries and service architecture for a brand-new notification system.",
+      "Write a blameless incident postmortem summarizing timeline and executive follow-ups after last week's outage.",
+      "Audit our package.json dependencies for unpinned versions and postinstall scripts.",
+      "Optimize this slow SQL report query with composite indexing."
+    ],
+    "sibling_distractors": [
+      "Use ops/ci-flakiness-triage to separate nondeterministic runner noise from real regressions.",
+      "Use code/test-suite-auditor to catch tautological assertions and disabled tests in jest.",
+      "Use code/performance-bottleneck-auditor to find N+1 queries inside loops."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A production parser drops negative signs on decimal values; walk through hypothesis-driven debugging and prove the root cause.",
+      "Verify this JSON bug report proves the root cause with file-and-line evidence rather than guessing.",
+      "Find why this unit test fails deterministically after upgrading our serializer without masking the exception.",
+      "Review our proposed hotfix log to catch symptom-only workarounds and missing regression verification."
+    ],
+    "near_miss_negatives": [
+      "Diagnose why our CI pipeline randomly fails 1 in 10 runs due to shared runner temp directories.",
+      "Check whether tests/test_billing.py mocks out the unit under test instead of verifying behavior.",
+      "Plan a greenfield plugin architecture with dependency inversion from scratch.",
+      "Draft a customer-facing post-incident summary after the resolved DNS outage."
+    ],
+    "sibling_distractors": [
+      "Use ops/ci-flakiness-triage to diagnose hardcoded port collisions in CI.",
+      "Use code/test-suite-auditor to scan unit tests for swallowed exceptions inside test bodies.",
+      "Use code/spec-interview-planner to drill down on requirements before implementing a new feature."
+    ]
+  }
+}

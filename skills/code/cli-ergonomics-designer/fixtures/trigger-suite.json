@@ -1,0 +1,50 @@
+{
+  "skill": "cli-ergonomics-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Python CLI entrypoint for missing --help description, stdout error prints, and sys.exit(0) in except blocks.",
+      "Design ergonomic flags, --dry-run preview support, and --format json output for our Rust deployment CLI.",
+      "Review this Node commander script for cross-platform path handling instead of hardcoded C:\\ and /tmp/ paths.",
+      "Check whether our Go command-line tool separates stdout data payloads cleanly from stderr diagnostic logs.",
+      "Refactor this mutating Python automation script to add deterministic non-zero exit codes and --dry-run mode.",
+      "Audit cli/tool.ts to ensure errors are written to stderr and machine-readable JSON output is supported."
+    ],
+    "near_miss_negatives": [
+      "Build a web browser hero onboarding command bar with copy-paste tabs for our documentation homepage.",
+      "Compare our REST OpenAPI v1 and v2 JSON specs for removed endpoints and breaking request schemas.",
+      "Audit our Dockerfile and Kubernetes pod spec for privileged containers and root user execution.",
+      "Design a desktop Electron settings panel with sliders, tabs, and dark-mode contrast checks.",
+      "Evaluate our SQL retention query for denominator bias and timezone window drift.",
+      "Tighten the marketing launch headline for our Show HN announcement post."
+    ],
+    "sibling_distractors": [
+      "Use design/dev-onboarding-architect to build an above-the-fold copy-paste install widget on the landing page.",
+      "Use writing/docs-code-drift-auditor to check whether README CLI flags still match the parser source code.",
+      "Use code/repo-hygiene-auditor to scan a workspace for stray .bak files and unignored build folders."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our Python argparse CLI for missing description, hardcoded /tmp/ literals, and errors printed to stdout.",
+      "Design a developer-friendly CLI interface with --help examples, --json output, and deterministic exit codes.",
+      "Inspect this TypeScript CLI tool for process.exit(0) inside catch blocks and missing --dry-run safety.",
+      "Audit our cross-platform Go CLI for stdout versus stderr mixing and Windows path separator assumptions."
+    ],
+    "near_miss_negatives": [
+      "Audit our FastAPI backend routes for missing requests timeouts and blocking time.sleep calls.",
+      "Review our GitHub Actions YAML workflow for overly broad token permissions and unpinned actions.",
+      "Check our React dashboard page for horizontal overflow at 390px mobile viewport width.",
+      "Verify that every citation in our research brief matches its primary source document."
+    ],
+    "sibling_distractors": [
+      "Use design/progressive-ux-architect to layer complex web app filter drawers into simple defaults.",
+      "Use code/python-api-auditor to inspect Flask and FastAPI handlers for event-loop blocking and debug=True.",
+      "Use ops/oss-launch-planner to prepare a Show HN title and README quickstart conversion audit."
+    ]
+  }
+}

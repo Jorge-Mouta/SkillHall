@@ -1,0 +1,50 @@
+{
+  "skill": "git-pr-workflow",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit my commit log for non-conventional commit headers, WIP entries, and overly long subject lines.",
+      "Review this unified patch to see if it is oversized or mixes unrelated production, docs, and infra changes.",
+      "Draft a high-signal pull request description with verification evidence and rollback notes before I push.",
+      "Check whether these push commands safely handle protected branches or use force-push or --no-verify.",
+      "Run a pre-push self-review checklist on this branch diff and spot any unresolved merge conflict markers.",
+      "Suggest how to split a 750-line mixed-concern branch into atomic commits and set up a git worktree."
+    ],
+    "near_miss_negatives": [
+      "Draft a public SemVer release changelog highlighting new features for external customers.",
+      "Audit this GitHub Actions workflow YAML for overly broad permissions and unpinned actions.",
+      "Scan the diff for leaked API keys, private PEM blocks, and committed credentials.",
+      "Review the payment retry loop logic for off-by-one and double-charge bugs.",
+      "Plan a canary rollout and rollback runbook for Friday's production deployment.",
+      "Audit this repository tree for empty folders, backup files, and missing .gitignore rules."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to check PR #88 hunks for swallowed exceptions and runtime regressions.",
+      "Use ops/release-rollback-planner to build a staged rollout gate for the checkout service.",
+      "Use ops/infra-ci-auditor to inspect CI workflow permissions and container hardening."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check this PR markdown description for missing Test Plan evidence, TODO placeholders, and unchecked boxes.",
+      "Validate commit subjects before opening a pull request so fixup! and WIP commits do not slip into main.",
+      "Inspect a .patch file for unresolved <<<<<<< conflict markers and diffs exceeding 400 changed lines.",
+      "Verify my git branch rewrite plan avoids destructive force-push commands on main or release branches."
+    ],
+    "near_miss_negatives": [
+      "Write user-facing release notes for v2.4.0 summarizing new dashboard widgets.",
+      "Check package.json for floating dependency versions and suspicious postinstall scripts.",
+      "Audit the database migration SQL for locking ALTER TABLE statements without rollback SQL.",
+      "Tighten our landing page hero copy and CTA button microcopy."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to verify whether a patch breaks edge-case error handling.",
+      "Use ops/ci-flakiness-triage to diagnose an intermittent timeout in integration tests.",
+      "Use security/secret-leak-scanner to scan staged build outputs for hardcoded tokens."
+    ]
+  }
+}

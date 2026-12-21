@@ -1,0 +1,50 @@
+{
+  "skill": "react-component-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our App Router layout and TSX components for unnecessary use client directives bloating the bundle.",
+      "Find dangerouslySetInnerHTML XSS sinks and unguarded window or document access during React render.",
+      "Check src/components/ for useEffect calls missing dependency arrays or calling setState unconditionally.",
+      "Scan our JSX list components for index-as-key bugs inside .map() loops.",
+      "Review this dashboard page for useEffect fetch waterfalls, derived-state effects, and missing error boundaries.",
+      "Audit Server vs Client component boundaries across app/ before our next production release."
+    ],
+    "near_miss_negatives": [
+      "Audit tsconfig.json for disabled strict mode and replace as unknown as casts in utils.ts.",
+      "Design an OKLCH color token palette for dark and light modes with 4.5:1 contrast.",
+      "Check WCAG keyboard focus traps and screen-reader labels on the signup modal.",
+      "Write a parameterized PostgreSQL query to aggregate daily active subscriptions.",
+      "Audit our GitHub Actions workflow YAML for overly broad token permissions.",
+      "Review our OpenAPI diff for removed response fields before release."
+    ],
+    "sibling_distractors": [
+      "Use code/typescript-strict-auditor to catch @ts-nocheck headers and explicit any leaks in TypeScript.",
+      "Use design/web-color-architect to lock semantic color tokens and verify WCAG contrast ratios.",
+      "Use code/performance-bottleneck-auditor to audit Python backend handlers for N+1 database queries."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Why is our React checkout subtree shipping so much client JS? Check for static shells marked use client.",
+      "Inspect our TSX widgets for infinite useEffect setState loops, key={index}, and SSR document crashes.",
+      "Audit app/reports/ for dangerouslySetInnerHTML, missing error boundaries, and prop-drilling smells.",
+      "Review these JSX components for hydration mismatches caused by reading window.innerWidth in render."
+    ],
+    "near_miss_negatives": [
+      "Audit our standalone tsconfig.json to enable noUncheckedIndexedAccess and strict mode.",
+      "Check colorblind-safe status badge contrast on the pricing table.",
+      "Audit SQL migrations for DROP COLUMN statements lacking rollback scripts.",
+      "Tighten hero headline copy and CTA button labels on the landing page."
+    ],
+    "sibling_distractors": [
+      "Use code/typescript-strict-auditor to flag excessive non-null assertions and empty catch blocks.",
+      "Use design/wcag-a11y-auditor to run a screen-reader and ARIA accessibility check.",
+      "Use code/diff-regression-auditor to review PR #73 hunks for behavior regressions."
+    ]
+  }
+}

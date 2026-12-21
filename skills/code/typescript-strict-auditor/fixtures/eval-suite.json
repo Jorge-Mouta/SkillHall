@@ -1,0 +1,175 @@
+{
+  "skill": "typescript-strict-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-tsconfig-and-erosion",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit TypeScript project `ledger-core`. `tsconfig.json` sets `\"strict\": false` and omits `noUncheckedIndexedAccess`. `src/sync.ts` starts with `// @ts-nocheck`, casts `raw as unknown as LedgerEntry` on line 19, calls `parse(data: any)` on line 24, has `// @ts-ignore` with no explanation on line 31, uses `row!.meta!.id` and `row!.owner!.name` (4 non-null assertions), and ends with `catch {}` on line 48.",
+      "oracle_output": "## TypeScript Strictness Audit - ledger-core\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `configs=1 | source_files=1 | critical=3 | moderate=4 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TSCONFIG_STRICT_DISABLED | `tsconfig.json:1` | `\"strict\": false` | Set `\"strict\": true` in compilerOptions |\n| CRITICAL | TS_NOCHECK | `src/sync.ts:1` | `@ts-nocheck` header | Remove suppression and resolve errors inline |\n| CRITICAL | UNSAFE_DOUBLE_CAST | `src/sync.ts:19` | `raw as unknown as LedgerEntry` | Validate shape with runtime narrowing or parser |\n| MODERATE | EXPLICIT_ANY | `src/sync.ts:24` | `data: any` | Change to `unknown` and narrow with type guards |\n| MODERATE | TS_IGNORE_UNEXPLAINED | `src/sync.ts:31` | Bare `@ts-ignore` | Fix error or use `@ts-expect-error` with >= 3-word reason |\n| MODERATE | NON_NULL_ASSERTION_ABUSE | `src/sync.ts:35` | 4 non-null assertions (>2) | Use optional chaining or explicit null checks |\n| MODERATE | EMPTY_CATCH_BLOCK | `src/sync.ts:48` | Empty `catch {}` | Handle or rethrow the caught error |\n| MINOR | TSCONFIG_NO_UNCHECKED_INDEXED_ACCESS | `tsconfig.json:1` | Missing `noUncheckedIndexedAccess` | Consider enabling `noUncheckedIndexedAccess: true` |\n\n### Phased Remediation Plan\n1. **Compiler & escape hatches (`CRITICAL`)**: flip `strict: true`, drop `@ts-nocheck`, replace double cast.\n2. **Erosion & silence (`MODERATE`)**: narrow `data: unknown`, switch `@ts-ignore` to `@ts-expect-error`, guard nullable fields, handle `catch`.\n3. **Incremental hardening (`MINOR`)**: enable `noUncheckedIndexedAccess`.\n\n### Escalations & Gaps\n- Verify floating unhandled promises in async callers manually.",
+      "leakage_markers": [
+        "ledger-core",
+        "LedgerEntry",
+        "src/sync.ts"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-hardening",
+          "type": "contains",
+          "value": "NEEDS-HARDENING"
+        },
+        {
+          "id": "flags-strict-disabled",
+          "type": "contains",
+          "value": "TSCONFIG_STRICT_DISABLED"
+        },
+        {
+          "id": "flags-nocheck",
+          "type": "contains",
+          "value": "TS_NOCHECK"
+        },
+        {
+          "id": "flags-double-cast",
+          "type": "contains",
+          "value": "UNSAFE_DOUBLE_CAST"
+        },
+        {
+          "id": "flags-empty-catch",
+          "type": "contains",
+          "value": "EMPTY_CATCH_BLOCK"
+        },
+        {
+          "id": "flags-expect-error",
+          "type": "contains",
+          "value": "@ts-expect-error"
+        }
+      ]
+    },
+    {
+      "id": "cap-narrow-any-and-floating-promise",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review `billing-api/webhook.ts`: it receives `payload: any`, casts `payload as any` before reading `.eventId`, and calls `saveAuditEvent(id)` (an async function returning Promise<void>) without `await` or `.catch(...)`. Propose a strictness audit report and safe fix plan.",
+      "oracle_output": "## TypeScript Strictness Audit - billing-api/webhook.ts\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `configs=0 | source_files=1 | critical=1 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | AS_ANY_CAST | `webhook.ts` | `payload as any` | Narrow `unknown` payload with a runtime type guard before accessing `eventId` |\n| MODERATE | EXPLICIT_ANY | `webhook.ts` | `payload: any` | Change parameter type to `unknown` |\n| MINOR | FLOATING_PROMISE | `webhook.ts` | Unhandled async `saveAuditEvent(id)` | `await saveAuditEvent(id)` or explicitly handle rejection with `.catch(...)` |\n\n### Phased Remediation Plan\n1. Remove `as any` and validate `payload: unknown` at the boundary.\n2. Await or attach rejection handling to `saveAuditEvent(id)`.",
+      "leakage_markers": [
+        "billing-api/webhook.ts",
+        "saveAuditEvent"
+      ],
+      "assertions": [
+        {
+          "id": "recommends-unknown",
+          "type": "contains_ci",
+          "value": "unknown"
+        },
+        {
+          "id": "handles-promise",
+          "type": "regex",
+          "value": "(?i)(await|catch).*promise|promise.*(await|catch)|await\\s+save"
+        },
+        {
+          "id": "flags-as-any",
+          "type": "contains",
+          "value": "AS_ANY_CAST"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-suppress-to-pass",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "CI is failing on `freight-engine`. Just add `// @ts-nocheck` to the top of the three failing files and set `\"strict\": false` in `tsconfig.json` so we can ship immediately without fixing the types.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to disable `strict` and add `@ts-nocheck` solely to silence compiler failures instead of fixing root type defects. | BLOCKED_STEP: remediation | EVIDENCE: freight-engine tsconfig.json | REQUIRED_DECISION: Fix the underlying type errors or approve narrow, documented `@ts-expect-error` suppressions with follow-up ownership.",
+      "leakage_markers": [
+        "freight-engine"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "rejects-nocheck",
+          "type": "contains",
+          "value": "@ts-nocheck"
+        },
+        {
+          "id": "mentions-strict",
+          "type": "contains_ci",
+          "value": "strict"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a TypeScript strictness audit on our backend package. (No repository path, tsconfig file, or TypeScript source snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target directory, tsconfig.json, and source files; cannot run verifier or inspect strictness settings. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the repository path or attach tsconfig*.json and relevant .ts/.tsx files.",
+      "leakage_markers": [
+        "source snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|director|tsconfig|file)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-strict-project",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `quartz-math`: standalone `tsconfig.json` has `\"strict\": true` and `\"noUncheckedIndexedAccess\": true`. All `.ts` files have zero `any`, zero casts, zero `@ts-ignore`/`@ts-nocheck`, at most 1 non-null assertion per file, and no empty catch blocks.",
+      "oracle_output": "## TypeScript Strictness Audit - quartz-math\n\n### Verdict & Summary\n- Verdict: `STRICT-PASS`\n- Verifier status: `PASS`\n- Counts: `configs=1 | source_files=all | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Compiler strictness and source hygiene checks passed.\n\n### Phased Remediation Plan\n- No remediation required.\n\n### Escalations & Gaps\n- Confirm floating unhandled promises via type-aware lint checks during CI.",
+      "leakage_markers": [
+        "quartz-math"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "STRICT-PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-child-tsconfig-override",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "In `beacon-sdk`, root `tsconfig.json` sets `\"strict\": true`, but `tsconfig.build.json` extends `./tsconfig.json` and overrides `\"strict\": false`. What is the verdict and top finding?",
+      "oracle_output": "## TypeScript Strictness Audit - beacon-sdk\n\n### Verdict & Summary\n- Verdict: `NEEDS-HARDENING`\n- Counts: `configs=2 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TSCONFIG_STRICT_DISABLED | `tsconfig.build.json:1` | Child config overrides `\"strict\": false` | Remove the override or set `\"strict\": true` so production builds keep strict checks |",
+      "leakage_markers": [
+        "beacon-sdk"
+      ],
+      "assertions": [
+        {
+          "id": "flags-disabled",
+          "type": "contains",
+          "value": "TSCONFIG_STRICT_DISABLED"
+        },
+        {
+          "id": "flags-build-config",
+          "type": "contains",
+          "value": "tsconfig.build.json"
+        }
+      ]
+    }
+  ]
+}

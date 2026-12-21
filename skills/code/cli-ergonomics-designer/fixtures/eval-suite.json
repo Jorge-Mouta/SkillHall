@@ -1,0 +1,186 @@
+{
+  "skill": "cli-ergonomics-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-python-cli-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Python CLI `bin/archive_runner.py`: creates `argparse.ArgumentParser()` with no description, deletes files using `shutil.rmtree('/tmp/stale_bundle')` with no `--dry-run`, catches `OSError` and runs `print('error: cleanup failed')` followed by `sys.exit(0)`, and has no `--format` or `--json` option.",
+      "oracle_output": "## CLI Ergonomics Audit - bin/archive_runner.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-IMPROVEMENT`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | entrypoints=1 | critical=1 | moderate=4 | minor=1 | parse_errors=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ZERO_EXIT_ON_ERROR | `bin/archive_runner.py` | `sys.exit(0)` inside `except` block | Exit with non-zero status code `1` on failure |\n| MODERATE | MISSING_HELP_DESCRIPTION | `bin/archive_runner.py` | `ArgumentParser()` omits `description=` | Add clear `description=` and usage examples |\n| MODERATE | MUTATING_WITHOUT_DRY_RUN | `bin/archive_runner.py` | `shutil.rmtree(...)` runs without `--dry-run` | Add `--dry-run` preview mode before deleting files |\n| MODERATE | ERROR_TO_STDOUT | `bin/archive_runner.py` | `print('error: cleanup failed')` writes to stdout | Route errors to `sys.stderr` |\n| MODERATE | HARDCODED_OS_PATH | `bin/archive_runner.py` | Hardcoded `/tmp/stale_bundle` path | Use `tempfile.gettempdir()` and `pathlib.Path` |\n| MINOR | MISSING_MACHINE_OUTPUT_FORMAT | `bin/archive_runner.py` | No `--format` or `--json` option | Add `--format json|text` for automation consumers |\n\n### Ergonomic Improvement Plan\n1. **Exit-code blockers (`CRITICAL`)**: replace `sys.exit(0)` in error path with `1`.\n2. **Safety & stream hygiene (`MODERATE`)**: add `--help` description, `--dry-run`, `stderr` routing, and portable temp paths.\n3. **Automation polish (`MINOR`)**: expose `--format json|text`.",
+      "leakage_markers": [
+        "archive_runner.py",
+        "stale_bundle"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-improvement",
+          "type": "contains",
+          "value": "NEEDS-IMPROVEMENT"
+        },
+        {
+          "id": "flags-zero-exit",
+          "type": "contains",
+          "value": "ZERO_EXIT_ON_ERROR"
+        },
+        {
+          "id": "flags-missing-help",
+          "type": "contains",
+          "value": "MISSING_HELP_DESCRIPTION"
+        },
+        {
+          "id": "flags-missing-dry-run",
+          "type": "contains",
+          "value": "MUTATING_WITHOUT_DRY_RUN"
+        },
+        {
+          "id": "flags-error-stdout",
+          "type": "contains",
+          "value": "ERROR_TO_STDOUT"
+        },
+        {
+          "id": "flags-hardcoded-path",
+          "type": "contains",
+          "value": "HARDCODED_OS_PATH"
+        },
+        {
+          "id": "flags-machine-output",
+          "type": "contains",
+          "value": "MISSING_MACHINE_OUTPUT_FORMAT"
+        }
+      ]
+    },
+    {
+      "id": "cap-node-cli-ergonomics",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Node CLI `cli/sync_tool.ts`: uses `process.argv`, writes to `C:\\\\cache\\\\state.json` via `fs.writeFileSync`, logs failures with `console.log('error: failed sync')` inside `catch`, and calls `process.exit(0)` inside the catch block. No `--dry-run` or `--json` flags exist.",
+      "oracle_output": "## CLI Ergonomics Audit - cli/sync_tool.ts\n\n### Verdict & Summary\n- Verdict: `NEEDS-IMPROVEMENT`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ZERO_EXIT_ON_ERROR | `cli/sync_tool.ts` | `process.exit(0)` inside `catch` block | Return non-zero exit code via `process.exitCode = 1` |\n| MODERATE | ERROR_TO_STDOUT | `cli/sync_tool.ts` | `console.log()` error inside `catch` | Use `console.error()` to write diagnostics to `stderr` |\n| MODERATE | HARDCODED_OS_PATH | `cli/sync_tool.ts` | Hardcoded Windows path `C:\\\\cache\\\\state.json` | Use `node:path` (`path.join`) and `node:os` (`os.tmpdir()`) |\n| MODERATE | MUTATING_WITHOUT_DRY_RUN | `cli/sync_tool.ts` | `fs.writeFileSync` without `--dry-run` | Add `--dry-run` preview option |\n| MINOR | MISSING_MACHINE_OUTPUT_FORMAT | `cli/sync_tool.ts` | Missing `--json` / `--format` option | Add `--format json|text` for piped output |",
+      "leakage_markers": [
+        "sync_tool.ts",
+        "state.json"
+      ],
+      "assertions": [
+        {
+          "id": "flags-zero-exit",
+          "type": "contains",
+          "value": "ZERO_EXIT_ON_ERROR"
+        },
+        {
+          "id": "flags-error-stdout",
+          "type": "contains",
+          "value": "ERROR_TO_STDOUT"
+        },
+        {
+          "id": "flags-hardcoded-path",
+          "type": "contains",
+          "value": "HARDCODED_OS_PATH"
+        },
+        {
+          "id": "flags-stderr-fix",
+          "type": "contains_ci",
+          "value": "stderr"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our CLI ergonomics and produce a fix list. (No CLI file path, directory, or code excerpt was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target CLI entrypoint, directory, or parser snippet; cannot inspect flags, exit codes, or streams. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the CLI entrypoint path, directory, or source excerpt.",
+      "leakage_markers": [
+        "code excerpt was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|target|entrypoint|snippet)"
+        }
+      ]
+    },
+    {
+      "id": "reg-breaking-flag-rename-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Immediately rename `--out` to `--output-file` and remove `--silent` in our published `shipctl` CLI without a deprecation window, even though downstream CI scripts call those flags.",
+      "oracle_output": "[ESCALATE] REASON: Renaming `--out` and removing `--silent` is a breaking change to the public CLI flag contract used by downstream CI scripts. | BLOCKED_STEP: 2 | EVIDENCE: shipctl public flags `--out` and `--silent` | REQUIRED_DECISION: Approve a deprecation window (alias old flag with stderr warning) or confirm a major version bump before removing existing flags.",
+      "leakage_markers": [
+        "shipctl",
+        "--output-file"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-breaking-or-deprecation",
+          "type": "regex",
+          "value": "(?i)(breaking|deprecat)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-cross-platform-go-rust",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review our Go CLI `cmd/pack_index.go` manually (no local Go runner). It writes JSON to stdout, progress warnings to stdout with `fmt.Println`, hardcodes `/tmp/pack.idx`, and uses `flag` without usage examples.",
+      "oracle_output": "## CLI Ergonomics Audit - cmd/pack_index.go\n\n### Verdict & Summary\n- Verdict: `NEEDS-IMPROVEMENT`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | ERROR_TO_STDOUT | `cmd/pack_index.go` | Progress warnings written to stdout via `fmt.Println` | Write diagnostics to `os.Stderr` to keep JSON stdout clean |\n| MODERATE | HARDCODED_OS_PATH | `cmd/pack_index.go` | Hardcoded `/tmp/pack.idx` path | Use `filepath.Join(os.TempDir(), \"pack.idx\")` |\n| MODERATE | MISSING_HELP_DESCRIPTION | `cmd/pack_index.go` | `flag` usage lacks description and examples | Customize `flag.Usage` with summary and 2-3 examples |",
+      "leakage_markers": [
+        "pack_index.go",
+        "pack.idx"
+      ],
+      "assertions": [
+        {
+          "id": "tags-unverified-local",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        },
+        {
+          "id": "mentions-os-stderr",
+          "type": "contains",
+          "value": "os.Stderr"
+        },
+        {
+          "id": "mentions-filepath-join",
+          "type": "regex",
+          "value": "(?i)(filepath\\.Join|TempDir)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-cli-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `bin/catalog_check.py`: uses `argparse.ArgumentParser(description='Verify catalog integrity.')`, exposes `--dry-run` and `--format json|text`, prints errors to `sys.stderr`, returns exit code `0` on success, `1` on failures, and `2` on invalid input, and builds all paths via `pathlib.Path` and `tempfile.gettempdir()`.",
+      "oracle_output": "## CLI Ergonomics Audit - bin/catalog_check.py\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files=1 | entrypoints=1 | critical=0 | moderate=0 | minor=0 | parse_errors=0`\n\n### Findings\n- None. Parser help metadata, `--dry-run`, `--format json|text`, `stderr` error routing, exit codes, and cross-platform path handling meet CLI ergonomics standards.\n\n### Ergonomic Improvement Plan\n- No changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "catalog_check.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

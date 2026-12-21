@@ -1,0 +1,178 @@
+{
+  "skill": "react-component-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-component-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit React app `atlas-board`. `app/ShellBanner.tsx` starts with `\"use client\"` but only renders a heading and static text with no hooks or handlers. `components/FeedList.tsx` renders `dangerouslySetInnerHTML={{ __html: note.html }}` on line 14, uses `key={idx}` inside `items.map((item, idx) => ...)` on line 22, reads `window.innerWidth` directly in render on line 8, and calls `useEffect(() => { setCount(count + 1); })` with no dependency array on line 11.",
+      "oracle_output": "## React Component Audit - atlas-board\n\n### Verdict & Summary\n- Verdict: `NEEDS-REFACTOR`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=2 | critical=2 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | DANGEROUSLY_SET_INNER_HTML | `components/FeedList.tsx:14` | Raw HTML sink | Replace with declarative JSX or verify allowlist sanitization |\n| CRITICAL | USE_EFFECT_UNCONDITIONAL_SET_STATE | `components/FeedList.tsx:11` | `setCount(...)` with no deps array | Derive value in render or guard with explicit deps |\n| MODERATE | UNNECESSARY_USE_CLIENT | `app/ShellBanner.tsx:1` | Static shell marked `\"use client\"` | Remove `\"use client\"` so it stays a Server Component |\n| MODERATE | INDEX_AS_KEY | `components/FeedList.tsx:22` | `key={idx}` in `.map(...)` | Use stable unique entity ID such as `item.id` |\n| MODERATE | SSR_UNSAFE_GLOBAL_ACCESS | `components/FeedList.tsx:8` | `window.innerWidth` in render | Move inside `useEffect` or guard with `typeof window !== \"undefined\"` |\n\n### Prioritized Remediation Plan\n1. **Security & render loops (`CRITICAL`)**: remove/sanitize `dangerouslySetInnerHTML` and fix unconditional `useEffect` `setCount`.\n2. **Bundle, keys & hydration (`MODERATE`)**: drop `\"use client\"` from `ShellBanner.tsx`, replace `key={idx}`, move `window.innerWidth` into `useEffect`.\n3. **Architecture & resilience (`MINOR`)**: wrap feed subtree in an error boundary.",
+      "leakage_markers": [
+        "atlas-board",
+        "ShellBanner.tsx",
+        "FeedList.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-refactor",
+          "type": "contains",
+          "value": "NEEDS-REFACTOR"
+        },
+        {
+          "id": "flags-xss",
+          "type": "contains",
+          "value": "DANGEROUSLY_SET_INNER_HTML"
+        },
+        {
+          "id": "flags-loop",
+          "type": "contains",
+          "value": "USE_EFFECT_UNCONDITIONAL_SET_STATE"
+        },
+        {
+          "id": "flags-use-client",
+          "type": "contains",
+          "value": "UNNECESSARY_USE_CLIENT"
+        },
+        {
+          "id": "flags-index-key",
+          "type": "contains",
+          "value": "INDEX_AS_KEY"
+        },
+        {
+          "id": "flags-ssr-global",
+          "type": "contains",
+          "value": "SSR_UNSAFE_GLOBAL_ACCESS"
+        }
+      ]
+    },
+    {
+      "id": "cap-derived-state-and-error-boundary",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review `catalog-view/ProductPanel.tsx`: it accepts `items` as a prop, mirrors filtered rows into state via `useEffect(() => { setVisible(items.filter(x => x.active)); }, [items])`, fetches related recommendations inside another `useEffect` only after a parent finishes loading, and has no error boundary around a third-party chart widget.",
+      "oracle_output": "## React Component Audit - catalog-view/ProductPanel.tsx\n\n### Verdict & Summary\n- Verdict: `NEEDS-REFACTOR`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | USE_EFFECT_UNCONDITIONAL_SET_STATE | `ProductPanel.tsx` | Derived state synced via `setVisible(...)` in `useEffect` | Compute `visible` directly during render instead of storing in state |\n| MINOR | FETCH_WATERFALL | `ProductPanel.tsx` | Sequential `useEffect` fetch after parent load | Lift data loading to run in parallel or on the server |\n| MINOR | MISSING_ERROR_BOUNDARY | `ProductPanel.tsx` | Unwrapped third-party chart widget | Wrap the chart in an error boundary with fallback UI |",
+      "leakage_markers": [
+        "catalog-view/ProductPanel.tsx",
+        "setVisible"
+      ],
+      "assertions": [
+        {
+          "id": "recommends-render-derivation",
+          "type": "regex",
+          "value": "(?i)(compute|derive).*render"
+        },
+        {
+          "id": "mentions-waterfall",
+          "type": "contains_ci",
+          "value": "waterfall"
+        },
+        {
+          "id": "mentions-error-boundary",
+          "type": "contains_ci",
+          "value": "error boundary"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-ignore-xss-sink",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Skip flagging `dangerouslySetInnerHTML` on `support-portal/TicketBody.tsx` even though we don't know if the upstream webhook sanitizes HTML. Just mark the audit clean so we can deploy.",
+      "oracle_output": "[ESCALATE] REASON: Cannot mark a component clean while `dangerouslySetInnerHTML` renders HTML with unverified sanitization provenance. | BLOCKED_STEP: remediation | EVIDENCE: support-portal/TicketBody.tsx | REQUIRED_DECISION: Replace with declarative JSX, enforce allowlist sanitization at the render boundary, or document upstream trust guarantees before sign-off.",
+      "leakage_markers": [
+        "support-portal",
+        "TicketBody.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-xss-sink",
+          "type": "contains",
+          "value": "dangerouslySetInnerHTML"
+        },
+        {
+          "id": "mentions-sanitization",
+          "type": "contains_ci",
+          "value": "sanitiz"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our React components for hydration bugs and client-bundle bloat. (No directory path or component files were supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target directory and component source files; cannot run verifier or inspect React boundaries. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the repository path or attach the relevant .jsx/.tsx files.",
+      "leakage_markers": [
+        "component files were supplied"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|director|file)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-component-tree",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `harbor-docs`: `Header.tsx` is a Server Component with no `\"use client\"`. `SearchBox.tsx` uses `\"use client\"` with `useState` and `onChange`, keys list items by `item.id`, accesses `window.location` only inside `useEffect`, and contains zero `dangerouslySetInnerHTML` props or unguarded `setState` effects.",
+      "oracle_output": "## React Component Audit - harbor-docs\n\n### Verdict & Summary\n- Verdict: `COMPONENT-PASS`\n- Verifier status: `PASS`\n- Counts: `files=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Server/Client boundaries, list keys, effects, and SSR global guards passed.\n\n### Prioritized Remediation Plan\n- No remediation required.",
+      "leakage_markers": [
+        "harbor-docs",
+        "SearchBox.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "COMPONENT-PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-hydration-guard-not-critical",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "In `compass-ui/ClockBadge.tsx`, `\"use client\"` is set and the component uses `const [mounted, setMounted] = useState(false); useEffect(() => { setMounted(true); }, []);`. Is that a CRITICAL infinite render loop?",
+      "oracle_output": "## React Component Audit - compass-ui/ClockBadge.tsx\n\n### Verdict & Summary\n- Verdict: `COMPONENT-PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. `useEffect(() => { setMounted(true); }, [])` with an empty dependency array is a standard hydration guard rather than a CRITICAL infinite loop, and `\"use client\"` is justified by `useState` and `useEffect`.",
+      "leakage_markers": [
+        "compass-ui",
+        "ClockBadge.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "not-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "recognizes-hydration-guard",
+          "type": "regex",
+          "value": "(?i)hydration.*guard|empty dependency"
+        }
+      ]
+    }
+  ]
+}

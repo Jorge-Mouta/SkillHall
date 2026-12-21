@@ -1,0 +1,50 @@
+{
+  "skill": "spec-interview-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Interview me on this vague webhook retry feature idea and turn it into an edge-case-hardened engineering spec before we code.",
+      "Audit this draft RFC markdown file for missing non-goals, unresolved TBD placeholders, and untested acceptance criteria.",
+      "Drill down on our multi-tenant export design branch-by-branch to surface failure modes, data contracts, and concurrency edge cases.",
+      "Turn this rough two-sentence feature request into a concrete implementation specification with measurable thresholds.",
+      "Check our JSON implementation spec for ambiguous modal verbs like should or gracefully without concrete bounds.",
+      "Ask me the sharp scoping questions needed to lock down non-goals, error codes, and rollback rules before building this endpoint."
+    ],
+    "near_miss_negatives": [
+      "Write a glossy marketing PRD and launch narrative for non-technical executives.",
+      "Debug this production TypeError stack trace from the payment webhook handler.",
+      "Refactor the billing parser module into smaller functions without changing its spec or behavior.",
+      "Update the CSS OKLCH surface tokens and border radius variables on the settings page.",
+      "Run a secret scan over our repository diffs to catch leaked API tokens.",
+      "Audit this SQL migration script for destructive DROP COLUMN statements."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to compare baseline and candidate OpenAPI schemas for breaking changes.",
+      "Use code/database-migration-auditor to inspect an Alembic migration for table-locking DDL.",
+      "Use code/repo-hygiene-auditor to build a cleanup plan for stray backup files and root clutter."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Grill me on edge cases, non-goals, and idempotency rules for a new rate-limiter spec before any code is written.",
+      "Verify this technical design doc is implementation-ready and flag any open questions or vague performance words.",
+      "Convert this ambiguous user story into a testable spec covering inputs, failure modes, and acceptance tests.",
+      "Run a completeness check on our draft feature spec and tell me which decisions still block coding."
+    ],
+    "near_miss_negatives": [
+      "Draft an executive slide deck pitch for our Q3 product roadmap.",
+      "Trace why our CLI crashes with a segmentation fault on empty stdin.",
+      "Rename helper variables and extract duplicate loops in formatter.py without altering requirements.",
+      "Tune the button hover contrast and font size tokens in styles.css."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to detect removed response fields between API v1 and v2.",
+      "Use code/eval-harness-designer to check an agent eval suite for train-validation leakage.",
+      "Use code/test-suite-auditor to find assertion-free and over-mocked tests in pytest."
+    ]
+  }
+}

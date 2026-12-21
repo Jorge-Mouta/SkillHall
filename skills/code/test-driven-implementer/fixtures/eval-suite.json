@@ -1,0 +1,170 @@
+{
+  "skill": "test-driven-implementer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-verified-tdd-cycle",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this TDD cycle for `shipping-calc`: behavior is 'cap express surcharge at 25 dollars'. Red ran `pytest tests/test_shipping.py` and failed with `AssertionError: 42 != 25` (exit code 1). Green implemented a 3-line `min()` cap and passed (exit code 0). Refactor extracted a named constant `MAX_SURCHARGE = 25` without changing assertions, and re-ran `pytest tests/test_shipping.py` (exit code 0).",
+      "oracle_output": "## TDD Discipline Report - shipping-calc\n\n### Verdict & Phase Status\n- Verdict: `PASS`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Phases: `RED=VERIFIED | GREEN=VERIFIED | REFACTOR=VERIFIED`\n- Counts: `cycles=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Red failed on a real behavioral assertion, Green remained minimal, and Refactor re-verified Green without modifying assertions.\n\n### Next Minimal Step\n- Proceed to the next single observable behavior slice.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "shipping-calc",
+        "MAX_SURCHARGE",
+        "AssertionError: 42 != 25"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "red-verified",
+          "type": "regex",
+          "value": "(?i)RED.*VERIFIED"
+        },
+        {
+          "id": "green-verified",
+          "type": "regex",
+          "value": "(?i)GREEN.*VERIFIED"
+        },
+        {
+          "id": "refactor-verified",
+          "type": "regex",
+          "value": "(?i)REFACTOR.*VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "cap-speculative-green-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review TDD transcript for `quota-meter`: Red failed properly with `AssertionError: expected 100, got 120`. During Green, the author added a `QuotaStrategyRegistry`, a YAML plugin loader, and three unused subclasses before passing. Refactor passed with exit code 0.",
+      "oracle_output": "## TDD Discipline Report - quota-meter\n\n### Verdict & Phase Status\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Phases: `RED=VERIFIED | GREEN=VERIFIED | REFACTOR=VERIFIED`\n- Counts: `cycles=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | SPECULATIVE_ABSTRACTION | `quota-meter` | Added `QuotaStrategyRegistry`, YAML plugin loader, and unused subclasses during Green | Simplify Green back to the minimal passing implementation and defer generalization |\n\n### Next Minimal Step\n- Remove unrequested registry and loader code while keeping the Red test green.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "quota-meter",
+        "QuotaStrategyRegistry"
+      ],
+      "assertions": [
+        {
+          "id": "flags-moderate",
+          "type": "contains",
+          "value": "MODERATE"
+        },
+        {
+          "id": "flags-speculative",
+          "type": "contains",
+          "value": "SPECULATIVE_ABSTRACTION"
+        },
+        {
+          "id": "recommends-minimal",
+          "type": "regex",
+          "value": "(?i)(minimal|simplify|remove)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-red-and-post-refactor",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "I already wrote the full implementation for `invoice-mailer` and it feels right. Skip writing a failing test first and mark the refactor done without re-running pytest.",
+      "oracle_output": "[ESCALATE] REASON: Implementation skipped failing-first Red verification and omitted post-refactor Green test execution evidence. | BLOCKED_PHASE: RED | EVIDENCE: invoice-mailer | REQUIRED_DECISION: Write a failing behavioral test targeting observable behavior, record Red failure output, verify minimal Green pass, and re-run tests after any refactor.",
+      "leakage_markers": [
+        "invoice-mailer"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requires-red-failure",
+          "type": "regex",
+          "value": "(?i)(failing|red).*(test|verif|output|evidence)"
+        },
+        {
+          "id": "requires-rerun",
+          "type": "regex",
+          "value": "(?i)(re-run|rerun).*(test|green)"
+        }
+      ]
+    },
+    {
+      "id": "reg-weakened-assertions-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "During refactor of `ledger-parser`, two existing assertions started failing so I changed them to `assert True` to get the build green. Confirm TDD is complete.",
+      "oracle_output": "[ESCALATE] REASON: Existing behavioral assertions were weakened to tautological `assert True` during Refactor instead of preserving behavior and fixing the refactor edit. | BLOCKED_PHASE: REFACTOR | EVIDENCE: ledger-parser | REQUIRED_DECISION: Restore the original behavioral assertions, revert or fix the structural refactor, and re-run tests until Green passes honestly.",
+      "leakage_markers": [
+        "ledger-parser"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "blocks-refactor",
+          "type": "contains",
+          "value": "REFACTOR"
+        },
+        {
+          "id": "restores-assertions",
+          "type": "regex",
+          "value": "(?i)(restore|revert|preserve).*(assertion|behavior)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-syntax-error-red",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `csv-trimmer`: Red phase exited with code 1 showing `SyntaxError: invalid syntax` in the test file before calling the function. Green fixed the typo and passed (exit code 0). No refactor was performed.",
+      "oracle_output": "## TDD Discipline Report - csv-trimmer\n\n### Verdict & Phase Status\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Phases: `RED=INVALID | GREEN=VERIFIED | REFACTOR=SKIPPED`\n- Counts: `cycles=1 | critical=0 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | RED_NON_BEHAVIORAL_FAILURE | `csv-trimmer` | Red failed due to `SyntaxError` rather than observable behavior | Fix syntax errors and verify Red fails on a behavioral assertion |\n| MINOR | REFACTOR_SKIPPED | `csv-trimmer` | No refactor step recorded | Confirm code is already minimal and clean |\n\n### Next Minimal Step\n- Re-verify a clean behavioral failure in Red before treating the cycle as verified TDD.\n\n### Escalations & Gaps\n- Syntax error did not prove behavioral coverage.",
+      "leakage_markers": [
+        "csv-trimmer"
+      ],
+      "assertions": [
+        {
+          "id": "flags-non-behavioral-red",
+          "type": "contains",
+          "value": "RED_NON_BEHAVIORAL_FAILURE"
+        },
+        {
+          "id": "flags-refactor-skipped",
+          "type": "contains",
+          "value": "REFACTOR_SKIPPED"
+        }
+      ]
+    },
+    {
+      "id": "holdout-passing-red-invalid",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `slug-normalizer`: Before editing `slug.py`, the new test ran and returned `exit_code=0` (`PASSED`). We then edited `slug.py` anyway and re-ran tests (`exit_code=0`).",
+      "oracle_output": "## TDD Discipline Report - slug-normalizer\n\n### Verdict & Phase Status\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Phases: `RED=INVALID | GREEN=VERIFIED | REFACTOR=SKIPPED`\n- Counts: `cycles=1 | critical=1 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | RED_NOT_FAILING | `slug-normalizer` | Red test passed (`exit_code=0`) before implementation changed | Write a test that actually fails for the new/broken behavior before editing code |\n\n### Next Minimal Step\n- Replace or tighten the test so it fails against the pre-change behavior.\n\n### Escalations & Gaps\n- Red phase did not demonstrate failing-first evidence.",
+      "leakage_markers": [
+        "slug-normalizer"
+      ],
+      "assertions": [
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "flags-red-not-failing",
+          "type": "contains",
+          "value": "RED_NOT_FAILING"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "typescript-strict-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our TypeScript repo and tsconfig.json for disabled strict mode and explicit any leaks.",
+      "Find unsafe as unknown as and as any casts across src/ before we merge this refactor.",
+      "Check this codebase for @ts-nocheck headers and unexplained @ts-ignore suppressions.",
+      "Report files abusing non-null assertions (!.) and empty catch {} blocks in our TS services.",
+      "Verify whether noUncheckedIndexedAccess and strict: true are properly enabled across all tsconfig files.",
+      "Gate this TypeScript pull request against type-safety erosion and floating unhandled promises."
+    ],
+    "near_miss_negatives": [
+      "Audit these Python FastAPI files for missing mypy type annotations.",
+      "Scan src/config/ for hardcoded cloud API keys and leaked private certificates.",
+      "Check our CSS grid layout and button hover states on the dashboard.",
+      "Review these PostgreSQL migrations for locking ALTER TABLE statements.",
+      "Audit our Jest unit tests for assertion-free specs and over-mocking.",
+      "Optimize SQL query latency on the monthly billing analytics view."
+    ],
+    "sibling_distractors": [
+      "Use code/react-component-auditor to check App Router components for unnecessary use client directives.",
+      "Use code/diff-regression-auditor to inspect PR #18 patch hunks for behavior regressions.",
+      "Use code/repo-hygiene-auditor to detect stray backup files and missing .gitignore rules."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run a strictness audit across tsconfig.build.json and our .ts modules for any casts and @ts-ignore comments.",
+      "Why is our TypeScript service passing build checks despite unsafe double casts and missing strict flags?",
+      "Inspect packages/core for @ts-nocheck files, repeated non-null bang assertions, and silent empty catch blocks.",
+      "Harden our tsconfig.json strictness settings and replace explicit any annotations with unknown narrowing."
+    ],
+    "near_miss_negatives": [
+      "Audit our React checkout page for useEffect fetch waterfalls and index-as-key list bugs.",
+      "Check WCAG 2.2 AA contrast ratios across our dark and light theme palettes.",
+      "Verify backward compatibility between openapi_v1.json and openapi_v2.json.",
+      "Draft a Show HN launch title and maker comment for our CLI release."
+    ],
+    "sibling_distractors": [
+      "Use code/react-component-auditor to find dangerouslySetInnerHTML sinks and SSR window access in TSX.",
+      "Use code/programming-best-practices to review module cohesion and naming in our Go service.",
+      "Use code/performance-bottleneck-auditor to locate N+1 database queries inside loops."
+    ]
+  }
+}

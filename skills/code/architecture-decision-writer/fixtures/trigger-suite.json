@@ -1,0 +1,50 @@
+{
+  "skill": "architecture-decision-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write an Architecture Decision Record explaining why we chose PostgreSQL advisory locks over Redis for job leasing.",
+      "Audit our docs/adr/ directory for missing rejected alternatives, consequences, decision dates, and TBD placeholders.",
+      "Draft explicit Never-do and Must boundary constraints for ADR-0014 so coding agents respect our module layering.",
+      "Mark ADR-0006 as Superseded and link it properly to the replacement event-sourcing ADR.",
+      "Check whether this accepted ADR has enough trade-offs and machine-readable invariants before merging.",
+      "Document why we rejected GraphQL in favor of versioned REST endpoints as an agent-optimized ADR."
+    ],
+    "near_miss_negatives": [
+      "Write a user-facing product requirements doc (PRD) for our new team billing settings page.",
+      "Generate an OpenAPI schema describing the REST endpoints for order cancellation.",
+      "Write a beginner tutorial showing customers how to install and run our CLI.",
+      "Refactor parse_invoice() into smaller helper functions without changing module boundaries.",
+      "Review our Dockerfile and GitHub Actions YAML for least-privilege runner permissions.",
+      "Scan this pull request diff for leaked credentials and high-entropy API keys."
+    ],
+    "sibling_distractors": [
+      "Use code/modular-architecture-designer to decompose a monolithic billing service into bounded packages.",
+      "Use code/individual-module-designer to specify interfaces and error contracts for a single parser module.",
+      "Use writing/docs-code-drift-auditor to check if README examples match the current CLI flags."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Author an ADR for moving webhook delivery to an outbox table, including rejected alternatives and Never-do rules.",
+      "Scan docs/decisions/ and flag accepted ADRs that still contain TODO markers or lack decision dates.",
+      "Verify that our superseded cache-invalidation ADR clearly links to its replacement record.",
+      "Turn these architectural trade-off notes into a structured ADR with explicit invariants for agents."
+    ],
+    "near_miss_negatives": [
+      "Draft a marketing landing page summarizing our platform's enterprise features.",
+      "Audit SQL migrations for table-locking ALTER TABLE commands missing rollback scripts.",
+      "Write unit tests for the date-range filter helper in utils.py.",
+      "Diff two JSON Schema snapshots to flag breaking column removals."
+    ],
+    "sibling_distractors": [
+      "Use code/modular-architecture-designer to draw dependency direction between service layers.",
+      "Use code/api-contract-checker to compare baseline and candidate OpenAPI specs.",
+      "Use code/programming-best-practices to review exception handling in retry_worker.py."
+    ]
+  }
+}

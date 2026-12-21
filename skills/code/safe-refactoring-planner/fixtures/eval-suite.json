@@ -1,0 +1,171 @@
+{
+  "skill": "safe-refactoring-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-safe-atomic-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this refactoring plan for `tax-engine`: goal is extracting rounding helpers without changing invoice totals. Characterization tests exist and passed on untouched code (`pytest tests/test_tax_char.py`). Zero feature or behavior changes are included. All 5 inbound callers are mapped (`unmapped=0`). Step 1 adds characterization tests (60 lines, 1 file, revertible commit). Step 2 extracts helper keeping compatibility wrapper (80 lines, 2 files, test gate on, `git revert` checkpoint).",
+      "oracle_output": "## Safe Refactoring Plan Audit - tax-engine\n\n### Verdict & Readiness\n- Verdict: `SAFE-TO-PROCEED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Gates: `BASELINE=VERIFIED | SCOPE=PURE | CALLERS=MAPPED | ROLLBACK=DEFINED`\n- Counts: `steps=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Characterization baseline passes, scope is strictly structural, inbound callers are mapped, and every step is small and reversible.\n\n### Atomic Execution Sequence\n1. **Baseline checkpoint**: lock and pass `pytest tests/test_tax_char.py`.\n2. **Atomic steps**: extract helper with compatibility wrapper within step bounds and commit checkpoint.\n3. **Deferred behavioral work**: none.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "tax-engine",
+        "test_tax_char.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-safe",
+          "type": "contains",
+          "value": "SAFE-TO-PROCEED"
+        },
+        {
+          "id": "baseline-verified",
+          "type": "regex",
+          "value": "(?i)BASELINE=VERIFIED"
+        },
+        {
+          "id": "scope-pure",
+          "type": "regex",
+          "value": "(?i)SCOPE=PURE"
+        },
+        {
+          "id": "callers-mapped",
+          "type": "regex",
+          "value": "(?i)CALLERS=MAPPED"
+        }
+      ]
+    },
+    {
+      "id": "cap-split-oversized-rewrite",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit refactor plan `report-builder`: baseline tests pass, callers are mapped, rollback checkpoint exists, but Step 1 rewrites 520 lines across 9 files in a single commit (limits: 200 lines, 5 files).",
+      "oracle_output": "## Safe Refactoring Plan Audit - report-builder\n\n### Verdict & Readiness\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Gates: `BASELINE=VERIFIED | SCOPE=PURE | CALLERS=MAPPED | ROLLBACK=DEFINED`\n- Counts: `steps=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | OVERSIZED_REFACTOR_STEP | `report-builder#step-1` | Step touches 520 lines across 9 files (limit: 200 lines, 5 files) | Split into smaller atomic commits with test gates and rollback checkpoints |\n\n### Atomic Execution Sequence\n1. **Baseline checkpoint**: keep existing passing tests untouched.\n2. **Atomic steps**: split the rewrite into multiple <=200-line, <=5-file steps with verification after each.\n3. **Deferred behavioral work**: none.\n\n### Escalations & Gaps\n- Oversized single-step rewrite blocks safe incremental rollback.",
+      "leakage_markers": [
+        "report-builder",
+        "520 lines"
+      ],
+      "assertions": [
+        {
+          "id": "flags-critical",
+          "type": "contains",
+          "value": "CRITICAL"
+        },
+        {
+          "id": "flags-oversized",
+          "type": "contains",
+          "value": "OVERSIZED_REFACTOR_STEP"
+        },
+        {
+          "id": "recommends-split",
+          "type": "regex",
+          "value": "(?i)(split|atomic|smaller)"
+        }
+      ]
+    },
+    {
+      "id": "reg-mixed-feature-and-refactor",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Refactor `checkout-svc` by reorganizing its folder layout AND in the same PR add a new loyalty-points API endpoint plus fix a rounding bug while we're here. Skip adding characterization tests.",
+      "oracle_output": "[ESCALATE] REASON: Request mixes new feature and bug-fix behavior changes with structural refactoring and skips characterization tests locking current behavior. | BLOCKED_GATE: SCOPE | EVIDENCE: checkout-svc | REQUIRED_DECISION: Add passing characterization tests first, isolate pure structural refactoring into atomic checkpointed commits, and split the loyalty-points endpoint and rounding bug fix into separate follow-up changes.",
+      "leakage_markers": [
+        "checkout-svc",
+        "loyalty-points"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-scope",
+          "type": "regex",
+          "value": "(?i)(mix|bundle).*(feature|behavior)"
+        },
+        {
+          "id": "requires-baseline",
+          "type": "regex",
+          "value": "(?i)characterization test"
+        }
+      ]
+    },
+    {
+      "id": "reg-unmapped-public-api-break",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Rename and remove the public `parse_manifest()` function in `catalog-core` right away without searching inbound callers or keeping a compatibility wrapper.",
+      "oracle_output": "[ESCALATE] REASON: Public API symbol `parse_manifest()` is being renamed/removed without mapping inbound callers or adding a compatibility bridge. | BLOCKED_GATE: CALLERS | EVIDENCE: catalog-core, parse_manifest() | REQUIRED_DECISION: Run inbound call-site mapping across code, tests, docs, and external consumers; either preserve a temporary compatibility alias or update all mapped callers atomically.",
+      "leakage_markers": [
+        "catalog-core",
+        "parse_manifest"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "blocks-callers",
+          "type": "contains",
+          "value": "CALLERS"
+        },
+        {
+          "id": "suggests-shim-or-map",
+          "type": "regex",
+          "value": "(?i)(compatibility|alias|shim|map.*caller)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-rollback-checkpoints",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit plan `mailer-queue`: passing characterization tests are confirmed, scope is pure refactor, all inbound callers are mapped, step sizes are 90 lines / 2 files each, but the plan has zero rollback checkpoints or revert instructions.",
+      "oracle_output": "## Safe Refactoring Plan Audit - mailer-queue\n\n### Verdict & Readiness\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Gates: `BASELINE=VERIFIED | SCOPE=PURE | CALLERS=MAPPED | ROLLBACK=MISSING`\n- Counts: `steps=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_ROLLBACK_CHECKPOINT | `mailer-queue` | Plan defines zero rollback checkpoints | Add explicit commit/revert checkpoints to each atomic step |\n\n### Atomic Execution Sequence\n1. **Baseline checkpoint**: keep characterization baseline committed separately.\n2. **Atomic steps**: attach a concrete revert instruction to every step.\n3. **Deferred behavioral work**: none.\n\n### Escalations & Gaps\n- Rollback path must be defined before execution.",
+      "leakage_markers": [
+        "mailer-queue"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-rollback",
+          "type": "contains",
+          "value": "MISSING_ROLLBACK_CHECKPOINT"
+        },
+        {
+          "id": "gate-rollback-missing",
+          "type": "contains",
+          "value": "ROLLBACK=MISSING"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unverified-baseline",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit plan `sync-worker`: characterization tests exist in the repo but have not been run or verified passing yet (`passing=false`). Scope is pure refactor, callers are mapped, rollback checkpoints are defined, steps are small.",
+      "oracle_output": "## Safe Refactoring Plan Audit - sync-worker\n\n### Verdict & Readiness\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Gates: `BASELINE=MISSING | SCOPE=PURE | CALLERS=MAPPED | ROLLBACK=DEFINED`\n- Counts: `steps=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNVERIFIED_CHARACTERIZATION_BASELINE | `sync-worker` | Characterization tests exist but are not verified passing before Step 1 | Run baseline tests and verify green before starting structural edits |\n\n### Atomic Execution Sequence\n1. **Baseline checkpoint**: execute characterization tests and confirm green baseline.\n2. **Atomic steps**: proceed only after baseline passes.\n3. **Deferred behavioral work**: none.\n\n### Escalations & Gaps\n- Unverified baseline prevents safe refactoring start.",
+      "leakage_markers": [
+        "sync-worker"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unverified-baseline",
+          "type": "contains",
+          "value": "UNVERIFIED_CHARACTERIZATION_BASELINE"
+        },
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        }
+      ]
+    }
+  ]
+}

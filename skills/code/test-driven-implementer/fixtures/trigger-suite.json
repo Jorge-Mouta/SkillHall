@@ -1,0 +1,50 @@
+{
+  "skill": "test-driven-implementer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Implement this coupon expiration check using strict Red-Green-Refactor TDD starting with a failing behavioral test.",
+      "Fix the timezone rounding bug test-first: verify the Red failure before touching production code, then keep Green minimal.",
+      "Audit this TDD execution log JSON to confirm failing-first Red evidence and post-refactor Green re-run.",
+      "Check whether our refactor step stayed green without weakening or deleting any behavioral assertions.",
+      "Guide a minimal TDD slice for this retry backoff function without adding speculative abstractions during Green.",
+      "Verify this Markdown TDD transcript actually ran Red before Green and re-ran tests after cleanup."
+    ],
+    "near_miss_negatives": [
+      "Audit our existing legacy pytest suite for over-mocking and assertion-free tests across 40 files.",
+      "Design an LLM evaluation harness with train/holdout splits and pass@k release gates.",
+      "Triage why the GitHub Actions job intermittently fails due to hardcoded ports and timing races.",
+      "Plan a zero-downtime Postgres migration splitting a table across three microservices.",
+      "Check this OpenAPI revision for removed response fields and breaking enum changes.",
+      "Write a Show HN launch post and README quickstart for our CLI package."
+    ],
+    "sibling_distractors": [
+      "Use code/test-suite-auditor to scan an inherited test suite for mock abuse and swallowed exceptions.",
+      "Use code/eval-harness-designer to build a deterministic benchmark suite with leakage markers.",
+      "Use ops/ci-flakiness-triage to isolate nondeterministic CI retry noise."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Build this pagination parser using test-driven development: failing test first, minimal passing code, then refactor and re-run green.",
+      "Review our TDD log and source+test directory to verify paired tests, non-trivial assertions, and post-refactor green output.",
+      "Make sure we do not add generic plugin hooks during Green while implementing this single validation rule.",
+      "Check this coding transcript to see if Red failed for a real behavioral assertion before Green was written."
+    ],
+    "near_miss_negatives": [
+      "Review our JWT middleware for missing tenant ownership checks and IDOR bugs.",
+      "Audit this repository for stray backup files, UTF-8 BOMs, and missing .gitignore rules.",
+      "Optimize an N+1 SQL query inside the billing summary endpoint.",
+      "Evaluate dual-licensing versus hosted cloud sustainability options for an open-source tool."
+    ],
+    "sibling_distractors": [
+      "Use code/test-suite-auditor to audit an existing test suite before release.",
+      "Use data/database-migration-auditor to review a multi-table SQL schema migration for locks.",
+      "Use code/diff-regression-auditor to review a PR unified diff for runtime regressions."
+    ]
+  }
+}

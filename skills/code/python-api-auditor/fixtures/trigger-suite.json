@@ -1,0 +1,50 @@
+{
+  "skill": "python-api-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our FastAPI routes for missing requests timeouts, blocking time.sleep calls, and swallowed exceptions.",
+      "Review this Flask backend app.py for debug=True, bare except blocks, and pickle.loads usage.",
+      "Scan our Django REST API views for mutable default arguments and unvalidated request.json payloads.",
+      "Check if any Starlette async def endpoint performs synchronous httpx or requests calls without timeouts.",
+      "Run a Python API reliability review across src/api/ before we promote this service to production.",
+      "Inspect our Python webhook handler for yaml.load without SafeLoader and except Exception: pass blocks."
+    ],
+    "near_miss_negatives": [
+      "Diff openapi-v1.json and openapi-v2.json to catch removed response fields and breaking enum changes.",
+      "Audit alembic/versions/004_add_index.py for table-locking DDL and missing rollback paths.",
+      "Review our JWT verification middleware and tenant ownership guards for IDOR vulnerabilities.",
+      "Check our React checkout component for missing keyboard focus rings and contrast defects.",
+      "Design a scalable inline SVG monogram logo for our developer documentation header.",
+      "Tighten the marketing hero subhead and CTA labels on our SaaS pricing page."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to compare baseline and candidate OpenAPI specs for breaking changes.",
+      "Use code/performance-bottleneck-auditor to catch N+1 ORM queries and O(n^2) loops across the backend.",
+      "Use code/test-suite-auditor to find tautological assertions and over-mocking in pytest files."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit this FastAPI router for async event-loop blocking, unbounded outbound HTTP calls, and debug=True.",
+      "Check our Python backend handlers for bare except:, mutable default list parameters, and raw request.json().",
+      "Inspect our Flask service modules for unsafe yaml.load deserialization and swallowed exceptions.",
+      "Verify whether our Starlette microservice endpoints pass explicit timeouts to httpx and urlopen calls."
+    ],
+    "near_miss_negatives": [
+      "Scan our repository for unignored dist folders, stray .bak files, and UTF-8 BOM headers.",
+      "Audit our GitHub Actions release workflow for floating action tags and broad write scopes.",
+      "Evaluate our SQL analytics retention query for denominator bias and NULL propagation bugs.",
+      "Build a responsive static HTML/CSS landing page from site/DESIGN.md."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to inspect a PR patch hunk for unintended behavioral regressions.",
+      "Use security/auth-boundary-reviewer to audit role checks and RLS policies on API endpoints.",
+      "Use code/api-contract-checker to check backward compatibility between two versioned REST payloads."
+    ]
+  }
+}

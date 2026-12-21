@@ -1,0 +1,50 @@
+{
+  "skill": "safe-refactoring-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan a behavior-preserving refactor to split our monolithic invoice formatter into atomic, reversible commits.",
+      "Audit this refactoring plan JSON for missing characterization tests, mixed feature scope, and rollback checkpoints.",
+      "Map all inbound callers and public API exports before renaming these legacy helper modules.",
+      "Break this oversized 600-line module rewrite into small checkpointed refactoring steps with test gates.",
+      "Review this unified diff to ensure it separates structural cleanup from behavioral changes.",
+      "Verify our pre-refactor characterization baseline passes before moving files across packages."
+    ],
+    "near_miss_negatives": [
+      "Build a new CSV export endpoint and add pagination filters to the orders API.",
+      "Debug why the production webhook queue started returning HTTP 500 errors at midnight.",
+      "Design a greenfield GraphQL schema and REST contract for a brand-new notifications service.",
+      "Audit this pull request diff for SSRF, command injection, and auth bypass vulnerabilities.",
+      "Check our package.json lockfile for floating versions and risky postinstall scripts.",
+      "Write marketing copy for our developer onboarding landing page."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to check a PR diff for swallowed exceptions and runtime regressions.",
+      "Use code/modular-architecture-designer to design new multi-service architecture boundaries.",
+      "Use security/auth-boundary-reviewer to review JWT middleware and tenant ownership guards."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Draft a safe refactoring checklist with characterization tests, caller mapping, and per-step rollback points.",
+      "Check this Markdown refactor plan to make sure no new product features or bug fixes are bundled into the cleanup.",
+      "Audit our refactor patch file for unmapped public API removals and oversized single-step edits.",
+      "Split this legacy parser cleanup into incremental atomic commits without altering observable outputs."
+    ],
+    "near_miss_negatives": [
+      "Add dark-mode theme tokens and keyboard focus styles to the settings screen.",
+      "Investigate the active memory leak crashing our worker container in production.",
+      "Design a new multi-tenant REST API from scratch with OpenAPI specs.",
+      "Scan this repository for leaked API keys, PEM files, and dotenv secrets."
+    ],
+    "sibling_distractors": [
+      "Use code/individual-module-designer to specify a single greenfield module contract.",
+      "Use security/code-boundary-auditor to audit taint paths across web controllers.",
+      "Use code/api-contract-checker to diff two OpenAPI JSON specifications for breaking changes."
+    ]
+  }
+}

@@ -2853,10 +2853,16 @@ function renderModalPanels() {
   els.modalBody.append(panelContract, panelExample, panelInstall, panelAudit, panelAgent);
 }
 
+function closeNavMore() {
+  const navMore = document.getElementById("navMore");
+  if (navMore && navMore.open) navMore.open = false;
+}
+
 async function openModal(id) {
   const skill = state.skillMap.get(id);
   if (!skill) return;
 
+  closeNavMore();
   closeTagsPopover();
   closeApiDrawer({ restoreFocus: false });
   closeSuggestModal({ restoreFocus: false });
@@ -3117,6 +3123,7 @@ function renderApiDrawerContent() {
 }
 
 function openApiDrawer() {
+  closeNavMore();
   closeTagsPopover();
   if (els.modalBackdrop.classList.contains("open")) closeModal();
   if (els.suggestBackdrop.classList.contains("open")) closeSuggestModal({ restoreFocus: false });
@@ -3609,12 +3616,15 @@ function updateSuggestLinksAndState() {
 }
 
 function openSuggestModal() {
+  closeNavMore();
   closeTagsPopover();
   closeApiDrawer({ restoreFocus: false });
   if (els.modalBackdrop.classList.contains("open")) closeModal();
 
   if (!els.suggestBackdrop.classList.contains("open")) {
-    state.lastSuggestFocus = document.activeElement;
+    const active = document.activeElement;
+    const more = active?.closest?.("#navMore");
+    state.lastSuggestFocus = more ? more.querySelector("summary") : active;
   }
   populateSuggestOptions();
   renderSuggestDedup();
@@ -3635,8 +3645,6 @@ function closeSuggestModal(options = {}) {
   syncBodyOverlayClass();
   syncUrlState();
   if (restoreFocus && state.lastSuggestFocus && typeof state.lastSuggestFocus.focus === "function") {
-    const more = state.lastSuggestFocus.closest?.("details");
-    if (more) more.open = true;
     state.lastSuggestFocus.focus();
   }
 }
@@ -3666,14 +3674,27 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   const navMore = document.getElementById("navMore");
-  navMore.addEventListener("keydown", (ev) => {
-    if (ev.key !== "Escape" || !navMore.open) return;
-    ev.stopPropagation();
-    navMore.open = false;
-    navMore.querySelector("summary").focus();
+  if (navMore) {
+    navMore.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !navMore.open) return;
+      ev.stopPropagation();
+      navMore.open = false;
+      navMore.querySelector("summary")?.focus();
+    });
+    navMore.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
+      if (ev.target.closest("a, button")) {
+        navMore.open = false;
+      }
+    });
+    document.addEventListener("click", (ev) => {
+      if (navMore.open && !navMore.contains(ev.target)) navMore.open = false;
+    });
+  }
+  els.downloadAll.addEventListener("click", (ev) => {
+    if (els.downloadAll.getAttribute("aria-disabled") === "true") ev.preventDefault();
   });
-  document.addEventListener("click", (ev) => {
-    if (!navMore.contains(ev.target) && !els.suggestBackdrop.classList.contains("open")) navMore.open = false;
+  els.modalDownload.addEventListener("click", (ev) => {
+    if (els.modalDownload.getAttribute("aria-disabled") === "true") ev.preventDefault();
   });
   els.navApiBtn.addEventListener("click", openApiDrawer);
   if (els.domainPills) {
@@ -3981,6 +4002,12 @@ function bindEvents() {
       if (drawerOpen) {
         ev.preventDefault();
         closeApiDrawer();
+        return;
+      }
+      if (navMore && navMore.open) {
+        ev.preventDefault();
+        navMore.open = false;
+        navMore.querySelector("summary")?.focus();
         return;
       }
       if (!els.tagsPopover.hidden) {

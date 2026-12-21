@@ -700,6 +700,23 @@ kbd {
   transform: translateY(0);
 }
 
+.card-icon-actions > [data-tooltip]:last-child::after,
+.bundle-card-icon-actions > [data-tooltip]:last-child::after,
+.table-actions-cell > [data-tooltip]:last-child::after {
+  left: auto;
+  right: 0;
+  transform: translateY(2px);
+}
+
+.card-icon-actions > [data-tooltip]:last-child:hover::after,
+.card-icon-actions > [data-tooltip]:last-child:focus-visible::after,
+.bundle-card-icon-actions > [data-tooltip]:last-child:hover::after,
+.bundle-card-icon-actions > [data-tooltip]:last-child:focus-visible::after,
+.table-actions-cell > [data-tooltip]:last-child:hover::after,
+.table-actions-cell > [data-tooltip]:last-child:focus-visible::after {
+  transform: translateY(0);
+}
+
 /* Smooth inline checkmark state */
 .is-copied {
   color: var(--emerald-text) !important;
@@ -3462,6 +3479,12 @@ a.status-pill.is-verified:focus-visible {
   gap: 14px;
 }
 
+.drawer-body > *,
+.tab-panel > *,
+.suggest-body > * {
+  flex-shrink: 0;
+}
+
 .endpoint-list {
   display: flex;
   flex-direction: column;
@@ -3575,6 +3598,11 @@ a.status-pill.is-verified:focus-visible {
   .navbar .nav-btn-sponsor {
     width: 34px;
     padding: 0;
+  }
+
+  .navbar .nav-more > summary.nav-btn {
+    width: auto;
+    padding: 0 10px;
   }
 
   .navbar .ver-back-nav {
@@ -3725,7 +3753,7 @@ a.status-pill.is-verified:focus-visible {
   }
 
   body.has-pack-tray .toast-region {
-    bottom: 72px;
+    bottom: 84px;
   }
 }
 
@@ -3744,6 +3772,13 @@ a.status-pill.is-verified:focus-visible {
     width: 30px;
     height: 30px;
     padding: 0;
+  }
+
+  .navbar .nav-more > summary.nav-btn {
+    width: auto;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
   }
 
   .navbar .ver-back-nav {
@@ -3772,6 +3807,10 @@ a.status-pill.is-verified:focus-visible {
   .pack-dock {
     flex-wrap: wrap;
     row-gap: 6px;
+  }
+
+  body.has-pack-tray .toast-region {
+    bottom: 112px;
   }
 }
 
@@ -6112,15 +6151,13 @@ button.overlap-target-chip:hover {
 .nav-more summary { cursor: pointer; list-style: none; }
 .nav-more summary::-webkit-details-marker { display: none; }
 .nav-more summary::after { content: "▾"; margin-left: 4px; }
-.nav-more-panel { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); display: grid; gap: 4px; padding: 8px; min-width: 180px; background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.nav-more-panel .nav-btn, .nav-more-panel .nav-icon-btn { width: 100%; justify-content: flex-start; padding: 0 8px; }
+.nav-more-panel { position: absolute; z-index: 60; right: 0; top: calc(100% + 6px); display: grid; gap: 6px; padding: 8px; min-width: 196px; background: var(--surface-overlay); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-popover); }
+.nav-more-panel .nav-btn, .nav-more-panel .nav-icon-btn { width: 100%; height: 34px; justify-content: flex-start; gap: 8px; padding: 0 10px; }
 .nav-more-panel .nav-label { display: inline; }
 .nav-more summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 @media (max-width: 760px) {
-  .registry .nav-more summary { width: auto; padding: 0 8px; }
   .registry .nav-more-panel .nav-btn, .registry .nav-more-panel .nav-icon-btn { height: 34px; }
-
 }
 
 /* Illustrated catalogue: reusable original bookplates and paper components. */
@@ -6192,7 +6229,8 @@ button.overlap-target-chip:hover {
   color: var(--btn-mono-fg);
   border-color: var(--btn-mono-hover);
 }
-.inspect-btn { border-radius: 4px; text-decoration: underline; text-underline-offset: 3px; border-color: transparent; }
+.inspect-btn { height: 32px; padding: 0 10px; border-radius: var(--radius-md); border: 1px solid var(--control-border); background: var(--control-bg); color: var(--text); text-decoration: none; }
+.inspect-btn:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--btn-ghost-hover); border-color: var(--control-border-hover); color: var(--text); }
 .bundle-card { padding: 16px; }
 .bundle-card-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; }
 .bundle-card-head .bookplate { grid-row: 1 / 3; }

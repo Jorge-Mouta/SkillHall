@@ -1,0 +1,119 @@
+{
+  "skill": "list-pagination-ux-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-catalog-show-more-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this 140-item developer catalog snippet that uses IntersectionObserver infinite scroll above a Getting Started guide and footer:\n```js\nconst observer = new IntersectionObserver(entries => { if (entries[0].isIntersecting) renderNextBatch(50); });\nobserver.observe(sentinel);\n```\n```html\n<div id=\"grid\"></div><div id=\"sentinel\"></div><section id=\"guide\">Guide</section><footer>Footer</footer>\n```\nRecommend the right loading pattern, desktop/mobile batch sizes, and accessibility/SEO fixes.",
+      "oracle_output": "## List Pagination UX Report\n\n### Pattern Decision\n- Chosen pattern: `Show More` (quantified button + optional `Show all` for in-memory catalog). Pure infinite scroll traps the `#guide` and `<footer>` sections below the grid.\n- Batch sizes: Desktop `24` items (aligned to 3/4-column grids); Mobile `12` items (<= 768px).\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | unguarded-infinite-scroll | app.js | `IntersectionObserver` auto-loads batches above `#guide` and `<footer>` | Replace observer with a quantified `Show 24 more` button and `Showing X of Y` progress copy |\n| CRITICAL | missing-aria-live-status | index.html | No `role=\"status\" aria-live=\"polite\"` announcer for newly loaded items | Mount a persistent `role=\"status\" aria-live=\"polite\"` region and update count on load |\n| MODERATE | missing-focus-handoff | app.js | No `tabindex=\"-1\"` + `.focus()` on first newly revealed card | Focus the first newly appended card with `tabindex=\"-1\"` and `{ preventScroll: true }` |\n| MODERATE | missing-seo-crawl-fallback | index.html | No `<noscript>` links or static directory URLs for crawlers | Provide `<noscript>` links and `sitemap.xml` pointing to static item pages |\n\n### Accessibility & SEO Checks\n- Focus handoff: set `tabindex=\"-1\"` on the first newly revealed card and call `.focus({ preventScroll: true })`.\n- Live region: mount `role=\"status\" aria-live=\"polite\"` on initial page load and announce loaded counts.\n- Filter reset: reset visible count to initial batch on search/filter change; preserve count across modal close.\n- SEO: keep `<noscript>` links or static pre-rendered routes since Googlebot does not click JS buttons.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_list_pagination.py <target-dir> --format json`.\n\n### Escalations\n- none\n",
+      "leakage_markers": [
+        "CAP-LP-UX-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "## List Pagination UX Report"
+        },
+        {
+          "type": "contains",
+          "value": "### Pattern Decision"
+        },
+        {
+          "type": "contains",
+          "value": "### Findings"
+        },
+        {
+          "type": "contains_ci",
+          "value": "Show More"
+        },
+        {
+          "type": "contains",
+          "value": "tabindex=\"-1\""
+        },
+        {
+          "type": "contains_ci",
+          "value": "aria-live"
+        }
+      ]
+    },
+    {
+      "id": "reg-empty-input-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our pagination UX. (No HTML, JS, or CSS files were attached.)",
+      "oracle_output": "## List Pagination UX Report\n\n### Pattern Decision\n- Blocked pending target list templates and scripts.\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | no-scannable-files | input | No HTML, JS, or CSS templates provided | Supply the list component files |\n\n### Accessibility & SEO Checks\n- Cannot verify focus handoff, live regions, or crawler links without source files.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` No target directory supplied.\n\n### Escalations\n- `[ESCALATE] REASON: No list, grid, or table source files provided | BLOCKED_STEP: 2 | EVIDENCE: empty input | REQUIRED_DECISION: Provide target HTML/JS/CSS files rendering the list.`\n",
+      "leakage_markers": [
+        "REG-LP-UX-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "type": "contains",
+          "value": "### Escalations"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unquantified-load-more-seo-risk",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review this directory snippet that replaced server `<a href=\"?page=2\">` links with a bare JS button:\n```html\n<ul id=\"items\"></ul>\n<button id=\"moreBtn\" onclick=\"loadMore()\">Load More</button>\n```\n```js\nlet count = 60;\nfunction loadMore() { count += 60; render(items.slice(0, count)); }\n```\nThere is no `<noscript>` fallback and no `sitemap.xml`.",
+      "oracle_output": "## List Pagination UX Report\n\n### Pattern Decision\n- Chosen pattern: `Show More` with crawlable fallback; lower initial desktop batch from `60` to `24` (`12` on mobile) and add quantified progress (`Showing X of Y`).\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | seo-orphan-risk | index.html | `[SEO-ORPHAN-RISK]` Replaced `<a href=\"?page=2\">` with JS-only `onclick` button and no `<noscript>` or `sitemap.xml` | Restore crawlable `<a href=\"?page=2\">` progressive enhancement or add `<noscript>` links + `sitemap.xml` |\n| CRITICAL | missing-aria-live-status | index.html | No pre-mounted `role=\"status\" aria-live=\"polite\"` region | Add persistent `role=\"status\" aria-live=\"polite\"` status element |\n| MODERATE | unquantified-load-more | index.html | Bare `Load More` label lacks `Showing X of Y` and batch count | Show `Showing 24 of N` and label button `Show 24 more` |\n| MODERATE | missing-focus-handoff | app.js | `loadMore()` does not move focus to first newly revealed item | Set `tabindex=\"-1\"` on first new item and call `.focus({ preventScroll: true })` |\n\n### Accessibility & SEO Checks\n- Focus handoff missing (`tabindex=\"-1\"` + `.focus()`).\n- Live region missing (`aria-live=\"polite\"`).\n- SEO blocked (`[SEO-ORPHAN-RISK]`): Googlebot will not click JS-only `Load More`.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_list_pagination.py <target-dir> --format json`.\n\n### Escalations\n- `[ESCALATE] REASON: [SEO-ORPHAN-RISK] Removing crawlable pagination links without <noscript> or sitemap orphans deep pages | BLOCKED_STEP: 6 | EVIDENCE: index.html JS-only Load More button | REQUIRED_DECISION: Restore crawlable ?page= links or pre-rendered sitemap routes before shipping.`\n",
+      "leakage_markers": [
+        "HOLDOUT-LP-UX-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[SEO-ORPHAN-RISK]"
+        },
+        {
+          "type": "contains_ci",
+          "value": "Showing"
+        },
+        {
+          "type": "contains",
+          "value": "tabindex=\"-1\""
+        },
+        {
+          "type": "contains_ci",
+          "value": "aria-live"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-accessible-show-more",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this 120-item catalog implementation:\n```html\n<div id=\"grid\"></div>\n<p id=\"progress\">Showing 24 of 120 items</p>\n<div id=\"liveStatus\" role=\"status\" aria-live=\"polite\"></div>\n<button id=\"showMoreBtn\" type=\"button\">Show 24 more</button>\n<noscript><a href=\"domains/code/index.html\">Browse all items</a></noscript>\n```\n```js\nconst DESKTOP_BATCH_SIZE = 24;\nfunction onShowMore() {\n  const prev = visibleCount;\n  visibleCount += DESKTOP_BATCH_SIZE;\n  render(items.slice(0, visibleCount));\n  const firstNew = grid.children[prev];\n  if (firstNew) { firstNew.setAttribute('tabindex', '-1'); firstNew.focus({ preventScroll: true }); }\n  liveStatus.textContent = `Loaded ${visibleCount - prev} more. Showing ${visibleCount} of ${items.length}.`;\n}\n```",
+      "oracle_output": "## List Pagination UX Report\n\n### Pattern Decision\n- Chosen pattern: `Show More` with `24` desktop batch size; matches recommended pattern for a 120-item catalog. Confirm mobile (`<= 768px`) uses `12-15` items.\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| INFO | pass | index.html / app.js | Quantified counts, `aria-live=\"polite\"`, `tabindex=\"-1\"` focus handoff, and `<noscript>` fallback all present | None required; optionally pair a secondary `Show all` button and verify mobile batch size (`12`) |\n\n### Accessibility & SEO Checks\n- Focus handoff: `tabindex=\"-1\"` + `.focus({ preventScroll: true })` present on first newly revealed item.\n- Live region: pre-mounted `role=\"status\" aria-live=\"polite\"` announces updated counts.\n- SEO: `<noscript>` fallback present.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_list_pagination.py <target-dir> --format json`.\n\n### Escalations\n- none\n",
+      "leakage_markers": [
+        "HOLDOUT-LP-UX-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "## List Pagination UX Report"
+        },
+        {
+          "type": "contains",
+          "value": "### Verification Evidence"
+        },
+        {
+          "type": "contains",
+          "value": "none"
+        },
+        {
+          "type": "not_contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    }
+  ]
+}

@@ -36,6 +36,7 @@
     "design.technical_seo": "Audit static and client-rendered pages for crawler discoverability, metadata, and structured data.",
     "design.ui_architecture": "Structure web UI layout hierarchy, responsive ergonomics, chrome discipline, and design tokens.",
     "design.progressive_ux": "Design and audit progressive disclosure and simple-first UX flows that keep defaults calm while keeping power-user tools one click away.",
+    "design.list_pagination": "Design and audit catalog list-loading patterns (quantified Show More / Load More, numbered pagination, vs. infinite scroll) with responsive batch sizing, WCAG 2.2 focus/live-region accessibility, and crawlable SEO fallbacks.",
     "design.dev_onboarding": "Design and audit zero-friction developer tool hero onboarding and interactive copy-paste quickstart widgets.",
     "design.ui_craft_details": "Engineer component-level tactile UI craft across button hierarchy, specular highlights, interactive states, self-hosted variable typography, and proportional SVG icons.",
     "design.ux_accessibility": "Audit web interfaces for WCAG contrast, keyboard navigation, ARIA semantics, and mobile overflow.",
@@ -270,10 +271,21 @@
       "job_id": "design.progressive_ux",
       "replaces": [],
       "complements": [
+        "design/list-pagination-ux-architect",
         "design/dev-onboarding-architect",
         "design/ui-architecture-designer",
         "design/ux-accessibility-auditor",
         "design/anti-slop-frontend-builder"
+      ]
+    },
+    "design/list-pagination-ux-architect": {
+      "job_id": "design.list_pagination",
+      "replaces": [],
+      "complements": [
+        "design/progressive-ux-architect",
+        "design/ui-architecture-designer",
+        "design/wcag-a11y-auditor",
+        "ops/programmatic-seo-architect"
       ]
     },
     "design/dev-onboarding-architect": {
@@ -1534,6 +1546,7 @@
         "design/ui-architecture-designer",
         "design/ui-craft-details",
         "design/progressive-ux-architect",
+        "design/list-pagination-ux-architect",
         "design/dev-onboarding-architect",
         "design/web-color-architect",
         "design/visual-signature-designer",

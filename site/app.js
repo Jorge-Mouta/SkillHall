@@ -169,6 +169,23 @@ const DOMAIN_ICONS = {
 };
 
 
+const DESKTOP_SKILLS_BATCH_SIZE = 24;
+const MOBILE_SKILLS_BATCH_SIZE = 12;
+const DESKTOP_BUNDLES_BATCH_SIZE = 12;
+const MOBILE_BUNDLES_BATCH_SIZE = 8;
+
+function getSkillsBatchSize() {
+  return window.matchMedia && window.matchMedia("(max-width: 768px)").matches
+    ? MOBILE_SKILLS_BATCH_SIZE
+    : DESKTOP_SKILLS_BATCH_SIZE;
+}
+
+function getBundlesBatchSize() {
+  return window.matchMedia && window.matchMedia("(max-width: 768px)").matches
+    ? MOBILE_BUNDLES_BATCH_SIZE
+    : DESKTOP_BUNDLES_BATCH_SIZE;
+}
+
 const state = {
   index: null,
   skills: [],
@@ -196,6 +213,10 @@ const state = {
   selectedPack: new Set(),
   highlightedIndex: -1,
   visibleSkills: [],
+  skillsVisibleCount: null,
+  skillsFilterKey: "",
+  bundlesVisibleCount: null,
+  bundlesFilterKey: "",
   modalSkill: null,
   modalManifest: null,
   modalRawText: null,
@@ -271,6 +292,12 @@ const els = {
   grid: document.getElementById("grid"),
   tableWrap: document.getElementById("tableWrap"),
   tableBody: document.getElementById("tableBody"),
+  catalogLoadMore: document.getElementById("catalogLoadMore"),
+  loadMoreProgress: document.getElementById("loadMoreProgress"),
+  loadMoreFill: document.getElementById("loadMoreFill"),
+  loadMoreBtn: document.getElementById("loadMoreBtn"),
+  loadMoreAllBtn: document.getElementById("loadMoreAllBtn"),
+  listStatusAnnouncer: document.getElementById("listStatusAnnouncer"),
   emptyState: document.getElementById("emptyState"),
   emptyStateTitle: document.getElementById("emptyStateTitle"),
   emptyStateSubtitle: document.getElementById("emptyStateSubtitle"),
@@ -1527,6 +1554,79 @@ function switchCatalogTab(tab, options = {}) {
   }
 }
 
+function renderLoadMoreBar(kind, shownCount, totalCount) {
+  if (!els.catalogLoadMore) return;
+  const remaining = Math.max(0, totalCount - shownCount);
+  if (totalCount === 0 || remaining === 0) {
+    els.catalogLoadMore.hidden = true;
+    return;
+  }
+  const noun = kind === "bundles" ? (totalCount === 1 ? "bundle" : "bundles") : (totalCount === 1 ? "skill" : "skills");
+  const batchSize = kind === "bundles" ? getBundlesBatchSize() : getSkillsBatchSize();
+  const nextCount = Math.min(batchSize, remaining);
+  const pct = Math.min(100, Math.round((shownCount / totalCount) * 100));
+
+  els.catalogLoadMore.hidden = false;
+  if (els.loadMoreProgress) {
+    els.loadMoreProgress.textContent = `Showing ${shownCount} of ${totalCount} ${noun}`;
+  }
+  if (els.loadMoreFill) {
+    els.loadMoreFill.style.width = `${pct}%`;
+  }
+  if (els.loadMoreBtn) {
+    els.loadMoreBtn.textContent =
+      remaining <= batchSize
+        ? `Show ${remaining} remaining`
+        : `Show ${nextCount} more`;
+  }
+  if (els.loadMoreAllBtn) {
+    els.loadMoreAllBtn.hidden = remaining <= batchSize;
+    els.loadMoreAllBtn.textContent = `Show all ${totalCount}`;
+  }
+}
+
+function focusNewlyRevealedItem(container, prevCount) {
+  if (!container || prevCount < 0) return;
+  const target = container.children[prevCount];
+  if (!target) return;
+  target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
+function handleLoadMore(showAll) {
+  if (state.catalogTab === "bundles") {
+    const items = filteredBundles();
+    const total = items.length;
+    const prevShown = Math.min(state.bundlesVisibleCount || getBundlesBatchSize(), total);
+    const nextLimit = showAll ? total : Math.min(total, prevShown + getBundlesBatchSize());
+    state.bundlesVisibleCount = nextLimit;
+    renderBundlesView();
+    focusNewlyRevealedItem(els.bundlesGrid, prevShown);
+    if (els.listStatusAnnouncer) {
+      const added = Math.max(0, nextLimit - prevShown);
+      els.listStatusAnnouncer.textContent = showAll
+        ? `Showing all ${total} bundles.`
+        : `Loaded ${added} more bundles. Showing ${nextLimit} of ${total}.`;
+    }
+    return;
+  }
+
+  const items = filteredSkills();
+  const total = items.length;
+  const prevShown = Math.min(state.skillsVisibleCount || getSkillsBatchSize(), total);
+  const nextLimit = showAll ? total : Math.min(total, prevShown + getSkillsBatchSize());
+  state.skillsVisibleCount = nextLimit;
+  renderSkillsView();
+  const container = state.view === "table" ? els.tableBody : els.grid;
+  focusNewlyRevealedItem(container, prevShown);
+  if (els.listStatusAnnouncer) {
+    const added = Math.max(0, nextLimit - prevShown);
+    els.listStatusAnnouncer.textContent = showAll
+      ? `Showing all ${total} skills.`
+      : `Loaded ${added} more skills. Showing ${nextLimit} of ${total}.`;
+  }
+}
+
 function renderBundlesView() {
   renderControlStates();
   clearNode(els.bundlesGrid);
@@ -1538,6 +1638,7 @@ function renderBundlesView() {
     els.resultCount.textContent = "";
     els.resultCount.hidden = true;
     els.bundlesSection.hidden = true;
+    renderLoadMoreBar("bundles", 0, 0);
     if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No bundles available";
     if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Project bundle metadata could not be loaded from api/v1/curated.json.";
     if (els.resetFilters) els.resetFilters.textContent = "Browse skills";
@@ -1554,6 +1655,7 @@ function renderBundlesView() {
 
   if (!items.length) {
     els.bundlesSection.hidden = true;
+    renderLoadMoreBar("bundles", 0, 0);
     if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No matching bundles";
     if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Try a broader query or clear your search.";
     if (els.resetFilters) els.resetFilters.textContent = "Clear search";
@@ -1564,7 +1666,14 @@ function renderBundlesView() {
   els.emptyState.hidden = true;
   els.bundlesSection.hidden = false;
 
-  for (const pack of items) {
+  const bundleKey = state.query;
+  if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
+    state.bundlesVisibleCount = getBundlesBatchSize();
+    state.bundlesFilterKey = bundleKey;
+  }
+  const visibleBundles = items.slice(0, state.bundlesVisibleCount);
+
+  for (const pack of visibleBundles) {
     const packId = String(pack.id || "").trim();
     if (!packId) continue;
     const title = String(pack.title || packId);
@@ -1758,6 +1867,7 @@ function renderBundlesView() {
     );
     els.bundlesGrid.appendChild(card);
   }
+  renderLoadMoreBar("bundles", visibleBundles.length, items.length);
 }
 
 function renderActiveTabView() {
@@ -1886,9 +1996,15 @@ function renderSkillsView() {
     return;
   }
   const items = filteredSkills();
-  state.visibleSkills = items;
-  if (state.highlightedIndex >= items.length) {
-    state.highlightedIndex = items.length - 1;
+  const skillsKey = `${state.query}|${state.domain}|${state.tag}|${state.curatedFilter}|${state.sort}|${state.view}`;
+  if (state.skillsVisibleCount === null || state.skillsFilterKey !== skillsKey) {
+    state.skillsVisibleCount = getSkillsBatchSize();
+    state.skillsFilterKey = skillsKey;
+  }
+  const shownItems = items.slice(0, state.skillsVisibleCount);
+  state.visibleSkills = shownItems;
+  if (state.highlightedIndex >= shownItems.length) {
+    state.highlightedIndex = shownItems.length - 1;
   }
 
   const total = state.skills.length;
@@ -1907,6 +2023,7 @@ function renderSkillsView() {
   if (!items.length) {
     els.grid.hidden = true;
     els.tableWrap.hidden = true;
+    renderLoadMoreBar("skills", 0, 0);
     if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No skills match these filters";
     if (els.emptyStateSubtitle) {
       els.emptyStateSubtitle.textContent = "Try broadening your query or clearing domain, tag, or pack filters.";
@@ -1923,7 +2040,7 @@ function renderSkillsView() {
     els.grid.hidden = true;
     els.tableWrap.hidden = false;
 
-    items.forEach((skill, idx) => {
+    shownItems.forEach((skill, idx) => {
       const id = skillId(skill);
       const inPack = state.selectedPack.has(id);
       const highlighted = idx === state.highlightedIndex;
@@ -2038,6 +2155,7 @@ function renderSkillsView() {
       );
       els.tableBody.appendChild(tr);
     });
+    renderLoadMoreBar("skills", shownItems.length, items.length);
     return;
   }
 
@@ -2045,7 +2163,7 @@ function renderSkillsView() {
   els.tableWrap.hidden = true;
   els.grid.hidden = false;
 
-  items.forEach((skill, idx) => {
+  shownItems.forEach((skill, idx) => {
     const id = skillId(skill);
     const inPack = state.selectedPack.has(id);
     const highlighted = idx === state.highlightedIndex;
@@ -2208,6 +2326,7 @@ function renderSkillsView() {
     );
     els.grid.appendChild(card);
   });
+  renderLoadMoreBar("skills", shownItems.length, items.length);
 }
 
 function render() {
@@ -4000,6 +4119,12 @@ function bindEvents() {
 
   els.clearFilters.addEventListener("click", resetAllFilters);
   els.resetFilters.addEventListener("click", resetAllFilters);
+  if (els.loadMoreBtn) {
+    els.loadMoreBtn.addEventListener("click", () => handleLoadMore(false));
+  }
+  if (els.loadMoreAllBtn) {
+    els.loadMoreAllBtn.addEventListener("click", () => handleLoadMore(true));
+  }
 
   // Pack dock actions
   els.packClearBtn.addEventListener("click", () => {

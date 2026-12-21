@@ -1,0 +1,48 @@
+{
+  "skill": "list-pagination-ux-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Should our 123-card catalog use a Show More button, numbered pagination, or infinite scroll?",
+      "Shorten our product grid to 24 items on desktop and 12 on mobile with a quantified Load More button.",
+      "Audit our Load More button for WCAG 2.2 focus handoff and screen-reader live-region announcements.",
+      "Users cannot reach our footer because infinite scroll keeps loading cards; redesign our list pagination.",
+      "Make sure our JavaScript Show More button does not hide deep catalog pages from Googlebot."
+    ],
+    "near_miss_negatives": [
+      "Add a LIMIT 25 OFFSET 50 index optimization to our PostgreSQL query.",
+      "Write a GraphQL cursor relay specification for our backend resolver.",
+      "Collapse the 14 filter dropdowns in our top toolbar into a collapsible Tools drawer.",
+      "Design an OKLCH dark and light color palette for our product cards.",
+      "Check WCAG 4.5:1 color contrast on our hero headline and button labels."
+    ],
+    "sibling_distractors": [
+      "Keep active filter chips visible outside a collapsed Tools & Filters panel.",
+      "Generate static sitemap.xml and BreadcrumbList JSON-LD for every directory page."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How many items should we show initially on desktop vs mobile before a Show More button?",
+      "Review our Load More card grid for missing Showing X of Y counts and broken keyboard focus.",
+      "Replace automatic IntersectionObserver infinite scroll with an accessible Show More pattern so the guide below is reachable.",
+      "Should we add a Show All button next to Show 24 More for an in-memory 150-item developer directory?",
+      "Verify that closing a card detail modal does not reset our expanded Show More list back to page 1."
+    ],
+    "near_miss_negatives": [
+      "Tune our SQL query planner to avoid slow OFFSET scans on 10 million rows.",
+      "Audit our checkout form for pre-checked upsell boxes and missing order totals.",
+      "Draw a geometric inline SVG favicon that stays crisp at 16px.",
+      "Strip AI filler buzzwords like seamless and supercharge from our landing hero.",
+      "Check whether our mobile tap targets meet 44px height and safe-area insets."
+    ],
+    "sibling_distractors": [
+      "Simplify a crowded 12-control toolbar into Layer 1 default and Layer 2 collapsible controls.",
+      "Audit our mobile sticky bottom bar for iOS safe-area-inset-bottom overlap."
+    ]
+  }
+}

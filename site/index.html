@@ -358,6 +358,18 @@
         </table>
       </section>
 
+      <div class="catalog-load-more" id="catalogLoadMore" hidden>
+        <p class="load-more-progress" id="loadMoreProgress"></p>
+        <div class="load-more-track" aria-hidden="true">
+          <div class="load-more-fill" id="loadMoreFill"></div>
+        </div>
+        <div class="load-more-actions">
+          <button class="btn btn-secondary load-more-btn" id="loadMoreBtn" type="button">Show more</button>
+          <button class="btn btn-ghost load-more-all-btn" id="loadMoreAllBtn" type="button">Show all</button>
+        </div>
+      </div>
+      <div class="sr-only" id="listStatusAnnouncer" role="status" aria-live="polite"></div>
+
       <div id="emptyState" class="empty-state" hidden>
         <span class="bookplate bookplate-empty" aria-hidden="true"></span>
         <p class="empty-title" id="emptyStateTitle">No matching skills</p>

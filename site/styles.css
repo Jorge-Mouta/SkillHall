@@ -6130,15 +6130,52 @@ button.overlap-target-chip:hover {
 .archivist-paper-line { fill: none; stroke: var(--art-ink); stroke-width: 1.2; }
 .hall-tick { fill: var(--art-ink); }
 .hall-bay.active .hall-face, .hall-bay.active .hall-tick { fill: var(--domain-accent); }
-.registry .bootstrap-strip { margin: 0; background: none; box-shadow: none; border-color: var(--border); border-radius: 4px; }
-.registry .bootstrap-main { padding: 4px 10px; justify-content: space-between; gap: 6px 16px; }
-.registry .bootstrap-copy { gap: 1px; }
-.registry .bootstrap-title { font-size: 15px; font-weight: 650; }
-.registry .bootstrap-desc { font-size: 12.5px; line-height: 1.35; }
-.registry .bootstrap-excerpt { margin: 0; font-size: 12px; line-height: 1.35; color: var(--text-muted); overflow-wrap: anywhere; }
-.registry .bootstrap-excerpt code { font-family: var(--mono); color: var(--text-secondary); }
-.registry .bootstrap-actions { flex-direction: row-reverse; flex-wrap: wrap; }
-.registry .bootstrap-actions .btn { height: 32px; }
+.registry .bootstrap-strip { margin: 0; background: none; box-shadow: none; border: 0; overflow: visible; }
+.registry .bootstrap-main {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 7px;
+}
+.bootstrap-transfer { display: block; width: 56px; height: 48px; }
+.transfer-tab { fill: var(--art-moon); }
+.transfer-paper { fill: var(--art-bone); stroke: var(--art-ink); stroke-width: 1.6; }
+.transfer-ink { fill: var(--art-ink); }
+.transfer-folder { fill: var(--art-cobalt); }
+.transfer-label { fill: var(--art-bone); }
+.registry .bootstrap-copy { gap: 3px; }
+.registry .bootstrap-title { font: bold 21px/23px var(--display); letter-spacing: -.02em; }
+.registry .bootstrap-desc { font: 13px/18px var(--sans); text-wrap: pretty; }
+.registry .bootstrap-excerpt-preview {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding-left: 22px;
+  border-left: 1px solid var(--border-strong);
+}
+.registry .bootstrap-excerpt { margin: 0; font: 12px/1.35 var(--mono); color: var(--text-muted); overflow-wrap: anywhere; }
+.registry .bootstrap-excerpt code { font: inherit; color: var(--text-secondary); }
+.registry .bootstrap-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  color: var(--brand-text);
+  background: none;
+  box-shadow: none;
+  font: 550 12px/16px var(--sans);
+}
+.registry .bootstrap-secondary span { text-decoration: underline; text-underline-offset: 3px; }
+.registry .bootstrap-secondary:hover:not(:disabled) { background: none; color: var(--text); }
+.registry .bootstrap-secondary:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand); }
+.bootstrap-preview-chevron { transition: transform 140ms var(--ease); }
+.bootstrap-secondary[aria-expanded="true"] .bootstrap-preview-chevron { transform: rotate(180deg); }
+.registry .bootstrap-cta { min-width: 154px; height: 38px; border-radius: 4px; }
 .inspect-btn { padding: 0 7px; color: var(--text-secondary); }
 .contract-overlaps { border-left: 2px solid var(--brand); padding-left: 12px; }
 .contract-overlaps h3 { font-size: 14px; }
@@ -6166,15 +6203,33 @@ button.overlap-target-chip:hover {
   .registry .hero-title { font-size: 28px; line-height: 30px; }
   .registry .hero-subtitle { font-size: 14px; }
   .registry .hero-meta-row > .meta-sep { display: none; }
-  .registry .bootstrap-main { flex-wrap: wrap; }
-  .registry .bootstrap-actions { justify-content: flex-end; }
   .registry .card-footer { flex-wrap: wrap; }
+}
+@media (max-width: 980px) {
+  .registry .bootstrap-main { gap: 10px; }
+  .registry .bootstrap-excerpt-preview { padding-left: 12px; }
+  .registry .bootstrap-cta { min-width: 118px; padding-inline: 10px; font-size: 12px; }
+}
+@media (max-width: 800px) {
+  .registry .bootstrap-main { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0 5px; }
+  .bootstrap-transfer { width: 42px; height: 36px; }
+  .registry .bootstrap-copy { grid-column: 2 / -1; gap: 2px; }
+  .registry .bootstrap-title { font-size: 19px; line-height: 22px; }
+  .registry .bootstrap-desc { font-size: 13px; line-height: 17px; }
+  .registry .bootstrap-excerpt-preview { grid-column: 1 / 3; gap: 0; padding: 0; border: 0; }
+  .registry .bootstrap-excerpt { font-size: 11.5px; }
+}
+@media (max-width: 370px) {
+  #bootstrapExcerptEllipsis { display: none; }
+}
+@media (max-width: 359px) {
+  .registry .bootstrap-main { grid-template-columns: minmax(0, 1fr); }
+  .bootstrap-transfer { display: none; }
+  .registry .bootstrap-copy, .registry .bootstrap-excerpt-preview, .registry .bootstrap-cta { grid-column: 1 / -1; }
 }
 @media (max-width: 340px) {
   .registry .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hall-section { display: none; }
-  .registry .bootstrap-actions { gap: 6px; }
-  .registry .bootstrap-actions .btn { padding-inline: 6px; font-size: 12px; }
 }
 
 .nav-more { position: relative; }

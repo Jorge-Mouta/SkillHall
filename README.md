@@ -23,7 +23,7 @@ Search returns `code/diff-regression-auditor`. Installation writes its files and
 
 ![The Night Archivist, a heron carrying a folded contract beside the SkillHall title](site/og-image.png)
 
-Use **Copy setup prompt** on the [registry homepage](https://pipeline-foundry.github.io/SkillHall/) and paste it into your AI agent so it can find, verify and learn skills for your project. The prompt includes the current `core/skill-stack-resolver` SHA-256 pins. You can also use this compact procedure directly from the README:
+On the [registry homepage](https://pipeline-foundry.github.io/SkillHall/), select **Copy prompt** in the agent setup section and paste it into your AI agent so it can find, verify and learn skills for your project. The prompt includes the current `core/skill-stack-resolver` SHA-256 pins. You can also use this compact procedure directly from the README:
 
 ```text
 1. Read the core/skill-stack-resolver manifest at https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver.json and match its pins against the registry index. Fetch https://pipeline-foundry.github.io/SkillHall/api/v1/skills/core/skill-stack-resolver/SKILL.md as raw bytes. Compute and compare skill_md_sha256 before reading the instructions. If using the package, verify archive_sha256 before extraction and verify the enclosed SKILL.md. Stop on missing or mismatched pins.

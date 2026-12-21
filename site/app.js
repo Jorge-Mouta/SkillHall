@@ -218,6 +218,7 @@ const els = {
   toggleBootstrapPreviewLabel: document.getElementById("toggleBootstrapPreviewLabel"),
   bootstrapPreviewPanel: document.getElementById("bootstrapPreviewPanel"),
   bootstrapPromptExcerpt: document.getElementById("bootstrapPromptExcerpt"),
+  bootstrapExcerptEllipsis: document.getElementById("bootstrapExcerptEllipsis"),
   bootstrapFullPreview: document.getElementById("bootstrapFullPreview"),
   inspectBootstrapSkill: document.getElementById("inspectBootstrapSkill"),
   catalogToolbar: document.getElementById("catalogToolbar"),
@@ -746,7 +747,7 @@ function getBootstrapModeData(mode) {
     glyphIcon: "sparkle",
     preview: fullPrompt ? BOOTSTRAP_PROMPT_SUMMARY : BOOTSTRAP_UNAVAILABLE,
     copyValue: fullPrompt,
-    copyLabel: "Copy setup prompt",
+    copyLabel: "Copy prompt",
     toastLabel: "Copied one-skill setup prompt",
     previewToggleLabel: "Preview full prompt",
     previewHeading: "Exact prompt copied to clipboard",
@@ -757,6 +758,7 @@ function getBootstrapModeData(mode) {
 function renderBootstrapStrip() {
   if (!els.bootstrapStrip) return;
   const fullPrompt = buildBootstrapSetupPrompt();
+  const loading = !state.index && els.errorBanner.hidden;
   if (els.copyBootstrapPrompt) {
     els.copyBootstrapPrompt.disabled = !fullPrompt;
   }
@@ -767,13 +769,18 @@ function renderBootstrapStrip() {
     els.toggleBootstrapPreview.setAttribute("aria-expanded", state.bootstrapPreviewOpen ? "true" : "false");
   }
   if (els.toggleBootstrapPreviewLabel) {
-    els.toggleBootstrapPreviewLabel.textContent = state.bootstrapPreviewOpen ? "Hide prompt" : "Preview prompt";
+    els.toggleBootstrapPreviewLabel.textContent = state.bootstrapPreviewOpen ? "Hide prompt" : "Preview full prompt";
   }
   if (els.bootstrapFullPreview) {
-    els.bootstrapFullPreview.textContent = fullPrompt || BOOTSTRAP_UNAVAILABLE;
+    els.bootstrapFullPreview.textContent = fullPrompt || (loading ? "Loading setup prompt…" : BOOTSTRAP_UNAVAILABLE);
   }
   if (els.bootstrapPromptExcerpt) {
-    els.bootstrapPromptExcerpt.textContent = fullPrompt ? fullPrompt.split(". ", 1)[0] + "." : "Setup prompt unavailable until the registry is loaded.";
+    els.bootstrapPromptExcerpt.textContent = fullPrompt
+      ? fullPrompt.split(". ", 1)[0] + "."
+      : loading ? "Loading setup prompt…" : "Setup unavailable. Check the registry.";
+  }
+  if (els.bootstrapExcerptEllipsis) {
+    els.bootstrapExcerptEllipsis.hidden = !fullPrompt;
   }
 }
 
@@ -3822,7 +3829,7 @@ function bindEvents() {
         return;
       }
       const ok = await copyText(prompt, "Copied! Paste the setup prompt into your AI agent.");
-      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, "Copy setup prompt", "Copied!");
+      if (ok) flashCopiedButton(els.copyBootstrapPrompt, els.copyBootstrapPromptLabel, "Copy prompt", "Copied!");
     });
   }
 
@@ -4248,6 +4255,7 @@ async function main() {
   } catch (err) {
     els.counters.textContent = "Registry unavailable";
     showLoadError(err?.message || "network error");
+    renderBootstrapStrip();
   }
 }
 

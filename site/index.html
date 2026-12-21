@@ -191,20 +191,30 @@
 
         <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-labelledby="bootstrapTitle">
           <div class="bootstrap-main">
+            <svg class="bootstrap-transfer" aria-hidden="true" focusable="false" width="56" height="48" viewBox="0 0 56 48">
+              <path class="transfer-tab" d="M4 13H21l5 4h23v26H4z"/>
+              <g transform="rotate(13 31 16)">
+                <path class="transfer-paper" d="M17 3h22l7 7v24H17Z"/>
+                <path class="transfer-ink" d="M39 3v8h7zM22 11h12v2H22zM22 16h18v2H22zM22 21h14v2H22z"/>
+              </g>
+              <path class="transfer-folder" d="M4 43l7-21h44l-7 21zM8 45h37l-3 2H5z"/>
+              <path class="transfer-label" d="M16 28h13l-1 3H15z"/>
+            </svg>
             <div class="bootstrap-copy">
-              <p class="bootstrap-title" id="bootstrapTitle">Let your AI choose the right skills</p>
-              <p class="bootstrap-desc" id="bootstrapDesc">Paste the prompt into your AI agent. It checks your project, verifies relevant skills and learns them.</p>
-              <p class="bootstrap-excerpt">Prompt starts: <code id="bootstrapPromptExcerpt">Find matching SkillHall skills.</code><span aria-hidden="true"> …</span></p>
+              <p class="bootstrap-title" id="bootstrapTitle">Paste into your <em>AI agent</em></p>
+              <p class="bootstrap-desc" id="bootstrapDesc">It inspects your project, then verifies and learns up to five matching skills.</p>
             </div>
-            <div class="bootstrap-actions">
-              <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button" aria-describedby="bootstrapDesc" disabled>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-                <span id="copyBootstrapPromptLabel">Copy setup prompt</span>
-              </button>
+            <div class="bootstrap-excerpt-preview">
+              <p class="bootstrap-excerpt" aria-live="polite"><code id="bootstrapPromptExcerpt">Loading setup prompt…</code><span id="bootstrapExcerptEllipsis" aria-hidden="true" hidden> …</span></p>
               <button class="btn bootstrap-secondary" id="toggleBootstrapPreview" type="button" aria-expanded="false" aria-controls="bootstrapPreviewPanel">
-                <span id="toggleBootstrapPreviewLabel">Preview prompt</span>
+                <span id="toggleBootstrapPreviewLabel">Preview full prompt</span>
+                <svg class="bootstrap-preview-chevron" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
               </button>
             </div>
+            <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button" aria-describedby="bootstrapDesc bootstrapPromptExcerpt" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span id="copyBootstrapPromptLabel">Copy prompt</span>
+            </button>
           </div>
 
           <div class="bootstrap-preview" id="bootstrapPreviewPanel" hidden>

@@ -44,12 +44,12 @@
     {
       "id": "writing/anti-slop-editor",
       "job_id": "writing.editorial_tightening",
-      "status": "planned",
+      "status": "published",
       "frequency": 5,
       "severity": 3,
       "complexity": 2,
       "leverage_score": 7.5,
-      "notes": "Strip hedging, filler transitions, buzzwords, and repetitive summaries from technical and editorial drafts without altering claims. Complements writing/developer-copy-editor (which focuses on developer hero copy, UI microcopy, and docs)."
+      "notes": "Published with Layer 1 verification in skills/writing/anti-slop-editor; performs a bounded claim-preserving filler-removal pass with a deterministic literal and numeric checker. Empirical Gate 7 evaluation remains pending."
     },
     {
       "id": "code/api-contract-checker",
@@ -104,12 +104,12 @@
     {
       "id": "writing/claim-evidence-linker",
       "job_id": "audit.evidence",
-      "status": "planned",
+      "status": "published",
       "frequency": 3,
       "severity": 4,
       "complexity": 3,
       "leverage_score": 4.0,
-      "notes": "Map factual claims, metrics, and strong assertions to concrete source anchors and flag unsupported or over-broad statements."
+      "notes": "Published with Layer 1 verification in skills/writing/claim-evidence-linker; constructs claim-to-source maps and evidence-gap worklists with a deterministic exact-anchor checker. Empirical Gate 7 evaluation remains pending."
     },
     {
       "id": "ops/release-rollback-planner",

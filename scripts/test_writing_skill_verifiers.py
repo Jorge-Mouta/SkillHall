@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the deterministic checker fixtures for the two quarantined skills."""
+"""Run the deterministic checker fixtures for the two writing skills."""
 
 import json
 import subprocess
@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = (
     ("anti-slop-editor", "check_claim_preservation.py", "preservation-cases.json"),
     ("claim-evidence-linker", "check_evidence_map.py", "evidence-map-cases.json"),

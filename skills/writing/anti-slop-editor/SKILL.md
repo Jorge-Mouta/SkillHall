@@ -7,12 +7,12 @@ metadata:
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "editorial,anti-slop,filler,claim-preservation,minimal-edit"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # Anti-slop editor
 
-Status: `[UNVALIDATED-DRAFT]` pending an observed no-skill baseline and Gate 7. The contract, fixtures and verifier are intended for static evaluation first.
+Verification scope: Layer 1 static contract, security and deterministic fixture checks. Controlled no-skill baseline and Gate 7 evaluation remain pending.
 
 ## Inputs
 

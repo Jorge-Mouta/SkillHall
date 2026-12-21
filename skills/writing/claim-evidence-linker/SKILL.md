@@ -7,12 +7,12 @@ metadata:
   spec: "agentskills.io/v1"
   category: "writing"
   tags: "claims,evidence,source-anchors,traceability,report-audit"
-  status: "DRAFT"
+  status: "VERIFIED"
 ---
 
 # Claim-evidence linker
 
-Status: `[UNVALIDATED-DRAFT]` pending an observed no-skill baseline and Gate 7. The contract, fixtures and verifier are intended for static evaluation first.
+Verification scope: Layer 1 static contract, security and deterministic fixture checks. Controlled no-skill baseline and Gate 7 evaluation remain pending.
 
 ## Inputs
 

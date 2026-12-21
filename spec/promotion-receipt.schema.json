@@ -58,6 +58,7 @@
     "token_ratio_ceiling": {
       "type": "number",
       "exclusiveMinimum": 0,
+      "maximum": 2.0,
       "default": 2.0
     },
     "harnesses": {
@@ -133,7 +134,8 @@
           },
           "token_ratio": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "maximum": 2.0
           },
           "val_trigger_precision": {
             "type": "number",

@@ -287,6 +287,8 @@ def _validate_gate7_matrix(
 
         if float(delta) <= 0 or float(with_skill) <= float(no_skill):
             return None
+        if abs(float(delta) - (float(with_skill) - float(no_skill))) > 0.001:
+            return None
         if not (0.0 <= float(cell_pk) <= 1.0):
             return None
         if float(tok_ratio) <= 0 or float(tok_ratio) > token_ceiling:
@@ -302,6 +304,12 @@ def _validate_gate7_matrix(
 
     if len(models) < 2 or len(harnesses) < 2 or not (has_frontier and has_small):
         return None
+    if harnesses_top is not None:
+        if not isinstance(harnesses_top, list):
+            return None
+        declared_harnesses = {str(x).strip() for x in harnesses_top if isinstance(x, str) and str(x).strip()}
+        if declared_harnesses != harnesses:
+            return None
 
     raw_delta = receipt.get("delta_discriminating")
     raw_pass_k = receipt.get("pass_k")
@@ -315,6 +323,16 @@ def _validate_gate7_matrix(
         and not isinstance(raw_k, bool)
         and raw_k >= GATE7_MIN_K
     ):
+        return None
+
+    mean_delta = sum(cell_deltas) / len(cell_deltas)
+    mean_pass_k = sum(cell_pass_ks) / len(cell_pass_ks)
+    min_cell_k = min(cell_ks)
+    if abs(float(raw_delta) - mean_delta) > 0.001:
+        return None
+    if abs(float(raw_pass_k) - mean_pass_k) > 0.001:
+        return None
+    if int(raw_k) > min_cell_k:
         return None
 
     return matrix, float(raw_delta), float(raw_pass_k), int(raw_k)

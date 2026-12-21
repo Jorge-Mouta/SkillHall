@@ -1,0 +1,49 @@
+{
+  "skill": "rag-retrieval-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our RAG chunking config where chunk_size is 500 and chunk_overlap is 550.",
+      "Check this vector index JSONL dump for missing source_id citation metadata and duplicate chunk hashes.",
+      "Inspect our multi-tenant retrieval config to verify tenant_id filtering is applied before similarity search.",
+      "Review retrieval logs for zero-hit queries where the assistant still produced an ungrounded answer.",
+      "Flag oversized chunks over 4000 characters and tiny fragments under 120 characters in chunks.json.",
+      "Check whether our retriever config defines a min_score abstention threshold and reasonable top_k."
+    ],
+    "near_miss_negatives": [
+      "Audit this SQL migration script for missing concurrent index builds and rollback safety.",
+      "Verify whether every footnote citation in our academic paper matches its referenced PDF.",
+      "Design a responsive search results card layout with keyboard focus states in CSS.",
+      "Fine-tune our neural embedding model weights using contrastive triplet loss.",
+      "Scan backend JWT authentication routes for missing role authorization checks.",
+      "Refactor our Python data ingestion class into smaller decoupled service modules."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to compare v1 and v2 customer CSV schemas for renamed columns.",
+      "Use data/database-migration-auditor to check an Alembic migration for table-locking DDL.",
+      "Use code/api-contract-checker to verify OpenAPI payload backward compatibility."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit this RAG pipeline manifest for stale indexed_at timestamps and missing citation IDs.",
+      "Inspect retriever_config.py for missing similarity_threshold cutoffs and top_k above 25.",
+      "Check multi-tenant namespace scoping across our indexed document JSON files before launch.",
+      "Scan retrieval traces to catch empty-hit answers that failed to abstain."
+    ],
+    "near_miss_negatives": [
+      "Review our Dockerfile and CI workflow for overly broad cloud IAM permissions.",
+      "Optimize Postgres B-tree indexes for slow analytical aggregate queries.",
+      "Tighten the product landing page headline and button microcopy for readability.",
+      "Check our pytest suite for over-mocking and assertion-free tests."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to detect breaking JSON Schema field type narrowing.",
+      "Use research/source-verification to cross-check historical quotes in a whitepaper."
+    ]
+  }
+}

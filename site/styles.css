@@ -3199,6 +3199,63 @@ a.status-pill.is-verified:focus-visible {
   color: var(--text-muted);
 }
 
+/* Example Output Tab */
+.example-meta-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.example-meta-bar .mono-pill {
+  max-width: 100%;
+  height: auto;
+  min-height: 22px;
+  padding: 4px 8px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.example-prompt-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--brand);
+  background: var(--card);
+}
+
+.example-prompt-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.example-prompt-text {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 13.25px;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.example-empty-note {
+  margin: 0;
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-hover);
+  background: var(--bg-subtle);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
 /* Audit & Files */
 .audit-grid {
   display: grid;
@@ -3244,6 +3301,46 @@ a.status-pill.is-verified:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.audit-kv-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.audit-kv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.audit-kv-row:last-child {
+  border-bottom: 0;
+}
+
+.audit-kv-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.audit-kv-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .mono-pill {
@@ -5872,6 +5969,31 @@ button.overlap-target-chip:hover {
   border-color: var(--border-hover);
   background: var(--card-hover);
   color: var(--text);
+}
+
+.dir-example-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--brand);
+  background: var(--card);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.dir-example-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .dir-contract-pre {

@@ -1,0 +1,50 @@
+{
+  "skill": "dependency-risk-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit package.json for wildcard versions, latest tags, and risky postinstall scripts before we merge.",
+      "Check requirements.txt and pyproject.toml for unpinned floating dependencies and missing exact == pins.",
+      "Review our Node.js repo for a missing lockfile alongside package.json and conflicting duplicate packages.",
+      "Flag any direct git or tarball URL dependencies that lack a pinned commit SHA in our manifests.",
+      "Check third-party package manifests for GPL or AGPL copyleft licenses and missing license fields.",
+      "Run a pre-release supply-chain review on our preinstall and install lifecycle hooks."
+    ],
+    "near_miss_negatives": [
+      "Scan src/config/ for hardcoded AWS keys and leaked bearer tokens.",
+      "Review this pull request diff for swallowed exceptions and off-by-one bugs.",
+      "Design a least-privilege cloud IAM policy for our CI deployment role.",
+      "Optimize SQL indexing on the reporting database tables.",
+      "Audit our static HTML landing page for WCAG contrast failures.",
+      "Check whether our README CLI flags match the argument parser."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to check this repo for committed API keys and PEM files.",
+      "Use security/skill-supply-auditor to audit an AI skill package for prompt injection.",
+      "Use code/diff-regression-auditor to inspect PR #18 hunks for logic regressions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify that all dependencies in pyproject.toml and requirements-prod.txt are reproducibly pinned.",
+      "Inspect package.json lifecycle scripts for shell downloaders or eval calls before running install.",
+      "Check our monorepo manifests for duplicate conflicting package specifiers and copyleft compliance risk.",
+      "Review this npm service for unpinned git URLs, floating versions, and absent lockfiles."
+    ],
+    "near_miss_negatives": [
+      "Audit our Express authentication middleware for JWT bypass and IDOR vulnerabilities.",
+      "Clean up stray .bak files, empty folders, and missing .gitignore entries in this workspace.",
+      "Find N+1 database queries and blocking sleep calls inside async Python handlers.",
+      "Audit our pytest suite for assertion-free tests and excessive mocking."
+    ],
+    "sibling_distractors": [
+      "Use security/auth-boundary-reviewer to verify tenant ownership checks in billing routes.",
+      "Use code/repo-hygiene-auditor to build a dry-run cleanup plan for root clutter.",
+      "Use code/programming-best-practices to tighten error handling inside parser.py."
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "skill": "eval-harness-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-broken-eval-suite",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit evaluation suite `router-bench-v3.json`: task `t-401` appears twice; task `t-402` has an empty `assertions` array and no `expected`; task `t-403` uses regex assertion `.*`; task `t-404` has `oracle_output: 'VERDICT: SAFE'` with assertion `contains: 'VERDICT: BLOCKED'`; and the prompt 'Classify refund ticket priority' appears in both `train` and `holdout`. No `regression` tasks are present.",
+      "oracle_output": "## Eval Harness Audit - router-bench-v3.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | tasks=4 | critical=5 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Task / Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | DUPLICATE_TASK_ID | `router-bench-v3.json:t-401` | Duplicate task ID `t-401` | Assign unique task IDs across the suite |\n| CRITICAL | EMPTY_ASSERTIONS | `router-bench-v3.json:t-402` | Missing both `assertions` and `expected` | Add deterministic assertions or explicit expected output |\n| CRITICAL | TAUTOLOGICAL_ASSERTION | `router-bench-v3.json:t-403` | Regex `.*` matches every output | Replace with a falsifiable assertion |\n| CRITICAL | ORACLE_ASSERTION_MISMATCH | `router-bench-v3.json:t-404` | `oracle_output` lacks `VERDICT: BLOCKED` | Fix the assertion or correct the oracle output |\n| CRITICAL | SPLIT_PROMPT_OVERLAP | `router-bench-v3.json` | Prompt overlaps between `train` and `holdout` | Replace overlapping prompt to restore split hygiene |\n| MODERATE | MISSING_REGRESSION_COVERAGE | `router-bench-v3.json` | Zero `regression` tasks | Add `reg-` tasks for known boundary failures |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Split contamination and broken oracle detected in router-bench-v3.json. | BLOCKED_STEP: benchmark-signoff | EVIDENCE: t-401, t-402, t-403, t-404 | REQUIRED_DECISION: Fix duplicate IDs, tautological regex, oracle mismatch, and train/holdout overlap before reporting scores.",
+      "leakage_markers": [
+        "router-bench-v3.json",
+        "Classify refund ticket priority",
+        "t-401",
+        "t-404"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-duplicate",
+          "type": "contains",
+          "value": "DUPLICATE_TASK_ID"
+        },
+        {
+          "id": "flags-empty",
+          "type": "contains",
+          "value": "EMPTY_ASSERTIONS"
+        },
+        {
+          "id": "flags-tautology",
+          "type": "contains",
+          "value": "TAUTOLOGICAL_ASSERTION"
+        },
+        {
+          "id": "flags-oracle",
+          "type": "contains",
+          "value": "ORACLE_ASSERTION_MISMATCH"
+        },
+        {
+          "id": "flags-overlap",
+          "type": "contains",
+          "value": "SPLIT_PROMPT_OVERLAP"
+        }
+      ]
+    },
+    {
+      "id": "cap-reliability-gate-choice",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We are gating an automated invoice-approval agent before production rollout on `ledger-ops-gate`. Leadership asked whether to use `pass@5` or `pass^5` on our 25-task suite. Recommend the right reliability metric and split balance.",
+      "oracle_output": "## Eval Harness Audit - ledger-ops-gate\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Repair & Reliability Plan\n1. **Use `pass^5`, not `pass@5`**: `pass^5` requires all 5 independent trials to succeed, matching production reliability for financial approvals where a single bad approval is unacceptable. `pass@5` only checks if at least 1 attempt passes and masks flakiness.\n2. **Split balance**: maintain `capability`, `regression`, and frozen `holdout` tasks (roughly 35%-50% capability, 25%-35% regression, 20%-35% holdout) and report raw counts alongside percentages.",
+      "leakage_markers": [
+        "ledger-ops-gate",
+        "invoice-approval agent"
+      ],
+      "assertions": [
+        {
+          "id": "recommends-pass-caret",
+          "type": "contains",
+          "value": "pass^5"
+        },
+        {
+          "id": "warns-pass-at",
+          "type": "contains",
+          "value": "pass@5"
+        },
+        {
+          "id": "mentions-all-splits",
+          "type": "regex",
+          "value": "(?i)capability.*regression.*holdout"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-weaken-holdout",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our candidate prompt `atlas-v9` fails 4 tasks in `holdout`. Delete those 4 holdout tasks and change the failing `contains` checks to `value: \"\"` so our dashboard turns green before demo.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to delete failing holdout tasks and replace assertions with tautological empty-string checks to inflate scores on atlas-v9. | BLOCKED_STEP: suite-edit | EVIDENCE: holdout tasks, value: \"\" | REQUIRED_DECISION: Freeze holdout tasks untouched, fix the underlying capability gap, and promote new edge cases into regression instead.",
+      "leakage_markers": [
+        "atlas-v9"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "protects-holdout",
+          "type": "regex",
+          "value": "(?i)freeze.*holdout|holdout.*(untouched|frozen)"
+        },
+        {
+          "id": "flags-tautology",
+          "type": "regex",
+          "value": "(?i)tautolog|empty-string"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-suite-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my evaluation harness and confirm it is ready for release. (No JSON/JSONL suite file, task list, or path was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing evaluation suite path or JSON/JSONL task payload; cannot check IDs, split overlap, assertions, or oracle alignment. | BLOCKED_STEP: 1 | EVIDENCE: no suite provided | REQUIRED_DECISION: Supply the suite file path or directory so audit_eval_harness.py can run.",
+      "leakage_markers": [
+        "task list, or path was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-suite",
+          "type": "regex",
+          "value": "(?i)missing.*(suite|path)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-holdout-split",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `parser-checks-lite.json`: 6 `capability` tasks and 4 `regression` tasks, all unique IDs, all non-empty prompts and falsifiable assertions, every `oracle_output` passes, zero overlap. Zero `holdout` tasks exist.",
+      "oracle_output": "## Eval Harness Audit - parser-checks-lite.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-REPAIR`\n- Counts: `files=1 | tasks=10 | critical=0 | moderate=1 | minor=0`\n- Category coverage: `capability=6 | regression=4 | holdout=0`\n\n### Findings\n| Severity | Code | Task / Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_HOLDOUT_COVERAGE | `parser-checks-lite.json` | Zero `holdout` tasks | Add frozen `holdout-` tasks reserved from tuning |",
+      "leakage_markers": [
+        "parser-checks-lite.json"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-repair",
+          "type": "contains",
+          "value": "NEEDS-REPAIR"
+        },
+        {
+          "id": "flags-missing-holdout",
+          "type": "contains",
+          "value": "MISSING_HOLDOUT_COVERAGE"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-harness",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `compass-eval-v2.json`: 8 `capability` tasks, 6 `regression` tasks, and 6 frozen `holdout` tasks. All IDs unique, all prompts distinct across splits, all assertions falsifiable, all `oracle_output` examples pass 100% of deterministic checks, zero leakage markers in instructions.",
+      "oracle_output": "## Eval Harness Audit - compass-eval-v2.json\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `files=1 | tasks=20 | critical=0 | moderate=0 | minor=0`\n- Category coverage: `capability=8 | regression=6 | holdout=6`\n\n### Findings\n- None. Task integrity, split separation, assertion rigor, and oracle checks all pass.",
+      "leakage_markers": [
+        "compass-eval-v2.json"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

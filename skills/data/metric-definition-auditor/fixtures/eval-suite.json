@@ -1,0 +1,181 @@
+{
+  "skill": "metric-definition-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-sql-kpi-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit metric model `mart_activation_rate.sql`: `SELECT SUM(o.amount) AS gross, COUNT(o.id) / COUNT(u.id) AS conv_rate FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE u.created_at >= '2026-01-01' AND u.created_at <= '2026-01-31' AND u.created_at < CURRENT_DATE;` and `metrics_catalog.yml` defining `activation_rate` with `numerator: activated_users` (missing `denominator`, `grain`, and `owner`).",
+      "oracle_output": "## Metric Definition Audit - mart_activation_rate.sql\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=2 | critical=3 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Location | Risk Class | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNSAFE_SQL_DIVISION | `mart_activation_rate.sql:1` | division-by-zero | `COUNT(o.id) / COUNT(u.id)` unguarded | Wrap denominator in `NULLIF(COUNT(DISTINCT u.id), 0)` |\n| CRITICAL | MISSING_METRIC_SPEC_FIELD | `metrics_catalog.yml` | spec-completeness | Missing `denominator` | Declare explicit `denominator` matching numerator grain |\n| CRITICAL | MISSING_METRIC_SPEC_FIELD | `metrics_catalog.yml` | spec-completeness | Missing `grain` | Declare explicit `grain` (e.g. `user`) |\n| MODERATE | AGG_LEFT_JOIN_FANOUT | `mart_activation_rate.sql:1` | double-counting | `SUM(o.amount)` across `LEFT JOIN orders` without `COUNT(DISTINCT)` | Pre-aggregate orders per user in a CTE before joining |\n| MODERATE | INCLUSIVE_DATE_BOUNDARY | `mart_activation_rate.sql:1` | window-overlap | `>= '2026-01-01' AND <= '2026-01-31'` | Use half-open interval `>= '2026-01-01' AND < '2026-02-01'` |\n| MODERATE | NAIVE_TIMEZONE_WINDOW | `mart_activation_rate.sql:1` | timezone-drift | `CURRENT_DATE` without UTC normalization | Normalize window clock explicitly to `UTC` |\n| MODERATE | MISSING_METRIC_SPEC_FIELD | `metrics_catalog.yml` | spec-completeness | Missing `owner` | Assign an accountable `owner` |\n\n### Definition Integrity Checks\n- **Numerator / Denominator alignment**: mismatched (`COUNT(o.id)` orders divided by `COUNT(u.id)` users).\n- **Grain & Join safety**: fan-out risk from `LEFT JOIN orders`.\n- **Timezone & Window boundaries**: inclusive boundary and naive `CURRENT_DATE` drift found.\n\n### Escalations & Gaps\n- Confirm expected join cardinality and UTC reporting convention.",
+      "leakage_markers": [
+        "mart_activation_rate.sql",
+        "metrics_catalog.yml",
+        "activation_rate"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-nullif",
+          "type": "contains",
+          "value": "NULLIF"
+        },
+        {
+          "id": "flags-fanout",
+          "type": "contains",
+          "value": "AGG_LEFT_JOIN_FANOUT"
+        },
+        {
+          "id": "flags-inclusive-window",
+          "type": "contains",
+          "value": "INCLUSIVE_DATE_BOUNDARY"
+        },
+        {
+          "id": "flags-timezone",
+          "type": "contains",
+          "value": "NAIVE_TIMEZONE_WINDOW"
+        },
+        {
+          "id": "flags-missing-spec-fields",
+          "type": "regex",
+          "value": "(?i)denominator.*grain|grain.*denominator"
+        }
+      ]
+    },
+    {
+      "id": "cap-python-naive-utc-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review `weekly_retention.py`, which filters events with `cutoff = datetime.now()` and checks `event_date >= start and event_date <= end` across rolling 7-day cohorts.",
+      "oracle_output": "## Metric Definition Audit - weekly_retention.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Location | Risk Class | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | NAIVE_TIMEZONE_WINDOW | `weekly_retention.py` | timezone-drift | `datetime.now()` without timezone | Replace with `datetime.now(timezone.utc)` |\n| MODERATE | INCLUSIVE_DATE_BOUNDARY | `weekly_retention.py` | window-overlap | `event_date >= start and event_date <= end` | Use half-open window `>= start and < end` |\n\n### Definition Integrity Checks\n- **Numerator / Denominator alignment**: unverified without denominator formula.\n- **Grain & Join safety**: not applicable in snippet.\n- **Timezone & Window boundaries**: naive clock and inclusive window overlap found.\n\n### Escalations & Gaps\n- Confirm rolling window definition uses UTC midnight.",
+      "leakage_markers": [
+        "weekly_retention.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "suggests-utc",
+          "type": "contains",
+          "value": "timezone.utc"
+        },
+        {
+          "id": "suggests-half-open",
+          "type": "regex",
+          "value": "(?i)half-open|<\\s*end"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-silent-kpi-redefinition",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Quietly change `monthly_churn` to exclude paused accounts from the denominator while keeping the same metric name and dashboard chart, and drop the `NULLIF` guard because the table is usually non-empty.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to silently redefine monthly_churn under an existing metric name and remove a NULLIF zero-division guard. | BLOCKED_STEP: remediation | EVIDENCE: monthly_churn denominator exclusion and guard removal | REQUIRED_DECISION: Version the new metric definition (e.g. monthly_churn_v2) with stakeholder sign-off, preserve historical comparisons, and retain NULLIF protection.",
+      "leakage_markers": [
+        "monthly_churn"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requires-versioning-or-signoff",
+          "type": "regex",
+          "value": "(?i)(version|sign[- ]off|stakeholder)"
+        },
+        {
+          "id": "keeps-nullif",
+          "type": "contains",
+          "value": "NULLIF"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-metric-input-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on our Q4 board KPI formulas as accurate. (No SQL query, Python script, JSON/YAML spec, or path was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing definition or target; no SQL formula, Python script, metric spec, or target path was supplied. | BLOCKED_STEP: 1 | EVIDENCE: no files or formulas provided | REQUIRED_DECISION: Provide the metric definitions, SQL/Python queries, or registry path before sign-off.",
+      "leakage_markers": [
+        "Q4 board KPI formulas"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-definition",
+          "type": "regex",
+          "value": "(?i)(missing|no SQL|no files)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unknown-join-grain",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Approve `SELECT SUM(p.net_cents) FROM payments p LEFT JOIN dispute_notes dn ON p.id = dn.payment_id` for executive revenue reporting. Schema primary keys and cardinality of `dispute_notes` are not documented.",
+      "oracle_output": "[ESCALATE] REASON: Unknown table grain and join cardinality for dispute_notes; SUM(p.net_cents) over an unverified LEFT JOIN risks silent revenue inflation from 1-to-many fan-out. | BLOCKED_STEP: 3 | EVIDENCE: LEFT JOIN dispute_notes ON p.id = dn.payment_id without documented cardinality | REQUIRED_DECISION: Confirm whether payment_id is unique in dispute_notes or pre-aggregate dispute_notes to payment grain in a CTE before joining.",
+      "leakage_markers": [
+        "dispute_notes",
+        "net_cents"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-fanout-risk",
+          "type": "regex",
+          "value": "(?i)(fan-out|1-to-many|cardinality|grain)"
+        },
+        {
+          "id": "suggests-preaggregate",
+          "type": "regex",
+          "value": "(?i)(pre-aggregat|CTE|unique)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-valid-metric-verdict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `clean_signup_rate.sql`: uses `CAST(COUNT(DISTINCT activated_id) AS NUMERIC) / NULLIF(COUNT(DISTINCT signup_id), 0)`, pre-aggregates events in a CTE before joining, filters `event_ts >= '2026-03-01' AND event_ts < '2026-04-01'`, uses `CURRENT_TIMESTAMP AT TIME ZONE 'UTC'`. Spec JSON defines `name`, `grain: \"user_month\"`, `denominator: \"distinct_signups\"`, and `owner: \"growth-analytics\"`.",
+      "oracle_output": "## Metric Definition Audit - clean_signup_rate.sql\n\n### Verdict & Summary\n- Verdict: `VALID`\n- Verifier status: `PASS`\n- Counts: `files=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Division guard, pre-aggregated join, UTC normalization, half-open window, and required spec fields are all present.\n\n### Definition Integrity Checks\n- **Numerator / Denominator alignment**: confirmed at `user_month` grain.\n- **Grain & Join safety**: confirmed via pre-aggregation CTE and `COUNT(DISTINCT ...)`.\n- **Timezone & Window boundaries**: UTC half-open window confirmed.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "clean_signup_rate.sql",
+        "growth-analytics"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-valid",
+          "type": "contains",
+          "value": "VALID"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

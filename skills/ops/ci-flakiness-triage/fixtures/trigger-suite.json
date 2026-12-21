@@ -1,0 +1,50 @@
+{
+  "skill": "ci-flakiness-triage",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Triage this flaky GitHub Actions build log showing intermittent EADDRINUSE and TimeoutError failures.",
+      "Why does this integration test pass on retry but fail with ConnectionRefusedError in parallel CI?",
+      "Scan our test suite for hardcoded localhost:3000 ports, shared /tmp/ files, and unseeded Math.random() calls.",
+      "Our CI pipeline added continue-on-error: true to hide flaky tests; diagnose the real root causes.",
+      "Separate nondeterministic wall-clock datetime.now() flakes from real regressions in these nightly logs.",
+      "Give me a minimal reproduction command and quarantine-vs-fix decision for a deadlock detected CI flake."
+    ],
+    "near_miss_negatives": [
+      "Audit this GitHub Actions YAML for overly broad permissions and untrusted pull_request_target triggers.",
+      "Plan a canary rollout and rollback runbook for our payments v3 production deployment.",
+      "Investigate the live production outage causing 503 errors on the checkout API right now.",
+      "Review our SQL migration script for non-concurrent index builds and missing down migrations.",
+      "Check this landing page hero copy for vague buzzwords and overly long headlines.",
+      "Design an OKLCH dark and light color palette with verified WCAG contrast ratios."
+    ],
+    "sibling_distractors": [
+      "Use ops/infra-ci-auditor to check our workflow YAML for privilege escalation and unpinned actions.",
+      "Use code/test-suite-auditor to find tautological assertions and over-mocked unit tests.",
+      "Use ops/release-rollback-planner to build a pre-flight deployment and rollback checklist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Diagnose why our CI job intermittently hits 429 Too Many Requests and Rate limit exceeded during tests.",
+      "Audit tests/ for unseeded random calls, hardcoded port=5432 bindings, and fixed /tmp/ output paths.",
+      "Determine whether this failing test run is a deterministic regression or a runner timing flake.",
+      "Provide a bounded quarantine recommendation with expiry and owner for a verified intermittent UI test."
+    ],
+    "near_miss_negatives": [
+      "Scan this pull request diff for hardcoded API keys and exposed private PEM certificates.",
+      "Compare orders_v1.json and orders_v2.json to catch removed analytical dataset columns.",
+      "Rewrite this SQL revenue query to prevent division-by-zero and fan-out double counting.",
+      "Clean up stray backup files and missing .gitignore entries in our project root."
+    ],
+    "sibling_distractors": [
+      "Use code/test-suite-auditor to flag assertion-free pytest functions and skipped test decorators.",
+      "Use code/diff-regression-auditor to review PR patch hunks for swallowed exceptions.",
+      "Use ops/infra-ci-auditor to audit Dockerfile root users and CI secret exposure."
+    ]
+  }
+}

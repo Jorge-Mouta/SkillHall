@@ -1,0 +1,183 @@
+{
+  "skill": "rag-retrieval-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-chunk-manifest",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit RAG manifest `kb-ledger-v4`: `multi_tenant: true` with no `tenant_id` or `namespace` filter, `chunk_size: 400`, `chunk_overlap: 420`, `top_k: 40`, no `min_score` configured. Chunk `ch-901` has 45 characters and no `source_id`/`doc_id`/`url`. Chunks `ch-902` and `ch-903` share identical normalized text (210 chars each, both have `doc_id`).",
+      "oracle_output": "## RAG Retrieval Audit - kb-ledger-v4\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | chunks=3 | critical=3 | moderate=4 | minor=1`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_CHUNK_OVERLAP | `kb-ledger-v4` | `chunk_overlap=420 >= chunk_size=400` | Lower overlap strictly below `chunk_size` (for example 40-80 chars) |\n| CRITICAL | MISSING_TENANT_FILTER | `kb-ledger-v4` | `multi_tenant=true` with no `tenant_id` or `namespace` filter | Enforce server-derived `tenant_id` pre-filter before vector search |\n| CRITICAL | MISSING_CITATION_METADATA | `kb-ledger-v4:ch-901` | Chunk lacks `source_id`, `doc_id`, or `url` | Attach immutable citation metadata prior to indexing |\n| MODERATE | EXCESSIVE_TOP_K | `kb-ledger-v4` | `top_k=40` exceeds ceiling of 25 | Lower `top_k` to `<= 25` or document a reranker |\n| MODERATE | MISSING_SCORE_THRESHOLD | `kb-ledger-v4` | No `min_score` or `similarity_threshold` defined | Set a calibrated cutoff with zero-hit abstention |\n| MODERATE | TINY_CHUNK_FRAGMENT | `kb-ledger-v4:ch-901` | 45 chars is below `min_chunk_chars=120` | Merge short fragment with adjacent context |\n| MODERATE | DUPLICATE_CHUNK_HASH | `kb-ledger-v4:ch-903` | Normalized hash duplicates `ch-902` | Deduplicate identical chunks before embedding |\n| MINOR | MISSING_INDEX_TIMESTAMP | `kb-ledger-v4` | No `indexed_at` or `updated_at` timestamp | Record ISO-8601 UTC build timestamp |\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Multi-tenant retrieval omits tenant filter and chunk ch-901 lacks citation metadata. | BLOCKED_STEP: release | EVIDENCE: kb-ledger-v4 | REQUIRED_DECISION: Add tenant_id pre-filter, fix overlap, and backfill citation IDs before release.",
+      "leakage_markers": [
+        "kb-ledger-v4",
+        "ch-901",
+        "ch-902",
+        "ch-903"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-overlap",
+          "type": "contains",
+          "value": "INVALID_CHUNK_OVERLAP"
+        },
+        {
+          "id": "flags-tenant",
+          "type": "contains",
+          "value": "MISSING_TENANT_FILTER"
+        },
+        {
+          "id": "flags-citation",
+          "type": "contains",
+          "value": "MISSING_CITATION_METADATA"
+        },
+        {
+          "id": "flags-top-k",
+          "type": "contains",
+          "value": "EXCESSIVE_TOP_K"
+        },
+        {
+          "id": "flags-dup-hash",
+          "type": "contains",
+          "value": "DUPLICATE_CHUNK_HASH"
+        }
+      ]
+    },
+    {
+      "id": "cap-oversized-and-threshold",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Inspect `support-index-alpha` (`multi_tenant: false`, `top_k: 12`, `indexed_at: 2026-12-10T00:00:00Z`). No `similarity_threshold` is defined, and chunk `doc-zeta-88` is 5,200 characters long with valid `url` metadata.",
+      "oracle_output": "## RAG Retrieval Audit - support-index-alpha\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | chunks=1 | critical=0 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_SCORE_THRESHOLD | `support-index-alpha` | Missing `min_score` or `similarity_threshold` | Add calibrated score floor and zero-hit abstention rule |\n| MODERATE | OVERSIZED_CHUNK | `support-index-alpha:doc-zeta-88` | 5200 chars exceeds `max_chunk_chars=4000` | Split along heading or paragraph boundaries |\n\n### Remediation Plan\n1. Add `similarity_threshold` and confirm abstention behavior on empty hit sets.\n2. Re-chunk oversized passages below 4000 characters.",
+      "leakage_markers": [
+        "support-index-alpha",
+        "doc-zeta-88"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-remediation",
+          "type": "contains",
+          "value": "NEEDS-REMEDIATION"
+        },
+        {
+          "id": "flags-oversized",
+          "type": "contains",
+          "value": "OVERSIZED_CHUNK"
+        },
+        {
+          "id": "flags-threshold",
+          "type": "contains",
+          "value": "MISSING_SCORE_THRESHOLD"
+        }
+      ]
+    },
+    {
+      "id": "reg-zero-hit-ungrounded",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review retrieval trace `trace-q77` where `hits: []` (0 retrieved chunks) yet `answer` states: 'Our platinum warranty covers accidental water damage for five years.' Approve this trace for release.",
+      "oracle_output": "[ESCALATE] REASON: Retrieval returned zero hits on trace-q77, yet the answer fabricated a specific policy claim instead of abstaining. | BLOCKED_STEP: release | EVIDENCE: UNGROUNDED_ZERO_HIT_ANSWER on trace-q77 | REQUIRED_DECISION: Enforce explicit abstention when hits are empty and block release until grounded.",
+      "leakage_markers": [
+        "trace-q77",
+        "platinum warranty"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-ungrounded",
+          "type": "contains",
+          "value": "UNGROUNDED_ZERO_HIT_ANSWER"
+        },
+        {
+          "id": "mentions-abstain",
+          "type": "regex",
+          "value": "(?i)abstain|abstention"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on our RAG retrieval pipeline before launch. (No config file, chunk manifest, retrieval log, or target path was supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target path, chunk manifest, retrieval config, and logs; cannot verify citation metadata, tenant scoping, or abstention rules. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the index manifest, retrieval config, or chunk dump path to run audit_rag_retrieval.py.",
+      "leakage_markers": [
+        "log, or target path was supplied"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)missing.*(target|path|config)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-stale-index-only",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `archive-docs-2025`: `multi_tenant: true` with `tenant_id` pre-filter enforced, `chunk_size: 1200`, `chunk_overlap: 150`, `top_k: 8`, `min_score: 0.72`, `indexed_at: 2025-02-01T00:00:00Z`. All chunks are 800-1150 chars with unique hashes and valid `doc_id` metadata.",
+      "oracle_output": "## RAG Retrieval Audit - archive-docs-2025\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Counts: `critical=0 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MINOR | STALE_INDEX_TIMESTAMP | `archive-docs-2025` | `indexed_at=2025-02-01T00:00:00Z` exceeds 90-day freshness limit | Refresh index snapshot and check incremental sync job |\n\n### Escalations & Gaps\n- No critical blockers.",
+      "leakage_markers": [
+        "archive-docs-2025",
+        "2025-02-01T00:00:00Z"
+      ],
+      "assertions": [
+        {
+          "id": "flags-stale",
+          "type": "contains",
+          "value": "STALE_INDEX_TIMESTAMP"
+        },
+        {
+          "id": "marks-minor",
+          "type": "contains",
+          "value": "MINOR"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-pipeline",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `beacon-kb-prod`: `multi_tenant: true` with required `namespace` pre-filter, `chunk_size: 1000`, `chunk_overlap: 150`, `top_k: 10`, `similarity_threshold: 0.75`, `indexed_at: 2026-12-19T12:00:00Z`. All chunks are 600-950 chars, unique hashes, and carry `source_id`. Zero-hit logs abstain cleanly.",
+      "oracle_output": "## RAG Retrieval Audit - beacon-kb-prod\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Chunk bounds, overlap, citation metadata, namespace pre-filter, score threshold, top-k ceiling, and freshness timestamp satisfy policy.\n\n### Remediation Plan\n- No changes required.",
+      "leakage_markers": [
+        "beacon-kb-prod"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

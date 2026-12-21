@@ -34,12 +34,12 @@
     {
       "id": "ops/context-budget-guard",
       "job_id": "quota.context_guard",
-      "status": "planned",
+      "status": "published",
       "frequency": 5,
       "severity": 3,
       "complexity": 2,
       "leverage_score": 7.5,
-      "notes": "Detect oversized files, redundant excerpts, and runaway prompt growth early; pairs with ops/token-quota-saver."
+      "notes": "Published in skills/ops/context-budget-guard; detects oversized files, duplicate chunks, minified blobs, and runaway prompt token growth."
     },
     {
       "id": "writing/anti-slop-editor",
@@ -84,22 +84,22 @@
     {
       "id": "code/dependency-risk-reviewer",
       "job_id": "code.dependency_risk",
-      "status": "planned",
+      "status": "published",
       "frequency": 3,
       "severity": 4,
       "complexity": 3,
       "leverage_score": 4.0,
-      "notes": "Evaluate new or updated dependencies for maintenance health, transitive bloat, license compatibility, and pinned lockfile hygiene."
+      "notes": "Published in skills/code/dependency-risk-reviewer; audits manifests and lockfiles for floating versions, unpinned URLs, risky install scripts, and license conflicts."
     },
     {
       "id": "ops/ci-flakiness-triage",
       "job_id": "ops.ci_triage",
-      "status": "planned",
+      "status": "published",
       "frequency": 4,
       "severity": 3,
       "complexity": 3,
       "leverage_score": 4.0,
-      "notes": "Separate nondeterministic CI failures (timing, ordering, network, caching) from real regressions with minimal reproduction steps."
+      "notes": "Published in skills/ops/ci-flakiness-triage; separates nondeterministic CI failures (timing, ports, network, clocks, randomness) from genuine regressions."
     },
     {
       "id": "writing/claim-evidence-linker",
@@ -154,12 +154,12 @@
     {
       "id": "data/metric-definition-auditor",
       "job_id": "data.metric_audit",
-      "status": "planned",
+      "status": "published",
       "frequency": 2,
       "severity": 4,
       "complexity": 3,
       "leverage_score": 2.67,
-      "notes": "Audit metric formulas, numerator/denominator filters, null handling, and time windows to prevent apples-to-oranges reporting."
+      "notes": "Published in skills/data/metric-definition-auditor; audits SQL/Python/spec KPI definitions for unsafe division, fan-out double-counting, timezone drift, and overlapping windows."
     }
   ]
 }

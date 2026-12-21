@@ -1,0 +1,50 @@
+{
+  "skill": "metric-definition-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this SQL conversion rate KPI for division-by-zero, NULLIF guards, and denominator bias.",
+      "Check our dbt metric YAML specs to confirm every KPI defines grain, denominator, and owner.",
+      "Our revenue SUM() jumped after adding a LEFT JOIN; audit this query for fan-out double counting.",
+      "Review this Python analytics script for naive datetime.now() windows without UTC normalization.",
+      "Check whether our consecutive monthly date filters (>= and <=) double-count boundary events.",
+      "Compare two executive dashboard churn definitions to catch apples-to-oranges redefinitions."
+    ],
+    "near_miss_negatives": [
+      "Audit this PostgreSQL DDL migration for table-locking ALTER TABLE statements and missing rollback.",
+      "Diff two JSON Schema dataset exports to detect removed columns and widened numeric types.",
+      "Check our REST API OpenAPI spec for breaking field renames and narrowed response enums.",
+      "Train a seasonal ARIMA forecasting model on weekly active subscriber counts.",
+      "Review our login middleware for broken JWT expiration checks and missing tenant guards.",
+      "Rewrite this landing page feature headline to remove vague buzzwords."
+    ],
+    "sibling_distractors": [
+      "Use data/database-migration-auditor to check alembic revision 0042 for destructive DROP COLUMN calls.",
+      "Use data/schema-drift-auditor to compare raw events_v1.json and events_v2.json schemas.",
+      "Use code/api-contract-checker to gate our OpenAPI v2 candidate payload against v1."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect these SQL/dbt KPI models for unguarded division, missing COALESCE, and fan-out joins.",
+      "Flag any CURRENT_DATE or NOW() calls inside metric reporting windows that lack UTC timezone handling.",
+      "Verify that our metric registry JSON files declare explicit denominator, grain, and owner metadata.",
+      "Detect overlapping inclusive window boundaries and numerator/denominator mismatch across cohort queries."
+    ],
+    "near_miss_negatives": [
+      "Verify whether newly created tenant tables include Row-Level Security policies.",
+      "Triage a flaky CI build that intermittently throws EADDRINUSE and TimeoutError.",
+      "Scan this repository for stray backup files, UTF-8 BOMs, and missing .gitignore rules.",
+      "Audit our unit tests for tautological assertions and excessive mocking."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to inspect column type changes between parquet export specs.",
+      "Use data/database-migration-auditor to verify concurrent index creation before deploying.",
+      "Use code/diff-regression-auditor to check PR #88 hunks for silent error swallowing."
+    ]
+  }
+}

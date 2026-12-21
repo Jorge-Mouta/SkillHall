@@ -1,0 +1,49 @@
+{
+  "skill": "context-budget-guard",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our agent handoff folder to check if total estimated tokens exceed the 32k context ceiling.",
+      "Find duplicated instruction paragraphs pasted across multiple prompt manifest files.",
+      "Check which markdown docs and context dumps exceed our 8k per-file token budget.",
+      "Flag minified single-line JSON blobs accidentally included in our workspace context pack.",
+      "Run a context window budget check on our instruction bundle before inference degrades.",
+      "Identify unbudgeted full-file dumps that should be split behind progressive-disclosure pointers."
+    ],
+    "near_miss_negatives": [
+      "Compare enterprise API pricing tiers and negotiate our annual token billing contract.",
+      "Rewrite this blog post introduction to improve literary rhythm and storytelling.",
+      "Audit our PostgreSQL migration scripts for missing foreign keys and locking DDL.",
+      "Scan src/ for leaked API keys, private keys, and committed .env secrets.",
+      "Review our Dockerfile and GitHub Actions workflow for least-privilege permissions.",
+      "Check our retrieval pipeline for indirect prompt-injection override phrases."
+    ],
+    "sibling_distractors": [
+      "Use ops/token-quota-saver to design a lower-cost model routing and batching workflow for daily runs.",
+      "Use ops/worker-task-delegator to split a large refactor into isolated parallel worker briefs.",
+      "Use ops/agent-governance-auditor to check workspace autonomy tiers and stop rules."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Measure estimated tokens across this prompt assembly directory and flag files over 2x our per-file cap.",
+      "Detect repeated boilerplate blocks across our handoff manifests so we can deduplicate them.",
+      "Check this workspace context bundle for giant single-line blobs and missing truncation caps.",
+      "Verify that our skill instruction pack stays under 24000 total tokens before release."
+    ],
+    "near_miss_negatives": [
+      "Model monthly subscription pricing and cost margins for our managed hosting tier.",
+      "Copy-edit our executive memo for tone, flow, and narrative polish.",
+      "Inspect SQL table indexes and partition strategy for our reporting warehouse.",
+      "Audit staged commits for hardcoded bearer tokens and cloud credentials."
+    ],
+    "sibling_distractors": [
+      "Use ops/static-api-publisher to generate static JSON indexes and catalog manifests.",
+      "Use ops/infra-ci-auditor to harden CI build caches and runner triggers."
+    ]
+  }
+}

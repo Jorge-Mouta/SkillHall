@@ -1,0 +1,49 @@
+{
+  "skill": "eval-harness-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this eval-suite.json for duplicate task IDs, tautological regex assertions, and failing oracle outputs.",
+      "Design a balanced evaluation harness with capability, regression, and frozen holdout splits.",
+      "Check our train and validation JSONL prompt files for exact or normalized prompt overlap.",
+      "Choose between pass@k and pass^k reliability thresholds for a production agent release gate.",
+      "Replace weak empty-string assertions and anti-gaming loopholes in our prompt benchmark suite.",
+      "Review this classifier evaluation harness for missing holdout coverage and broken expected labels."
+    ],
+    "near_miss_negatives": [
+      "Audit our pytest unit tests for over-mocking and brittle sleep timing.",
+      "Run a live cloud LLM benchmark comparing latency and token pricing across providers.",
+      "Review this SQL migration for destructive DROP COLUMN statements and missing rollbacks.",
+      "Implement JWT authentication middleware and tenant ownership checks in Express.",
+      "Tighten our landing page hero headline and CTA microcopy for readability.",
+      "Audit this repository tree for stray .bak files and missing .gitignore rules."
+    ],
+    "sibling_distractors": [
+      "Use code/test-suite-auditor to check JavaScript vitest files for swallowed exceptions.",
+      "Use code/diff-regression-auditor to inspect PR patch hunks for hidden breaking changes.",
+      "Use code/api-contract-checker to verify backward compatibility between OpenAPI v1 and v2."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify whether oracle_output passes every deterministic assertion in eval_tasks.jsonl.",
+      "Design anti-gaming rubrics and split hygiene checks for our automated agent evaluation harness.",
+      "Check our benchmark JSON suite for missing regression tasks and overlapping holdout prompts.",
+      "Audit evaluation assertions for wildcard .* regexes and missing prompt fields before shipping."
+    ],
+    "near_miss_negatives": [
+      "Check our GitHub Actions YAML workflow for overly permissive token scopes.",
+      "Audit RAG chunk sizes, citation metadata, and multi-tenant vector index filters.",
+      "Scan pull request diffs for leaked API keys and high-entropy credentials.",
+      "Refactor a monolithic Python billing module into cohesive domain packages."
+    ],
+    "sibling_distractors": [
+      "Use code/test-suite-auditor to detect assertion-free Python unittest functions.",
+      "Use code/programming-best-practices to review exception handling in a service handler."
+    ]
+  }
+}

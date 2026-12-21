@@ -1,0 +1,50 @@
+{
+  "skill": "performance-bottleneck-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Python and TypeScript API handlers for N+1 database queries inside for loops.",
+      "Find blocking time.sleep or requests.get calls inside async def endpoints before production.",
+      "Scan src/ for unbounded SELECT * FROM queries missing LIMIT or pagination caps.",
+      "Check this batch worker for repeated re.compile and copy.deepcopy calls inside hot loops.",
+      "Inspect our JavaScript service for fs.readFileSync and execSync inside async functions.",
+      "Find O(n^2) nested list membership scans and += string concatenation inside Python loops."
+    ],
+    "near_miss_negatives": [
+      "Audit this SQL migration file for DROP TABLE and non-concurrent index locks.",
+      "Review our login endpoints for JWT bypass, IDOR, and SQL injection flaws.",
+      "Optimize CSS animations and layout reflow frames on the dashboard page.",
+      "Analyze this Linux perf flamegraph capture for kernel syscall overhead.",
+      "Scan package.json for wildcard versions and risky postinstall scripts.",
+      "Check our pytest suite for flaky sleep timing and missing assertions."
+    ],
+    "sibling_distractors": [
+      "Use data/database-migration-auditor to check alembic migrations for table-locking DDL.",
+      "Use security/auth-boundary-reviewer to audit tenant isolation on billing routes.",
+      "Use code/dependency-risk-reviewer to review requirements.txt for floating versions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Statically scan our backend service for N+1 fetch or query calls inside loops.",
+      "Check these async TypeScript routes for synchronous blocking I/O that stalls the event loop.",
+      "Audit order_service.py for missing LIMIT clauses on SELECT * queries and hot-loop regex compilation.",
+      "Review our report generator for string += accumulation and quadratic list lookups inside loops."
+    ],
+    "near_miss_negatives": [
+      "Scan the repository for leaked API keys, private keys, and committed .env files.",
+      "Create a dry-run cleanup plan for stray .bak files and unignored build folders.",
+      "Compare v1 and v2 OpenAPI specs to detect removed response fields.",
+      "Audit our landing page hero copy and button microcopy for clarity."
+    ],
+    "sibling_distractors": [
+      "Use code/diff-regression-auditor to inspect PR #27 hunks for swallowed errors.",
+      "Use code/test-suite-auditor to detect over-mocked unit tests in tests/.",
+      "Use security/secret-leak-scanner to check build output for exposed tokens."
+    ]
+  }
+}

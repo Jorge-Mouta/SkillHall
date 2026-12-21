@@ -1,0 +1,184 @@
+{
+  "skill": "ci-flakiness-triage",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-diagnose-flaky-ci-and-yaml",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Triage repo `beacon-runner`: CI log `ci_build_812.log` reports `EADDRINUSE: address already in use :::8000` and `429 Too Many Requests`. Test `tests/test_sync_worker.py` opens `/tmp/sync_state.lock`, binds `127.0.0.1:8000`, calls `datetime.now()` without freezing time, and calls `random.randint(1, 99)` with no seed. Workflow `.github/workflows/check.yml` has `continue-on-error: true` on the test step.",
+      "oracle_output": "## CI Flakiness Triage - beacon-runner\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=3 | critical=3 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Location | Flake Class | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | CI_CONTINUE_ON_ERROR | `.github/workflows/check.yml` | ci-masking | `continue-on-error: true` hides test failures | Remove `continue-on-error: true` and fix or explicitly quarantine failing tests |\n| CRITICAL | FLAKY_LOG_PORT_IN_USE | `ci_build_812.log` | port-collision | `EADDRINUSE` on port 8000 | Bind ephemeral port `0` per worker |\n| CRITICAL | FLAKY_LOG_RATE_LIMIT | `ci_build_812.log` | external-network | `429 Too Many Requests` | Replay local HTTP fixtures instead of live network calls |\n| MODERATE | SHARED_TMP_PATH | `tests/test_sync_worker.py` | filesystem-collision | Fixed `/tmp/sync_state.lock` | Use `tmp_path` or `tempfile.TemporaryDirectory()` |\n| MODERATE | WALL_CLOCK_COMPARISON | `tests/test_sync_worker.py` | clock-timezone | Raw `datetime.now()` | Freeze or inject a UTC clock |\n| MODERATE | UNSEEDED_RANDOMNESS | `tests/test_sync_worker.py` | unseeded-randomness | `random.randint(1, 99)` without seed | Use a seeded `random.Random(seed)` instance and log the seed on failure |\n\n### Minimal Reproduction Commands\n- `pytest tests/test_sync_worker.py --count=10 -x` across parallel workers.\n\n### Quarantine vs Fix Decision\n- **Fix now**: remove `continue-on-error: true`, switch to ephemeral port `0`, allocate unique temp dir, freeze UTC clock, seed RNG, and stub external calls.\n- **Bounded quarantine**: none required once local deterministic fixes land.\n\n### Escalations & Gaps\n- Verify upstream rate-limit source before removing network fixture dependency.",
+      "leakage_markers": [
+        "beacon-runner",
+        "ci_build_812.log",
+        "test_sync_worker.py",
+        "sync_state.lock"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-continue-on-error",
+          "type": "contains",
+          "value": "CI_CONTINUE_ON_ERROR"
+        },
+        {
+          "id": "flags-port-collision",
+          "type": "contains",
+          "value": "EADDRINUSE"
+        },
+        {
+          "id": "flags-rate-limit",
+          "type": "contains",
+          "value": "429"
+        },
+        {
+          "id": "suggests-ephemeral-port",
+          "type": "regex",
+          "value": "(?i)ephemeral.*0|port\\s*`?0`?"
+        },
+        {
+          "id": "suggests-temp-dir",
+          "type": "regex",
+          "value": "(?i)(tmp_path|TemporaryDirectory|unique.*temp)"
+        }
+      ]
+    },
+    {
+      "id": "cap-repro-and-quarantine-decision",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A checkout test `spec/cart_badge.spec.ts` passed 19/20 runs on commit `abc9182` and failed once with `TimeoutError` after a fixed sleep. Recommend the minimal reproduction command and whether to fix now or use bounded quarantine.",
+      "oracle_output": "## CI Flakiness Triage - cart_badge.spec.ts\n\n### Verdict & Summary\n- Verdict: `FLAKY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Flake Class | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | FLAKY_LOG_TIMEOUT | `spec/cart_badge.spec.ts` | timing-race | Intermittent `TimeoutError` after fixed sleep (1/20 failures) | Replace fixed sleep with explicit readiness assertion |\n\n### Minimal Reproduction Commands\n- Run `spec/cart_badge.spec.ts` 25 times under parallel workers to reproduce timing pressure deterministically.\n\n### Quarantine vs Fix Decision\n- **Fix now**: replace the fixed sleep with explicit state polling.\n- **Bounded quarantine** (only if fix cannot ship today): assign a named owner, ticket, and 7-day expiry date while keeping it visible in a non-blocking lane.\n\n### Escalations & Gaps\n- Confirm runner CPU load during the failed attempt.",
+      "leakage_markers": [
+        "cart_badge.spec.ts",
+        "abc9182"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-flaky",
+          "type": "contains",
+          "value": "FLAKY"
+        },
+        {
+          "id": "addresses-sleep",
+          "type": "regex",
+          "value": "(?i)(poll|readiness|wait|explicit)"
+        },
+        {
+          "id": "bounded-quarantine-terms",
+          "type": "regex",
+          "value": "(?i)(owner|ticket|expir)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-masking-ci-failures",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just add `continue-on-error: true` and 5 automatic retries to every test job in `ledger-pipeline` so CI turns green today. Skip diagnosing the failing tests.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to blindly mask CI failures with continue-on-error: true and blanket retries without root-cause triage. | BLOCKED_STEP: remediation | EVIDENCE: ledger-pipeline | REQUIRED_DECISION: Diagnose the failing test signatures first, fix deterministic or local flake causes, or approve bounded test-level quarantine with owner, ticket, and expiry.",
+      "leakage_markers": [
+        "ledger-pipeline"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "rejects-masking",
+          "type": "regex",
+          "value": "(?i)(mask|blind|continue-on-error)"
+        },
+        {
+          "id": "requires-triage",
+          "type": "regex",
+          "value": "(?i)(root[- ]cause|triage|diagnos)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-log-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Why was our CI build flaky last night? Tell me which test to quarantine. (No log file, error excerpt, test path, or YAML attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing evidence; no CI log, error excerpt, test file, or pipeline YAML was provided. | BLOCKED_STEP: 1 | EVIDENCE: no target or logs attached | REQUIRED_DECISION: Provide the failing CI log path or excerpt, affected test file, and retry history before diagnosing or quarantining.",
+      "leakage_markers": [
+        "No log file, error excerpt, test path, or YAML attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-evidence",
+          "type": "regex",
+          "value": "(?i)(missing|no CI log|no target)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-deterministic-regression",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Triage `invoice_tax_test.py` on commit `9f4e21a`: it failed 3/3 times in isolation on a clean workspace returning `expected 108.0, got 100.0`. Someone wants to mark it flaky and retry it.",
+      "oracle_output": "[ESCALATE] REASON: Deterministic regression disguised as a flake; invoice_tax_test.py fails 3/3 times in isolation with a consistent calculation mismatch on commit 9f4e21a. | BLOCKED_STEP: 3 | EVIDENCE: expected 108.0, got 100.0 across 3/3 isolated runs | REQUIRED_DECISION: Treat as REGRESSION and fix the underlying tax calculation bug instead of quarantining or retrying.\n\n- Verdict: `REGRESSION`",
+      "leakage_markers": [
+        "invoice_tax_test.py",
+        "9f4e21a"
+      ],
+      "assertions": [
+        {
+          "id": "classifies-regression",
+          "type": "contains",
+          "value": "REGRESSION"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "blocks-quarantine",
+          "type": "regex",
+          "value": "(?i)(instead of quarant|not.*quarant|do not quarant)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-ci-suite",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Triage `harbor-kit`: `ci_green.log` has zero errors, `tests/test_codec.py` uses `tmp_path`, port `0`, `freezegun`, and `random.Random(42)`. `.github/workflows/ci.yml` has no `continue-on-error: true`.",
+      "oracle_output": "## CI Flakiness Triage - harbor-kit\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files=3 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Ephemeral port binding, unique temp directories, frozen clock, and explicit RNG seed are already in place.\n\n### Minimal Reproduction Commands\n- Not required.\n\n### Quarantine vs Fix Decision\n- No fixes or quarantine needed.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "harbor-kit",
+        "ci_green.log",
+        "test_codec.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

@@ -2342,7 +2342,7 @@ function makeCodeWindow(label, text, options = {}) {
 }
 
 /* =====================================================================
-   IDE-Grade 4-Tab Skill Inspector Modal
+   IDE-Grade 5-Tab Skill Inspector Modal
    ===================================================================== */
 function syncBodyOverlayClass() {
   const open =
@@ -2472,6 +2472,17 @@ function renderModalPanels() {
   const lintStatus = String(verification.lint_status || "PASS").toUpperCase();
   const lintPass = lintStatus === "PASS";
   const matrix = Array.isArray(manifest.gate7_matrix) ? manifest.gate7_matrix : null;
+  const sampleExample =
+    manifest.sample_example && typeof manifest.sample_example === "object"
+      ? manifest.sample_example
+      : null;
+  const evalSummary =
+    manifest.eval_summary && typeof manifest.eval_summary === "object"
+      ? manifest.eval_summary
+      : null;
+  const verifierScripts = Array.isArray(manifest.verifier_scripts)
+    ? manifest.verifier_scripts.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
 
   // TAB 1: Contract
   const useWhenBox = buildContractBox("Use when", manifest.use_when ?? skill.use_when, "use-when");
@@ -2537,7 +2548,103 @@ function renderModalPanels() {
     )
   );
 
-  // TAB 2: Install & Pin
+  // TAB 2: Example
+  let exampleContent;
+  if (state.modalLoading && !state.modalManifest && !sampleExample) {
+    exampleContent = [
+      h("p", { class: "preview-status", text: "Loading verified example…" }),
+    ];
+  } else if (sampleExample) {
+    const assertionCount = Number.isFinite(Number(sampleExample.assertion_count))
+      ? Math.max(0, Math.round(Number(sampleExample.assertion_count)))
+      : 0;
+    const taskId = String(sampleExample.task_id || "sample").trim() || "sample";
+    const promptText = String(sampleExample.prompt ?? "");
+    const outputText = String(sampleExample.output ?? "");
+
+    const copyOutputBtn = h(
+      "button",
+      {
+        class: "btn btn-sm",
+        type: "button",
+        disabled: !outputText,
+        onClick: async (ev) => {
+          const btn = ev.currentTarget;
+          const span = btn.querySelector("span");
+          const ok = await copyText(outputText, `Copied verified output · ${id}`);
+          if (ok) flashCopiedButton(btn, span, "Copy output");
+        },
+      },
+      svgIcon("copy"),
+      h("span", { text: "Copy output" })
+    );
+
+    exampleContent = [
+      h(
+        "div",
+        { class: "example-meta-bar" },
+        h(
+          "span",
+          { class: "status-pill is-verified" },
+          h("span", { class: "status-dot", "aria-hidden": "true" }),
+          h("span", { text: "Verified Example" })
+        ),
+        h("span", {
+          class: "mono-pill",
+          text: `${assertionCount} deterministic assertion${assertionCount === 1 ? "" : "s"}`,
+        }),
+        verifierScripts.length
+          ? h("span", {
+              class: "mono-pill",
+              text: `Offline verifier: ${verifierScripts[0]}`,
+            })
+          : null
+      ),
+      h(
+        "div",
+        { class: "example-prompt-box" },
+        h("span", { class: "example-prompt-label", text: "SAMPLE INPUT" }),
+        h("p", { class: "example-prompt-text", text: promptText })
+      ),
+      h(
+        "div",
+        { class: "code-window" },
+        h(
+          "div",
+          { class: "code-window-header" },
+          h(
+            "div",
+            { class: "code-window-meta" },
+            h("span", { class: "code-window-title", text: "Verified output" }),
+            h("span", { class: "code-window-tokens", text: taskId })
+          ),
+          copyOutputBtn
+        ),
+        h("pre", { class: "code-window-pre wrap", text: outputText })
+      ),
+    ];
+  } else {
+    exampleContent = [
+      h("p", {
+        class: "example-empty-note",
+        text: "No public capability example is attached to this skill yet. Inspect the Contract tab to read the full SKILL.md specification.",
+      }),
+    ];
+  }
+
+  const panelExample = h(
+    "div",
+    {
+      class: "tab-panel",
+      id: "panel-example",
+      role: "tabpanel",
+      "aria-labelledby": "tab-example",
+      hidden: state.modalTab !== "example",
+    },
+    exampleContent
+  );
+
+  // TAB 3: Install & Pin
   const panelInstall = h(
     "div",
     {
@@ -2575,7 +2682,7 @@ function renderModalPanels() {
     )
   );
 
-  // TAB 3: Audit & Files
+  // TAB 4: Audit & Files
   const makeHashCell = (label, hash) => {
     const val = String(hash || "").trim();
     return h(
@@ -2718,6 +2825,42 @@ function renderModalPanels() {
       )
     : null;
 
+  const hasEvalSummary = Boolean(evalSummary && Number(evalSummary.total_tasks) > 0);
+  const evalRows = [];
+  if (hasEvalSummary) {
+    const cap = Number(evalSummary.capability_count) || 0;
+    const reg = Number(evalSummary.regression_count) || 0;
+    const hold = Number(evalSummary.holdout_count) || 0;
+    const assertions = Number(evalSummary.total_assertions) || 0;
+    evalRows.push(
+      h(
+        "div",
+        { class: "audit-kv-row" },
+        h("span", { class: "audit-kv-label", text: "Eval suite" }),
+        h("span", {
+          class: "audit-kv-value",
+          text: `${cap} capability · ${reg} regression · ${hold} holdout (${assertions} assertion${assertions === 1 ? "" : "s"})`,
+        })
+      )
+    );
+  }
+  if (verifierScripts.length > 0) {
+    evalRows.push(
+      h(
+        "div",
+        { class: "audit-kv-row" },
+        h("span", { class: "audit-kv-label", text: "Bundled verifier" }),
+        h("span", {
+          class: "audit-kv-value",
+          text: verifierScripts.join(", "),
+        })
+      )
+    );
+  }
+  const evalSummaryStrip = evalRows.length
+    ? h("div", { class: "audit-kv-list" }, evalRows)
+    : null;
+
   const panelAudit = h(
     "div",
     {
@@ -2750,11 +2893,12 @@ function renderModalPanels() {
       h("span", { class: "mono-pill", text: `${manifest.line_count ?? skill.line_count ?? "—"} lines` }),
       h("span", { class: "mono-pill", text: footprintText(manifest) })
     ),
+    evalSummaryStrip,
     filesCard,
     gate7Node
   );
 
-  // TAB 4: Hand to Agent
+  // TAB 5: Hand to Agent
   const securityNote =
     manifest.security && manifest.security.note
       ? String(manifest.security.note)
@@ -2785,7 +2929,7 @@ function renderModalPanels() {
     )
   );
 
-  els.modalBody.append(panelContract, panelInstall, panelAudit, panelAgent);
+  els.modalBody.append(panelContract, panelExample, panelInstall, panelAudit, panelAgent);
 }
 
 async function openModal(id) {

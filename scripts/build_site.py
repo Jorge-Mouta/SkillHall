@@ -329,6 +329,100 @@ def list_skill_files(skill_dir: Path) -> List[str]:
     return files
 
 
+def list_verifier_scripts(skill_dir: Path) -> List[str]:
+    scripts_dir = skill_dir / "scripts"
+    if not scripts_dir.is_dir():
+        return []
+    return sorted(
+        item.relative_to(skill_dir).as_posix()
+        for item in scripts_dir.rglob("*.py")
+        if item.is_file() and "__pycache__" not in item.parts
+    )
+
+
+def extract_eval_preview(
+    skill_dir: Path,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    suite_path = skill_dir / "fixtures" / "eval-suite.json"
+    if not suite_path.is_file():
+        return None, None
+    try:
+        raw_bytes = suite_path.read_bytes()
+        if raw_bytes.startswith(b"\xef\xbb\xbf"):
+            raw_bytes = raw_bytes[3:]
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None, None
+    if not isinstance(data, dict):
+        return None, None
+    tasks = data.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
+        return None, None
+
+    capability_count = 0
+    regression_count = 0
+    holdout_count = 0
+    total_assertions = 0
+    first_cap: Optional[Tuple[Dict[str, Any], str]] = None
+    first_reg: Optional[Tuple[Dict[str, Any], str]] = None
+
+    for task in tasks:
+        if not isinstance(task, dict):
+            continue
+        tid = str(task.get("id") or "").strip()
+        kind = str(task.get("kind") or "").strip().lower()
+        is_holdout = kind == "holdout" or tid.startswith("holdout-")
+        is_capability = kind == "capability" or tid.startswith("cap-")
+        is_regression = kind == "regression" or tid.startswith("reg-")
+
+        raw_assertions = task.get("assertions")
+        assertion_count = len(raw_assertions) if isinstance(raw_assertions, list) else 0
+        total_assertions += assertion_count
+
+        if is_holdout:
+            holdout_count += 1
+            continue
+        if is_capability:
+            capability_count += 1
+        elif is_regression:
+            regression_count += 1
+
+        prompt = task.get("prompt")
+        output = task.get("oracle_output")
+        if (
+            isinstance(prompt, str)
+            and prompt.strip()
+            and isinstance(output, str)
+            and output.strip()
+        ):
+            if is_capability and first_cap is None:
+                first_cap = (task, "capability")
+            elif is_regression and first_reg is None:
+                first_reg = (task, "regression")
+
+    eval_summary: Dict[str, Any] = {
+        "capability_count": capability_count,
+        "regression_count": regression_count,
+        "holdout_count": holdout_count,
+        "total_tasks": len(tasks),
+        "total_assertions": total_assertions,
+    }
+
+    chosen = first_cap or first_reg
+    sample_example: Optional[Dict[str, Any]] = None
+    if chosen is not None:
+        chosen_task, fallback_kind = chosen
+        chosen_assertions = chosen_task.get("assertions")
+        sample_example = {
+            "task_id": str(chosen_task.get("id") or ""),
+            "kind": str(chosen_task.get("kind") or fallback_kind),
+            "prompt": str(chosen_task["prompt"]).strip(),
+            "output": str(chosen_task["oracle_output"]).strip(),
+            "assertion_count": len(chosen_assertions) if isinstance(chosen_assertions, list) else 0,
+        }
+    return sample_example, eval_summary
+
+
 def load_domain_descriptions() -> Dict[str, str]:
     domains_path = REPO_ROOT / "spec" / "domains.json"
     if not domains_path.is_file():
@@ -980,6 +1074,9 @@ def render_skill_page(
     css_ver: str,
     known_skill_ids: Set[str],
     used_descriptions: Set[str],
+    sample_example: Optional[Dict[str, Any]] = None,
+    eval_summary: Optional[Dict[str, Any]] = None,
+    verifier_scripts: Optional[List[str]] = None,
 ) -> str:
     rel_root = "../../../"
     domain = str(skill["domain"])
@@ -1102,6 +1199,58 @@ def render_skill_page(
         f"python cli/open_skills_cli.py install {skill_id}\n"
         f"curl -fsSLO {site_url}{skill['skill_url']}"
     )
+    example_html = ""
+    if isinstance(sample_example, dict):
+        ex_task_id = str(sample_example.get("task_id") or "").strip()
+        ex_kind = str(sample_example.get("kind") or "capability").strip().lower()
+        ex_prompt = str(sample_example.get("prompt") or "").strip()
+        ex_output = str(sample_example.get("output") or "").strip()
+        ex_is_holdout = ex_kind == "holdout" or ex_task_id.startswith("holdout-")
+        if ex_prompt and ex_output and not ex_is_holdout:
+            ex_assertions = sample_example.get("assertion_count", 0)
+            if not isinstance(ex_assertions, int) or isinstance(ex_assertions, bool):
+                ex_assertions = 0
+            assertion_word = "assertion" if ex_assertions == 1 else "assertions"
+            meta_items: List[str] = [
+                '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified example</span></span>',
+                f'<span class="mono-pill">{ex_assertions} deterministic {assertion_word}</span>',
+            ]
+            scripts_list = [
+                str(s).strip()
+                for s in (verifier_scripts or [])
+                if isinstance(s, str) and s.strip()
+            ]
+            if scripts_list:
+                meta_items.append(
+                    f'<span class="mono-pill">Offline verifier: {html.escape(scripts_list[0])}</span>'
+                )
+            example_meta_html = "\n          ".join(meta_items)
+            example_html = (
+                '      <section class="dir-section" aria-labelledby="skillExampleHeading">\n'
+                '        <div class="dir-section-head">\n'
+                '          <h2 class="dir-h2" id="skillExampleHeading">See it in action</h2>\n'
+                "        </div>\n"
+                '        <div class="dir-meta-row dir-example-meta">\n'
+                f"          {example_meta_html}\n"
+                "        </div>\n"
+                '        <div class="dir-example-prompt">\n'
+                '          <span class="dir-example-label">Sample input</span>\n'
+                f"          <p>{html.escape(ex_prompt)}</p>\n"
+                "        </div>\n"
+                '        <div class="code-window">\n'
+                '          <div class="code-window-header">\n'
+                '            <div class="code-window-meta">\n'
+                '              <span class="code-window-title">Verified output</span>\n'
+                f'              <span class="code-window-tokens">{html.escape(ex_task_id)}</span>\n'
+                "            </div>\n"
+                '            <button class="btn btn-sm" type="button" data-copy-target="skillSampleOutput">\n'
+                '              <span data-copy-label>Copy</span>\n'
+                "            </button>\n"
+                "          </div>\n"
+                f'          <pre class="code-window-pre wrap"><code id="skillSampleOutput">{html.escape(ex_output)}</code></pre>\n'
+                "        </div>\n"
+                "      </section>\n"
+            )
     files_items = "\n".join(f"          <li>{html.escape(f)}</li>" for f in files)
 
     related_ids: List[str] = []
@@ -1201,6 +1350,7 @@ def render_skill_page(
         "          </div>\n"
         "        </div>\n"
         "      </section>\n"
+        f"{example_html}"
         '      <section class="dir-section" aria-labelledby="filesHeading">\n'
         '        <div class="dir-section-head">\n'
         '          <h2 class="dir-h2" id="filesHeading">Package files</h2>\n'
@@ -1857,11 +2007,17 @@ def assemble(
             bucket["skills_by_id"][skill_id] = api_entry
 
         # Per-skill manifest.
+        sample_example, eval_summary = extract_eval_preview(skill_dir)
+        verifier_scripts = list_verifier_scripts(skill_dir)
+        skill_files = list_skill_files(skill_dir)
         manifest_payload: Dict[str, Any] = {
             "schema_version": API_SCHEMA_VERSION,
             "generated_at": generated_at,
             **api_entry,
-            "files": list_skill_files(skill_dir),
+            "files": skill_files,
+            "verifier_scripts": verifier_scripts,
+            "eval_summary": eval_summary,
+            "sample_example": sample_example,
             "gate7_matrix": gate7_matrix,
             "security": {
                 "pinning_required": True,
@@ -1893,8 +2049,11 @@ def assemble(
         compat_skills.append(compat_entry)
         skill_render_data[skill_id] = {
             "skill_md_text": skill_md_text,
-            "files": list_skill_files(skill_dir),
+            "files": skill_files,
             "license": str(compat_entry.get("license", "")).strip(),
+            "sample_example": sample_example,
+            "eval_summary": eval_summary,
+            "verifier_scripts": verifier_scripts,
         }
 
         # Backward-compatible catalog.ndjson line (strictly relative URLs).
@@ -2143,6 +2302,9 @@ def assemble(
             css_ver=css_ver,
             known_skill_ids=set(api_skills_by_id.keys()),
             used_descriptions=used_descriptions,
+            sample_example=rdata["sample_example"],
+            eval_summary=rdata["eval_summary"],
+            verifier_scripts=rdata["verifier_scripts"],
         )
         write_text_utf8(out_dir / "skills" / skill["domain"] / skill["name"] / "index.html", skill_html)
 
@@ -2247,10 +2409,10 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             continue
         parsed_json[json_path] = data
 
-        # Ensure zero root-absolute URLs in api/v1/ JSON files.
+        # Ensure zero root-absolute URLs in api/v1/ JSON files (allow relative './' mentions in prose).
         if rel_posix.startswith("api/v1/"):
             for prefix in FORBIDDEN_ROOT_PREFIXES:
-                if prefix in raw_text:
+                if re.search(r"(?<![.\w/-])" + re.escape(prefix), raw_text):
                     errors.append(f"{rel_posix}: contains forbidden root-absolute path prefix {prefix!r}")
             if isinstance(data, dict):
                 if data.get("schema_version") != API_SCHEMA_VERSION:

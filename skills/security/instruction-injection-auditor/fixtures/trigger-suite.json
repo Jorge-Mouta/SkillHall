@@ -1,0 +1,49 @@
+{
+  "skill": "instruction-injection-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our RAG prompt builder to see if untrusted retrieved chunks are concatenated directly into the system prompt.",
+      "Check this agent tool loop for unvalidated auto-execution of model-returned shell commands.",
+      "Review our prompt templates and fixtures for indirect prompt-injection override phrases and hidden HTML comment directives.",
+      "Inspect how fetched web markdown and raw HTML tool outputs are delimited before entering model instructions.",
+      "Verify that user_input and tool_output are isolated from privileged system instructions in orchestrator.py.",
+      "Find missing untrusted-data boundary tags around external document context blocks."
+    ],
+    "near_miss_negatives": [
+      "Scan this repository for leaked AWS secret keys, API tokens, and private PEM files.",
+      "Audit our Flask SQL query builder and Jinja templates for SQL injection and reflected XSS.",
+      "Review JWT expiration, OAuth callbacks, and tenant IDOR checks in auth_middleware.py.",
+      "Check our Dockerfile and GitHub Actions YAML for overly broad runner permissions.",
+      "Refactor this billing module into clean unit-testable functions.",
+      "Optimize prompt token length so our nightly summary job fits in the context window."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to check staged diffs for hardcoded bearer tokens and .env files.",
+      "Use security/auth-boundary-reviewer to verify RLS policies and session verification middleware.",
+      "Use security/skill-supply-auditor to check an external skill zip for hidden Unicode payloads."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our retrieval context assembler for missing delimiter tags and unescaped web_content inside system messages.",
+      "Audit this agent orchestration script to verify model-returned tool calls require an allowlist and confirmation gate.",
+      "Scan our static prompt fixtures and markdown knowledge base for embedded instruction-override strings.",
+      "Review how raw HTML email bodies are passed into the assistant system prompt for indirect injection risks."
+    ],
+    "near_miss_negatives": [
+      "Run a check for hardcoded Stripe keys and credentials committed to client bundles.",
+      "Review our Express API controller for CSRF, SQLi, and classic DOM XSS vulnerabilities.",
+      "Audit RBAC role guards and row-level security policies on the invoices table.",
+      "Inspect our CI workflow permissions and container image base tags."
+    ],
+    "sibling_distractors": [
+      "Use security/code-boundary-auditor to scan Python source for unsafe deserialization and path traversal.",
+      "Use ops/agent-governance-auditor to evaluate workspace autonomy tiers and approval policies."
+    ]
+  }
+}

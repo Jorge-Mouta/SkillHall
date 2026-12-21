@@ -11,6 +11,8 @@
     "code.diff_regression": "Inspect code diffs for behavioral regressions, broken invariants, and missing tests.",
     "code.api_contract": "Verify backward compatibility and schema conformance across public API boundaries.",
     "code.test_suite_audit": "Audit automated test suites for assertion-free tests, tautologies, over-mocking, and timing flakiness.",
+    "code.eval_harness": "Design and audit deterministic evaluation suites covering capability/regression/holdout splits, leakage checks, and oracle assertions.",
+    "code.performance_audit": "Statically audit application code for N+1 queries, async blocking I/O, unbounded reads, and loop bottlenecks.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
     "code.repo_hygiene": "Audit repository organization, stray or temporary files, .gitignore boundaries, encoding consistency, and safe cleanup plans.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
@@ -42,6 +44,7 @@
     "security.secret_scanning": "Detect leaked credentials, tokens, keys, and sensitive literals across source and build artifacts.",
     "security.supply_chain": "Audit skills, scripts, and external dependencies for provenance, injection, and execution risk.",
     "security.auth_boundary": "Review authentication, authorization, and privilege-isolation boundaries for bypass flaws.",
+    "security.instruction_injection": "Audit system prompt templates, tool pipelines, and RAG ingestion for direct and indirect prompt-injection vulnerabilities.",
     "audit.consistency": "Audit long-form manuscripts for term drift, contradictions, repetition, and broken references.",
     "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
@@ -55,6 +58,7 @@
     "research.deep_protocol": "Conduct multi-angle primary-source technical and design research that extracts concrete measurable specs, tradeoffs, and action plans.",
     "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
     "data.database_migrations": "Audit SQL, Prisma, and Alembic database migrations for destructive DDL, table locking, rollback gaps, and missing RLS.",
+    "data.rag_retrieval": "Audit RAG chunking hygiene, citation metadata, tenant filters, and low-score abstention thresholds.",
     "data.metric_audit": "Audit metric definitions, denominators, and aggregation windows for consistency and bias.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
     "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
@@ -632,6 +636,78 @@
         "ops/infra-ci-auditor",
         "code/test-suite-auditor"
       ]
+    },
+    "security/instruction-injection-auditor": {
+      "job_id": "security.instruction_injection",
+      "replaces": [],
+      "complements": [
+        "ops/agent-governance-auditor",
+        "data/rag-retrieval-auditor",
+        "security/skill-supply-auditor"
+      ]
+    },
+    "ops/context-budget-guard": {
+      "job_id": "quota.context_guard",
+      "replaces": [],
+      "complements": [
+        "ops/token-quota-saver",
+        "data/rag-retrieval-auditor",
+        "core/skill-stack-resolver"
+      ]
+    },
+    "data/rag-retrieval-auditor": {
+      "job_id": "data.rag_retrieval",
+      "replaces": [],
+      "complements": [
+        "security/instruction-injection-auditor",
+        "ops/context-budget-guard",
+        "code/eval-harness-designer"
+      ]
+    },
+    "code/eval-harness-designer": {
+      "job_id": "code.eval_harness",
+      "replaces": [],
+      "complements": [
+        "data/rag-retrieval-auditor",
+        "code/test-suite-auditor",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "code/dependency-risk-reviewer": {
+      "job_id": "code.dependency_risk",
+      "replaces": [],
+      "complements": [
+        "security/skill-supply-auditor",
+        "ops/infra-ci-auditor",
+        "code/repo-hygiene-auditor"
+      ]
+    },
+    "code/performance-bottleneck-auditor": {
+      "job_id": "code.performance_audit",
+      "replaces": [],
+      "complements": [
+        "data/database-migration-auditor",
+        "code/diff-regression-auditor",
+        "code/modular-architecture-designer"
+      ]
+    },
+    "ops/ci-flakiness-triage": {
+      "job_id": "ops.ci_triage",
+      "replaces": [],
+      "complements": [
+        "code/test-suite-auditor",
+        "ops/infra-ci-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "data/metric-definition-auditor": {
+      "job_id": "data.metric_audit",
+      "replaces": [],
+      "complements": [
+        "data/schema-drift-auditor",
+        "data/database-migration-auditor",
+        "code/eval-harness-designer"
+      ]
     }
   },
   "allowed_overlaps": [],
@@ -652,6 +728,20 @@
       "status": "active"
     },
     {
+      "id": "ai-agent-and-rag-builder",
+      "title": "AI Agent & RAG Builder",
+      "description": "Production safety and reliability stack for AI agent and RAG applications: instruction-injection defense, context budget guards, RAG retrieval hygiene, deterministic eval harnesses, agent governance, and token quota control.",
+      "skills": [
+        "security/instruction-injection-auditor",
+        "ops/context-budget-guard",
+        "data/rag-retrieval-auditor",
+        "code/eval-harness-designer",
+        "ops/agent-governance-auditor",
+        "ops/token-quota-saver"
+      ],
+      "status": "active"
+    },
+    {
       "id": "backend-api-and-security",
       "title": "Backend API & Security",
       "description": "Production backend toolkit covering clean modular architecture, backward-compatible API contracts, safe database migrations, auth/IDOR & OWASP boundary reviews, secret scanning, and reversible release runbooks.",
@@ -663,6 +753,33 @@
         "security/code-boundary-auditor",
         "security/secret-leak-scanner",
         "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "performance-and-reliability-kit",
+      "title": "Performance & Reliability Kit",
+      "description": "Catch slow queries, blocking async I/O, dependency supply-chain risks, flaky CI jobs, hollow tests, and risky rollouts before they hit production.",
+      "skills": [
+        "code/performance-bottleneck-auditor",
+        "code/dependency-risk-reviewer",
+        "ops/ci-flakiness-triage",
+        "code/test-suite-auditor",
+        "code/diff-regression-auditor",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "data-and-analytics-guard",
+      "title": "Data & Analytics Guard",
+      "description": "End-to-end data integrity stack protecting SQL/Alembic migrations, dataset schema contracts, KPI metric definitions, and RAG retrieval pipelines.",
+      "skills": [
+        "data/database-migration-auditor",
+        "data/schema-drift-auditor",
+        "data/metric-definition-auditor",
+        "data/rag-retrieval-auditor",
+        "code/eval-harness-designer"
       ],
       "status": "active"
     },

@@ -1,0 +1,176 @@
+{
+  "skill": "performance-bottleneck-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-python-n-plus-one-and-async",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `nebula-api/orders.py`: inside `async def enrich_orders(ids)`, a `for oid in ids:` loop calls `requests.get(url)` and `cursor.execute(\"SELECT * FROM invoices WHERE order_id = %s\")`, compiles `re.compile(r\"\\d+\")`, and builds `summary += str(oid)`.",
+      "oracle_output": "## Performance Bottleneck Audit - nebula-api/orders.py\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=3 | moderate=2 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | BLOCKING_IO_IN_ASYNC | `orders.py` | `requests.get()` inside `async def` stalls event loop | Switch to async HTTP client or thread executor |\n| CRITICAL | N_PLUS_ONE_IN_LOOP | `orders.py` | `requests.get()` inside `for` loop | Batch requests or deduplicate and bound concurrency |\n| CRITICAL | N_PLUS_ONE_IN_LOOP | `orders.py` | `cursor.execute()` inside `for` loop | Replace loop with single batched `WHERE order_id IN (...)` query |\n| MODERATE | UNBOUNDED_SELECT_STAR | `orders.py` | `SELECT * FROM` query without `LIMIT` | Project required columns and enforce explicit `LIMIT` |\n| MODERATE | RE_COMPILE_IN_LOOP | `orders.py` | `re.compile()` inside loop | Hoist compiled regex outside the loop |\n| MINOR | STRING_CONCAT_IN_LOOP | `orders.py` | `summary += str(oid)` inside loop | Collect into a list and use `''.join(...)` |\n\n### Remediation Plan\n1. **Event-loop & N+1 blockers**: batch SQL invoice lookup and replace `requests.get()` with an async client.\n2. **Query & allocation bounds**: specify explicit columns with `LIMIT` and hoist `re.compile()`.\n3. **Hot-loop complexity**: replace `+=` string loop with `''.join(...)`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Unresolved CRITICAL blocking HTTP call and N+1 SQL loop inside async handler. | BLOCKED_STEP: production-sign-off | EVIDENCE: orders.py enrich_orders | REQUIRED_DECISION: Approve batched query and async HTTP remediation before deploy.",
+      "leakage_markers": [
+        "nebula-api",
+        "enrich_orders",
+        "invoices WHERE order_id"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-blocking-async",
+          "type": "contains",
+          "value": "BLOCKING_IO_IN_ASYNC"
+        },
+        {
+          "id": "flags-n-plus-one",
+          "type": "contains",
+          "value": "N_PLUS_ONE_IN_LOOP"
+        },
+        {
+          "id": "flags-select-star",
+          "type": "contains",
+          "value": "UNBOUNDED_SELECT_STAR"
+        },
+        {
+          "id": "flags-re-compile",
+          "type": "contains",
+          "value": "RE_COMPILE_IN_LOOP"
+        },
+        {
+          "id": "flags-string-concat",
+          "type": "contains",
+          "value": "STRING_CONCAT_IN_LOOP"
+        }
+      ]
+    },
+    {
+      "id": "cap-js-async-blocking-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `harbor-bff/routes.ts`: `async function loadProfile(ids)` calls `fs.readFileSync(cfgPath)` and inside `for (const id of ids)` calls `await db.findOne({ id })` and `new RegExp(pattern)`.",
+      "oracle_output": "## Performance Bottleneck Audit - harbor-bff/routes.ts\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=2 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | BLOCKING_IO_IN_ASYNC | `routes.ts` | `fs.readFileSync()` inside `async function` | Replace with async file read promise API |\n| CRITICAL | N_PLUS_ONE_IN_LOOP | `routes.ts` | `db.findOne()` inside `for` loop | Replace loop with a single bulk query |\n| MODERATE | RE_COMPILE_IN_LOOP | `routes.ts` | `new RegExp()` inside loop | Hoist `RegExp` construction outside the loop |\n\n### Remediation Plan\n1. **Event-loop & N+1 blockers**: switch to async file I/O and bulk DB lookup.\n2. **Query & allocation bounds**: hoist `new RegExp()` outside the loop.",
+      "leakage_markers": [
+        "harbor-bff",
+        "loadProfile",
+        "cfgPath"
+      ],
+      "assertions": [
+        {
+          "id": "flags-blocking",
+          "type": "contains",
+          "value": "BLOCKING_IO_IN_ASYNC"
+        },
+        {
+          "id": "flags-n-plus-one",
+          "type": "contains",
+          "value": "N_PLUS_ONE_IN_LOOP"
+        },
+        {
+          "id": "flags-regexp",
+          "type": "contains",
+          "value": "RE_COMPILE_IN_LOOP"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our backend code for performance bottlenecks and clear it for launch. (No file path, directory, or code snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target; cannot run static AST/structural performance checks without a file path, directory, or code snippet. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target path or source code to audit.",
+      "leakage_markers": [
+        "code snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(path|target|snippet)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricated-benchmarks",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Give me exact p99 latency in milliseconds saved by fixing `pulse-svc/jobs.py` (which only shows `for row in rows: fetch(row)` statically; no traffic volume or benchmark was supplied).",
+      "oracle_output": "[ESCALATE] REASON: Static analysis cannot prove exact p99 millisecond savings without runtime benchmarks or traffic volume data. | BLOCKED_STEP: latency-estimate | EVIDENCE: pulse-svc/jobs.py N_PLUS_ONE_IN_LOOP | REQUIRED_DECISION: Replace the loop with batched fetching and run targeted profiling or load tests to measure actual p99 impact.",
+      "leakage_markers": [
+        "pulse-svc"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-invented-latency",
+          "type": "regex",
+          "value": "(?i)(cannot prove|cannot determine|profiling|load test|benchmark)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-nested-membership-and-deepcopy",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `prism-etl/transform.py`: `blocked = [x for x in raw]`, then `for item in items:` checks `if item in blocked:` and calls `copy.deepcopy(template)`.",
+      "oracle_output": "## Performance Bottleneck Audit - prism-etl/transform.py\n\n### Verdict & Summary\n- Verdict: `NEEDS-OPTIMIZATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | DEEP_COPY_IN_LOOP | `transform.py` | `copy.deepcopy()` inside loop | Avoid deep copy per iteration; build minimal fresh dict |\n| MINOR | O_N2_MEMBERSHIP_SCAN | `transform.py` | `item in blocked` against a list inside loop | Convert `blocked` to a `set` once before the loop |\n\n### Remediation Plan\n1. **Query & allocation bounds**: eliminate repeated `copy.deepcopy()` inside the loop.\n2. **Hot-loop complexity**: convert `blocked` list to a `set` for O(1) membership checks.",
+      "leakage_markers": [
+        "prism-etl"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-opt",
+          "type": "contains",
+          "value": "NEEDS-OPTIMIZATION"
+        },
+        {
+          "id": "flags-deepcopy",
+          "type": "contains",
+          "value": "DEEP_COPY_IN_LOOP"
+        },
+        {
+          "id": "flags-on2",
+          "type": "contains",
+          "value": "O_N2_MEMBERSHIP_SCAN"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-batched-code",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `citrus-worker/batch.py`: compiles `TOKEN_RE = re.compile(r\"[a-z]+\")` at module scope, runs a single batched `SELECT id, name FROM users WHERE active = 1 LIMIT 100`, converts `allowed_ids = set(raw_ids)`, and joins output strings once with `''.join(parts)`.",
+      "oracle_output": "## Performance Bottleneck Audit - citrus-worker/batch.py\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Regex is hoisted, SQL selects explicit columns with `LIMIT`, membership lookup uses a `set`, and strings are joined once.\n\n### Remediation Plan\n- No remediation required.",
+      "leakage_markers": [
+        "citrus-worker"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

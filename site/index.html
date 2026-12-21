@@ -189,16 +189,20 @@
           </div>
         </div>
 
-        <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-label="Auto-pick skills for your project">
+        <div class="bootstrap-strip" id="bootstrapStrip" role="region" aria-labelledby="bootstrapTitle">
           <div class="bootstrap-main">
-            <p class="bootstrap-title">Want your agent to choose?</p>
+            <div class="bootstrap-copy">
+              <p class="bootstrap-title" id="bootstrapTitle">Let your AI choose the right skills</p>
+              <p class="bootstrap-desc" id="bootstrapDesc">Paste the prompt into your AI agent. It checks your project, verifies relevant skills and learns them.</p>
+              <p class="bootstrap-excerpt">Prompt starts: <code id="bootstrapPromptExcerpt">Find matching SkillHall skills.</code><span aria-hidden="true"> …</span></p>
+            </div>
             <div class="bootstrap-actions">
-              <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button" disabled>
+              <button class="btn btn-primary bootstrap-cta" id="copyBootstrapPrompt" type="button" aria-describedby="bootstrapDesc" disabled>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-                <span id="copyBootstrapPromptLabel">Copy Agent Prompt</span>
+                <span id="copyBootstrapPromptLabel">Copy setup prompt</span>
               </button>
               <button class="btn bootstrap-secondary" id="toggleBootstrapPreview" type="button" aria-expanded="false" aria-controls="bootstrapPreviewPanel">
-                <span id="toggleBootstrapPreviewLabel">View prompt</span>
+                <span id="toggleBootstrapPreviewLabel">Preview prompt</span>
               </button>
             </div>
           </div>

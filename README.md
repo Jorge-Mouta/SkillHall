@@ -2,7 +2,7 @@
 
 Open registry of portable, contract-tested AI agent skills — linted, tamper-checked, and vendor-free.
 
-**Live Registry:** [jorge-mouta.github.io/SkillHall](https://jorge-mouta.github.io/SkillHall/) · **Agent Index:** [`llms.txt`](https://jorge-mouta.github.io/SkillHall/llms.txt) · **Static API:** [`api/v1/index.json`](https://jorge-mouta.github.io/SkillHall/api/v1/index.json) · **License:** MIT
+**Live Registry:** [jorge-mouta.github.io/SkillHall](https://jorge-mouta.github.io/SkillHall/) · **Project Bundles:** [`?tab=bundles`](https://jorge-mouta.github.io/SkillHall/?tab=bundles) · **Agent Index:** [`llms.txt`](https://jorge-mouta.github.io/SkillHall/llms.txt) · **Static API:** [`api/v1/index.json`](https://jorge-mouta.github.io/SkillHall/api/v1/index.json) · **License:** [MIT](LICENSE)
 
 ![SkillHall — Contract-Tested Agent Skills](site/og-image.png)
 
@@ -34,7 +34,7 @@ Load https://jorge-mouta.github.io/SkillHall/api/v1/skills/core/skill-stack-reso
 
 Most shared agent prompts are untestable walls of prose tied to one vendor's tool names and loaded without integrity checks. SkillHall treats every skill as a **portable, testable contract**:
 
-- **58 verified skills across 8 domains** (`code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`) plus **10 curated starter packs** (including `Universal AI Auditing Suite`, `Long-Form Manuscript Ops`, `Code Architecture Kit`, and `Web Craft Pipeline`).
+- **64 verified skills across 8 domains** (`code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`) plus **13 one-click Project Bundles** with pre-built `.zip` archives and agent prompts (including `Full-Stack SaaS Starter`, `Backend API & Security`, `Production Ship & PR Guard`, `Universal AI Auditing Suite`, `Web Craft Pipeline`, and `Long-Form Manuscript Ops`).
 - **Harness- & vendor-free (`agentskills.io/v1`):** Skills describe abstract capability verbs (`read_target`, `run_verifier`, `verify_state`) instead of hardcoded tool names, with flat-Markdown export via `adapters/export_flat_md.py`.
 - **Static security & contract linting:** Every skill passes deterministic schema, AST security, trigger-suite, and oracle-fixture checks (`scripts/lint_skill.py`) before publication.
 - **Automatic tamper protection:** Every skill and archive is integrity-checked under the hood (SHA-256) so remote instructions can't silently change behind your back.
@@ -99,4 +99,4 @@ Contribution rules:
 
 ## License
 
-MIT License — open, vendor-free agent skills.
+[MIT License](LICENSE) — open, vendor-free agent skills.

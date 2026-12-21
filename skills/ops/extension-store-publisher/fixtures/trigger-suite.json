@@ -1,0 +1,44 @@
+{
+  "skill": "extension-store-publisher",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Prepare Firefox AMO and Chrome Web Store release archives.",
+      "Plan first Chrome store listing.",
+      "Verify version parity of browser release ZIPs.",
+      "Choose a supported AMO signing path.",
+      "Prepare an approved existing store update."
+    ],
+    "near_miss_negatives": [
+      "Audit CSP and extension XSS.",
+      "Design Firefox host permissions.",
+      "Build a static JSON API.",
+      "Optimize sponsor placement.",
+      "Write a blog post."
+    ],
+    "sibling_distractors": [
+      "Audit CSP and extension XSS. Use the corresponding specialist.",
+      "Design Firefox host permissions. Select the existing specialist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect root manifests in release packages.",
+      "Check credential boundaries before extension submission.",
+      "Explain review pending versus published state."
+    ],
+    "near_miss_negatives": [
+      "Deploy a database.",
+      "Review CSS.",
+      "Run performance profiling."
+    ],
+    "sibling_distractors": [
+      "Build a static JSON API. Choose the relevant existing skill.",
+      "Optimize sponsor placement. Use the specialist workflow."
+    ]
+  }
+}

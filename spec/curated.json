@@ -83,7 +83,7 @@
     "audit.consistency": "Audit long-form manuscripts for term drift, contradictions, repetition, and broken references.",
     "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
-    "writing.editorial_tightening": "Trim filler phrasing, clichés, and redundant prose while preserving factual meaning.",
+    "writing.editorial_tightening": "Trim filler phrasing, clich\u00e9s, and redundant prose while preserving factual meaning.",
     "writing.developer_copy": "Edit developer hero copy, UI microcopy, and docs to remove filler lexicon and enforce concrete engineering facts.",
     "writing.product_microcopy": "Design and audit scannable product marketing microcopy, feature banners, 3-beat benefit triads, and task-specific CTAs.",
     "writing.technical_prd": "Author and audit concise engineering PRDs with explicit non-goals, testable acceptance criteria, and measurable metrics.",
@@ -129,7 +129,11 @@
     "writing.session_handoff": "Assemble hash-pinned manuscript session handoff packets to prevent drift across multi-session edits.",
     "writing.cross_reference_integrity": "Validate internal chapter, section, and anchor cross-references across multi-file manuscripts.",
     "writing.corpus_deduplication": "Detect and classify redundant claims, repeated passages, and overlapping arguments across chapters.",
-    "writing.release_assembly_gate": "Run fail-closed pre-release checks covering encoding, structure, references, and build integrity before publishing manuscripts."
+    "writing.release_assembly_gate": "Run fail-closed pre-release checks covering encoding, structure, references, and build integrity before publishing manuscripts.",
+    "new.code.browser_manifest_adapter": "Per-browser extension manifest and permission adaptation",
+    "new.code.dynamic_host_dom_adapter": "Structural selectors and idempotent injection on rebuilt SPA hosts",
+    "new.ops.extension_store_publishing": "Extension store submission and package preparation",
+    "new.security.personal_data_scrubbing": "Publication-boundary personal identifier and consent audit"
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1247,20 +1251,86 @@
         "security/privacy-pii-auditor",
         "research/source-contradiction-checker"
       ]
+    },
+    "code/browser-manifest-adapter": {
+      "job_id": "new.code.browser_manifest_adapter",
+      "replaces": [],
+      "complements": [
+        "code/browser-extension-auditor"
+      ]
+    },
+    "code/dynamic-host-dom-adapter": {
+      "job_id": "new.code.dynamic_host_dom_adapter",
+      "replaces": [],
+      "complements": [
+        "code/browser-extension-auditor"
+      ]
+    },
+    "ops/extension-store-publisher": {
+      "job_id": "new.ops.extension_store_publishing",
+      "replaces": [],
+      "complements": [
+        "code/browser-extension-auditor",
+        "code/browser-manifest-adapter"
+      ]
+    },
+    "security/personal-data-scrubber": {
+      "job_id": "new.security.personal_data_scrubbing",
+      "replaces": [],
+      "complements": [
+        "security/privacy-pii-auditor"
+      ]
     }
   },
   "allowed_overlaps": [
     {
-      "skills": ["writing/anti-slop-editor", "writing/technical-prose-editor"],
+      "skills": [
+        "writing/anti-slop-editor",
+        "writing/technical-prose-editor"
+      ],
       "reason": "Choose anti-slop-editor for a minimal filler-removal pass with literal claim-preservation checks; choose technical-prose-editor for broader formal analytical prose and syntax correction."
     },
     {
-      "skills": ["writing/anti-slop-editor", "writing/developer-copy-editor"],
+      "skills": [
+        "writing/anti-slop-editor",
+        "writing/developer-copy-editor"
+      ],
       "reason": "Choose anti-slop-editor for claim-preserving editorial draft cleanup; choose developer-copy-editor for developer-facing hero copy, UI labels and documentation messaging."
     },
     {
-      "skills": ["writing/claim-evidence-linker", "writing/claim-evidence-auditor"],
+      "skills": [
+        "writing/claim-evidence-linker",
+        "writing/claim-evidence-auditor"
+      ],
       "reason": "Choose claim-evidence-linker to construct a claim-to-source-anchor map and gap worklist in general reports or proposals; choose claim-evidence-auditor for existing manuscript citations and source-integrity checks."
+    },
+    {
+      "skills": [
+        "code/browser-manifest-adapter",
+        "code/browser-extension-auditor"
+      ],
+      "reason": "Target compatibility and grant evidence have a separate scope from MV3 security compliance."
+    },
+    {
+      "skills": [
+        "code/dynamic-host-dom-adapter",
+        "code/browser-extension-auditor"
+      ],
+      "reason": "Host DOM lifecycle and selector adaptation differ from MV3 package security."
+    },
+    {
+      "skills": [
+        "ops/extension-store-publisher",
+        "code/browser-extension-auditor"
+      ],
+      "reason": "Store packaging and submission differ from manifest compatibility and security audits."
+    },
+    {
+      "skills": [
+        "security/personal-data-scrubber",
+        "security/privacy-pii-auditor"
+      ],
+      "reason": "Publication identities, artifacts and consent differ from runtime PII flows."
     }
   ],
   "packs": [
@@ -1348,7 +1418,7 @@
     {
       "id": "office-docs-spreadsheets-decks",
       "title": "Office Docs, Spreadsheets & Decks",
-      "description": "Zero-dependency offline audit kit for real .xlsx workbooks, .docx documents, .pptx slide decks, and tabular CSV/JSONL exports — catching formula errors, tracked changes, wall-of-text slides, and data drift.",
+      "description": "Zero-dependency offline audit kit for real .xlsx workbooks, .docx documents, .pptx slide decks, and tabular CSV/JSONL exports \u2014 catching formula errors, tracked changes, wall-of-text slides, and data drift.",
       "skills": [
         "data/spreadsheet-formula-auditor",
         "writing/document-structure-auditor",

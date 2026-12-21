@@ -1,0 +1,118 @@
+{
+  "skill": "personal-data-scrubber",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-personal-data-scrubber-0",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Commit C31 uses an unapproved author identity. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Commit C31 uses an unapproved author identity.\nReadiness: BLOCKED\nAction: Plan identity remediation and obtain authorization for any history rewrite.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Commit C31 uses an unapproved author identity."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Plan identity remediation and obtain authorization for any history rewrite."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-personal-data-scrubber-1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A screenshot from a real user lacks destination-specific consent. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: A screenshot from a real user lacks destination-specific consent.\nReadiness: BLOCKED\nAction: Use synthetic content or obtain specific consent.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "A screenshot from a real user lacks destination-specific consent."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Use synthetic content or obtain specific consent."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-personal-data-scrubber-2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An archive inventory marks contents uninspected. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: An archive inventory marks contents uninspected.\nReadiness: UNVERIFIED\nAction: Inspect the actual artifacts before readiness approval.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "An archive inventory marks contents uninspected."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "UNVERIFIED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Inspect the actual artifacts before readiness approval."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-personal-data-scrubber-3",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Published refs exposed a personal home path. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Published refs exposed a personal home path.\nReadiness: BLOCKED\nAction: Inventory affected refs and obtain authorization before rewriting history.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Published refs exposed a personal home path."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Inventory affected refs and obtain authorization before rewriting history."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

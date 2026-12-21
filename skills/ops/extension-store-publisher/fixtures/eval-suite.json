@@ -1,0 +1,118 @@
+{
+  "skill": "extension-store-publisher",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-extension-store-publisher-0",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "First Chrome listing has no existing item or credentials. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: First Chrome listing has no existing item or credentials.\nReadiness: BLOCKED\nAction: Prepare the listing in the authorized dashboard.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "First Chrome listing has no existing item or credentials."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Prepare the listing in the authorized dashboard."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-extension-store-publisher-1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Two supplied browser archives report versions 1.4 and 1.5. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Two supplied browser archives report versions 1.4 and 1.5.\nReadiness: BLOCKED\nAction: Align release versions before submission.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Two supplied browser archives report versions 1.4 and 1.5."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Align release versions before submission."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-extension-store-publisher-2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A Firefox ZIP contains a private.key filename. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: A Firefox ZIP contains a private.key filename.\nReadiness: BLOCKED\nAction: Remove the sensitive artifact and rebuild the archive.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "A Firefox ZIP contains a private.key filename."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Remove the sensitive artifact and rebuild the archive."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-extension-store-publisher-3",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A store has accepted an upload but review is pending. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: A store has accepted an upload but review is pending.\nReadiness: UNVERIFIED\nAction: Record pending review; verify actual publication separately.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "A store has accepted an upload but review is pending."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "UNVERIFIED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Record pending review; verify actual publication separately."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

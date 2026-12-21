@@ -1,9 +1,9 @@
 ---
 name: browser-extension-auditor
-description: Audit Chrome, Edge, and Firefox browser extensions (manifest.json, background service workers, content scripts, and popup UI) for Manifest V3 compliance, over-scoped wildcard host permissions, unsafe CSP directives, content-script XSS sinks, and MV3 service-worker state-loss pitfalls. Use when reviewing extension manifests, pre-store-submission checks, or MV2-to-MV3 migrations. Do not use for auditing standard static marketing websites, designing web CSS color tokens, auditing React Native mobile apps, or scanning backend Python APIs.
+description: Audit Chrome, Edge, and Firefox browser extensions (manifest.json, background service workers, content scripts, and popup UI) for Manifest V3 compliance, over-scoped wildcard host permissions, unsafe CSP directives, content-script XSS sinks, and MV3 service-worker state-loss pitfalls. Use when reviewing extension manifests, pre-store-submission checks, or MV2-to-MV3 migrations. Use browser-manifest-adapter for per-browser manifest strategy and Firefox MV2 compatibility. Do not use for Firefox MV2 package audits or auditing standard static marketing websites, designing web CSS color tokens, auditing React Native mobile apps, or scanning backend Python APIs.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   spec: "agentskills.io/v1"
   category: "code"
   tags: "browser-extension,manifest-v3,chrome,firefox,edge,security"
@@ -37,7 +37,7 @@ Audit browser extension packages for Manifest V3 compliance, least-privilege per
    - `python scripts/audit_browser_extension.py <target-dir> --dry-run --format json`
    - To enforce a non-zero exit gate on `CRITICAL` findings in CI or pre-submission checks, re-run without `--dry-run`: `python scripts/audit_browser_extension.py <target-dir> --format json`.
 3. Audit `manifest.json` via `read_target`:
-   - Confirm `manifest_version` equals `3`; treat MV2 or missing versions as `CRITICAL`.
+   - For this MV3 audit profile, confirm `manifest_version` equals `3`; treat MV2 or missing versions as `CRITICAL` for MV3 compliance. This does not establish Firefox MV2 compatibility.
    - Flag `<all_urls>` or `*://*/*` in `host_permissions` or `permissions` as `CRITICAL` and narrow to exact required origins or `activeTab`.
    - Flag `unsafe-eval`, `unsafe-inline`, or remote `https://`/`http://` script sources in `content_security_policy` as `CRITICAL`.
    - Review `web_accessible_resources` match patterns and flag overly broad wildcards as `MODERATE`.

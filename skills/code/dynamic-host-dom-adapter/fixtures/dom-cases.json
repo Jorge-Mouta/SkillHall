@@ -1,0 +1,191 @@
+[
+  {
+    "status": "PASS",
+    "input": {
+      "snapshots": [
+        {
+          "records": [
+            {
+              "id": "row",
+              "candidates": [
+                {
+                  "id": "menu",
+                  "owner": "row"
+                },
+                {
+                  "id": "badge",
+                  "owner": "row"
+                }
+              ],
+              "expected_target": "menu",
+              "decoys": [
+                "badge"
+              ],
+              "selected_target": "menu",
+              "containers": [
+                {
+                  "id": "ui",
+                  "owner": "row"
+                }
+              ],
+              "retained_container": "ui"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "snapshots": [
+        {
+          "records": [
+            {
+              "id": "row",
+              "candidates": [
+                {
+                  "id": "menu",
+                  "owner": "row"
+                },
+                {
+                  "id": "badge",
+                  "owner": "row"
+                }
+              ],
+              "expected_target": "menu",
+              "decoys": [
+                "badge"
+              ],
+              "selected_target": "badge",
+              "containers": [
+                {
+                  "id": "ui",
+                  "owner": "row"
+                }
+              ],
+              "retained_container": "ui"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "snapshots": [
+        {
+          "records": [
+            {
+              "id": "row",
+              "candidates": [
+                {
+                  "id": "menu",
+                  "owner": "row"
+                },
+                {
+                  "id": "badge",
+                  "owner": "row"
+                }
+              ],
+              "expected_target": "menu",
+              "decoys": [
+                "badge"
+              ],
+              "selected_target": "menu",
+              "containers": [
+                {
+                  "id": "ui",
+                  "owner": "row"
+                },
+                {
+                  "id": "ui",
+                  "owner": "row"
+                }
+              ],
+              "retained_container": "ui"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "PASS",
+    "input": {
+      "snapshots": [
+        {
+          "records": [
+            {
+              "id": "row",
+              "candidates": [
+                {
+                  "id": "menu",
+                  "owner": "row"
+                },
+                {
+                  "id": "badge",
+                  "owner": "row"
+                }
+              ],
+              "expected_target": null,
+              "decoys": [
+                "badge"
+              ],
+              "selected_target": null,
+              "containers": [],
+              "retained_container": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "snapshots": [
+        {
+          "records": [
+            {
+              "id": "row",
+              "candidates": [
+                {
+                  "id": "menu",
+                  "owner": "row"
+                },
+                {
+                  "id": "badge",
+                  "owner": "row"
+                }
+              ],
+              "expected_target": "menu",
+              "decoys": [
+                "badge"
+              ],
+              "selected_target": "menu",
+              "containers": [
+                {
+                  "id": "ui",
+                  "owner": "other"
+                }
+              ],
+              "retained_container": "ui"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "ERROR",
+    "input": {}
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "snapshots": []
+    }
+  }
+]

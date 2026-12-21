@@ -1,0 +1,128 @@
+[
+  {
+    "status": "PASS",
+    "input": {
+      "approved_identities": [
+        "Public Author"
+      ],
+      "commits": [
+        {
+          "author": "Public Author",
+          "committer": "Public Author"
+        }
+      ],
+      "files": [
+        {
+          "path": "README.md",
+          "text": "generic token"
+        }
+      ],
+      "assets": [],
+      "user_data": []
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "approved_identities": [
+        "Public Author"
+      ],
+      "commits": [
+        {
+          "author": "private",
+          "committer": "Public Author"
+        }
+      ],
+      "files": [
+        {
+          "path": "README.md",
+          "text": "generic token"
+        }
+      ],
+      "assets": [],
+      "user_data": []
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "approved_identities": [
+        "Public Author"
+      ],
+      "commits": [
+        {
+          "author": "Public Author",
+          "committer": "Public Author"
+        }
+      ],
+      "files": [
+        {
+          "path": "notes.txt",
+          "text": "C:/Users/example/log"
+        }
+      ],
+      "assets": [],
+      "user_data": []
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "approved_identities": [
+        "Public Author"
+      ],
+      "commits": [
+        {
+          "author": "Public Author",
+          "committer": "Public Author"
+        }
+      ],
+      "files": [
+        {
+          "path": "README.md",
+          "text": "generic token"
+        }
+      ],
+      "assets": [
+        {
+          "path": "image.png",
+          "text": null
+        }
+      ],
+      "user_data": []
+    }
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "approved_identities": [
+        "Public Author"
+      ],
+      "commits": [
+        {
+          "author": "Public Author",
+          "committer": "Public Author"
+        }
+      ],
+      "files": [
+        {
+          "path": "README.md",
+          "text": "generic token"
+        }
+      ],
+      "assets": [],
+      "user_data": [
+        {
+          "artifact": "image",
+          "destination": "store",
+          "real_user_data": true,
+          "consent": null
+        }
+      ]
+    }
+  },
+  {
+    "status": "ERROR",
+    "input": {}
+  }
+]

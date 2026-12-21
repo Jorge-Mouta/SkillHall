@@ -1,6 +1,6 @@
 {
   "skill": "browser-extension-auditor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "efficiency_ceiling": {
     "max_completion_token_ratio": 2.0,
     "max_skill_tokens": 5000
@@ -10,7 +10,7 @@
       "id": "cap-audit-mv2-csp-xss",
       "kind": "capability",
       "subjective": false,
-      "prompt": "Audit browser extension `clipper-ext`: `manifest.json` has `manifest_version: 2`, `permissions: [\"<all_urls>\", \"tabs\"]`, `content_security_policy: \"script-src 'self' 'unsafe-eval' https://cdn.example.net; object-src 'self'\"`, `web_accessible_resources: [{\"resources\": [\"widget.html\"], \"matches\": [\"<all_urls>\"]}]`. `content/inject.js` assigns `card.innerHTML = msg.title`. `background/worker.js` calls `setInterval(syncQueue, 5000)` and stores `let pendingItems = []`.",
+      "prompt": "Audit Manifest V3 compliance for browser extension `clipper-ext`: `manifest.json` has `manifest_version: 2`, `permissions: [\"<all_urls>\", \"tabs\"]`, `content_security_policy: \"script-src 'self' 'unsafe-eval' https://cdn.example.net; object-src 'self'\"`, `web_accessible_resources: [{\"resources\": [\"widget.html\"], \"matches\": [\"<all_urls>\"]}]`. `content/inject.js` assigns `card.innerHTML = msg.title`. `background/worker.js` calls `setInterval(syncQueue, 5000)` and stores `let pendingItems = []`.",
       "oracle_output": "## Browser Extension Audit - clipper-ext\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | files=2 | critical=5 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_MANIFEST_VERSION | `manifest.json` | `manifest_version` is 2 instead of 3 | Migrate to Manifest V3 |\n| CRITICAL | OVERBROAD_HOST_PERMISSION | `manifest.json` | `permissions` grants `<all_urls>` | Replace with explicit origins or `activeTab` |\n| CRITICAL | UNSAFE_CSP | `manifest.json` | CSP includes `'unsafe-eval'` | Remove `'unsafe-eval'` and bundle scripts locally |\n| CRITICAL | UNSAFE_CSP | `manifest.json` | CSP allows remote script `https://cdn.example.net` | Remove remote script origin from CSP |\n| CRITICAL | CONTENT_SCRIPT_XSS_SINK | `content/inject.js` | `innerHTML` write in content script | Use `textContent` or `createElement` |\n| MODERATE | BROAD_WEB_ACCESSIBLE_RESOURCES | `manifest.json` | `matches` includes `<all_urls>` | Scope `matches` to required origins |\n| MODERATE | SERVICE_WORKER_SET_INTERVAL | `background/worker.js` | `setInterval` in worker | Replace with `chrome.alarms` |\n| MODERATE | SERVICE_WORKER_IN_MEMORY_STATE | `background/worker.js` | Mutable global `pendingItems` array | Persist state in `chrome.storage` |\n\n### Remediation Plan\n1. **Manifest & permissions**: upgrade to MV3, narrow permissions, lock CSP, and restrict `web_accessible_resources`.\n2. **Content scripts & UI**: replace `innerHTML` with `textContent`.\n3. **Service worker durability**: switch to `chrome.alarms` and `chrome.storage`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: MV2 manifest, `<all_urls>` permission, and unsafe CSP block store submission. | BLOCKED_STEP: 2 | EVIDENCE: manifest.json | REQUIRED_DECISION: Remediate manifest blockers before resubmission.",
       "leakage_markers": [
         "clipper-ext",

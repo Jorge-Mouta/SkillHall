@@ -1,0 +1,44 @@
+{
+  "skill": "dynamic-host-dom-adapter",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Recover a content script when test IDs vanished.",
+      "Find the actual native menu among popup decoys.",
+      "Prevent duplicate extension controls on rerender.",
+      "Adapt injection to virtualized recycled records.",
+      "Reconcile controls inside nested DOM records."
+    ],
+    "near_miss_negatives": [
+      "Choose Firefox manifest versions.",
+      "Build a new landing page.",
+      "Scrape a site against its access rules.",
+      "Audit a database schema.",
+      "Publish an extension."
+    ],
+    "sibling_distractors": [
+      "Choose Firefox manifest versions. Use the corresponding specialist.",
+      "Build a new landing page. Select the existing specialist."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Restore injectors after a host structure change.",
+      "Identify structural fallback selectors from sanitized snapshots.",
+      "Repair stale event binding after replacement."
+    ],
+    "near_miss_negatives": [
+      "Create a logo.",
+      "Review CSP.",
+      "Write documentation."
+    ],
+    "sibling_distractors": [
+      "Scrape a site against its access rules. Choose the relevant existing skill.",
+      "Audit a database schema. Use the specialist workflow."
+    ]
+  }
+}

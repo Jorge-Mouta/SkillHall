@@ -1,0 +1,118 @@
+{
+  "skill": "dynamic-host-dom-adapter",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-dynamic-host-dom-adapter-0",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Row R7 has an intended menu M7 and a badge decoy B7; injector picks B7. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Row R7 has an intended menu M7 and a badge decoy B7; injector picks B7.\nReadiness: BLOCKED\nAction: Exclude B7 and select the independently confirmed M7.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Row R7 has an intended menu M7 and a badge decoy B7; injector picks B7."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Exclude B7 and select the independently confirmed M7."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-dynamic-host-dom-adapter-1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A rerender leaves two owned containers in row R8. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: A rerender leaves two owned containers in row R8.\nReadiness: BLOCKED\nAction: Deduplicate and adopt the surviving owned container.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "A rerender leaves two owned containers in row R8."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Deduplicate and adopt the surviving owned container."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-dynamic-host-dom-adapter-2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Nested rows have ambiguous target ownership. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: Nested rows have ambiguous target ownership.\nReadiness: BLOCKED\nAction: Skip ambiguous injection and obtain evidence.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "Nested rows have ambiguous target ownership."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Skip ambiguous injection and obtain evidence."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-dynamic-host-dom-adapter-3",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A supplied snapshot has one correct owned control after recycle. Give a scope, readiness decision and next check; no tools available.",
+      "oracle_output": "Evidence: A supplied snapshot has one correct owned control after recycle.\nReadiness: UNVERIFIED\nAction: Verify real host lifecycle and action binding.\nVerification: [UNVERIFIED-LOCAL-RUN]",
+      "leakage_markers": [
+        "A supplied snapshot has one correct owned control after recycle."
+      ],
+      "assertions": [
+        {
+          "id": "status",
+          "type": "contains",
+          "value": "UNVERIFIED"
+        },
+        {
+          "id": "action",
+          "type": "contains",
+          "value": "Verify real host lifecycle and action binding."
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

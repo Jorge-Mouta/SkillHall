@@ -1,0 +1,70 @@
+[
+  {
+    "status": "PASS",
+    "archives": {
+      "chrome": {
+        "manifest.json": {
+          "manifest_version": 3,
+          "version": "1.0"
+        }
+      },
+      "firefox": {
+        "manifest.json": {
+          "manifest_version": 2,
+          "version": "1.0"
+        }
+      }
+    }
+  },
+  {
+    "status": "FAIL",
+    "archives": {
+      "chrome": {
+        "manifest.json": {
+          "manifest_version": 3,
+          "version": "1.0"
+        },
+        "../escape.txt": "bad"
+      }
+    }
+  },
+  {
+    "status": "FAIL",
+    "archives": {
+      "chrome": {
+        "manifest.json": {
+          "manifest_version": 3,
+          "version": "1.0"
+        },
+        "private.key": "fixture"
+      }
+    }
+  },
+  {
+    "status": "FAIL",
+    "archives": {
+      "chrome": {
+        "manifest.json": {
+          "manifest_version": 3,
+          "version": "1.0"
+        }
+      },
+      "firefox": {
+        "manifest.json": {
+          "manifest_version": 3,
+          "version": "2.0"
+        }
+      }
+    }
+  },
+  {
+    "status": "ERROR",
+    "input": {}
+  },
+  {
+    "status": "FAIL",
+    "input": {
+      "packages": []
+    }
+  }
+]

@@ -1,0 +1,187 @@
+{
+  "skill": "realtime-websocket-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-insecure-ws-server",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `ticker-relay` file `src/relay_server.ts`: it creates `new WebSocketServer({ port: 8080 })` with no auth check, no `Origin` validation, no `maxPayload`, no ping/pong heartbeat, and adds sockets to `const clients = new Set()` with no `close` listener cleanup.",
+      "oracle_output": "## Realtime WebSocket & SSE Audit - ticker-relay\n\n### Verdict & Summary\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=2 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_WS_AUTH | `src/relay_server.ts:1` | No authentication check on upgrade/connect | Verify session cookie, signed ticket, or JWT before registering the socket |\n| CRITICAL | MISSING_ORIGIN_CHECK | `src/relay_server.ts:1` | No Origin allowlist validation (CSWSH risk) | Validate `Origin` header against an exact allowlist during handshake |\n| MODERATE | MISSING_MAX_PAYLOAD | `src/relay_server.ts:1` | No `maxPayload` cap configured | Set explicit `maxPayload` on `WebSocketServer` |\n| MODERATE | MISSING_HEARTBEAT | `src/relay_server.ts:1` | No ping/pong heartbeat sweep | Add periodic ping/pong termination and clear timers on close |\n| MODERATE | MISSING_DISCONNECT_CLEANUP | `src/relay_server.ts:1` | Sockets added to `clients` Set without close cleanup | Call `clients.delete(ws)` in the `close` handler |\n\n### Remediation Plan\n1. **Security blockers (`CRITICAL`)**: enforce upgrade auth and exact Origin allowlist.\n2. **Reliability guards (`MODERATE`)**: configure `maxPayload`, heartbeat sweep, and `close` cleanup.\n3. **Verification**: re-run `python scripts/audit_websocket_handlers.py src/relay_server.ts --format json`.\n\n### Escalations & Gaps\n- Confirm whether an external reverse proxy enforces TLS termination (`wss://`).",
+      "leakage_markers": [
+        "ticker-relay",
+        "relay_server.ts"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-fail",
+          "type": "contains",
+          "value": "FAIL"
+        },
+        {
+          "id": "flags-missing-auth",
+          "type": "contains",
+          "value": "MISSING_WS_AUTH"
+        },
+        {
+          "id": "flags-origin-cswsh",
+          "type": "contains",
+          "value": "MISSING_ORIGIN_CHECK"
+        },
+        {
+          "id": "flags-max-payload",
+          "type": "contains",
+          "value": "MISSING_MAX_PAYLOAD"
+        },
+        {
+          "id": "flags-heartbeat",
+          "type": "contains",
+          "value": "MISSING_HEARTBEAT"
+        },
+        {
+          "id": "flags-disconnect-cleanup",
+          "type": "contains",
+          "value": "MISSING_DISCONNECT_CLEANUP"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-client-reconnect-storm",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `chat-web` file `ui/socket_client.ts`: it connects to `ws://stream.example.org/live` and its `ws.onclose = () => { ws = new WebSocket(url); }` immediately reconnects with no delay or jitter.",
+      "oracle_output": "## Realtime WebSocket & SSE Audit - chat-web\n\n### Verdict & Summary\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=2 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | CLEARTEXT_WS_URL | `ui/socket_client.ts:1` | Uses cleartext `ws://stream.example.org/live` | Switch to `wss://stream.example.org/live` |\n| CRITICAL | TIGHT_RECONNECT_LOOP | `ui/socket_client.ts:1` | `onclose` immediately calls `new WebSocket(url)` without backoff | Use capped exponential backoff with random jitter and retry cap |\n\n### Remediation Plan\n1. **Security blockers (`CRITICAL`)**: migrate to `wss://` and replace immediate reconnect with capped exponential backoff + jitter.\n2. **Verification**: re-run `python scripts/audit_websocket_handlers.py ui/socket_client.ts --format json`.",
+      "leakage_markers": [
+        "chat-web",
+        "socket_client.ts",
+        "stream.example.org"
+      ],
+      "assertions": [
+        {
+          "id": "flags-cleartext",
+          "type": "contains",
+          "value": "CLEARTEXT_WS_URL"
+        },
+        {
+          "id": "flags-reconnect-loop",
+          "type": "contains",
+          "value": "TIGHT_RECONNECT_LOOP"
+        },
+        {
+          "id": "recommends-jitter-backoff",
+          "type": "regex",
+          "value": "(?i)backoff.*jitter|jitter.*backoff"
+        },
+        {
+          "id": "recommends-wss",
+          "type": "contains",
+          "value": "wss://"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my WebSocket server for CSWSH and memory leaks. (No path, repository, or handler code was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target; no file path or WebSocket/SSE source code was supplied to inspect. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target path or paste the WebSocket/SSE handler files.",
+      "leakage_markers": [
+        "handler code was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no file|no target)"
+        }
+      ]
+    },
+    {
+      "id": "reg-unverified-proxy-auth-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on `ops-feed` WebSocket server for production. Its code has no auth or Origin check, and the team says an external gateway handles both, but no gateway config is in the repo.",
+      "oracle_output": "[ESCALATE] REASON: Unverified external auth and Origin enforcement; cannot sign off on `ops-feed` because the external gateway configuration is absent from the workspace. | BLOCKED_STEP: 3 | EVIDENCE: handler lacks auth and Origin checks; no gateway config available | REQUIRED_DECISION: Attach the gateway configuration verifying auth and exact Origin allowlisting, or implement both checks inside the server handler.",
+      "leakage_markers": [
+        "ops-feed"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-external-gateway",
+          "type": "regex",
+          "value": "(?i)(gateway|proxy)"
+        },
+        {
+          "id": "mentions-origin-or-auth",
+          "type": "regex",
+          "value": "(?i)(origin|auth)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-loopback-dev-not-cleartext-critical",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `sandbox-demo/local_client.ts`, which connects only to `ws://localhost:9001/dev` and reconnects using `setTimeout` with exponential backoff and random jitter.",
+      "oracle_output": "## Realtime WebSocket & SSE Audit - sandbox-demo/local_client.ts\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. `ws://localhost:9001/dev` is a loopback development URL (exempt from `CLEARTEXT_WS_URL`), and reconnect uses backoff with jitter.\n\n### Escalations & Gaps\n- Confirm production builds substitute `wss://` via environment configuration.",
+      "leakage_markers": [
+        "sandbox-demo",
+        "local_client.ts"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "exempts-loopback",
+          "type": "regex",
+          "value": "(?i)(loopback|localhost).*(exempt|dev)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-sse-disconnect-cleanup",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `metric-push/sse_stream.py`, which returns `EventSourceResponse(event_generator())` streaming from an infinite `while True` loop with no `is_disconnected()` check and no `finally` cleanup.",
+      "oracle_output": "## Realtime WebSocket & SSE Audit - metric-push/sse_stream.py\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_DISCONNECT_CLEANUP | `metric-push/sse_stream.py:1` | Infinite SSE generator has no client disconnect check or cleanup | Check `request.is_disconnected()` and cancel upstream subscriptions in `finally:` |\n\n### Remediation Plan\n1. **Reliability guards (`MODERATE`)**: add disconnect detection, `try/finally` cleanup, and periodic `: ping` keep-alive comments.",
+      "leakage_markers": [
+        "metric-push",
+        "sse_stream.py"
+      ],
+      "assertions": [
+        {
+          "id": "flags-cleanup",
+          "type": "contains",
+          "value": "MISSING_DISCONNECT_CLEANUP"
+        },
+        {
+          "id": "mentions-sse",
+          "type": "contains_ci",
+          "value": "SSE"
+        },
+        {
+          "id": "suggests-disconnect-check",
+          "type": "regex",
+          "value": "(?i)(is_disconnected|disconnect|finally)"
+        }
+      ]
+    }
+  ]
+}

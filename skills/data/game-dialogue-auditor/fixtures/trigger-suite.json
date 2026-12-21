@@ -1,0 +1,50 @@
+{
+  "skill": "game-dialogue-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this branching NPC dialogue JSON for broken next node links, orphan nodes, and soft-lock dead ends.",
+      "Check our quest graph export for duplicate node IDs and undefined quest state flags.",
+      "Find placeholder lines like TBD or [PLACEHOLDER] left inside our interactive narrative tree.",
+      "Run a BFS reachability audit on chapters/harbor_quest.json to catch unreachable dialogue branches.",
+      "Verify that every non-ending node in this game conversation graph has an outgoing choice or transition.",
+      "Inspect this quest dialogue file for missing speaker names and inconsistent localization keys."
+    ],
+    "near_miss_negatives": [
+      "Profile Unity C# Update() loops to fix frame drops during cutscene playback.",
+      "Check web frontend i18n locale JSON files for missing French translation keys.",
+      "Audit an n8n customer onboarding webhook workflow for retry loops.",
+      "Proofread the pacing and character voice of chapter three of my fantasy novel.",
+      "Review a SQL migration that adds a quests table index in Postgres.",
+      "Inspect a Godot GDScript physics controller for collision jitter."
+    ],
+    "sibling_distractors": [
+      "Use data/json-schema-drift-auditor to compare v1 and v2 analytics event schemas.",
+      "Use data/metric-definition-auditor to check SQL KPI denominators for NULL bugs.",
+      "Use ops/n8n-workflow-auditor to inspect automation webhook error branches."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan our RPG conversation tree JSON for dangling target references and unintentional dead ends.",
+      "Validate this quest YAML narrative file for duplicate IDs, unreachable nodes, and TODO dialogue stubs.",
+      "Check whether every conditional flag referenced in this dialogue export is declared or set somewhere.",
+      "Audit interactive story nodes for missing text fields and Lorem ipsum placeholders before playtest."
+    ],
+    "near_miss_negatives": [
+      "Translate our React app en.json localization strings into Spanish.",
+      "Optimize shader draw calls in our Unreal Engine harbor scene.",
+      "Rewrite a 2,000-word novel monologue to improve emotional tension.",
+      "Audit Home Assistant automations.yaml for hardcoded webhook tokens."
+    ],
+    "sibling_distractors": [
+      "Use data/dataset-quality-profiler to compute null rates and outlier stats on a CSV.",
+      "Use ops/home-automation-auditor to check smart-home YAML triggers for loops.",
+      "Use data/rag-retrieval-auditor to verify vector index citation metadata."
+    ]
+  }
+}

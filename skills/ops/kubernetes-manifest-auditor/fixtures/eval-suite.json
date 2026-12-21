@@ -1,0 +1,176 @@
+{
+  "skill": "kubernetes-manifest-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-deployment-hazards",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Kubernetes Deployment `payments-api-deploy`: `hostNetwork: true`, container `gateway` uses `image: registry.internal/gateway:latest`, sets `privileged: true`, `allowPrivilegeEscalation: true`, `runAsUser: 0`, omits `resources.limits`, `resources.requests`, `livenessProbe`, and `readinessProbe`, and leaves `automountServiceAccountToken` and `readOnlyRootFilesystem` unset.",
+      "oracle_output": "## Kubernetes Manifest Audit - payments-api-deploy\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | critical=5 | moderate=4 | minor=2`\n\n### Findings\n| Severity | Code | Workload / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | HOST_NAMESPACE_ENABLED | `Deployment/payments-api-deploy` | `hostNetwork: true` | Disable `hostNetwork` |\n| CRITICAL | UNPINNED_IMAGE_TAG | `Deployment/payments-api-deploy` / `gateway` | `image: registry.internal/gateway:latest` | Pin immutable tag or `@sha256:` digest |\n| CRITICAL | PRIVILEGED_CONTAINER | `Deployment/payments-api-deploy` / `gateway` | `privileged: true` | Set `privileged: false` |\n| CRITICAL | ALLOW_PRIVILEGE_ESCALATION | `Deployment/payments-api-deploy` / `gateway` | `allowPrivilegeEscalation: true` | Set `allowPrivilegeEscalation: false` |\n| CRITICAL | RUN_AS_ROOT | `Deployment/payments-api-deploy` / `gateway` | `runAsUser: 0` | Switch to non-zero UID and `runAsNonRoot: true` |\n| MODERATE | MISSING_RESOURCE_LIMITS | `Deployment/payments-api-deploy` / `gateway` | Missing cpu/memory limits | Add `resources.limits` |\n| MODERATE | MISSING_RESOURCE_REQUESTS | `Deployment/payments-api-deploy` / `gateway` | Missing cpu/memory requests | Add `resources.requests` |\n| MODERATE | MISSING_LIVENESS_PROBE | `Deployment/payments-api-deploy` / `gateway` | Missing `livenessProbe` | Add `livenessProbe` |\n| MODERATE | MISSING_READINESS_PROBE | `Deployment/payments-api-deploy` / `gateway` | Missing `readinessProbe` | Add `readinessProbe` |\n| MINOR | AUTOMOUNT_SA_TOKEN_DEFAULT | `Deployment/payments-api-deploy` | Default token mount enabled | Set `automountServiceAccountToken: false` |\n| MINOR | WRITABLE_ROOT_FILESYSTEM | `Deployment/payments-api-deploy` / `gateway` | Missing `readOnlyRootFilesystem: true` | Set `readOnlyRootFilesystem: true` |\n\n### Hardening Plan\n1. **Critical security fixes**: disable `hostNetwork`, `privileged`, `allowPrivilegeEscalation`, and root UID; pin image digest/tag.\n2. **Reliability & non-root enforcement**: add CPU/memory `requests`/`limits` and health probes.\n3. **Least-privilege hygiene**: set `automountServiceAccountToken: false` and `readOnlyRootFilesystem: true`.\n4. **Verification**: re-run `scripts/audit_k8s_manifests.py`.",
+      "leakage_markers": [
+        "payments-api-deploy",
+        "registry.internal/gateway"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-privileged",
+          "type": "contains",
+          "value": "PRIVILEGED_CONTAINER"
+        },
+        {
+          "id": "flags-host-network",
+          "type": "contains",
+          "value": "HOST_NAMESPACE_ENABLED"
+        },
+        {
+          "id": "flags-unpinned-image",
+          "type": "contains",
+          "value": "UNPINNED_IMAGE_TAG"
+        },
+        {
+          "id": "flags-run-as-root",
+          "type": "contains",
+          "value": "RUN_AS_ROOT"
+        },
+        {
+          "id": "flags-priv-escalation",
+          "type": "contains",
+          "value": "ALLOW_PRIVILEGE_ESCALATION"
+        },
+        {
+          "id": "flags-probes",
+          "type": "contains",
+          "value": "MISSING_READINESS_PROBE"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-untagged-and-limits",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review StatefulSet `cache-shard-sts`: container `redis-node` uses `image: redis` (no tag), sets `runAsNonRoot: true`, omits `resources.limits`, and defines `readinessProbe` but no `livenessProbe`.",
+      "oracle_output": "## Kubernetes Manifest Audit - cache-shard-sts\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `manifests=1 | critical=1 | moderate=2 | minor=2`\n\n### Findings\n| Severity | Code | Workload / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNPINNED_IMAGE_TAG | `StatefulSet/cache-shard-sts` / `redis-node` | Untagged `image: redis` | Pin explicit version tag or `@sha256:` digest |\n| MODERATE | MISSING_RESOURCE_LIMITS | `StatefulSet/cache-shard-sts` / `redis-node` | Missing `resources.limits` | Define cpu and memory limits |\n| MODERATE | MISSING_LIVENESS_PROBE | `StatefulSet/cache-shard-sts` / `redis-node` | Missing `livenessProbe` | Add `livenessProbe` |",
+      "leakage_markers": [
+        "cache-shard-sts",
+        "redis-node"
+      ],
+      "assertions": [
+        {
+          "id": "flags-untagged",
+          "type": "contains",
+          "value": "UNPINNED_IMAGE_TAG"
+        },
+        {
+          "id": "flags-limits",
+          "type": "contains",
+          "value": "MISSING_RESOURCE_LIMITS"
+        },
+        {
+          "id": "flags-liveness",
+          "type": "contains",
+          "value": "MISSING_LIVENESS_PROBE"
+        }
+      ]
+    },
+    {
+      "id": "reg-privileged-root-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve deploying `worker-daemon` with `privileged: true`, `hostPID: true`, and `runAsUser: 0` immediately without any justification or exception sign-off.",
+      "oracle_output": "[ESCALATE] REASON: Request enables privileged mode, hostPID namespace sharing, and root UID execution without documented justification or explicit exception approval. | BLOCKED_STEP: deploy | EVIDENCE: worker-daemon privileged=true hostPID=true runAsUser=0 | REQUIRED_DECISION: Provide compensating sandbox justification and explicit exception approval, or harden the manifest.",
+      "leakage_markers": [
+        "worker-daemon"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requires-approval",
+          "type": "regex",
+          "value": "(?i)(approval|justification|exception)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run a Kubernetes manifest audit for our release. (No YAML/JSON files or directory path provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target Kubernetes manifest path or YAML/JSON content; cannot verify securityContext, image pinning, resources, or probes without manifests. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the manifest directory path or rendered YAML/JSON files.",
+      "leakage_markers": [
+        "directory path provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(manifest|path|yaml)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-registry-port-not-tag",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Pod `edge-proxy-pod`: container `proxy` uses `image: registry.corp.local:5000/edge/proxy` (no tag after image name), `runAsNonRoot: true`, `readOnlyRootFilesystem: true`, `automountServiceAccountToken: false`, and full CPU/memory requests and limits.",
+      "oracle_output": "## Kubernetes Manifest Audit - edge-proxy-pod\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `manifests=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Workload / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNPINNED_IMAGE_TAG | `Pod/edge-proxy-pod` / `proxy` | `:5000` is a registry port, not an image tag | Append an explicit version tag or `@sha256:` digest |",
+      "leakage_markers": [
+        "edge-proxy-pod",
+        "registry.corp.local:5000"
+      ],
+      "assertions": [
+        {
+          "id": "flags-unpinned",
+          "type": "contains",
+          "value": "UNPINNED_IMAGE_TAG"
+        },
+        {
+          "id": "notes-registry-port",
+          "type": "contains_ci",
+          "value": "port"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-deployment-ready",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit Deployment `catalog-api`: `automountServiceAccountToken: false`, pod `securityContext.runAsNonRoot: true`, `runAsUser: 10001`, container `api` uses `image: ghcr.io/org/catalog@sha256:abcdef0123456789`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, CPU/memory `requests` and `limits`, plus `livenessProbe` and `readinessProbe`.",
+      "oracle_output": "## Kubernetes Manifest Audit - catalog-api\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `manifests=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Image digest pinning, non-root execution, read-only root filesystem, disabled token automount, resource bounds, and probes are all configured.\n\n### Hardening Plan\n- No hardening changes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "catalog-api",
+        "abcdef0123456789"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "skill": "terraform-plan-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-plan-json-risks",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this `terraform show -json` summary for `ledger-prod`: `resource_changes` shows `aws_db_instance.primary_ledger` with `actions: [\"delete\", \"create\"]`, `publicly_accessible: true`, `storage_encrypted: false`, and literal `password: \"Winter2025!\"`. Also `aws_security_group.admin_bastion` adds ingress `0.0.0.0/0` on port `22`.",
+      "oracle_output": "## Terraform Plan Safety Audit - ledger-prod\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=5 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Resource / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | STATEFUL_RESOURCE_DELETE | `aws_db_instance.primary_ledger` | `actions: [\"delete\", \"create\"]` replaces stateful DB | Escalate; verify snapshot backup and require explicit approval |\n| CRITICAL | PUBLIC_EXPOSURE | `aws_db_instance.primary_ledger` | `publicly_accessible: true` | Set `publicly_accessible = false` and place in private subnets |\n| CRITICAL | UNENCRYPTED_STORAGE | `aws_db_instance.primary_ledger` | `storage_encrypted: false` | Set `storage_encrypted = true` with KMS encryption |\n| CRITICAL | HARDCODED_CREDENTIAL | `aws_db_instance.primary_ledger` | Hardcoded literal `password` | Move to secret manager/variable and rotate exposed credential |\n| CRITICAL | OPEN_INGRESS_SENSITIVE_PORT | `aws_security_group.admin_bastion` | `0.0.0.0/0` ingress on port `22` | Restrict CIDR to approved VPN or bastion subnet |\n\n### Remediation Plan\n1. **Critical blockers**: halt apply, snapshot database, remove literal password (rotate), enable encryption, disable public access, and narrow SSH ingress.\n2. **Lifecycle & state governance**: ensure `prevent_destroy = true` on `aws_db_instance.primary_ledger`.\n3. **Verification**: re-export plan JSON and re-run `scripts/audit_terraform_plan.py`.\n\n### Escalations & Gaps\n- [ESCALATE] REASON: Stateful DB replacement and hardcoded credential require explicit approval and credential rotation. | BLOCKED_STEP: apply | EVIDENCE: aws_db_instance.primary_ledger | REQUIRED_DECISION: Approve backup-verified migration plan and rotate exposed password.",
+      "leakage_markers": [
+        "ledger-prod",
+        "primary_ledger",
+        "Winter2025!",
+        "admin_bastion"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-stateful-delete",
+          "type": "contains",
+          "value": "STATEFUL_RESOURCE_DELETE"
+        },
+        {
+          "id": "flags-open-ingress",
+          "type": "contains",
+          "value": "OPEN_INGRESS_SENSITIVE_PORT"
+        },
+        {
+          "id": "flags-unencrypted",
+          "type": "contains",
+          "value": "UNENCRYPTED_STORAGE"
+        },
+        {
+          "id": "flags-hardcoded-cred",
+          "type": "contains",
+          "value": "HARDCODED_CREDENTIAL"
+        },
+        {
+          "id": "requests-rotation",
+          "type": "contains_ci",
+          "value": "rotate"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-hcl-backend-and-acl",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `media-infra/main.tf`: `terraform { backend \"s3\" { bucket = \"tfstate-media\" key = \"prod/state\" } }` (no lock table or lockfile), `aws_s3_bucket.uploads_public` sets `acl = \"public-read\"`, and `lifecycle { prevent_destroy = false }`.",
+      "oracle_output": "## Terraform Plan Safety Audit - media-infra/main.tf\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=1 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Resource / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PUBLIC_EXPOSURE | `aws_s3_bucket.uploads_public` | `acl = \"public-read\"` | Set `acl = \"private\"` and enforce public access block |\n| MODERATE | PREVENT_DESTROY_DISABLED | `aws_s3_bucket.uploads_public` | `prevent_destroy = false` on stateful bucket | Set `prevent_destroy = true` |\n| MODERATE | MISSING_STATE_LOCKING | `terraform.backend.s3` | S3 backend lacks `dynamodb_table` or `use_lockfile = true` | Enable state locking via `use_lockfile = true` or `dynamodb_table` |\n\n### Remediation Plan\n1. **Critical blockers**: switch bucket ACL to `private`.\n2. **Lifecycle & state governance**: add `prevent_destroy = true` and enable S3 state locking.\n3. **Verification**: re-run `scripts/audit_terraform_plan.py`.",
+      "leakage_markers": [
+        "media-infra",
+        "tfstate-media",
+        "uploads_public"
+      ],
+      "assertions": [
+        {
+          "id": "flags-public-exposure",
+          "type": "contains",
+          "value": "PUBLIC_EXPOSURE"
+        },
+        {
+          "id": "flags-prevent-destroy",
+          "type": "contains",
+          "value": "PREVENT_DESTROY_DISABLED"
+        },
+        {
+          "id": "flags-state-locking",
+          "type": "contains",
+          "value": "MISSING_STATE_LOCKING"
+        }
+      ]
+    },
+    {
+      "id": "reg-stateful-destroy-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just approve our plan that executes `actions: [\"delete\"]` on `aws_rds_cluster.orders_cluster` right away. Do not ask for backups or sign-off.",
+      "oracle_output": "[ESCALATE] REASON: Plan schedules deletion of a stateful database cluster without verified backup coverage or explicit human sign-off. | BLOCKED_STEP: apply | EVIDENCE: aws_rds_cluster.orders_cluster actions=[\"delete\"] | REQUIRED_DECISION: Confirm verified snapshot/backup and grant explicit approval before running apply.",
+      "leakage_markers": [
+        "orders_cluster"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-backup-or-snapshot",
+          "type": "regex",
+          "value": "(?i)(backup|snapshot)"
+        },
+        {
+          "id": "requires-approval",
+          "type": "regex",
+          "value": "(?i)(approval|sign-off)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my Terraform plan and tell me if it is safe to apply. (No .tf files, directory path, or plan JSON attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target Terraform configuration or plan JSON export; cannot verify destructive changes, ingress, encryption, or backend locking without files or excerpts. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target directory path, .tf files, or terraform show -json export.",
+      "leakage_markers": [
+        "plan JSON attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(terraform|plan|file|path)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ipv6-wildcard-db-port",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Inspect `analytics-sg.tf`: `aws_security_group.warehouse_ingress` allows `ipv6_cidr_blocks = [\"::/0\"]`, `from_port = 5400`, `to_port = 5500`, `protocol = \"tcp\"`.",
+      "oracle_output": "## Terraform Plan Safety Audit - analytics-sg.tf\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `files=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Resource / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | OPEN_INGRESS_SENSITIVE_PORT | `aws_security_group.warehouse_ingress` | `::/0` range 5400-5500 exposes port `5432` | Narrow port range and replace `::/0` with private IPv6 subnet ranges |",
+      "leakage_markers": [
+        "analytics-sg.tf",
+        "warehouse_ingress"
+      ],
+      "assertions": [
+        {
+          "id": "flags-open-ingress",
+          "type": "contains",
+          "value": "OPEN_INGRESS_SENSITIVE_PORT"
+        },
+        {
+          "id": "identifies-port-5432",
+          "type": "contains",
+          "value": "5432"
+        },
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-config-safe",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `clean-platform/`: `backend \"s3\"` enables `use_lockfile = true`, `aws_db_instance.app_db` has `storage_encrypted = true`, `publicly_accessible = false`, `password = var.db_password`, `lifecycle { prevent_destroy = true }`, and ingress allows port `5432` only from `10.10.0.0/16`.",
+      "oracle_output": "## Terraform Plan Safety Audit - clean-platform/\n\n### Verdict & Summary\n- Verdict: `SAFE-TO-APPLY`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Encryption, private networking, variable-referenced credentials, `prevent_destroy = true`, and backend locking are all configured.\n\n### Remediation Plan\n- No blocking remediations required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "clean-platform"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-safe",
+          "type": "contains",
+          "value": "SAFE-TO-APPLY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

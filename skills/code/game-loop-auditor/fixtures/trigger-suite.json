@@ -1,0 +1,50 @@
+{
+  "skill": "game-loop-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Unity C# PlayerController.cs Update() method for missing Time.deltaTime and GetComponent lookups.",
+      "Check this Godot GDScript _process() function for physics impulse calls and per-frame node lookups.",
+      "Scan our WebGL requestAnimationFrame loop for frame-rate dependent movement and new Array allocations.",
+      "Find GC stutters and Debug.Log spam inside Update and FixedUpdate methods across Assets/Scripts/.",
+      "Verify whether Rigidbody.AddForce calls in our Unity scripts belong in FixedUpdate instead of Update.",
+      "Audit this HTML5 Canvas animation loop for unscaled x += speed updates and console.log spam."
+    ],
+    "near_miss_negatives": [
+      "Audit this branching quest dialogue JSON tree for unreachable story nodes.",
+      "Review our backend FastAPI endpoints for N+1 SQLAlchemy queries and blocking I/O.",
+      "Check our React dashboard component for unnecessary re-renders and missing key props.",
+      "Optimize a slow PostgreSQL aggregation query over event logs.",
+      "Inspect our Dockerfile to ensure it runs as a non-root user.",
+      "Verify WCAG contrast ratios on the game launcher landing page."
+    ],
+    "sibling_distractors": [
+      "Use code/performance-bottleneck-auditor to catch N+1 DB queries and O(n^2) loops in a Python API service.",
+      "Use code/react-component-auditor to review React hooks and state effects in a web UI.",
+      "Use code/python-api-auditor to check FastAPI handlers for blocking calls and error handling."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our Unity gameplay scripts for GameObject.Find, new List allocations, and unscaled Translate calls inside Update().",
+      "Audit this Godot .gd file to make sure apply_impulse is in _physics_process and not _process.",
+      "Scan our TypeScript Canvas game loop inside requestAnimationFrame for missing dt scaling and per-frame allocations.",
+      "Run a CI gate on our game scripts to catch expensive scene lookups and physics bugs in variable-step loops."
+    ],
+    "near_miss_negatives": [
+      "Validate our REST OpenAPI spec diff for renamed response fields.",
+      "Review a JSON schema for RPG item loot tables and dialogue flags.",
+      "Audit our GitHub Actions workflow for overly broad token permissions.",
+      "Check this CSS stylesheet for layout shift and missing focus rings."
+    ],
+    "sibling_distractors": [
+      "Use code/typescript-strict-auditor to audit TypeScript strict compiler flags and unsafe any casts.",
+      "Use code/diff-regression-auditor to inspect PR diff hunks for swallowed exceptions.",
+      "Use code/performance-bottleneck-auditor to flag repeated regex compilation inside a backend batch script."
+    ]
+  }
+}

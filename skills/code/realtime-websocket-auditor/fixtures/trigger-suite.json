@@ -1,0 +1,50 @@
+{
+  "skill": "realtime-websocket-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our Node WebSocketServer upgrade handler for missing Origin validation and CSWSH risks.",
+      "Review this browser WebSocket client onclose handler that immediately calls new WebSocket in a loop.",
+      "Check our Python websockets.serve handler for missing max_size limits and ping/pong heartbeats.",
+      "Scan this repo for cleartext ws:// URLs, unauthenticated socket connections, and leaked client registries.",
+      "Audit our FastAPI SSE streaming endpoint for missing client disconnect cleanup.",
+      "Find reconnect storms and missing exponential backoff with jitter in our realtime chat client."
+    ],
+    "near_miss_negatives": [
+      "Audit our REST OpenAPI 3.1 schema for breaking field removals between v1 and v2.",
+      "Review this GraphQL SDL schema for unbounded recursive query depth limits.",
+      "Check whether our HTTP web scraper respects robots.txt and polite crawl delays.",
+      "Inspect these frontend CSS keyframe animations for reduced-motion support.",
+      "Scan our SQL migration script for destructive DROP COLUMN statements.",
+      "Verify WCAG contrast ratios across our dark and light dashboard themes."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to compare baseline and candidate REST JSON payloads.",
+      "Use code/performance-bottleneck-auditor to find N+1 database queries inside a Python loop.",
+      "Use security/auth-boundary-reviewer to audit JWT verification and SQL RLS policies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect our TypeScript socket gateway for missing maxPayload caps and stale connection maps.",
+      "Audit this Server-Sent Events handler for idle proxy drops and uncancelled subscriptions.",
+      "Check whether our realtime client uses wss:// and jittered backoff when the socket drops.",
+      "Scan src/realtime/ for unauthenticated WebSocket upgrades and missing Origin allowlists."
+    ],
+    "near_miss_negatives": [
+      "Diff two GraphQL schema versions to flag deprecated directives and depth limits.",
+      "Audit our REST endpoint documentation against OpenAPI JSON responses.",
+      "Check our Playwright crawler backoff and User-Agent politeness headers.",
+      "Smooth out the hover transition timing on our CSS card components."
+    ],
+    "sibling_distractors": [
+      "Use security/webhook-payment-auditor to verify HMAC signatures on payment webhooks.",
+      "Use code/python-api-auditor to review FastAPI pagination and timeout settings.",
+      "Use code/react-component-auditor to inspect stale closures in useEffect hooks."
+    ]
+  }
+}

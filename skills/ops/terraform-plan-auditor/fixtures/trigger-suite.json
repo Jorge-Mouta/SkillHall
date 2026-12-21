@@ -1,0 +1,50 @@
+{
+  "skill": "terraform-plan-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this terraform show -json plan export before we apply it to production.",
+      "Review our Terraform .tf files for 0.0.0.0/0 ingress on ports 22, 3389, and 5432.",
+      "Check this Terraform plan for destructive replacements on RDS databases or S3 buckets.",
+      "Inspect our HCL storage modules for unencrypted EBS volumes, public bucket ACLs, and hardcoded passwords.",
+      "Verify that our Terraform S3 backend enables state locking and stateful resources set prevent_destroy.",
+      "Gate our CI pre-apply step by auditing tfplan.json for critical infrastructure safety violations."
+    ],
+    "near_miss_negatives": [
+      "Audit this Kubernetes Deployment YAML for privileged containers and missing readiness probes.",
+      "Harden our multi-stage Dockerfile so the final image runs as a non-root user.",
+      "Write a PostgreSQL Alembic migration to add an index without locking the table.",
+      "Review this standalone AWS IAM JSON policy document for wildcard actions.",
+      "Check our GitHub Actions workflow YAML for excessive write permissions.",
+      "Optimize SQL query latency on our monthly revenue aggregation dashboard."
+    ],
+    "sibling_distractors": [
+      "Use ops/container-image-hardener to pin base digests and add a HEALTHCHECK to our Dockerfile.",
+      "Use ops/infra-ci-auditor to audit GitHub Actions runner permissions and secret scoping.",
+      "Use ops/release-rollback-planner to build a canary rollout checklist and rollback runbook."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan this folder of .tf files for publicly_accessible databases, encrypted = false, and literal DB passwords.",
+      "Check whether our exported Terraform plan replaces or deletes any stateful storage resources.",
+      "Audit network security group rules in our Terraform config for unrestricted ::/0 access to Redis or MongoDB.",
+      "Review our Terraform backend configuration for missing state locking before team onboarding."
+    ],
+    "near_miss_negatives": [
+      "Check our Helm-rendered Pod manifests for :latest image tags and missing memory limits.",
+      "Scan Python backend routes for SQL injection and unvalidated JWT headers.",
+      "Review our repository root for stray .bak files and missing .gitignore rules.",
+      "Draft an honest Show HN launch post and README quickstart for our CLI."
+    ],
+    "sibling_distractors": [
+      "Use ops/kubernetes-manifest-auditor to inspect Deployment YAML securityContext fields.",
+      "Use ops/container-image-hardener to replace curl piped to sh inside our Containerfile.",
+      "Use ops/release-rollback-planner to verify health probes before cutting a release."
+    ]
+  }
+}

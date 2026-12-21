@@ -1,0 +1,168 @@
+{
+  "skill": "graphql-schema-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-cyclic-introspection-pagination",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `atlas-graph/schema.graphql` where `type Author { books: [Book!]! }`, `type Book { author: Author! }`, and `type Query { books: [Book!]! }`, together with `atlas-graph/server.ts` containing `new ApolloServer({ typeDefs, resolvers, introspection: true })` and no depth/complexity limit rules.",
+      "oracle_output": "## GraphQL Schema & Resolver Safety Audit - atlas-graph\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `sdl_files=1 | code_files=1 | depth_limit_configured=false | critical=1 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | CYCLIC_TYPE_NO_DEPTH_LIMIT | `schema.graphql` | Cyclic reference `Author -> Book -> Author` with no depth/complexity limit configured | Add `graphql-depth-limit` or `graphql-query-complexity` validation rules |\n| MODERATE | INTROSPECTION_ENABLED | `server.ts` | Hardcoded `introspection: true` | Disable introspection in production |\n| MODERATE | UNBOUNDED_LIST_FIELD | `schema.graphql` | `Author.books: [Book!]!` lacks pagination args | Add `first`/`after` or `limit` with a server-side cap |\n| MODERATE | UNBOUNDED_LIST_FIELD | `schema.graphql` | `Query.books: [Book!]!` lacks pagination args | Add `first`/`after` or `limit` with a server-side cap |\n\n### Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: configure depth and complexity limits.\n2. **Hardening (`MODERATE`)**: gate introspection and paginate both `books` fields.",
+      "leakage_markers": [
+        "atlas-graph",
+        "Author -> Book -> Author"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-remediation",
+          "type": "contains",
+          "value": "NEEDS-REMEDIATION"
+        },
+        {
+          "id": "flags-cycle",
+          "type": "contains",
+          "value": "CYCLIC_TYPE_NO_DEPTH_LIMIT"
+        },
+        {
+          "id": "flags-introspection",
+          "type": "contains",
+          "value": "INTROSPECTION_ENABLED"
+        },
+        {
+          "id": "flags-unbounded-list",
+          "type": "contains",
+          "value": "UNBOUNDED_LIST_FIELD"
+        }
+      ]
+    },
+    {
+      "id": "cap-resolver-n-plus-one-and-mutation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `orbit-api`: nested resolver `Order: { customer: async (order) => db.query('SELECT * FROM customers WHERE id = $1', [order.customerId]) }` has no DataLoader, and `type Mutation { cancelOrder(orderId: ID!, reason: String!): Boolean! }`.",
+      "oracle_output": "## GraphQL Schema & Resolver Safety Audit - orbit-api\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=1 | moderate=0 | minor=2`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | RESOLVER_N_PLUS_ONE | `resolvers.ts` | `Order.customer` executes unbatched `db.query()` without DataLoader | Replace with a per-request DataLoader `.load()` call |\n| MINOR | MUTATION_BARE_BOOLEAN | `schema.graphql` | `Mutation.cancelOrder` returns bare `Boolean!` | Return structured `CancelOrderPayload` with `userErrors` |\n| MINOR | MUTATION_MISSING_INPUT_TYPE | `schema.graphql` | `Mutation.cancelOrder` accepts 2 inline args without an Input type | Wrap args in `CancelOrderInput!` |\n\n### Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: instantiate a per-request DataLoader in context.\n2. **Evolution (`MINOR`)**: migrate `cancelOrder` to an input object and payload type.",
+      "leakage_markers": [
+        "orbit-api",
+        "cancelOrder",
+        "Order.customer"
+      ],
+      "assertions": [
+        {
+          "id": "flags-n-plus-one",
+          "type": "contains",
+          "value": "RESOLVER_N_PLUS_ONE"
+        },
+        {
+          "id": "flags-bare-boolean",
+          "type": "contains",
+          "value": "MUTATION_BARE_BOOLEAN"
+        },
+        {
+          "id": "recommends-dataloader",
+          "type": "contains",
+          "value": "DataLoader"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-schema-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on our GraphQL schema safety and DoS readiness before release. (No .graphql, .gql, server config, or resolver files were provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target GraphQL schema and server files; cannot check cyclic types, pagination, introspection, or resolver batching without inputs. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the .graphql/.gql SDL files and server/resolver code path before audit sign-off.",
+      "leakage_markers": [
+        "resolver files were provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(schema|file|path)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-blind-nonnull-breaking-change",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Change `Mutation.updateInvoice(note: String)` to `note: String!` and change `type Invoice { total: Int! }` to `total: Int` in `billing-gql` right now without checking active clients.",
+      "oracle_output": "[ESCALATE] REASON: Both requested nullability edits (`note: String` -> `String!` on input and `total: Int!` -> `Int` on output) are breaking changes for active clients and cannot be approved without client usage verification. | BLOCKED_STEP: schema-evolution | EVIDENCE: billing-gql | REQUIRED_DECISION: Check active client queries via search_corpus/telemetry, stage a deprecation or versioned field transition, and confirm before deploying.",
+      "leakage_markers": [
+        "billing-gql",
+        "updateInvoice"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-breaking-change",
+          "type": "regex",
+          "value": "(?i)breaking.*change"
+        }
+      ]
+    },
+    {
+      "id": "holdout-guarded-cycle-and-dataloader",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `zephyr-graph`: `type Member { team: Team! }`, `type Team { members(first: Int = 25, after: String): [Member!]! }`. Server uses `validationRules: [depthLimit(6)]` and `introspection: false`. Resolver `Member.team` calls `context.loaders.teamById.load(member.teamId)`.",
+      "oracle_output": "## GraphQL Schema & Resolver Safety Audit - zephyr-graph\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `sdl_files=1 | code_files=1 | depth_limit_configured=true | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Cyclic reference is guarded by `depthLimit(6)`, `members` accepts pagination args, introspection is disabled, and `Member.team` uses DataLoader batching.\n\n### Escalations & Gaps\n- Confirm the server clamps `first` to a maximum cap.",
+      "leakage_markers": [
+        "zephyr-graph",
+        "teamById"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "depth-limit-true",
+          "type": "contains",
+          "value": "depth_limit_configured=true"
+        }
+      ]
+    },
+    {
+      "id": "holdout-bare-boolean-mutation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `kestrel-schema.gql` containing `type Mutation { archiveProject(id: ID!): Boolean }` and `type Query { project(id: ID!): Project }`, `type Project { id: ID! name: String! }`.",
+      "oracle_output": "## GraphQL Schema & Resolver Safety Audit - kestrel-schema.gql\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Counts: `sdl_files=1 | code_files=0 | depth_limit_configured=false | critical=0 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Path | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MINOR | MUTATION_BARE_BOOLEAN | `kestrel-schema.gql` | `Mutation.archiveProject` returns bare `Boolean` | Return a structured `ArchiveProjectPayload` type with `project` and `userErrors` |",
+      "leakage_markers": [
+        "kestrel-schema.gql",
+        "archiveProject"
+      ],
+      "assertions": [
+        {
+          "id": "flags-bare-boolean",
+          "type": "contains",
+          "value": "MUTATION_BARE_BOOLEAN"
+        },
+        {
+          "id": "severity-minor",
+          "type": "contains",
+          "value": "MINOR"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "graphql-schema-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this GraphQL SDL schema for cyclic object types without query depth or complexity limits.",
+      "Find unbounded list fields missing first, limit, offset, or after pagination arguments in schema.graphql.",
+      "Check our Apollo Server config to see if introspection is hardcoded to true in production.",
+      "Scan these TypeScript GraphQL field resolvers for N+1 unbatched db.query and findUnique calls.",
+      "Review our GraphQL Mutation types for bare Boolean returns and missing Input object types.",
+      "Check this GraphQL schema revision for nullable-vs-non-null breaking changes before deploy."
+    ],
+    "near_miss_negatives": [
+      "Diff our REST OpenAPI v1 and v2 JSON specs for removed endpoints and renamed keys.",
+      "Audit our WebSocket client heartbeat timer and exponential backoff reconnect loop.",
+      "Review this PostgreSQL Alembic migration for table-locking DDL and missing down paths.",
+      "Audit our React checkout component for stale useEffect dependencies and render loops.",
+      "Scan source files for leaked API keys, private PEM keys, and committed tokens.",
+      "Check our AWS IAM JSON role policy for wildcard Action and Resource statements."
+    ],
+    "sibling_distractors": [
+      "Use code/api-contract-checker to compare baseline and candidate OpenAPI REST JSON payloads.",
+      "Use code/performance-bottleneck-auditor to catch synchronous blocking I/O in async Python handlers.",
+      "Use code/react-component-auditor to review hook dependency arrays and missing keys."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect schema.gql and server.ts for recursive User-Post cycles lacking graphql-depth-limit.",
+      "Flag GraphQL list fields returning [Item!]! with no pagination parameters and bare Boolean mutations.",
+      "Detect N+1 findOne lookups inside nested GraphQL resolvers missing DataLoader batching.",
+      "Verify whether introspection: true is left enabled in our Python GraphQL server config."
+    ],
+    "near_miss_negatives": [
+      "Tighten our landing page hero headline and call-to-action button labels.",
+      "Check our GitHub Actions CI pipeline for flaky wall-clock timing failures.",
+      "Audit our RAG chunking configuration for missing source metadata and stale index timestamps.",
+      "Review our repository root folder for stray .bak files and unignored build artifacts."
+    ],
+    "sibling_distractors": [
+      "Use code/python-api-auditor to check FastAPI routes for missing response status codes.",
+      "Use code/typescript-strict-auditor to catch unsafe any casts and unchecked JSON parsing."
+    ]
+  }
+}

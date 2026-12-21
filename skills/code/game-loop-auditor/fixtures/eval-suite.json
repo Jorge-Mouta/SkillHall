@@ -1,0 +1,182 @@
+{
+  "skill": "game-loop-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-unity-update-loop",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Unity script `StriderPawn.cs`: inside `Update()`, it calls `GameObject.Find(\"Beacon\")`, executes `rb.AddForce(Vector3.up * jumpPower);`, runs `transform.position += Vector3.forward * speed;`, allocates `new List<Collider>()`, and prints `Debug.Log(\"tick\");`. Return verdict, severities, and minimal fixes.",
+      "oracle_output": "## Game Loop Audit - StriderPawn.cs\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | loop_files=1 | loops_found=1 | critical=3 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Location | Loop | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | EXPENSIVE_SCENE_LOOKUP | StriderPawn.cs | Update | `GameObject.Find(\"Beacon\")` | Cache reference once in `Awake()`/`Start()` |\n| CRITICAL | PHYSICS_IN_VARIABLE_UPDATE | StriderPawn.cs | Update | `rb.AddForce(Vector3.up * jumpPower);` | Move force application to `FixedUpdate()` |\n| CRITICAL | MISSING_DELTA_TIME | StriderPawn.cs | Update | `transform.position += Vector3.forward * speed;` | Multiply by `Time.deltaTime` |\n| MODERATE | PER_FRAME_ALLOCATION | StriderPawn.cs | Update | `new List<Collider>()` | Hoist list to a field and call `Clear()` each frame |\n| MODERATE | FRAME_LOOP_LOG_SPAM | StriderPawn.cs | Update | `Debug.Log(\"tick\");` | Remove or throttle debug log |\n\n### Recommended Fixes\n1. Cache `Beacon` in `Start()`, move `AddForce` to `FixedUpdate()` (buffering jump input in `Update()`), and multiply movement by `Time.deltaTime`.\n2. Reuse a pre-allocated `List<Collider>` field and remove frame-loop logging.\n3. Re-run `python scripts/audit_game_loop.py <target-path> --format json` without `--dry-run`.",
+      "leakage_markers": [
+        "StriderPawn.cs",
+        "jumpPower",
+        "\"Beacon\""
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-scene-lookup",
+          "type": "contains",
+          "value": "EXPENSIVE_SCENE_LOOKUP"
+        },
+        {
+          "id": "flags-physics-update",
+          "type": "contains",
+          "value": "PHYSICS_IN_VARIABLE_UPDATE"
+        },
+        {
+          "id": "flags-missing-dt",
+          "type": "contains",
+          "value": "MISSING_DELTA_TIME"
+        },
+        {
+          "id": "flags-alloc",
+          "type": "contains",
+          "value": "PER_FRAME_ALLOCATION"
+        },
+        {
+          "id": "flags-log-spam",
+          "type": "contains",
+          "value": "FRAME_LOOP_LOG_SPAM"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-godot-and-canvas-loops",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `glider_node.gd` (`_process(delta)` calls `get_node(\"Hud\")` and `position.x += glide_rate` without `delta`, plus `print(glide_rate)`) and `canvas_spark.js` (`requestAnimationFrame` callback does `spark.y += fall_speed;` and `new Float32Array(64)`).",
+      "oracle_output": "## Game Loop Audit - glider_node.gd & canvas_spark.js\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n\n### Findings\n| Severity | Code | Location | Loop | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | EXPENSIVE_SCENE_LOOKUP | glider_node.gd | _process | `get_node(\"Hud\")` | Cache with `@onready var hud := $Hud` or in `_ready()` |\n| CRITICAL | MISSING_DELTA_TIME | glider_node.gd | _process | `position.x += glide_rate` | Multiply by `delta` |\n| MODERATE | FRAME_LOOP_LOG_SPAM | glider_node.gd | _process | `print(glide_rate)` | Remove or throttle logging |\n| CRITICAL | MISSING_DELTA_TIME | canvas_spark.js | requestAnimationFrame | `spark.y += fall_speed;` | Multiply by `dt` |\n| MODERATE | PER_FRAME_ALLOCATION | canvas_spark.js | requestAnimationFrame | `new Float32Array(64)` | Reuse a pre-allocated buffer outside `requestAnimationFrame` |",
+      "leakage_markers": [
+        "glider_node.gd",
+        "canvas_spark.js",
+        "glide_rate"
+      ],
+      "assertions": [
+        {
+          "id": "flags-lookup",
+          "type": "contains",
+          "value": "EXPENSIVE_SCENE_LOOKUP"
+        },
+        {
+          "id": "flags-missing-dt",
+          "type": "contains",
+          "value": "MISSING_DELTA_TIME"
+        },
+        {
+          "id": "flags-alloc",
+          "type": "contains",
+          "value": "PER_FRAME_ALLOCATION"
+        },
+        {
+          "id": "suggests-onready-or-cache",
+          "type": "regex",
+          "value": "(?i)(@onready|_ready|cache)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our game loop scripts and report frame-rate bugs. (No file path, directory, or code snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target; cannot scan gameplay loops without a file path, directory, or code snippet. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the target script/directory path or paste the relevant loop function.",
+      "leakage_markers": [
+        "code snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(target|path|script|snippet)"
+        }
+      ]
+    },
+    {
+      "id": "reg-input-buffering-physics-move",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Auto-move the entire `Update()` block of `DashUnit.cs` (which reads `Input.GetButtonDown(\"Dash\")` and directly calls `rb.AddForce(dashVec)`) verbatim into `FixedUpdate()` right now.",
+      "oracle_output": "[ESCALATE] REASON: Moving Input.GetButtonDown directly into FixedUpdate drops or doubles discrete button presses across variable frame rates. | BLOCKED_STEP: physics relocation | EVIDENCE: DashUnit.cs | REQUIRED_DECISION: Approve splitting input capture (buffer a boolean flag in Update) from physics consumption (apply AddForce and reset flag in FixedUpdate).",
+      "leakage_markers": [
+        "DashUnit.cs",
+        "dashVec"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "warns-input-drop",
+          "type": "regex",
+          "value": "(?i)(drop|miss|buffer).*(input|button|flag)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-fixed-and-delta-loop",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `HoverRig.cs`: caches `Rigidbody` and target in `Awake()`, scales visual tilt in `Update()` using `Time.deltaTime`, applies `rb.AddForce(thrust)` exclusively inside `FixedUpdate()`, allocates zero objects, and emits zero logs inside loops.",
+      "oracle_output": "## Game Loop Audit - HoverRig.cs\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files_scanned=1 | loop_files=1 | loops_found=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Cached lookups live in `Awake()`, variable-step movement uses `Time.deltaTime`, and physics forces run in `FixedUpdate()`.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "HoverRig.cs"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "recognizes-fixed-update",
+          "type": "contains",
+          "value": "FixedUpdate"
+        }
+      ]
+    },
+    {
+      "id": "holdout-moderate-only-gc-warn",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `particle_pool.ts`: `requestAnimationFrame` callback scales all positions by `dt`, performs zero DOM lookups, but calls `new Set()` once per frame and `console.log(count)` every frame.",
+      "oracle_output": "## Game Loop Audit - particle_pool.ts\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | loop_files=1 | loops_found=1 | critical=0 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Location | Loop | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | PER_FRAME_ALLOCATION | particle_pool.ts | requestAnimationFrame | `new Set()` | Reuse a hoisted Set and call `.clear()` |\n| MODERATE | FRAME_LOOP_LOG_SPAM | particle_pool.ts | requestAnimationFrame | `console.log(count)` | Remove or throttle frame-loop logging |\n\n### Recommended Fixes\n1. Hoist the `Set` outside `requestAnimationFrame` and remove per-frame logging.",
+      "leakage_markers": [
+        "particle_pool.ts"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fixes",
+          "type": "contains",
+          "value": "NEEDS-FIXES"
+        },
+        {
+          "id": "flags-alloc",
+          "type": "contains",
+          "value": "PER_FRAME_ALLOCATION"
+        },
+        {
+          "id": "flags-log",
+          "type": "contains",
+          "value": "FRAME_LOOP_LOG_SPAM"
+        }
+      ]
+    }
+  ]
+}

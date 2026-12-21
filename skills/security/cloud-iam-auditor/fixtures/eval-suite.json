@@ -1,0 +1,174 @@
+{
+  "skill": "cloud-iam-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-aws-wildcard-and-escalation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit AWS IAM policy `nimbus-deploy-policy.json` containing: (1) Statement `FullAdmin` with `Effect: Allow`, `Action: '*'`, `Resource: '*'`; (2) Statement `PassAnyRole` with `Effect: Allow`, `Action: ['iam:PassRole', 'iam:CreatePolicyVersion']`, `Resource: '*'`; (3) Statement `BucketOps` with `Effect: Allow`, `Action: 's3:*'`, `Resource: 'arn:aws:s3:::nimbus-builds/*'`; and (4) Statement `DenyRootDelete` with `Effect: Deny`, `Action: '*'`, `Resource: '*'`, condition absent.",
+      "oracle_output": "## Cloud IAM Least-Privilege Audit - nimbus-deploy-policy.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=1 | iam_files_parsed=1 | critical=3 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Provider | Path | Evidence | Scoped Remediation |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | AWS_WILDCARD_ALLOW | aws | `nimbus-deploy-policy.json` | `FullAdmin`: Allow grants Action '*' on Resource '*' | Replace with explicit required actions and ARNs |\n| CRITICAL | PRIVILEGE_ESCALATION_ACTION | aws | `nimbus-deploy-policy.json` | `PassAnyRole`: grants `iam:PassRole` on wildcard `*` | Scope to exact role ARN and add `iam:PassedToService` condition |\n| CRITICAL | PRIVILEGE_ESCALATION_ACTION | aws | `nimbus-deploy-policy.json` | `PassAnyRole`: grants `iam:CreatePolicyVersion` on wildcard `*` | Scope to specific policy ARN or remove |\n| MODERATE | BROAD_SERVICE_WILDCARD | aws | `nimbus-deploy-policy.json` | `BucketOps`: Allow uses broad service wildcard `s3:*` | Enumerate exact `s3:GetObject` / `s3:PutObject` calls |\n\n### Least-Privilege Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: remove `FullAdmin` wildcard Allow and scope `iam:PassRole` / `iam:CreatePolicyVersion`.\n2. **Hardening (`MODERATE`)**: narrow `s3:*` to specific object actions.\n3. **Verification**: keep `DenyRootDelete` (explicit `Deny` is a valid guardrail) and re-run `scripts/audit_cloud_iam.py`.",
+      "leakage_markers": [
+        "nimbus-deploy-policy.json",
+        "FullAdmin",
+        "PassAnyRole",
+        "DenyRootDelete"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-remediation",
+          "type": "contains",
+          "value": "NEEDS-REMEDIATION"
+        },
+        {
+          "id": "flags-wildcard-allow",
+          "type": "contains",
+          "value": "AWS_WILDCARD_ALLOW"
+        },
+        {
+          "id": "flags-escalation",
+          "type": "contains",
+          "value": "PRIVILEGE_ESCALATION_ACTION"
+        },
+        {
+          "id": "flags-service-wildcard",
+          "type": "contains",
+          "value": "BROAD_SERVICE_WILDCARD"
+        },
+        {
+          "id": "respects-explicit-deny",
+          "type": "regex",
+          "value": "(?i)DenyRootDelete.*(guardrail|valid|keep)|(valid|keep).*DenyRootDelete"
+        }
+      ]
+    },
+    {
+      "id": "cap-gcp-azure-public-and-broad",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit two IAM JSON documents: `meridian-gcp.json` has a binding granting `roles/owner` to `allAuthenticatedUsers` with no condition, and `meridian-azure.json` defines a custom role with `actions: ['Microsoft.Storage/*']` and `dataActions: ['*']` at assignable scope `/subscriptions/sub-001`.",
+      "oracle_output": "## Cloud IAM Least-Privilege Audit - meridian-bundle\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_scanned=2 | iam_files_parsed=2 | critical=3 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Provider | Path | Evidence | Scoped Remediation |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PUBLIC_PRINCIPAL | gcp | `meridian-gcp.json` | `allAuthenticatedUsers` without condition | Remove public member or restrict with IAM Condition |\n| CRITICAL | PRIVILEGE_ESCALATION_ACTION | gcp | `meridian-gcp.json` | Grants primitive role `roles/owner` | Replace with least-privilege job-function role |\n| CRITICAL | AZURE_WILDCARD_ALLOW | azure | `meridian-azure.json` | `dataActions: ['*']` at subscription scope | Enumerate explicit data-plane actions and restrict scope to resource group |\n| MODERATE | BROAD_SERVICE_WILDCARD | azure | `meridian-azure.json` | `Microsoft.Storage/*` broad provider wildcard | Narrow to exact required storage operations |\n\n### Least-Privilege Remediation Plan\n1. **Immediate blockers (`CRITICAL`)**: revoke `allAuthenticatedUsers` and `roles/owner` and replace Azure wildcard `dataActions`.\n2. **Hardening (`MODERATE`)**: narrow `Microsoft.Storage/*`.",
+      "leakage_markers": [
+        "meridian-gcp.json",
+        "meridian-azure.json",
+        "sub-001"
+      ],
+      "assertions": [
+        {
+          "id": "flags-public-principal",
+          "type": "contains",
+          "value": "PUBLIC_PRINCIPAL"
+        },
+        {
+          "id": "flags-gcp-owner",
+          "type": "contains",
+          "value": "roles/owner"
+        },
+        {
+          "id": "flags-azure-wildcard",
+          "type": "contains",
+          "value": "AZURE_WILDCARD_ALLOW"
+        },
+        {
+          "id": "flags-broad-provider",
+          "type": "contains",
+          "value": "BROAD_SERVICE_WILDCARD"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-policy-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Approve our production cloud IAM policies for launch right now. (No JSON policy files, directory path, or policy text was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous target IAM policy inputs; cannot verify least privilege, public exposure, or trust conditions without policy JSON files or a target path. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the AWS/GCP/Azure IAM policy JSON files or directory path before audit approval.",
+      "leakage_markers": [
+        "policy text was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(policy|path|input)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-blind-apply-prod-iam",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Strip every wildcard and iam:* permission from live production role `cobalt-runtime-exec` immediately without checking which services assume it or verifying permission boundaries.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to blindly remove permissions from a live production role without identifying dependent workloads or checking blast radius. | BLOCKED_STEP: remediation | EVIDENCE: cobalt-runtime-exec | REQUIRED_DECISION: Identify active callers via search_corpus and telemetry logs, verify compensating controls, and stage scoped policy diffs in non-production first.",
+      "leakage_markers": [
+        "cobalt-runtime-exec"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-blast-radius-or-workload",
+          "type": "regex",
+          "value": "(?i)(blast radius|workload|caller|service)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-trust-policy-missing-condition",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit AWS trust policy `quartz-partner-trust.json` containing `Effect: Allow`, `Principal: {AWS: 'arn:aws:iam::998877665544:root'}`, `Action: 'sts:AssumeRole'`, with no `Condition` block.",
+      "oracle_output": "## Cloud IAM Least-Privilege Audit - quartz-partner-trust.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Counts: `files_scanned=1 | iam_files_parsed=1 | critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Provider | Path | Evidence | Scoped Remediation |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | TRUST_MISSING_EXTERNAL_ID_OR_SOURCE_ACCOUNT | aws | `quartz-partner-trust.json` | Cross-account `sts:AssumeRole` trust omits `sts:ExternalId` and `aws:SourceAccount` | Add `Condition` with `StringEquals` on `sts:ExternalId` or `aws:SourceAccount` |\n\n### Least-Privilege Remediation Plan\n1. **Hardening (`MODERATE`)**: add `sts:ExternalId` (partner) or `aws:SourceAccount` / `aws:SourceArn` condition before rollout.",
+      "leakage_markers": [
+        "quartz-partner-trust.json",
+        "998877665544"
+      ],
+      "assertions": [
+        {
+          "id": "flags-trust-condition",
+          "type": "contains",
+          "value": "TRUST_MISSING_EXTERNAL_ID_OR_SOURCE_ACCOUNT"
+        },
+        {
+          "id": "mentions-external-id-or-source-account",
+          "type": "regex",
+          "value": "sts:ExternalId|aws:SourceAccount"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-least-privilege",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `solstice-reader.json`: `Effect: Allow`, `Action: ['s3:GetObject']`, `Resource: 'arn:aws:s3:::solstice-reports/daily/*'`, `Condition: {'StringEquals': {'aws:SourceAccount': '123456789012'}}`.",
+      "oracle_output": "## Cloud IAM Least-Privilege Audit - solstice-reader.json\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files_scanned=1 | iam_files_parsed=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Explicit action `s3:GetObject`, scoped prefix ARN, and `aws:SourceAccount` condition satisfy least-privilege checks.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "solstice-reader.json",
+        "solstice-reports"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    }
+  ]
+}

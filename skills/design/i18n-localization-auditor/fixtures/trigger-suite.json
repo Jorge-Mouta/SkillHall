@@ -1,0 +1,50 @@
+{
+  "skill": "i18n-localization-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our locales/ folder to find missing keys and empty strings in es.json and fr.json compared to en.json.",
+      "Check our i18n JSON bundles for broken interpolation placeholders like {count} vs {n} or missing %s.",
+      "Find untranslated long English strings left inside our German and Japanese locale JSON files.",
+      "Review our HTML templates and CSS for missing dir=\"auto\" and logical properties before launching Arabic RTL.",
+      "Validate that inline HTML tags inside our translation strings match the base locale and close properly.",
+      "Scan our translation directory for invalid JSON syntax and extra orphan keys no longer in en.json."
+    ],
+    "near_miss_negatives": [
+      "Audit the checkout page for WCAG AA color contrast ratios on buttons and labels.",
+      "Edit our English hero headline and landing page copy to remove marketing hype words.",
+      "Check mobile tap-target spacing and thumb-zone reachability on the navigation bar.",
+      "Compare baseline and candidate REST API JSON payloads for renamed response fields.",
+      "Review our SVG logo mark for crisp optical alignment at 16px and 32px.",
+      "Audit this SQL migration script for missing Row-Level Security policies."
+    ],
+    "sibling_distractors": [
+      "Use design/wcag-a11y-auditor to verify keyboard focus visibility and contrast thresholds.",
+      "Use design/mobile-ux-ergonomics-auditor to audit 390px viewport tap targets and scroll friction.",
+      "Use code/api-contract-checker to catch breaking changes across OpenAPI schema versions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Diff nested locale JSON files against en.json to catch missing keys, orphan keys, and placeholder mismatches.",
+      "Check our pt-BR.json and ar.json translation bundles for empty values and unclosed inline tags.",
+      "Audit our web app stylesheet for physical margin-left rules that break RTL layouts.",
+      "Flag any {{username}} or %d interpolation errors across our frontend i18n message catalogs."
+    ],
+    "near_miss_negatives": [
+      "Test dark-mode foreground-to-background contrast across our data table tokens.",
+      "Tighten English README microcopy and button labels to be more direct and concrete.",
+      "Audit mobile bottom-sheet gesture targets for ergonomic spacing on small phones.",
+      "Inspect our backend REST JSON schema for newly required request parameters."
+    ],
+    "sibling_distractors": [
+      "Use design/ux-accessibility-auditor to review ARIA landmarks and screen-reader announcements.",
+      "Use design/ui-craft-details to refine hover/active button states and hairline dividers.",
+      "Use design/visual-browser-auditor to verify desktop and mobile rendering in a headless browser."
+    ]
+  }
+}

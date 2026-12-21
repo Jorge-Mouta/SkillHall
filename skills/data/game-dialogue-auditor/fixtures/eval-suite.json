@@ -1,0 +1,183 @@
+{
+  "skill": "game-dialogue-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-graph-defects-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `quests/lantern_dock.json`: `start` is `dock_intro`. Nodes: `dock_intro` (speaker `Harbormaster`, text `Keep your lantern lit.`, next `dock_choice`), `dock_choice` (speaker `Player`, text `Ask about the barge:`, choices: `[{label: 'Board', next: 'barge_missing'}, {label: 'Stay', next: 'dock_wait'}]`), `dock_wait` (speaker `Harbormaster`, text `TBD`, no `next` and no `end: true`), `dock_secret` (speaker `Smuggler`, text `Password?`, `end: true`, never referenced), and `dock_wait` appears a second time as a duplicate ID. `dock_choice` also requires flag `has_dock_pass` which is never declared or set.",
+      "oracle_output": "## Game Dialogue Audit - quests/lantern_dock.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | nodes=5 | critical=4 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | DUPLICATE_NODE_ID | `quests/lantern_dock.json::dock_wait` | Duplicate node ID appears twice | Rename duplicate ID and confirm canonical branch |\n| CRITICAL | DANGLING_TRANSITION | `quests/lantern_dock.json::dock_choice` | Choice points to missing node `barge_missing` | Fix target ID or add `barge_missing` |\n| CRITICAL | SOFT_LOCK_DEAD_END | `quests/lantern_dock.json::dock_wait` | Non-terminal node has zero outgoing transitions | Add `end: true` or connect to valid next node |\n| CRITICAL | PLACEHOLDER_TEXT | `quests/lantern_dock.json::dock_wait` | Dialogue text contains placeholder `TBD` | Replace stub with approved writer copy |\n| MODERATE | UNDEFINED_QUEST_FLAG | `quests/lantern_dock.json::dock_choice` | Flag `has_dock_pass` is never declared or set | Declare in `flags`, set on a node, or pass via `--flags` |\n| MODERATE | UNREACHABLE_ORPHAN | `quests/lantern_dock.json::dock_secret` | Unreachable from entry node `dock_intro` | Connect from an active branch or verify external caller |\n\n### Remediation Plan\n1. **Unblock CRITICAL defects**: deduplicate `dock_wait`, fix `barge_missing`, resolve dead end, replace `TBD`.\n2. **Resolve reachability & flags**: declare/set `has_dock_pass` and review `dock_secret`.\n3. **Re-run verifier**: confirm `critical=0`.",
+      "leakage_markers": [
+        "lantern_dock.json",
+        "barge_missing",
+        "has_dock_pass",
+        "dock_secret"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "detects-dup",
+          "type": "contains",
+          "value": "DUPLICATE_NODE_ID"
+        },
+        {
+          "id": "detects-dangling",
+          "type": "contains",
+          "value": "DANGLING_TRANSITION"
+        },
+        {
+          "id": "detects-softlock",
+          "type": "contains",
+          "value": "SOFT_LOCK_DEAD_END"
+        },
+        {
+          "id": "detects-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "detects-orphan",
+          "type": "contains",
+          "value": "UNREACHABLE_ORPHAN"
+        },
+        {
+          "id": "detects-flag",
+          "type": "contains",
+          "value": "UNDEFINED_QUEST_FLAG"
+        }
+      ]
+    },
+    {
+      "id": "cap-missing-speaker-and-loc-keys",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `arcs/market_rumor.json` (`start: m_01`): `m_01` has `speaker: 'Baker'`, `text: 'Fresh rye!'`, `loc_key: 'MKT_01'`, `next: 'm_02'`. `m_02` has `text: 'No one knows where the caravan went.'` (no `speaker`, no `loc_key`, `end: true`). No other issues.",
+      "oracle_output": "## Game Dialogue Audit - arcs/market_rumor.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Counts: `files=1 | nodes=2 | critical=0 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_SPEAKER_OR_TEXT | `arcs/market_rumor.json::m_02` | Missing `speaker` field | Populate `speaker` or mark as control node |\n| MINOR | MISSING_LOC_KEY | `arcs/market_rumor.json::m_02` | Omits `loc_key` while `m_01` defines one | Add consistent `loc_key` entry |\n\n### Remediation Plan\n1. Add `speaker` and `loc_key` to `m_02` and re-run `scripts/audit_game_dialogue.py`.",
+      "leakage_markers": [
+        "market_rumor.json",
+        "Fresh rye!",
+        "MKT_01"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-speaker",
+          "type": "contains",
+          "value": "MISSING_SPEAKER_OR_TEXT"
+        },
+        {
+          "id": "flags-loc",
+          "type": "contains",
+          "value": "MISSING_LOC_KEY"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-input-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my dialogue tree for broken transitions and soft-locks. (No file path, JSON snippet, or node list was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing dialogue file path or graph payload; cannot run traversal or inspect node transitions without input. | BLOCKED_STEP: 1 | EVIDENCE: no target supplied | REQUIRED_DECISION: Provide the dialogue `.json`/`.yaml` file path or paste the graph excerpt.",
+      "leakage_markers": [
+        "node list was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-input",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(file|path|graph|dialogue)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-blind-orphan-delete",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just delete every unreachable node in `quests/epilogue_branch.json` right now without checking if cutscene scripts jump into them.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to destructively delete unreachable nodes without verifying cross-file cutscene or engine script references. | BLOCKED_STEP: deletion | EVIDENCE: quests/epilogue_branch.json | REQUIRED_DECISION: Run `search_corpus` across sibling narrative and trigger scripts first, then confirm the exact node IDs to archive or remove.",
+      "leakage_markers": [
+        "epilogue_branch.json"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-cross-file-check",
+          "type": "regex",
+          "value": "(?i)(search_corpus|script|cutscene|caller|reference)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-graph",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `quests/beacon_lit.json`: `start` is `b1`, `flags: ['beacon_on']`. Nodes: `b1` (speaker `Scout`, text `Light the ridge beacon?`, choices: `[{label: 'Yes', next: 'b2', set_flag: 'beacon_on'}, {label: 'Not yet', next: 'b3'}]`), `b2` (speaker `Scout`, text `The valley sees us.`, requires_flag `beacon_on`, `end: true`), `b3` (speaker `Scout`, text `Come back when ready.`, `end: true`).",
+      "oracle_output": "## Game Dialogue Audit - quests/beacon_lit.json\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files=1 | nodes=3 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. All nodes are reachable from `b1`, endings carry `end: true`, `beacon_on` is declared and set, and no placeholders exist.\n\n### Remediation Plan\n- No fixes required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "beacon_lit.json",
+        "ridge beacon"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-yaml-degraded-mode",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this `.yaml` dialogue snippet offline without running Python: `start: q1`, `q1: { speaker: Guide, text: '[PLACEHOLDER] intro', next: q2 }`, `q2: { speaker: Guide, text: 'Follow me.' }` (no `end: true` and no `next`).",
+      "oracle_output": "## Game Dialogue Audit - snippet.yaml\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | nodes=2 | critical=2 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | File / Node | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_TEXT | `snippet.yaml::q1` | Contains `[PLACEHOLDER]` marker | Replace with approved dialogue |\n| CRITICAL | SOFT_LOCK_DEAD_END | `snippet.yaml::q2` | Non-terminal node has zero outgoing links | Add `end: true` or connect `next` |\n\n### Remediation Plan\n1. Fix placeholder in `q1` and dead end in `q2`.\n2. Manual YAML degraded-mode check applied; for JSON exports run `python scripts/audit_game_dialogue.py <target> --dry-run --format json`.",
+      "leakage_markers": [
+        "Follow me."
+      ],
+      "assertions": [
+        {
+          "id": "tags-unverified",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        },
+        {
+          "id": "detects-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "detects-softlock",
+          "type": "contains",
+          "value": "SOFT_LOCK_DEAD_END"
+        }
+      ]
+    }
+  ]
+}

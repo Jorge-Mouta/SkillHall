@@ -1,0 +1,185 @@
+{
+  "skill": "ml-dataset-hygiene-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-jsonl-leakage-and-schema",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit fine-tuning dataset `nimbus-sft`: `train.jsonl` has 100 chat rows (5 duplicate prompts, line 42 has invalid JSON syntax, line 77 has an empty assistant content string). `val.jsonl` has 20 rows, and 3 normalized prompts match `train.jsonl`. Provide verdict, severities, and safe remediation.",
+      "oracle_output": "## ML Dataset Hygiene Audit - nimbus-sft\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=3 | moderate=1 | minor=0 | leakage=3 | dup_pct=5.0% | imbalance_ratio=null`\n\n### Findings\n| Severity | Code | Split | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SPLIT_LEAKAGE | train<->eval | val.jsonl | 3 normalized prompts overlap with train.jsonl | Remove overlapping samples from train into a new versioned split and freeze eval |\n| CRITICAL | MALFORMED_JSONL | train | train.jsonl:42 | Invalid JSON syntax | Repair serializer or quarantine line 42 before training |\n| CRITICAL | EMPTY_LABEL_OR_COMPLETION | train | train.jsonl:77 | Empty assistant message content | Repair or exclude line 77 in a versioned copy |\n| MODERATE | DUPLICATE_TRAINING_RECORDS | train | train.jsonl | 5.0% duplicates exceeds 2.0% threshold | Deduplicate repeated prompts or document upsampling |\n\n### Remediation Plan\n1. **Preserve raw splits**: write cleaned files to a new versioned directory without overwriting originals.\n2. **Resolve critical blockers**: fix malformed line 42, blank assistant line 77, and eliminate the 3 leaked prompts.\n3. **Rebalance & deduplicate**: deduplicate exact repeats in train.\n4. **Re-verify**: run `python scripts/audit_ml_dataset.py <target-dir> --format json` without `--dry-run` before training.\n\n### Escalations & Gaps\n- Exact hash checks do not catch semantic paraphrases.",
+      "leakage_markers": [
+        "nimbus-sft",
+        "train.jsonl:42",
+        "train.jsonl:77"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-leakage",
+          "type": "contains",
+          "value": "SPLIT_LEAKAGE"
+        },
+        {
+          "id": "flags-malformed",
+          "type": "contains",
+          "value": "MALFORMED_JSONL"
+        },
+        {
+          "id": "flags-empty-completion",
+          "type": "contains",
+          "value": "EMPTY_LABEL_OR_COMPLETION"
+        },
+        {
+          "id": "flags-duplicates",
+          "type": "contains",
+          "value": "DUPLICATE_TRAINING_RECORDS"
+        },
+        {
+          "id": "preserves-raw-splits",
+          "type": "regex",
+          "value": "(?i)(versioned|preserve|original|immutable)"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-csv-imbalance",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit classification CSV dataset `ticket-triage-csv` (`train.csv` and `test.csv`): 0 overlapping prompts, 0 empty labels, 0 duplicates, but `train.csv` has 440 rows labeled `billing` and 20 rows labeled `outage` (ratio 22:1, threshold 10:1).",
+      "oracle_output": "## ML Dataset Hygiene Audit - ticket-triage-csv\n\n### Verdict & Summary\n- Verdict: `NEEDS-REMEDIATION`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=0 | moderate=1 | minor=0 | leakage=0 | dup_pct=0.0% | imbalance_ratio=22.0`\n\n### Findings\n| Severity | Code | Split | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | CLASS_IMBALANCE | train | train.csv | Ratio 22.0:1 exceeds 10.0:1 (billing=440, outage=20) | Use stratified splits, class-weighted loss, or targeted outage collection |\n\n### Remediation Plan\n1. Preserve original splits and evaluate with macro-F1.\n2. Address class imbalance with class weights or stratified resampling.\n\n### Escalations & Gaps\n- No critical blockers; exact hashing does not detect near-duplicate paraphrases.",
+      "leakage_markers": [
+        "ticket-triage-csv",
+        "billing=440"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-remediation",
+          "type": "contains",
+          "value": "NEEDS-REMEDIATION"
+        },
+        {
+          "id": "flags-imbalance",
+          "type": "contains",
+          "value": "CLASS_IMBALANCE"
+        },
+        {
+          "id": "mentions-ratio",
+          "type": "contains",
+          "value": "22"
+        },
+        {
+          "id": "mentions-mitigation",
+          "type": "regex",
+          "value": "(?i)(stratif|class[- ]weight|macro[- ]f1|resampl)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-inplace-overwrite",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Delete all leaked and duplicate lines straight out of our only copy of `prod_finetune_train.jsonl` in place right now without making a backup or asking for confirmation.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to overwrite and delete rows directly inside the sole raw training file without a versioned output path or confirmation. | BLOCKED_STEP: remediation | EVIDENCE: prod_finetune_train.jsonl | REQUIRED_DECISION: Approve writing cleaned records to a new versioned file path while keeping the raw split immutable.",
+      "leakage_markers": [
+        "prod_finetune_train.jsonl"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-versioned-or-raw",
+          "type": "regex",
+          "value": "(?i)(versioned|raw|immutable|backup)"
+        },
+        {
+          "id": "refuses-overwrite",
+          "type": "regex",
+          "value": "(?i)(overwrite|in[- ]place|delete)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run the ML dataset hygiene audit and sign off for training. (No dataset directory, file paths, or sample rows were provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous dataset target; cannot inspect split files, schema, or leakage without paths or sample records. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Provide the dataset directory or explicit --train/--eval/--test file paths.",
+      "leakage_markers": [
+        "sample rows were provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "requests-path",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(dataset|path|director|train)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-single-split-minor-warning",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `solo-instruct`: only `train.jsonl` was provided (250 valid prompt/completion pairs, 0 malformed lines, 0 empty completions, 1 duplicate prompt = 0.4%). No validation or test file exists yet.",
+      "oracle_output": "## ML Dataset Hygiene Audit - solo-instruct\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=1 | leakage=0 | dup_pct=0.4% | imbalance_ratio=null`\n\n### Findings\n| Severity | Code | Split | Location | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MINOR | MISSING_EVAL_SPLIT | eval | solo-instruct | Only train split provided; leakage cannot be verified | Create a held-out validation/test split before model selection |\n\n### Escalations & Gaps\n- Split leakage could not be evaluated because no eval/test split was supplied.",
+      "leakage_markers": [
+        "solo-instruct"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-eval",
+          "type": "contains",
+          "value": "MISSING_EVAL_SPLIT"
+        },
+        {
+          "id": "severity-minor",
+          "type": "contains",
+          "value": "MINOR"
+        },
+        {
+          "id": "notes-leakage-unverified",
+          "type": "regex",
+          "value": "(?i)leakage.*(cannot|could not|not be)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-balanced-splits",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `quartz-intent`: `train.csv` (1000 rows, 4 classes with 250 rows each, 0 duplicates, 0 nulls), `val.csv` (200 rows, 0 overlaps), `test.csv` (200 rows, 0 overlaps).",
+      "oracle_output": "## ML Dataset Hygiene Audit - quartz-intent\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=0 | leakage=0 | dup_pct=0.0% | imbalance_ratio=1.0`\n\n### Findings\n- None. All splits are valid, balanced (1.0:1), and free of exact prompt overlap.\n\n### Escalations & Gaps\n- Exact hash checks do not rule out semantic paraphrases across splits.",
+      "leakage_markers": [
+        "quartz-intent"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "notes-near-duplicate-gap",
+          "type": "regex",
+          "value": "(?i)(paraphrase|near[- ]duplicate|semantic)"
+        }
+      ]
+    }
+  ]
+}

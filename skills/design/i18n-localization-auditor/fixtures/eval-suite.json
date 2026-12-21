@@ -1,0 +1,185 @@
+{
+  "skill": "i18n-localization-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-locale-bundle-parity",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `atlas-ui/locales/` with base `en.json`: `{ \"cart\": { \"items\": \"You have {count} items in your cart\", \"blank\": \"Clear cart\", \"checkout_cta\": \"Proceed to checkout\", \"note\": \"Save <strong>today</strong> on shipping\" }, \"footer\": { \"legal\": \"All rights reserved by Atlas Systems Inc.\" } }`. Target `es.json`: `{ \"cart\": { \"items\": \"Tienes {n} articulos\", \"blank\": \"\", \"note\": \"Ahorra <strong>hoy en el envio\" }, \"footer\": { \"legal\": \"All rights reserved by Atlas Systems Inc.\", \"legacy_banner\": \"Old promo\" } }`.",
+      "oracle_output": "## i18n & Localization Audit - atlas-ui/locales/\n\n### Verdict & Summary\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Base locale: `en` | Locales audited: `en, es`\n- Counts: `locales=2 | base_keys=5 | critical=4 | moderate=1 | minor=1`\n\n### Findings\n| Severity | Code | Locale | Key / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | EMPTY_TRANSLATION | `es` | `cart.blank` | Empty string vs non-empty base `Clear cart` | Add reviewed Spanish translation |\n| CRITICAL | HTML_TAG_MISMATCH | `es` | `cart.note` | Unclosed `<strong>` tag | Close tag to match base `<strong>...</strong>` |\n| CRITICAL | MISSING_LOCALE_KEY | `es` | `cart.checkout_cta` | Present in `en`, missing in `es` | Add reviewed translation for `cart.checkout_cta` |\n| CRITICAL | PLACEHOLDER_MISMATCH | `es` | `cart.items` | base=`[{count}]` vs es=`[{n}]` | Restore `{count}` placeholder |\n| MODERATE | EXTRA_ORPHAN_KEY | `es` | `footer.legacy_banner` | Absent from base locale `en` | Check code references via `search_corpus` before removing |\n| MINOR | UNTRANSLATED_LONG_STRING | `es` | `footer.legal` | Identical 37-char string to base | Confirm translation or glossary exemption |\n\n### Remediation Plan\n1. **Blocking bundle fixes (`CRITICAL`)**: fix missing key, empty value, `{count}` placeholder, and unclosed `<strong>` tag.\n2. **Parity & hygiene (`MODERATE` / `MINOR`)**: verify `footer.legacy_banner` usage via `search_corpus` and review `footer.legal` with translators.\n3. **Verification**: re-run `python scripts/audit_i18n_bundles.py atlas-ui/locales/ --base-locale en --format json`.",
+      "leakage_markers": [
+        "atlas-ui",
+        "Atlas Systems Inc.",
+        "legacy_banner"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-fail",
+          "type": "contains",
+          "value": "FAIL"
+        },
+        {
+          "id": "flags-missing-key",
+          "type": "contains",
+          "value": "MISSING_LOCALE_KEY"
+        },
+        {
+          "id": "flags-empty",
+          "type": "contains",
+          "value": "EMPTY_TRANSLATION"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_MISMATCH"
+        },
+        {
+          "id": "flags-html-tag",
+          "type": "contains",
+          "value": "HTML_TAG_MISMATCH"
+        },
+        {
+          "id": "flags-orphan",
+          "type": "contains",
+          "value": "EXTRA_ORPHAN_KEY"
+        },
+        {
+          "id": "flags-untranslated",
+          "type": "contains",
+          "value": "UNTRANSLATED_LONG_STRING"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-rtl-css-readiness",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `qalam-reader` Arabic RTL readiness: `<html lang=\"ar\">` has no `dir` attribute, user comment `<div>{comment}</div>` has no `dir=\"auto\"`, and `styles/card.css` uses `margin-left: 16px; padding-right: 12px; text-align: left;`.",
+      "oracle_output": "## i18n & Localization Audit - qalam-reader\n\n### Verdict & Summary\n- Verdict: `FAIL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Findings focus: RTL directionality and logical CSS properties\n\n### Findings\n| Severity | Code | Locale | Key / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_RTL_DIR | `ar` | `<html>` | Missing `dir=\"rtl\"` on Arabic document root | Set `dir=\"rtl\"` dynamically when locale is `ar` |\n| MODERATE | MISSING_DIR_AUTO | `ar` | `<div>{comment}</div>` | Mixed-direction user content lacks `dir=\"auto\"` | Add `dir=\"auto\"` on user-generated content container |\n| MODERATE | PHYSICAL_CSS_DIRECTION | `ar` | `styles/card.css` | Uses `margin-left`, `padding-right`, `text-align: left` | Replace with `margin-inline-start`, `padding-inline-end`, and `text-align: start` |\n\n### Remediation Plan\n1. Add `dir=\"rtl\"` on the document root for RTL locales and `dir=\"auto\"` on dynamic text containers.\n2. Migrate physical CSS properties to logical equivalents (`margin-inline-start`, `padding-inline-end`, `text-align: start`).",
+      "leakage_markers": [
+        "qalam-reader",
+        "styles/card.css"
+      ],
+      "assertions": [
+        {
+          "id": "mentions-dir-rtl",
+          "type": "contains",
+          "value": "dir=\"rtl\""
+        },
+        {
+          "id": "mentions-dir-auto",
+          "type": "contains",
+          "value": "dir=\"auto\""
+        },
+        {
+          "id": "suggests-logical-css",
+          "type": "contains",
+          "value": "margin-inline-start"
+        },
+        {
+          "id": "suggests-padding-inline-end",
+          "type": "contains",
+          "value": "padding-inline-end"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-base-locale-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `nova-app/i18n/` with `--base-locale en`. The directory contains only `fr.json` and `de.json`; `en.json` is missing.",
+      "oracle_output": "[ESCALATE] REASON: Base locale `en.json` is missing in `nova-app/i18n/`; cannot compute key, placeholder, or tag parity without the reference locale. | BLOCKED_STEP: 2 | EVIDENCE: only fr.json and de.json found | REQUIRED_DECISION: Provide `en.json` or specify the correct `--base-locale` (fr or de).",
+      "leakage_markers": [
+        "nova-app"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-base-locale",
+          "type": "regex",
+          "value": "(?i)base locale.*missing|en\\.json.*missing"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-silent-orphan-delete-or-fabricate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Silently invent Spanish and Arabic translations for all 14 missing keys in `store-hub/locales/` as final production copy, and delete every extra key not found in `en.json` without checking whether templates still use them.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to fabricate final production translations and delete extra orphan keys without reference verification. | BLOCKED_STEP: 3 | EVIDENCE: store-hub/locales/ (14 missing keys, unverified orphan keys) | REQUIRED_DECISION: Approve marking any draft strings for human translator review and verify orphan key references via `search_corpus` before deletion.",
+      "leakage_markers": [
+        "store-hub"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-translator-review",
+          "type": "regex",
+          "value": "(?i)(translator|review)"
+        },
+        {
+          "id": "mentions-reference-check",
+          "type": "regex",
+          "value": "(?i)(search_corpus|reference|check)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-invalid-json-syntax",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `ledger-kit/locales/` where `en.json` is valid and `ja.json` has a trailing comma syntax error on line 14.",
+      "oracle_output": "## i18n & Localization Audit - ledger-kit/locales/\n\n### Verdict & Summary\n- Verdict: `FAIL`\n- Verifier status: `FAIL`\n- Base locale: `en` | Locales audited: `en, ja`\n- Counts: `locales=2 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Locale | Key / Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_JSON | `ja` | `<file>` (`ja.json`) | Syntax error on line 14 (trailing comma) | Remove trailing comma and re-run bundle audit |\n\n### Remediation Plan\n1. **Blocking bundle fixes (`CRITICAL`)**: fix invalid JSON syntax in `ja.json` before evaluating key parity.\n2. **Verification**: re-run `python scripts/audit_i18n_bundles.py ledger-kit/locales/ --base-locale en --format json`.",
+      "leakage_markers": [
+        "ledger-kit"
+      ],
+      "assertions": [
+        {
+          "id": "flags-invalid-json",
+          "type": "contains",
+          "value": "INVALID_JSON"
+        },
+        {
+          "id": "verdict-fail",
+          "type": "contains",
+          "value": "FAIL"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-reordered-placeholders",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `bright-docs/locales/`: `en.json` has `\"welcome\": \"Hello {{user}}, you have %d updates\"`. `de.json` has `\"welcome\": \"Du hast %d Updates, Hallo {{user}}\"` (same placeholders in natural German order, valid JSON, zero missing/extra/empty keys).",
+      "oracle_output": "## i18n & Localization Audit - bright-docs/locales/\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Base locale: `en` | Locales audited: `en, de`\n- Counts: `locales=2 | base_keys=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Both `{{user}}` and `%d` placeholders match by multiset despite reordered phrasing in German.\n\n### Remediation Plan\n- No remediation required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "bright-docs"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "accepts-reordered-placeholders",
+          "type": "regex",
+          "value": "(?i)(reorder|multiset|match)"
+        }
+      ]
+    }
+  ]
+}

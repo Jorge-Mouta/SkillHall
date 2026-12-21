@@ -1,0 +1,49 @@
+{
+  "skill": "cloud-iam-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit these AWS IAM JSON policy files for wildcard Action '*' and Resource '*' grants.",
+      "Review our GCP IAM bindings for allUsers, allAuthenticatedUsers, and roles/owner exposure.",
+      "Check this cross-account sts:AssumeRole trust policy for missing ExternalId or SourceAccount conditions.",
+      "Scan Azure RBAC role definition JSON files for wildcard actions and broad Microsoft.Storage/* grants.",
+      "Flag iam:PassRole and iam:CreatePolicyVersion statements scoped to wildcard resources in our IAM repo.",
+      "Verify whether these cloud IAM role policies follow least privilege before production rollout."
+    ],
+    "near_miss_negatives": [
+      "Scan this repository for leaked AWS secret access keys and hardcoded API tokens.",
+      "Audit our Express JWT verification middleware for IDOR and missing tenant ownership checks.",
+      "Review our Terraform VPC security groups and subnet routing tables for open ingress.",
+      "Audit this Kubernetes Pod YAML manifest for privileged containers and hostPath mounts.",
+      "Run a dependency license and postinstall script risk check on package.json.",
+      "Check our Dockerfile to make sure it uses a non-root runtime user."
+    ],
+    "sibling_distractors": [
+      "Use security/secret-leak-scanner to scan source diffs for committed PEM keys and cloud tokens.",
+      "Use security/auth-boundary-reviewer to audit session verification and SQL RLS policies.",
+      "Use security/code-boundary-auditor to review command execution and SSRF taint paths."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect our AWS role policy bundle for s3:*, ec2:*, kms:* service wildcards and iam:AttachRolePolicy on '*'.",
+      "Check if this GCP project binding JSON exposes a bucket or service to allAuthenticatedUsers without a condition.",
+      "Audit Azure custom role JSON permissions and dataActions for least-privilege violations.",
+      "Find unguarded AssumeRole trust policies lacking sts:ExternalId or aws:SourceAccount conditions."
+    ],
+    "near_miss_negatives": [
+      "Verify webhook HMAC signature validation and replay protection in our billing handler.",
+      "Optimize slow SQL queries and missing indexes in our reporting warehouse.",
+      "Audit our GraphQL SDL schema for cyclic types and unbounded list pagination.",
+      "Check our landing page hero copy and button hierarchy for clarity."
+    ],
+    "sibling_distractors": [
+      "Use security/webhook-payment-auditor to verify Stripe webhook signature timing checks.",
+      "Use security/static-site-auditor to inspect CSP headers and inline script hygiene."
+    ]
+  }
+}

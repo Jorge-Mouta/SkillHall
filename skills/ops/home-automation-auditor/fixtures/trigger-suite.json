@@ -1,0 +1,50 @@
+{
+  "skill": "home-automation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit my Home Assistant automations.yaml for hardcoded API tokens and webhook URLs missing !secret.",
+      "Check this smart-home YAML automation for infinite trigger-action feedback loops.",
+      "Flag any entity_id: all actions targeting locks, alarm panels, or garage covers in our HA config.",
+      "Inspect blueprints/motion_light.yaml for wait_for_trigger steps missing timeouts and deprecated service syntax.",
+      "Find duplicate automation IDs and missing alias labels across our Home Assistant configuration.yaml.",
+      "Review these smart-home YAML scripts for safety and reliability defects before reloading."
+    ],
+    "near_miss_negatives": [
+      "Audit a cloud n8n CRM lead-routing webhook workflow for retry loops.",
+      "Inspect Kubernetes deployment YAML manifests for missing resource limits.",
+      "Review Terraform cloud state configs for public S3 bucket policies.",
+      "Scan a React web application source directory for XSS and SQL injection flaws.",
+      "Optimize a Docker Compose file for PostgreSQL memory tuning.",
+      "Debug a Python Flask API endpoint returning 500 errors."
+    ],
+    "sibling_distractors": [
+      "Use ops/n8n-workflow-auditor to check exported n8n workflow JSON nodes for missing error branches.",
+      "Use ops/docker-ci-security-auditor to audit Dockerfile USER directives and GitHub Actions permissions.",
+      "Use security/secret-leak-scanner to scan a git pull request diff for leaked cloud credentials."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan Home Assistant automations for self-trigger loops where the trigger entity equals the mutated entity.",
+      "Check configuration.yaml for literal passwords or Discord webhooks that should use !secret.",
+      "Detect deprecated service: calls and broad lock.unlock entity_id: all targets in smart-home YAML.",
+      "Audit this Home Assistant blueprint YAML for duplicate IDs, missing aliases, and unbounded wait_for_trigger steps."
+    ],
+    "near_miss_negatives": [
+      "Validate a Helm chart values.yaml for production Kubernetes ingress rules.",
+      "Check our Terraform AWS VPC module for overly permissive egress rules.",
+      "Review a branching RPG dialogue JSON for broken next links and soft-locks.",
+      "Audit an n8n Slack alert workflow JSON for duplicate HTTP retries."
+    ],
+    "sibling_distractors": [
+      "Use ops/n8n-workflow-auditor to inspect cloud webhook automation JSON exports.",
+      "Use ops/ci-flakiness-triage to diagnose intermittent GitHub Actions test failures.",
+      "Use data/game-dialogue-auditor to check interactive narrative graphs for orphan nodes."
+    ]
+  }
+}

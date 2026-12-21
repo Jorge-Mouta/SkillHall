@@ -1,0 +1,50 @@
+{
+  "skill": "ml-dataset-hygiene-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit train.jsonl and test.jsonl before fine-tuning for exact prompt leakage and malformed JSONL entries.",
+      "Check our CSV classification splits for severe class imbalance greater than 10:1 and empty labels.",
+      "Scan this instruction tuning dataset directory for duplicate training rows and missing assistant completions.",
+      "Verify that our validation split does not share normalized text records with the training split.",
+      "Run a dry-run hygiene check on our chat fine-tuning JSONL files to catch null targets and schema errors.",
+      "Inspect train.csv, val.csv, and test.csv for duplicate samples and label skew before training a classifier."
+    ],
+    "near_miss_negatives": [
+      "Profile this monthly sales CSV export for missing revenue dates and outliers.",
+      "Review our SQL warehouse table schema and foreign key constraints.",
+      "Audit chunk sizes and tenant metadata filters in our RAG vector index.",
+      "Design a balanced evaluation suite with capability and regression prompts for our support agent.",
+      "Optimize a slow Postgres JOIN query on the orders table.",
+      "Check whether our API response JSON dropped a deprecated field."
+    ],
+    "sibling_distractors": [
+      "Use data/tabular-dataset-profiler to summarize column distributions and nulls in a standalone customer CSV.",
+      "Use data/rag-retrieval-auditor to check embedding chunk overlap and citation grounding.",
+      "Use code/eval-harness-designer to author pass@k agent benchmark rubrics and holdout tasks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check if any examples from our fine-tuning train split leaked into our eval or test JSONL files.",
+      "Audit this labeled CSV dataset folder for empty target labels, severe class imbalance, and duplicate train rows.",
+      "Find malformed chat messages objects and blank assistant responses in our SFT JSONL dataset.",
+      "Gate our CI pipeline when ML dataset splits have leakage, broken JSONL lines, or missing labels."
+    ],
+    "near_miss_negatives": [
+      "Check an ad-hoc finance spreadsheet for broken SUM formulas and circular references.",
+      "Write a database migration rollback plan for adding a new users column.",
+      "Compare two ETL pipeline YAML configs for retry backoff settings.",
+      "Profile HTTP endpoint latency in our Python backend service."
+    ],
+    "sibling_distractors": [
+      "Use data/schema-drift-auditor to compare baseline and candidate JSON Schema column types.",
+      "Use data/metric-definition-auditor to check SQL KPI denominators for NULL propagation bugs.",
+      "Use data/database-migration-auditor to inspect Alembic DDL locking risks."
+    ]
+  }
+}

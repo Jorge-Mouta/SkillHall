@@ -24,6 +24,9 @@
     "code.adr_authoring": "Author and audit agent-optimized Architecture Decision Records with trade-offs and explicit constraints.",
     "code.browser_extension": "Audit Chrome, Edge, and Firefox Manifest V3 browser extensions for permissions, CSP, XSS, and service-worker lifecycle.",
     "code.mobile_readiness": "Audit React Native, Expo, Flutter, iOS, and Android apps for permission creep, cleartext traffic, and store rejection traps.",
+    "code.graphql_schema": "Audit GraphQL SDL schemas and resolvers for cyclic depth DoS, unbounded lists, introspection leaks, and N+1 queries.",
+    "code.realtime_websocket": "Audit WebSocket and SSE handlers for cleartext URLs, missing auth/Origin checks, missing heartbeats, and reconnect storms.",
+    "code.game_loop": "Audit Unity, Godot, and JS/WebGL game loops for missing delta-time scaling, per-frame allocations, and hot-loop lookups.",
     "code.dependency_risk": "Review third-party dependencies for maintenance, license, bloat, and upgrade risk.",
     "code.repo_hygiene": "Audit repository organization, stray or temporary files, .gitignore boundaries, encoding consistency, and safe cleanup plans.",
     "design.brand_identity": "Define cohesive brand character, typographic pairing, color roles, and social preview contracts.",
@@ -43,6 +46,7 @@
     "design.mobile_ux": "Audit mobile web and responsive UIs for touch target sizing, safe-area insets, iOS input zoom, and viewport overflow.",
     "design.landing_conversion": "Audit SaaS and waitlist landing pages for above-the-fold hierarchy, CTA integrity, form friction, and proof clarity.",
     "design.slide_deck_audit": "Audit PowerPoint .pptx and Markdown/HTML slide decks for text overload, tiny fonts, missing titles, and placeholder copy.",
+    "design.i18n_localization": "Audit i18n locale JSON bundles for missing keys, empty strings, placeholder mismatches, HTML tag drift, and RTL readiness.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
     "ops.programmatic_seo": "Pre-render crawlable static skill, domain, and pack HTML directories with self-canonicals, sitemaps, and strict JSON-LD.",
     "ops.dev_monetization_slots": "Architect zero-CLS, disclosure-labeled sponsor and ethical-ad slots strictly isolated from verification rankings.",
@@ -57,6 +61,9 @@
     "ops.workflow_automation": "Audit n8n and webhook automation workflows for unauthenticated triggers, inline secrets, unbounded cycles, and missing error paths.",
     "ops.container_hardening": "Harden Dockerfiles and build contexts with pinned base images, non-root USER, .dockerignore, and secret-free build args.",
     "ops.observability_logging": "Audit backend services for structured logging, secret redaction, correlation IDs, exception capture, and health probes.",
+    "ops.terraform_plan": "Audit Terraform HCL and JSON plans for destructive stateful deletes, open admin ports, unencrypted storage, and missing locks.",
+    "ops.kubernetes_manifests": "Audit Kubernetes YAML/JSON manifests for privileged pods, :latest tags, missing resource limits, and missing health probes.",
+    "ops.home_automation": "Audit Home Assistant and smart-home YAML automations for hardcoded secrets, self-trigger feedback loops, and unsafe all-entity targets.",
     "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
     "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
     "ops.oss_launch": "Plan, audit, and package anti-hype open-source developer tool launches across README conversion, repo discoverability, Show HN, and community channels.",
@@ -68,6 +75,7 @@
     "security.instruction_injection": "Audit system prompt templates, tool pipelines, and RAG ingestion for direct and indirect prompt-injection vulnerabilities.",
     "security.webhook_payments": "Audit payment and webhook handlers for HMAC signature verification, replay protection, idempotency, and integer-cents math.",
     "security.privacy_pii": "Audit application logs, API responses, analytics events, and client storage for unredacted PII and GDPR exposure.",
+    "security.cloud_iam": "Audit AWS, GCP, and Azure IAM policy JSON documents for wildcard admin access, privilege escalation, and public principals.",
     "audit.consistency": "Audit long-form manuscripts for term drift, contradictions, repetition, and broken references.",
     "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
@@ -91,6 +99,8 @@
     "data.sql_optimization": "Statically audit SQL queries and embedded SQL for raw string interpolation, SELECT *, non-sargable predicates, and cross joins.",
     "data.tabular_profiling": "Profile CSV, TSV, and JSONL datasets offline for ragged rows, duplicate keys, missingness spikes, type drift, outliers, and PII.",
     "data.etl_reliability": "Audit ETL and batch data pipelines for non-atomic writes, swallowed row errors, missing idempotency, and hardcoded paths.",
+    "data.ml_dataset_hygiene": "Audit ML and fine-tuning train/val/test datasets for split leakage, duplicate samples, class imbalance, and empty targets.",
+    "data.game_dialogue": "Audit branching game dialogue and quest graphs for dangling transitions, soft-lock dead ends, orphan nodes, and broken flags.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
     "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
     "writing.claim_evidence": "Grade empirical and historical claims against cited sources and validate citation integrity.",
@@ -1019,10 +1029,141 @@
         "security/privacy-pii-auditor",
         "ops/release-rollback-planner"
       ]
+    },
+    "ops/terraform-plan-auditor": {
+      "job_id": "ops.terraform_plan",
+      "replaces": [],
+      "complements": [
+        "security/cloud-iam-auditor",
+        "ops/kubernetes-manifest-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "ops/kubernetes-manifest-auditor": {
+      "job_id": "ops.kubernetes_manifests",
+      "replaces": [],
+      "complements": [
+        "ops/container-image-hardener",
+        "ops/terraform-plan-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "security/cloud-iam-auditor": {
+      "job_id": "security.cloud_iam",
+      "replaces": [],
+      "complements": [
+        "ops/terraform-plan-auditor",
+        "security/secret-leak-scanner",
+        "security/auth-boundary-reviewer"
+      ]
+    },
+    "code/graphql-schema-auditor": {
+      "job_id": "code.graphql_schema",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "code/realtime-websocket-auditor",
+        "code/performance-bottleneck-auditor"
+      ]
+    },
+    "code/realtime-websocket-auditor": {
+      "job_id": "code.realtime_websocket",
+      "replaces": [],
+      "complements": [
+        "code/graphql-schema-auditor",
+        "security/auth-boundary-reviewer",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "design/i18n-localization-auditor": {
+      "job_id": "design.i18n_localization",
+      "replaces": [],
+      "complements": [
+        "design/wcag-a11y-auditor",
+        "design/mobile-ux-ergonomics-auditor",
+        "code/react-component-auditor"
+      ]
+    },
+    "data/ml-dataset-hygiene-auditor": {
+      "job_id": "data.ml_dataset_hygiene",
+      "replaces": [],
+      "complements": [
+        "data/tabular-dataset-profiler",
+        "code/eval-harness-designer",
+        "data/rag-retrieval-auditor"
+      ]
+    },
+    "code/game-loop-auditor": {
+      "job_id": "code.game_loop",
+      "replaces": [],
+      "complements": [
+        "data/game-dialogue-auditor",
+        "code/performance-bottleneck-auditor",
+        "code/systematic-bug-debugger"
+      ]
+    },
+    "data/game-dialogue-auditor": {
+      "job_id": "data.game_dialogue",
+      "replaces": [],
+      "complements": [
+        "code/game-loop-auditor",
+        "design/i18n-localization-auditor",
+        "writing/consistency-auditor"
+      ]
+    },
+    "ops/home-automation-auditor": {
+      "job_id": "ops.home_automation",
+      "replaces": [],
+      "complements": [
+        "ops/workflow-automation-auditor",
+        "security/secret-leak-scanner",
+        "ops/observability-logging-auditor"
+      ]
     }
   },
   "allowed_overlaps": [],
   "packs": [
+    {
+      "id": "cloud-terraform-kubernetes",
+      "title": "Cloud, Terraform & Kubernetes",
+      "description": "Cloud-native infrastructure safety bundle covering Terraform plan destruction checks, Kubernetes pod and probe hardening, AWS/GCP/Azure least-privilege IAM, multi-stage Dockerfiles, CI security, and rollback plans.",
+      "skills": [
+        "ops/terraform-plan-auditor",
+        "ops/kubernetes-manifest-auditor",
+        "security/cloud-iam-auditor",
+        "ops/container-image-hardener",
+        "ops/infra-ci-auditor",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "realtime-graphql-global-web",
+      "title": "Realtime, GraphQL & Global Web",
+      "description": "Build resilient interactive apps worldwide: GraphQL depth and N+1 safety, WebSocket/SSE auth and backoff hygiene, i18n locale bundle parity, strict TypeScript, React audits, and performance checks.",
+      "skills": [
+        "code/graphql-schema-auditor",
+        "code/realtime-websocket-auditor",
+        "design/i18n-localization-auditor",
+        "code/typescript-strict-auditor",
+        "code/react-component-auditor",
+        "code/performance-bottleneck-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "indie-game-dev-pipeline",
+      "title": "Indie Game Dev Pipeline",
+      "description": "Engine-ready guardrails for Unity, Godot, and WebGL games: delta-time and hot-loop GC auditing, branching dialogue and quest graph verification, i18n string parity, systematic debugging, and clean refactoring.",
+      "skills": [
+        "code/game-loop-auditor",
+        "data/game-dialogue-auditor",
+        "design/i18n-localization-auditor",
+        "code/systematic-bug-debugger",
+        "code/safe-refactoring-planner"
+      ],
+      "status": "active"
+    },
     {
       "id": "office-docs-spreadsheets-decks",
       "title": "Office Docs, Spreadsheets & Decks",

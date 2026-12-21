@@ -1,0 +1,50 @@
+{
+  "skill": "kubernetes-manifest-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit these Kubernetes Deployment YAML manifests for privileged containers and hostNetwork exposure.",
+      "Scan our rendered Helm templates for :latest image tags and untagged container images.",
+      "Check our StatefulSet manifests for missing CPU/memory requests, limits, livenessProbe, and readinessProbe.",
+      "Review Pod securityContext blocks to catch runAsUser: 0, allowPrivilegeEscalation: true, and missing runAsNonRoot.",
+      "Inspect cluster manifests for default automountServiceAccountToken and writable root filesystems.",
+      "Gate our CD pipeline by auditing multi-document k8s YAML and JSON manifests before kubectl apply."
+    ],
+    "near_miss_negatives": [
+      "Audit this Dockerfile to add a non-root USER instruction and pin the base digest.",
+      "Check our Terraform plan JSON for RDS database deletion and open port 22 ingress.",
+      "Review this GitHub Actions workflow YAML for overly broad permissions and untrusted triggers.",
+      "Audit these REST API endpoint controllers for missing ownership checks and IDOR bugs.",
+      "Triage intermittent timeouts in our pytest CI pipeline.",
+      "Draft an OpenAPI diff report comparing v1 and v2 JSON response schemas."
+    ],
+    "sibling_distractors": [
+      "Use ops/container-image-hardener to shrink our multi-stage Containerfile and clean apt caches.",
+      "Use ops/terraform-plan-auditor to check .tf files for unencrypted S3 buckets and missing state locking.",
+      "Use ops/infra-ci-auditor to harden GitHub Actions runner permissions and action SHA pins."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this k8s manifest folder for containers running as root UID 0 or using mutable latest tags.",
+      "Check our Kubernetes Deployment YAML to confirm readinessProbe, livenessProbe, and memory limits exist.",
+      "Audit rendered Helm output for hostPID: true, privileged: true, and missing readOnlyRootFilesystem.",
+      "Inspect our JSON Kubernetes List manifest for allowPrivilegeEscalation and unpinned images."
+    ],
+    "near_miss_negatives": [
+      "Harden our Containerfile by replacing ADD remote URLs with checksum-verified downloads.",
+      "Scan our Terraform S3 backend config for missing DynamoDB lock table settings.",
+      "Review src/auth/jwt.py for fail-open verification bypasses.",
+      "Check our repository root for unignored build folders and stray .tmp files."
+    ],
+    "sibling_distractors": [
+      "Use ops/terraform-plan-auditor to block destructive replacements on aws_db_instance resources.",
+      "Use ops/container-image-hardener to add a .dockerignore and HEALTHCHECK to our build context.",
+      "Use ops/release-rollback-planner to write a canary rollout checklist and rollback runbook."
+    ]
+  }
+}

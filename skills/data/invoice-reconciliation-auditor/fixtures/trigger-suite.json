@@ -1,0 +1,50 @@
+{
+  "skill": "invoice-reconciliation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this CSV batch of vendor invoices for duplicate invoice numbers and subtotal plus tax mismatches before Friday's payment run.",
+      "Reconcile our accounts-payable JSON ledger against purchase_orders.csv to catch orphan PO IDs and over-billed caps.",
+      "Check this receipt export for mixed or missing ISO-4217 currency codes and future-skewed invoice dates.",
+      "Verify whether any negative invoice totals in ap_batch.json are missing a credit_note document type.",
+      "Run exact Decimal math verification on these vendor bills so floating-point rounding drift doesn't hide real discrepancies.",
+      "Gate our ERP invoice import pipeline to fail when duplicate invoice IDs or exceeded PO limits appear."
+    ],
+    "near_miss_negatives": [
+      "Build a 5-year SaaS financial model with ARR churn and CAC payback projections.",
+      "Verify the HMAC signature verification logic in our Stripe webhook handler.",
+      "Prepare my quarterly sales tax return and advise on deductible business expenses.",
+      "Audit this HTML checkout page for pre-checked add-on checkboxes and missing autocomplete attributes.",
+      "Review our SQL migration script for destructive DROP COLUMN statements.",
+      "Check our README.md CLI flags against the argument parser for documentation drift."
+    ],
+    "sibling_distractors": [
+      "Use data/tabular-dataset-profiler to compute missingness and quantile distributions on customer_features.csv.",
+      "Use data/schema-drift-auditor to compare orders_v1.json and orders_v2.json for removed columns.",
+      "Use data/metric-definition-auditor to review our dbt SQL revenue KPI for denominator bias."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Validate vendor_invoices.json against approved_pos.json for exceeded PO amounts and unknown PO references.",
+      "Scan this accounts-payable CSV export for invalid currency codes, duplicate bill IDs, and tax arithmetic errors.",
+      "Check these incoming supplier receipts for negative line items without credit memo classification and future issue dates.",
+      "Run a dry-run invoice reconciliation audit on March AP batches and report payment holds."
+    ],
+    "near_miss_negatives": [
+      "Audit our Kubernetes deployment manifests for missing resource limits.",
+      "Check our RAG chunking pipeline for missing citation metadata and tenant filters.",
+      "Inspect the storefront cart template for disabled paste on card inputs.",
+      "Explain how double-entry bookkeeping differs from cash-basis tax filing."
+    ],
+    "sibling_distractors": [
+      "Use data/spreadsheet-formula-auditor to find volatile functions and broken VLOOKUP ranges in budget.xlsx.",
+      "Use data/ml-dataset-hygiene-auditor to check training and validation splits for label leakage.",
+      "Use data/etl-pipeline-auditor to inspect Airflow DAG retry and idempotency settings."
+    ]
+  }
+}

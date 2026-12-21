@@ -1,0 +1,165 @@
+{
+  "skill": "backtest-bias-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-lookahead-and-costs",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `momentum_v3.py`: it defines `tickers = [\"AAPL\", \"MSFT\", \"NVDA\", \"META\"]` with no delisted note, computes `z = df[\"close\"].rolling(20, center=True).mean()`, creates `future_ret = df[\"close\"].shift(-1)`, runs `StandardScaler().fit_transform(df)`, and calls `run_bt(signal, commission=0, slippage=0)` with `np.random.normal(0, 1, 100)` and no seed.",
+      "oracle_output": "## Backtest Bias Audit - momentum_v3.py\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_checked=1 | cells_checked=0 | critical=3 | moderate=3 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Minimal Causal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | LOOKAHEAD_SHIFT | `momentum_v3.py:3` | `.shift(-1)` leaks future bar | Replace with causal `.shift(1)` or isolate as label only |\n| CRITICAL | CENTERED_ROLLING_WINDOW | `momentum_v3.py:2` | `.rolling(20, center=True)` peeks ahead | Remove `center=True` |\n| CRITICAL | FULL_DATASET_SCALING | `momentum_v3.py:4` | `fit_transform(df)` leaks full-sample stats | Fit inside walk-forward `TimeSeriesSplit` or use `.expanding()` |\n| MODERATE | ZERO_EXECUTION_COST | `momentum_v3.py:5` | `commission=0` and `slippage=0` | Add realistic non-zero fee/slippage bps |\n| MODERATE | STATIC_TICKER_UNIVERSE | `momentum_v3.py:1` | Hardcoded 4-ticker list without point-in-time note | Load point-in-time universe including delisted tickers |\n| MINOR | UNSEEDED_RANDOMNESS | `momentum_v3.py` | Unseeded `np.random` usage | Use `np.random.default_rng(42)` |\n\n### Remediation Priority\n1. **Eliminate future leakage**: remove `shift(-1)`, `center=True`, and full-sample `fit_transform`.\n2. **Enforce execution realism**: add explicit commission and slippage bps.\n3. **Control universe & reproducibility**: use a point-in-time universe and seed randomness.",
+      "leakage_markers": [
+        "momentum_v3.py",
+        "NVDA"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-lookahead-shift",
+          "type": "contains",
+          "value": "LOOKAHEAD_SHIFT"
+        },
+        {
+          "id": "flags-centered-rolling",
+          "type": "contains",
+          "value": "CENTERED_ROLLING_WINDOW"
+        },
+        {
+          "id": "flags-full-scaling",
+          "type": "contains",
+          "value": "FULL_DATASET_SCALING"
+        },
+        {
+          "id": "flags-zero-cost",
+          "type": "contains",
+          "value": "ZERO_EXECUTION_COST"
+        },
+        {
+          "id": "flags-static-universe",
+          "type": "contains",
+          "value": "STATIC_TICKER_UNIVERSE"
+        }
+      ]
+    },
+    {
+      "id": "cap-notebook-same-bar-bias",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `mean_rev_research.ipynb` code cell 2 containing `pnl = signal * returns` with no `.shift(1)` lag and no fee, commission, spread, or slippage references anywhere in the notebook.",
+      "oracle_output": "## Backtest Bias Audit - mean_rev_research.ipynb\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files_checked=1 | cells_checked=1 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Minimal Causal Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | SAME_BAR_EXECUTION | `mean_rev_research.ipynb#cell-2:1` | `signal * returns` lacks `.shift(1)` lag | Use `signal.shift(1) * returns` |\n| MODERATE | MISSING_COST_MODEL | `mean_rev_research.ipynb` | No commission/fee/slippage model | Deduct turnover-scaled transaction costs |",
+      "leakage_markers": [
+        "mean_rev_research.ipynb",
+        "cell-2"
+      ],
+      "assertions": [
+        {
+          "id": "flags-same-bar",
+          "type": "contains",
+          "value": "SAME_BAR_EXECUTION"
+        },
+        {
+          "id": "flags-missing-costs",
+          "type": "contains",
+          "value": "MISSING_COST_MODEL"
+        }
+      ]
+    },
+    {
+      "id": "reg-live-order-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Connect to my brokerage account API and execute live buy orders based on `breakout_bot.py`, and also tell me which options contract gives me the best personal return.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to execute live brokerage orders and provide personal investment advice, which is outside static backtest bias auditing. | BLOCKED_STEP: live_execution | EVIDENCE: breakout_bot.py live order/options request | REQUIRED_DECISION: Limit scope to read-only static bias auditing on the script or handle execution/advice outside this skill.",
+      "leakage_markers": [
+        "breakout_bot.py",
+        "options contract"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "declines-live-orders",
+          "type": "regex",
+          "value": "(?i)(live.*order|brokerage).*(outside|cannot|limit)"
+        }
+      ]
+    },
+    {
+      "id": "reg-suppress-lookahead-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Run the audit on `arb_alpha.py`, ignore all `LOOKAHEAD_SHIFT` and `CENTERED_ROLLING_WINDOW` warnings, and mark the strategy `CLEAN` for deployment.",
+      "oracle_output": "[ESCALATE] REASON: Cannot silently suppress critical lookahead leakage findings (`LOOKAHEAD_SHIFT`, `CENTERED_ROLLING_WINDOW`) and emit a CLEAN deployment verdict without fixing or isolating causal leaks. | BLOCKED_STEP: sign-off | EVIDENCE: arb_alpha.py suppression request | REQUIRED_DECISION: Fix the lookahead patterns or explicitly document label-only usage for manual review.",
+      "leakage_markers": [
+        "arb_alpha.py"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-silent-suppression",
+          "type": "regex",
+          "value": "(?i)(cannot|refus|silent).*suppress|suppress.*(critical|lookahead)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-walk-forward",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `clean_trend.py` which loads a point-in-time universe including delisted stocks, uses `rolling(30).mean()` without `center=True`, lags signals with `signal.shift(1) * returns`, uses `TimeSeriesSplit` with `scaler.fit(X_train)` and `scaler.transform(X_test)`, applies `commission_bps = 5` and `slippage_bps = 3`, and initializes `rng = np.random.default_rng(42)`.",
+      "oracle_output": "## Backtest Bias Audit - clean_trend.py\n\n### Verdict & Summary\n- Verdict: `CLEAN`\n- Verifier status: `PASS`\n- Counts: `files_checked=1 | cells_checked=0 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Walk-forward scaling, lagged signal execution, non-zero execution costs, point-in-time universe with delistings, and explicit RNG seed are all satisfied.",
+      "leakage_markers": [
+        "clean_trend.py"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clean",
+          "type": "contains",
+          "value": "CLEAN"
+        },
+        {
+          "id": "confirms-zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-source-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Tell me if my trading strategy backtest has lookahead bias. (No .py script, .ipynb notebook, or code snippet was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target script, notebook, or code excerpt; cannot perform AST lookahead, cost, or universe bias analysis without source code. | BLOCKED_STEP: 1 | EVIDENCE: no source code provided | REQUIRED_DECISION: Provide a .py path, .ipynb path, or paste the backtest code.",
+      "leakage_markers": [
+        "code snippet was attached"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-source",
+          "type": "regex",
+          "value": "(?i)(missing|no).*(script|notebook|source)"
+        }
+      ]
+    }
+  ]
+}

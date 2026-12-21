@@ -1,0 +1,50 @@
+{
+  "skill": "study-deck-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Anki CSV flashcard deck for empty answers, malformed cloze deletions, and duplicate fronts.",
+      "Check my spaced-repetition quiz bank JSON for MCQ items where the answer is missing from options.",
+      "Flag any flashcard answers longer than 45 words that violate atomicity in this TSV export.",
+      "Validate {{c1::...}} cloze syntax and placeholder TBD markers before I import this deck.",
+      "Inspect this biology study deck for duplicate questions and cards missing topic or source tags.",
+      "Review this certification MCQ bank for questions with fewer than two choices or broken answer keys."
+    ],
+    "near_miss_negatives": [
+      "Audit my Obsidian vault for broken Markdown wikilinks and orphan notes.",
+      "Check this JSONL fine-tuning dataset for train/test contamination and label imbalance.",
+      "Review this PowerPoint slide deck for inconsistent font sizes and overcrowded bullets.",
+      "Write an academic literature review summarizing recent papers on spaced repetition.",
+      "Audit our SQL migration script for destructive DROP COLUMN statements.",
+      "Check this OpenAPI specification for removed response fields."
+    ],
+    "sibling_distractors": [
+      "Use writing/claim-redundancy-deduper to merge repeated thesis paragraphs across my essay.",
+      "Use writing/document-structure-auditor to check heading hierarchy in this technical manual.",
+      "Use writing/consistency-auditor to align terminology across chapters of this manuscript."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan this Anki TSV deck for broken cloze braces, empty backs, and bloated multi-fact answers.",
+      "Verify that every multiple-choice card in quiz_bank.json has at least two options and a valid answer.",
+      "Find exact duplicate prompts and TODO placeholders in my pharmacology flashcards CSV.",
+      "Audit this flashcard deck for learning-science atomicity violations and missing source tags."
+    ],
+    "near_miss_negatives": [
+      "Organize my Obsidian daily notes folder and repair dead double-bracket links.",
+      "Validate a PyTorch LLM fine-tuning corpus for token length overflow and bad EOS tokens.",
+      "Polish speaker notes and slide transitions in my quarterly board presentation.",
+      "Summarize five peer-reviewed papers on retrieval practice into a survey section."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to tighten the hero headline and CTA microcopy.",
+      "Use writing/claim-evidence-auditor to verify citations in our whitepaper draft.",
+      "Use writing/document-structure-auditor to fix skipped H2/H4 headings in docs."
+    ]
+  }
+}

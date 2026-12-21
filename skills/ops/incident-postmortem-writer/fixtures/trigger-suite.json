@@ -1,0 +1,50 @@
+{
+  "skill": "incident-postmortem-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this incident postmortem Markdown file for missing sections, non-UTC timeline stamps, and unowned action items.",
+      "Write a blameless outage retrospective covering impact summary, UTC timeline, systemic root cause, and TTD/TTM/TTR metrics.",
+      "Check our SEV-1 postmortem draft for blameful human-error phrasing and unresolved TBD placeholders.",
+      "Review postmortem.json to confirm every preventive action item has an owner and due date or priority.",
+      "Rewrite this outage review so it distinguishes the immediate trigger from underlying contributing factors.",
+      "Verify that our incident retrospective includes chronological UTC events and concrete follow-up owners."
+    ],
+    "near_miss_negatives": [
+      "Help me live-debug why the payment worker is currently throwing 502 errors in production.",
+      "Build a pre-deployment canary rollout and rollback checklist for Friday's release.",
+      "Audit our Python service logging helpers for missing structured correlation IDs.",
+      "Draft public SemVer release notes summarizing v2.4.0 features and bug fixes.",
+      "Inspect this Kubernetes Deployment YAML for missing readiness probes.",
+      "Triage why our GitHub Actions test suite fails intermittently on Tuesdays."
+    ],
+    "sibling_distractors": [
+      "Use ops/release-rollback-planner to prepare a pre-flight rollback runbook before deployment.",
+      "Use ops/observability-logging-auditor to check structured JSON logging across our backend.",
+      "Use ops/ci-flakiness-triage to diagnose nondeterministic CI retry noise."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this postmortem draft for missing Timeline or Root Cause sections and blameful language.",
+      "Turn these outage notes into a blameless postmortem with TTD, TTM, TTR, and dated action items.",
+      "Flag any postmortem action items missing an assignee or P0-P3 priority before sign-off.",
+      "Check whether our retrospective timeline uses explicit UTC timestamps instead of bare local times."
+    ],
+    "near_miss_negatives": [
+      "SSH in mentally and trace a live deadlock currently happening on the active checkout pod.",
+      "Create a staged canary promotion runbook for migrating our billing database.",
+      "Review our OpenTelemetry span naming and structured logger redaction rules.",
+      "Write a public changelog entry announcing deprecation of the legacy v1 endpoint."
+    ],
+    "sibling_distractors": [
+      "Use writing/changelog-release-notes to publish our v3.1.0 SemVer changelog.",
+      "Use ops/infra-ci-auditor to audit workflow token permissions in CI.",
+      "Use ops/release-rollback-planner to validate canary health probes prior to launch."
+    ]
+  }
+}

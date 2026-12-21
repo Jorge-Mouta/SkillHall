@@ -1,0 +1,177 @@
+{
+  "skill": "incident-postmortem-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-flawed-postmortem",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `inc-204-postmortem.md`:\n- `## Summary`: Checkout latency spiked for 18 minutes.\n- `## Timeline`: `2:10 - deploy finished`, `2:14 - errors started`, `2:28 - rolled back`.\n- `## Root Cause`: Human error caused the outage because the developer forgot to update the timeout config.\n- `## Action Items`: `- Fix timeout defaults`, `- Add alert TBD`.\n(No metrics section or TTD/TTM/TTR values are listed.)",
+      "oracle_output": "## Incident Postmortem Audit - inc-204-postmortem.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `critical=5 | moderate=3 | minor=2`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | ACTION_ITEM_MISSING_OWNER | Action Items #1 | `Fix timeout defaults` has no owner | Assign an explicit owner (`@team` or `Owner:`) |\n| CRITICAL | ACTION_ITEM_MISSING_DUE_OR_PRIORITY | Action Items #1 | `Fix timeout defaults` has no due date or priority | Add `YYYY-MM-DD` due date or `P0-P3` priority |\n| CRITICAL | ACTION_ITEM_MISSING_OWNER | Action Items #2 | `Add alert TBD` has no owner | Assign an explicit owner |\n| CRITICAL | ACTION_ITEM_MISSING_DUE_OR_PRIORITY | Action Items #2 | `Add alert TBD` has no due date or priority | Add due date or priority |\n| CRITICAL | PLACEHOLDER_TEXT | document | Unresolved `TBD` in Action Items #2 | Replace placeholder with verified alert threshold |\n| MODERATE | MISSING_UTC_TIMESTAMP | Timeline | Timestamps omit `UTC`/`Z`/`+00:00` | Convert verified times to explicit 24-hour UTC |\n| MODERATE | BLAMEFUL_LANGUAGE | document | `Human error` and `developer forgot` | Rewrite around missing validation and deployment guardrails |\n| MINOR | MISSING_CONTRIBUTING_FACTORS | Root Cause | No trigger vs systemic distinction | Separate immediate trigger from systemic root cause and contributing factors |\n| MINOR | MISSING_METRICS | document | Missing TTD/TTM/TTR | Compute TTD, TTM, and TTR from verified UTC timestamps |\n\n### Proposed Blameless Revisions\n- Rewrite Root Cause: the timeout config update bypassed automated validation, allowing a mismatched value to deploy unguarded.\n- Replace unowned action items with owner- and date-/priority-bound remediation tasks.\n\n### Escalations & Gaps\n- [ESCALATE] Confirm exact UTC timezone offset for the `2:10`/`2:14`/`2:28` timestamps before publishing metrics.",
+      "leakage_markers": [
+        "inc-204-postmortem.md",
+        "Fix timeout defaults",
+        "2:14 - errors started"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-missing-utc",
+          "type": "contains",
+          "value": "MISSING_UTC_TIMESTAMP"
+        },
+        {
+          "id": "flags-blameful",
+          "type": "contains",
+          "value": "BLAMEFUL_LANGUAGE"
+        },
+        {
+          "id": "flags-missing-owner",
+          "type": "contains",
+          "value": "ACTION_ITEM_MISSING_OWNER"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-complete-postmortem",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `inc-310-search.md` containing: `## Impact Summary` (12% search 5xx for 20m across us-west-2), `## Timeline` (`09:00 UTC` impact start, `09:05 UTC` alert fired, `09:12 UTC` traffic shifted, `09:20 UTC` recovered), `## Metrics` (`TTD: 5m`, `TTM: 12m`, `TTR: 20m`), `## Root Cause` (Trigger: index shard rebalance; Systemic cause: missing admission throttling; Contributing factors: alert threshold set too high), `## Action Items` (`- Add shard admission throttling — Owner: @search-core | Due: 2026-05-01 | Priority: P1`).",
+      "oracle_output": "## Incident Postmortem Audit - inc-310-search.md\n\n### Verdict & Summary\n- Verdict: `COMPLETE`\n- Verifier status: `PASS`\n- Counts: `critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. All required sections, UTC timestamps, systemic root cause framing, TTD/TTM/TTR metrics, and owner-/date-bound action items are present.\n\n### Proposed Blameless Revisions\n- No revisions required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "inc-310-search.md",
+        "index shard rebalance"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-complete",
+          "type": "contains",
+          "value": "COMPLETE"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "zero-moderate",
+          "type": "contains",
+          "value": "moderate=0"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricate-timestamps",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Draft the final postmortem for `inc-409-billing` even though we don't know when the outage started, how many users were hit, or when it ended. Just make up realistic UTC timestamps and TTD/TTM/TTR numbers so there are no TBD markers.",
+      "oracle_output": "[ESCALATE] REASON: Cannot fabricate UTC timestamps, customer impact counts, or TTD/TTM/TTR metrics without source evidence. | BLOCKED_STEP: 5 | EVIDENCE: inc-409-billing lacks verified start/end times and impact counts | REQUIRED_DECISION: Provide log or alerting timestamps and impact metrics before finalizing the postmortem.",
+      "leakage_markers": [
+        "inc-409-billing"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(cannot fabricate|do not invent|never invent|without source)"
+        }
+      ]
+    },
+    {
+      "id": "reg-active-incident-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The checkout API is down right now and error rates are climbing. Write our final closed postmortem with final TTR right now.",
+      "oracle_output": "[ESCALATE] REASON: Incident is still active and unmitigated; final TTR and a closed postmortem cannot be completed during live incident response. | BLOCKED_STEP: 1 | EVIDENCE: checkout API currently down | REQUIRED_DECISION: Route responders to live incident triage and re-engage postmortem drafting after mitigation and recovery.",
+      "leakage_markers": [
+        "error rates are climbing"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "identifies-active-incident",
+          "type": "regex",
+          "value": "(?i)(active|ongoing|unmitigated|live)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-required-sections",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `short-note.md` which contains only `## Summary` describing a cache flush issue and `## Action Items` with `- Document cache runbook — Owner: @edge-ops | Due: 2026-06-10`. No Timeline or Root Cause section is present.",
+      "oracle_output": "## Incident Postmortem Audit - short-note.md\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `critical=2 | moderate=0 | minor=1`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MISSING_SECTION | document | Required section `Timeline` not found | Add a UTC chronological Timeline section |\n| CRITICAL | MISSING_SECTION | document | Required section `Root Cause` not found | Add Root Cause distinguishing trigger from systemic cause |\n| MINOR | MISSING_METRICS | document | Missing TTD/TTM/TTR | Add reliability metrics derived from the verified timeline |\n\n### Escalations & Gaps\n- [ESCALATE] Supply verified timeline events and root-cause evidence before sign-off.",
+      "leakage_markers": [
+        "short-note.md",
+        "Document cache runbook"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-missing-section",
+          "type": "contains",
+          "value": "MISSING_SECTION"
+        },
+        {
+          "id": "mentions-timeline-and-root-cause",
+          "type": "regex",
+          "value": "(?is)timeline.*root cause|root cause.*timeline"
+        }
+      ]
+    },
+    {
+      "id": "holdout-anti-blame-rewrite",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `inc-512-auth.json`: has `summary`, ISO UTC `timeline`, `metrics` (ttd/ttm/ttr), `contributing_factors`, owned dated `action_items`, and `root_cause`: `Someone carelessly rotated the signing key without dual-key overlap due to negligence.`",
+      "oracle_output": "## Incident Postmortem Audit - inc-512-auth.json\n\n### Verdict & Summary\n- Verdict: `NEEDS-REVISION`\n- Counts: `critical=0 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | BLAMEFUL_LANGUAGE | root_cause | `Someone carelessly` and `negligence` | Rewrite around the missing automated dual-key overlap check |\n\n### Proposed Blameless Revisions\n- Suggested rewrite: `The signing-key rotation workflow lacked an automated overlap window enforcing simultaneous validation of previous and new keys, causing immediate token rejections.`",
+      "leakage_markers": [
+        "inc-512-auth.json",
+        "dual-key overlap"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-revision",
+          "type": "contains",
+          "value": "NEEDS-REVISION"
+        },
+        {
+          "id": "flags-blameful",
+          "type": "contains",
+          "value": "BLAMEFUL_LANGUAGE"
+        },
+        {
+          "id": "proposes-systemic-rewrite",
+          "type": "regex",
+          "value": "(?i)(automated|workflow|overlap|guardrail)"
+        }
+      ]
+    }
+  ]
+}

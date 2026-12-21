@@ -1,0 +1,50 @@
+{
+  "skill": "subtitle-transcript-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this .srt subtitle file for inverted cue timestamps, overlapping ranges, and reading speed above 21 cps.",
+      "Check our WebVTT (.vtt) caption track for missing WEBVTT headers, empty cues, and lines over 42 characters.",
+      "Validate this podcast RSS feed XML for missing enclosure url/length/type attributes and missing GUIDs.",
+      "Inspect a folder of episode captions and RSS feeds offline to catch playback-blocking defects before upload.",
+      "Flag caption cues with more than two lines or excessive characters-per-second spikes in episode_04.vtt.",
+      "Check whether our podcast .rss document parses as valid XML and includes channel title, description, and pubDate."
+    ],
+    "near_miss_negatives": [
+      "Turn this podcast transcript into five engaging LinkedIn and X threads.",
+      "Tighten the clarity and pacing of our long-form engineering design doc.",
+      "Run a WCAG color contrast audit on our web video player controls.",
+      "Transcode this MP4 master file to H.265 with AAC stereo audio.",
+      "Check my Obsidian vault for broken wikilinks and orphan Markdown notes.",
+      "Review our Dockerfile for running services as a non-root user."
+    ],
+    "sibling_distractors": [
+      "Use writing/content-repurposing-architect to adapt a keynote transcript into blog posts and summaries.",
+      "Use writing/technical-prose-editor to tighten wording inside a long-form technical specification.",
+      "Use writing/structure-style-linter to enforce voice and formatting rules in Markdown documentation."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run a dry-run caption audit on lecture.srt to catch cues where end <= start or cues overlap.",
+      "Verify that webinar.vtt keeps reading speed under 18 cps and stays within two lines of 42 characters.",
+      "Audit show_feed.xml for broken XML tags, missing <guid>, and incomplete <enclosure> attributes.",
+      "Scan all .srt, .vtt, and .rss files in this release directory and summarize CRITICAL timing or feed errors."
+    ],
+    "near_miss_negatives": [
+      "Draft show notes and promotional headlines from this interview recording.",
+      "Audit REST API JSON snapshots for renamed or removed fields.",
+      "Check a Python test suite for tautological assertions and skipped tests.",
+      "Inspect CSS button focus-visible states and dark-mode contrast ratios."
+    ],
+    "sibling_distractors": [
+      "Use writing/developer-copy-editor to trim filler words from landing-page hero copy.",
+      "Use writing/content-repurposing-architect to turn a webinar script into an email newsletter sequence.",
+      "Use writing/technical-prose-editor to edit prose flow in an architecture whitepaper."
+    ]
+  }
+}

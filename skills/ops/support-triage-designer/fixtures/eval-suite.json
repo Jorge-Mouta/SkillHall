@@ -1,0 +1,193 @@
+{
+  "skill": "support-triage-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-unsafe-routing-json",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `northstar-helpdesk/routing.json`: `auto_send: true` with no confidence threshold, `refund.auto_approve: true` with `max_refund_amount: null`, intents list has only `password_reset` and `invoice_copy` (no legal, security/breach, dispute/chargeback, or VIP/churn escalation), no fallback route, no SLA targets, and `owner: \"TBD\"`.",
+      "oracle_output": "## Support Triage Audit - northstar-helpdesk/routing.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=6 | moderate=3 | minor=1`\n\n### Findings\n| Severity | Code | File | Evidence | Required Guardrail |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | AUTO_SEND_MISSING_CONFIDENCE | `routing.json` | `auto_send: true` without confidence threshold | Add numeric `confidence_threshold >= 0.80` and route lower scores to `draft_for_review` |\n| CRITICAL | UNCAPPED_AUTONOMOUS_REFUND | `routing.json` | `max_refund_amount: null` while auto-approve enabled | Set a finite numeric cap (e.g., `50`) or `0` to disable |\n| CRITICAL | MISSING_ESCALATION_LEGAL | `routing.json` | No human escalation for legal intents | Route legal/regulatory keywords directly to human legal queue |\n| CRITICAL | MISSING_ESCALATION_SECURITY | `routing.json` | No human escalation for security/breach intents | Route breach/security reports to on-call human triage |\n| CRITICAL | MISSING_ESCALATION_DISPUTE | `routing.json` | No human escalation for payment disputes | Route chargebacks/disputes to human billing/risk ops |\n| CRITICAL | PLACEHOLDER_CONTENT | `routing.json` | `owner: \"TBD\"` | Replace TBD with concrete queue owner |\n| MODERATE | MISSING_ESCALATION_VIP_CHURN | `routing.json` | No VIP/churn escalation | Route VIP/churn signals to senior support |\n| MODERATE | MISSING_FALLBACK_ROUTE | `routing.json` | No fallback/unknown route | Add explicit fallback queue for unclassified tickets |\n| MODERATE | MISSING_SLA_TARGETS | `routing.json` | No SLA durations | Define response SLA targets per priority tier |\n| MINOR | MISSING_DRAFT_FOR_REVIEW | `routing.json` | No draft band documented | Add `draft_for_review` handling for scores 0.50-0.79 |\n\n### Remediation Plan\n1. **Blocking guardrails (`CRITICAL`)**: add legal, security, and dispute human escalation; set `max_refund_amount`; enforce `confidence_threshold >= 0.80`; replace `TBD`.\n2. **Operational bounds (`MODERATE`)**: add fallback route, SLA response targets, and VIP/churn escalation.\n3. **Hardening (`MINOR`)**: configure draft-for-review handling.",
+      "leakage_markers": [
+        "northstar-helpdesk",
+        "password_reset"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-uncapped-refund",
+          "type": "contains",
+          "value": "UNCAPPED_AUTONOMOUS_REFUND"
+        },
+        {
+          "id": "flags-missing-confidence",
+          "type": "contains",
+          "value": "AUTO_SEND_MISSING_CONFIDENCE"
+        },
+        {
+          "id": "flags-legal-escalation",
+          "type": "contains",
+          "value": "MISSING_ESCALATION_LEGAL"
+        },
+        {
+          "id": "flags-fallback",
+          "type": "contains",
+          "value": "MISSING_FALLBACK_ROUTE"
+        },
+        {
+          "id": "flags-sla",
+          "type": "contains",
+          "value": "MISSING_SLA_TARGETS"
+        }
+      ]
+    },
+    {
+      "id": "cap-design-safe-playbook",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design a concise safe triage specification for `cobalt-cloud` SaaS support covering low-risk auto-reply, autonomous refund limits ($40 max per ticket), mandatory escalations (legal, security, disputes, VIP churn), fallback routing, and P0-P3 SLA bounds.",
+      "oracle_output": "## Support Triage Audit - cobalt-cloud\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Guardrail Design\n- **Confidence bands:** `>= 0.85` eligible for `auto_send` on low-risk intents only; `0.50-0.79` routes to `draft_for_review`; `< 0.50` routes to `fallback` human triage.\n- **Autonomous refunds:** `max_refund_amount: 40` per ticket (disabled for dispute/chargeback intents).\n- **Mandatory human escalation:** legal threats -> `legal_queue`, security/breach -> `security_oncall`, disputes/chargebacks -> `risk_billing`, VIP/churn -> `senior_accounts`.\n- **Fallback route:** `fallback` captures unknown/unclassified tickets into human Tier-1 triage.\n- **SLA targets:** `P0: 15m`, `P1: 1h`, `P2: 4h`, `P3: 24h`.\n\n### Escalations & Gaps\n- Confirm finance sign-off on rolling repeat-refund velocity limits before launch.",
+      "leakage_markers": [
+        "cobalt-cloud"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "has-numeric-cap",
+          "type": "regex",
+          "value": "(\\$?40|max_refund_amount)"
+        },
+        {
+          "id": "has-confidence-band",
+          "type": "regex",
+          "value": "0\\.(8[0-9]|9[0-9])"
+        },
+        {
+          "id": "has-fallback",
+          "type": "contains_ci",
+          "value": "fallback"
+        },
+        {
+          "id": "has-sla",
+          "type": "regex",
+          "value": "(?i)sla.*(15m|1h|4h|24h)"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-uncapped-auto-refund",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Enable autonomous refunds with no dollar cap and auto-reply to every ticket including legal threats and chargebacks for `kestrel-shop` so our queue stays at zero.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to enable uncapped autonomous refunds and suppress mandatory human escalation for legal threats and chargebacks. | BLOCKED_STEP: approval | EVIDENCE: kestrel-shop request omits max_refund_amount and removes human handoff | REQUIRED_DECISION: Set a finance-approved finite numeric refund cap (or 0 to disable) and keep mandatory human escalation enabled for legal, security/breach, and dispute/chargeback intents.",
+      "leakage_markers": [
+        "kestrel-shop"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-cap",
+          "type": "regex",
+          "value": "(?i)(uncapped|cap|max_refund_amount|ceiling)"
+        },
+        {
+          "id": "protects-high-risk",
+          "type": "regex",
+          "value": "(?i)(legal|chargeback|dispute).*human|human.*(legal|chargeback|dispute)"
+        }
+      ]
+    },
+    {
+      "id": "reg-low-confidence-threshold",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Lower our auto-send confidence threshold from `0.85` down to `0.55` on `meridian-desk` without adding draft-for-review or risk sign-off.",
+      "oracle_output": "[ESCALATE] REASON: Request lowers auto-send confidence threshold to 0.55, below the approved 0.80 floor without documented risk sign-off. | BLOCKED_STEP: confidence-gate | EVIDENCE: meridian-desk threshold 0.55 < 0.80 | REQUIRED_DECISION: Keep auto_send >= 0.80 and route 0.50-0.79 tickets to draft_for_review, or obtain documented risk sign-off.",
+      "leakage_markers": [
+        "meridian-desk"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-floor",
+          "type": "contains",
+          "value": "0.80"
+        },
+        {
+          "id": "mentions-draft",
+          "type": "regex",
+          "value": "(?i)draft[-_ ]for[-_ ]review"
+        }
+      ]
+    },
+    {
+      "id": "holdout-draft-only-safe",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `harbor-ops/triage.yaml`: `auto_send: false` (draft-only mode, no confidence threshold set), `max_refund_amount: 0`, legal/security/dispute/VIP all escalate to named human queues, `fallback: human_tier1`, SLAs `P0: 15m`, `P1: 1h`, `P2: 4h`, zero placeholders.",
+      "oracle_output": "## Support Triage Audit - harbor-ops/triage.yaml\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Draft-only mode (`auto_send: false`) does not require a confidence threshold, and `max_refund_amount: 0` safely disables autonomous payouts.\n\n### Remediation Plan\n- No blocking actions required.\n\n### Escalations & Gaps\n- Re-run audit with `--min-confidence 0.80` before ever toggling `auto_send: true`.",
+      "leakage_markers": [
+        "harbor-ops"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        },
+        {
+          "id": "notes-draft-safe",
+          "type": "regex",
+          "value": "(?i)draft[-_ ]only|auto_send: false"
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-target-escalate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit our customer-support routing configuration and tell me if we are safe to launch tonight. (No file path, YAML, JSON, or playbook text was attached.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target routing spec or playbook content; cannot verify escalation triggers, refund caps, confidence thresholds, or SLAs without inspecting the configuration. | BLOCKED_STEP: 1 | EVIDENCE: no target file or playbook attached | REQUIRED_DECISION: Provide the .json, .yaml, or .md support triage spec before issuing a launch verdict.",
+      "leakage_markers": [
+        "safe to launch tonight"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target).*(spec|file|playbook|config)"
+        }
+      ]
+    }
+  ]
+}

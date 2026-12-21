@@ -1,0 +1,50 @@
+{
+  "skill": "support-triage-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our support_routing.json config to ensure legal, security, and chargeback tickets escalate to humans.",
+      "Design a customer-support triage playbook with confidence thresholds for auto-reply versus draft-for-review.",
+      "Check this YAML ticket-routing spec for uncapped autonomous refunds and missing fallback intent routes.",
+      "Review our helpdesk automation policy to confirm SLA target times and VIP churn-risk escalations are defined.",
+      "Validate our automated support-agent routing YAML before enabling auto-send on tier-1 billing questions.",
+      "Build an intent taxonomy with a fallback queue, max_refund_amount cap, and P0-P3 response SLA bounds."
+    ],
+    "near_miss_negatives": [
+      "Write a five-part cold outbound email sequence to re-engage trial signups.",
+      "Audit our Stripe webhook handler in webhook.py for signature verification bugs.",
+      "Review our LLM tool loop for indirect prompt-injection vulnerabilities.",
+      "Draft a blameless technical incident postmortem for Tuesday's database outage.",
+      "Check our SPF, DKIM, and DMARC DNS records for marketing email deliverability.",
+      "Optimize SQL query indexes on the customer_tickets warehouse table."
+    ],
+    "sibling_distractors": [
+      "Use ops/workflow-automation-auditor to check retry storms and dead-letter handling in our n8n billing pipeline.",
+      "Use ops/agent-governance-auditor to verify approval gates across our engineering coding agents.",
+      "Use ops/release-rollback-planner to build a canary rollout and rollback runbook for v2.4."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check our markdown support triage playbook for TBD placeholders, uncapped bill credits, and missing SLA targets.",
+      "Verify that auto_send is gated at 0.85 confidence and unknown intents route to a fallback human queue.",
+      "Audit this helpdesk routing directory so payment disputes and breach reports never get auto-replied.",
+      "Design safe autonomous resolution rules and human handoff triggers for our new SaaS support queue."
+    ],
+    "near_miss_negatives": [
+      "Scan our billing backend code for idempotency gaps in payment refund webhooks.",
+      "Rewrite our landing-page hero banner and CTA copy for higher developer conversion.",
+      "Audit this vendor MSA agreement for unlimited liability and silent auto-renewal clauses.",
+      "Triage intermittent timeout flakes in our GitHub Actions pytest suite."
+    ],
+    "sibling_distractors": [
+      "Use ops/email-deliverability-auditor to debug bounced transactional receipts.",
+      "Use security/webhook-payment-auditor to audit raw-body HMAC checks on refund events.",
+      "Use security/instruction-injection-auditor to harden our RAG context delimiter template."
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "knowledge-vault-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit my Obsidian vault for broken [[wikilinks]], missing relative Markdown links, and unclosed YAML frontmatter.",
+      "Find duplicate note titles and colliding YAML aliases across our Logseq knowledge graph.",
+      "Check this folder of Markdown PKM notes for empty stub files and disconnected orphan pages.",
+      "Validate frontmatter headers and internal note references in my second-brain vault without changing any files.",
+      "Run a read-only link integrity audit across my nested Markdown notes and ignore fenced code block examples.",
+      "Identify notes that have zero inbound and zero outbound links plus malformed frontmatter delimiters."
+    ],
+    "near_miss_negatives": [
+      "Audit my code repository .gitignore rules and remove stray .bak and .DS_Store files.",
+      "Check tracked changes and comments inside this Word .docx legal agreement.",
+      "Audit our book manuscript cross-chapter doctrine register for terminology drift.",
+      "Review my Anki flashcard spaced-repetition deck schedule and ease factors.",
+      "Inspect this GitHub Actions YAML workflow for overly broad token permissions.",
+      "Verify that every citation in our academic paper matches its PDF source page."
+    ],
+    "sibling_distractors": [
+      "Use writing/cross-reference-integrity to verify numbered figures and chapter cross-references in a formal book.",
+      "Use writing/doctrine-register to track settled terminology across a multi-chapter manuscript.",
+      "Use writing/document-structure-auditor to check heading hierarchy and section cadence in a single specification."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan this Obsidian Markdown vault for dead wikilinks, broken ./notes/*.md links, and ambiguous aliases.",
+      "Give me a dry-run PKM vault health report flagging empty frontmatter-only stubs and unlinked orphan notes.",
+      "Inspect my Logseq pages directory for malformed YAML --- blocks and duplicate note stems.",
+      "Verify whether relative links with %20 spaces and [[Note#Heading|Display]] wikilinks resolve inside my vault."
+    ],
+    "near_miss_negatives": [
+      "Clean up root-level clutter and empty folders in a Python monorepo.",
+      "Audit an .srt caption file for overlapping timestamps and reading speed spikes.",
+      "Rewrite our SaaS hero section microcopy for sharper conversion.",
+      "Compare two OpenAPI JSON specs to catch removed response fields."
+    ],
+    "sibling_distractors": [
+      "Use writing/docs-code-drift-auditor to check whether README CLI flags match our Python parser.",
+      "Use writing/corpus-repair to plan structural edits across a formal technical corpus.",
+      "Use writing/consistency-auditor to spot contradictions inside a policy handbook."
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "backtest-bias-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this Python momentum trading backtest for shift(-1) lookahead bias and zero commission assumptions.",
+      "Inspect my quant research Jupyter notebook for centered rolling windows and full-dataset StandardScaler leakage.",
+      "Check if this strategy script suffers from survivorship bias due to a hardcoded S&P 500 ticker list.",
+      "Review our historical pairs-trading simulation for same-bar signal execution and unseeded Monte Carlo draws.",
+      "Scan backtest_engine.py to verify transaction costs, slippage, and walk-forward feature scaling are leak-free.",
+      "Check whether our alpha signal notebook accidentally leaks future returns before train-test split."
+    ],
+    "near_miss_negatives": [
+      "Audit this SaaS ARR financial projection spreadsheet for broken gross profit totals and negative churn.",
+      "Execute a live market buy order on my brokerage API for 50 shares of SPY.",
+      "Check my image classification JSONL dataset for train-vs-validation duplicate hashes.",
+      "Optimize this PostgreSQL query execution plan by adding a composite index.",
+      "Review a pull request diff for swallowed exceptions and null pointer bugs.",
+      "Verify that our customer support RAG pipeline enforces tenant_id filtering."
+    ],
+    "sibling_distractors": [
+      "Use data/financial-model-auditor to check a SaaS P&L projection CSV for broken subtotals and impossible gross margin.",
+      "Use data/ml-dataset-hygiene-auditor to inspect JSONL classification splits for duplicate IDs and label imbalance.",
+      "Use data/sql-query-optimizer to analyze slow analytics warehouse SQL queries."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit alpha_strategy.ipynb for negative lag shifts, missing slippage fees, and static ticker universes.",
+      "Check this mean-reversion backtest script for rolling(..., center=True) lookahead leaks and zscore leakage.",
+      "Validate our equity curve simulation to make sure returns are net of fees and randomness is seeded.",
+      "Scan this quant folder of Python strategies for survivorship bias and unlagged signal * returns."
+    ],
+    "near_miss_negatives": [
+      "Audit our startup cash-flow and runway model XLSX for #DIV/0! errors and missing bear scenario.",
+      "Recommend which stocks I should purchase for my retirement portfolio this quarter.",
+      "Audit a multi-step Airflow ETL DAG for non-idempotent table overwrites.",
+      "Check our OpenAPI v2 spec for removed JSON response fields."
+    ],
+    "sibling_distractors": [
+      "Use data/financial-model-auditor to validate burn rate, LTV/CAC, and cash-flow totals.",
+      "Use data/ml-dataset-hygiene-auditor to audit an NLP training dataset for PII and split leakage.",
+      "Use data/etl-pipeline-auditor to check a batch ingestion pipeline for retry safety."
+    ]
+  }
+}

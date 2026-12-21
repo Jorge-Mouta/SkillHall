@@ -1,0 +1,50 @@
+{
+  "skill": "ecommerce-checkout-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit checkout.html for pre-checked upsell checkboxes, paste blockers on card inputs, and missing order total clarity.",
+      "Review our React CheckoutForm.tsx for missing autocomplete tokens on email, postal code, and credit card fields.",
+      "Check this storefront cart template for missing shipping, return, and refund disclosures before payment.",
+      "Scan our product and checkout JSX pages for TBD or Lorem ipsum placeholder copy and dead href='#' pay buttons.",
+      "Verify whether autocomplete='off' is breaking password and card managers inside our payment step.",
+      "Gate our storefront PR build to fail on checkout dark patterns and broken submit controls."
+    ],
+    "near_miss_negatives": [
+      "Audit our backend Stripe webhook endpoint for missing HMAC signature verification.",
+      "Review this SaaS waitlist landing page hero headline and CTA conversion copy.",
+      "Check our iOS Info.plist and AndroidManifest.xml permissions before app store submission.",
+      "Compute WCAG 2.2 luminance contrast ratios between our dark theme text and surface tokens.",
+      "Reconcile march_invoices.csv against purchase_orders.csv using Decimal arithmetic.",
+      "Audit our Dockerfile to verify it runs as a non-root user."
+    ],
+    "sibling_distractors": [
+      "Use design/wcag-a11y-auditor to audit ARIA roles and keyboard focus trapping across the app.",
+      "Use design/landing-conversion-auditor to review our SaaS pricing page hierarchy and above-the-fold proof.",
+      "Use design/mobile-ux-ergonomics-auditor to check tap target spacing and thumb-zone reachability."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect cart-summary.html for pre-checked warranty add-ons, disabled paste handlers, and missing currency symbols.",
+      "Run a checkout UX and compliance audit on src/pages/Checkout.tsx before launching our store.",
+      "Check these storefront templates for broken submit buttons, placeholder text, and omitted return-policy links.",
+      "Verify that our HTML checkout form includes standard autocomplete attributes for email, street address, and card expiry."
+    ],
+    "near_miss_negatives": [
+      "Audit our REST API OpenAPI spec diff for breaking field removals.",
+      "Review our marketing blog post for vague filler adjectives and meta description length.",
+      "Check our PostgreSQL migration for non-concurrent index builds.",
+      "Design an inline SVG monogram logo for our brand header."
+    ],
+    "sibling_distractors": [
+      "Use design/technical-seo-auditor to validate canonical tags, robots.txt, and Product JSON-LD markup.",
+      "Use design/i18n-localization-auditor to find hardcoded UI strings and missing RTL CSS rules.",
+      "Use design/visual-browser-auditor to capture 1440x900 and 390x844 headless browser screenshots."
+    ]
+  }
+}

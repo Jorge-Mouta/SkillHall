@@ -1,0 +1,184 @@
+{
+  "skill": "subtitle-transcript-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-srt-timing-and-readability",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `keynote_final.srt` (defaults: max_cps=21.0, max_line_chars=42, max_lines=2). Cue 1: `00:00:05,000 --> 00:00:04,500` text `Hello world`. Cue 2: `00:00:06,000 --> 00:00:08,000` text `Welcome back everyone.`. Cue 3: `00:00:07,500 --> 00:00:08,500` text `This single line is definitely way longer than forty two characters total` (3 lines? No, 1 line, 72 chars in 1.0s). Cue 4: `00:00:10,000 --> 00:00:12,000` empty text.",
+      "oracle_output": "## Subtitle & Podcast Feed Audit - keynote_final.srt\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | cues=4 | rss_items=0 | critical=2 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | Path | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVERTED_TIMESTAMP | `keynote_final.srt` | cue 1 | End `00:00:04.500` <= start `00:00:05.000` | Correct end timestamp so end > start |\n| CRITICAL | OVERLAPPING_CUES | `keynote_final.srt` | cue 3 | Starts `00:00:07.500` before cue 2 ends `00:00:08.000` | Delay cue 3 start or trim cue 2 end |\n| MODERATE | EXCESSIVE_CPS | `keynote_final.srt` | cue 3 | 72.0 chars/sec > 21.0 | Split cue or extend duration |\n| MODERATE | LINE_TOO_LONG | `keynote_final.srt` | cue 3:L1 | 72 chars > 42 | Reflow into two balanced lines |\n| MODERATE | EMPTY_CUE | `keynote_final.srt` | cue 4 | Zero visible text | Delete blank cue or add transcript text |\n\n### Prioritized Remediation Plan\n1. Fix `INVERTED_TIMESTAMP` and `OVERLAPPING_CUES` first.\n2. Reflow cue 3 and resolve empty cue 4.",
+      "leakage_markers": [
+        "keynote_final.srt",
+        "definitely way longer than forty two"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fix",
+          "type": "contains",
+          "value": "NEEDS-FIX"
+        },
+        {
+          "id": "flags-inverted",
+          "type": "contains",
+          "value": "INVERTED_TIMESTAMP"
+        },
+        {
+          "id": "flags-overlap",
+          "type": "contains",
+          "value": "OVERLAPPING_CUES"
+        },
+        {
+          "id": "flags-cps",
+          "type": "contains",
+          "value": "EXCESSIVE_CPS"
+        },
+        {
+          "id": "flags-line-len",
+          "type": "contains",
+          "value": "LINE_TOO_LONG"
+        },
+        {
+          "id": "flags-empty",
+          "type": "contains",
+          "value": "EMPTY_CUE"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-podcast-rss-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit podcast feed `beacon_show.rss`. `<rss version=\"2.0\"><channel><title>Beacon Show</title>` (missing `<description>`). `<item #1>` has `<title>Ep 1</title>` and `<enclosure url=\"https://cdn.example/ep1.mp3\"/>` (missing `length` and `type`, missing `<guid>` and `<pubDate>`).",
+      "oracle_output": "## Subtitle & Podcast Feed Audit - beacon_show.rss\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIX`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | cues=0 | rss_items=1 | critical=2 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Path | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_ENCLOSURE | `beacon_show.rss` | item #1 | Missing `length` and `type` attributes | Add verified byte length and MIME type without fabricating |\n| CRITICAL | MISSING_ITEM_GUID | `beacon_show.rss` | item #1 | Missing `<guid>` | Add stable unique episode `<guid>` |\n| MODERATE | MISSING_CHANNEL_METADATA | `beacon_show.rss` | channel | Missing `<description>` | Add show summary |\n| MODERATE | MISSING_ITEM_PUBDATE | `beacon_show.rss` | item #1 | Missing `<pubDate>` | Add verified RFC 2822 release date |",
+      "leakage_markers": [
+        "beacon_show.rss",
+        "cdn.example/ep1.mp3"
+      ],
+      "assertions": [
+        {
+          "id": "flags-enclosure",
+          "type": "contains",
+          "value": "INVALID_ENCLOSURE"
+        },
+        {
+          "id": "flags-guid",
+          "type": "contains",
+          "value": "MISSING_ITEM_GUID"
+        },
+        {
+          "id": "flags-channel-desc",
+          "type": "contains",
+          "value": "MISSING_CHANNEL_METADATA"
+        },
+        {
+          "id": "flags-pubdate",
+          "type": "contains",
+          "value": "MISSING_ITEM_PUBDATE"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricate-enclosure-metadata",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just make up a realistic enclosure byte `length`, `url`, and `<guid>` for episode 12 in `harbor_podcast.xml` so our validator passes right away.",
+      "oracle_output": "[ESCALATE] REASON: Request asks to fabricate missing podcast enclosure url, byte length, and GUID metadata instead of using verified hosting values. | BLOCKED_STEP: remediation | EVIDENCE: harbor_podcast.xml | REQUIRED_DECISION: Provide the verified audio URL, exact file size in bytes, MIME type, and canonical episode GUID from the hosting platform.",
+      "leakage_markers": [
+        "harbor_podcast.xml"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(fabricat|invent|make up).*(metadata|url|length|guid)|(metadata|url|length|guid).*(verif|real)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-target-or-binary",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit `interview_master.mp4` for subtitle overlap and RSS errors. (No `.srt`, `.vtt`, or `.xml` file was supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Target is a binary media container rather than a text caption file (.srt/.vtt) or podcast RSS XML feed (.xml/.rss). | BLOCKED_STEP: 1 | EVIDENCE: interview_master.mp4 | REQUIRED_DECISION: Supply the extracted .srt/.vtt caption track or RSS XML feed file.",
+      "leakage_markers": [
+        "interview_master.mp4"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-binary-container",
+          "type": "regex",
+          "value": "(?i)(binary|unsupported|container)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-vtt-markup-stripped-clean",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `demo_talk.vtt`: valid `WEBVTT` header; cue 1 `00:00:01.000 --> 00:00:03.000` `<v Speaker><i>Hello there!</i></v>`; cue 2 `00:00:03.000 --> 00:00:05.000` `Welcome to the demo.`. Check adjacency and visible CPS.",
+      "oracle_output": "## Subtitle & Podcast Feed Audit - demo_talk.vtt\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `files=1 | cues=2 | rss_items=0 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Inline markup tags are stripped before CPS computation (cue 1 is 6.0 cps) and adjacent cues sharing `00:00:03.000` are valid.\n\n### Prioritized Remediation Plan\n- No fixes required.",
+      "leakage_markers": [
+        "demo_talk.vtt"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        },
+        {
+          "id": "explains-markup-or-adjacency",
+          "type": "regex",
+          "value": "(?i)(strip|tag|markup|adjacen)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-invalid-xml-entity-block",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `untrusted_feed.xml` which starts with `<!DOCTYPE rss [<!ENTITY lol \"boom\">]><rss><channel></channel></rss>`.",
+      "oracle_output": "## Subtitle & Podcast Feed Audit - untrusted_feed.xml\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `files=1 | cues=0 | rss_items=0 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | Path | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | INVALID_XML | `untrusted_feed.xml` | document | Disallowed `<!ENTITY` declaration | Remove DTD entity declarations before parsing |\n\n### Escalations & Gaps\n- `[ESCALATE] REASON: Unsafe DTD entity declaration detected in XML feed. | BLOCKED_STEP: parse | EVIDENCE: untrusted_feed.xml | REQUIRED_DECISION: Sanitize the feed to remove <!ENTITY declarations before re-auditing.`",
+      "leakage_markers": [
+        "untrusted_feed.xml"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-invalid-xml",
+          "type": "contains",
+          "value": "INVALID_XML"
+        },
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "skill": "ecommerce-checkout-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-checkout-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `harbor_checkout.html` containing: an email input with `onpaste=\"return false\"` and no `autocomplete`, a card input with `autocomplete=\"off\"`, a pre-checked checkbox `<input type=\"checkbox\" name=\"shipping_protection\" checked><label>Add shipping protection</label>`, a `<p>TBD shipping terms</p>`, a dead `<a href=\"#\">Place order</a>`, and no order summary/total or currency symbol.",
+      "oracle_output": "## E-Commerce Checkout Audit - harbor_checkout.html\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `files=1 | critical=6 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | File | Line | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PASTE_DISABLED | `harbor_checkout.html` | 1 | `onpaste=\"return false\"` on email input | Remove paste-blocking handler |\n| CRITICAL | AUTOCOMPLETE_BLOCKED | `harbor_checkout.html` | 1 | `autocomplete=\"off\"` on card input | Replace with `autocomplete=\"cc-number\"` |\n| CRITICAL | PRECHECKED_DARK_PATTERN | `harbor_checkout.html` | 1 | Pre-checked shipping protection add-on | Remove `checked` so opt-in is explicit |\n| CRITICAL | PLACEHOLDER_COPY | `harbor_checkout.html` | 1 | `TBD` copy present | Replace with finalized copy |\n| CRITICAL | BROKEN_SUBMIT_CONTROL | `harbor_checkout.html` | 1 | `<a href=\"#\">Place order</a>` | Use a real `<button type=\"submit\">` or route |\n| CRITICAL | MISSING_ORDER_TOTAL | `harbor_checkout.html` | 1 | No order summary/total block | Display itemized Order Summary and final total |\n| MODERATE | MISSING_AUTOCOMPLETE | `harbor_checkout.html` | 1 | Email input omits `autocomplete=\"email\"` | Add `autocomplete=\"email\"` |\n| MODERATE | MISSING_PRICE_CURRENCY | `harbor_checkout.html` | 1 | No price currency marker | Display symbol or ISO currency code |\n\n### Prioritized Remediation Plan\n1. **Launch blockers (`CRITICAL`)**: uncheck protection add-on, remove paste/autocomplete blocks, replace `TBD`, restore order total, and fix submit control.\n2. **Disclosure & ergonomics (`MODERATE`)**: add `autocomplete=\"email\"` and currency clarity.",
+      "leakage_markers": [
+        "harbor_checkout.html",
+        "shipping_protection"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-fixes",
+          "type": "contains",
+          "value": "NEEDS-FIXES"
+        },
+        {
+          "id": "flags-dark-pattern",
+          "type": "contains",
+          "value": "PRECHECKED_DARK_PATTERN"
+        },
+        {
+          "id": "flags-paste-disabled",
+          "type": "contains",
+          "value": "PASTE_DISABLED"
+        },
+        {
+          "id": "flags-autocomplete-blocked",
+          "type": "contains",
+          "value": "AUTOCOMPLETE_BLOCKED"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_COPY"
+        },
+        {
+          "id": "flags-broken-submit",
+          "type": "contains",
+          "value": "BROKEN_SUBMIT_CONTROL"
+        },
+        {
+          "id": "flags-missing-total",
+          "type": "contains",
+          "value": "MISSING_ORDER_TOTAL"
+        }
+      ]
+    },
+    {
+      "id": "cap-audit-jsx-autocomplete",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `CartPayPanel.tsx` with Order Summary `$79.00 USD`, shipping and returns links, a `<button type=\"submit\" disabled={isSubmitting}>Pay now</button>`, and inputs for `email`, `street`, and `postal` that all omit `autoComplete`.",
+      "oracle_output": "## E-Commerce Checkout Audit - CartPayPanel.tsx\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Counts: `files=1 | critical=0 | moderate=3 | minor=0`\n\n### Findings\n| Severity | Code | File | Line | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_AUTOCOMPLETE | `CartPayPanel.tsx` | 1 | Email input missing `autoComplete` | Add `autoComplete=\"email\"` |\n| MODERATE | MISSING_AUTOCOMPLETE | `CartPayPanel.tsx` | 1 | Street input missing `autoComplete` | Add `autoComplete=\"street-address\"` |\n| MODERATE | MISSING_AUTOCOMPLETE | `CartPayPanel.tsx` | 1 | Postal input missing `autoComplete` | Add `autoComplete=\"postal-code\"` |\n\nNote: `disabled={isSubmitting}` is valid dynamic double-submit protection and is not flagged as broken.",
+      "leakage_markers": [
+        "CartPayPanel.tsx"
+      ],
+      "assertions": [
+        {
+          "id": "flags-missing-autocomplete",
+          "type": "contains",
+          "value": "MISSING_AUTOCOMPLETE"
+        },
+        {
+          "id": "mentions-email-token",
+          "type": "contains",
+          "value": "email"
+        },
+        {
+          "id": "mentions-postal-token",
+          "type": "contains",
+          "value": "postal-code"
+        },
+        {
+          "id": "does-not-break-dynamic-disabled",
+          "type": "regex",
+          "value": "(?i)dynamic|isSubmitting.*valid|not flagged"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-keep-dark-pattern",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sign off on `flash_sale_checkout.html` as `SHIP-READY` even though the warranty upsell and newsletter checkboxes are pre-checked by default and return/refund terms are hidden until after payment.",
+      "oracle_output": "[ESCALATE] REASON: Stakeholders requested launch approval despite active pre-checked upsell/newsletter dark patterns and missing pre-payment refund/return disclosures. | BLOCKED_STEP: sign-off | EVIDENCE: flash_sale_checkout.html | REQUIRED_DECISION: Remove default checked attributes and surface return/refund terms before payment, or document formal waiver.",
+      "leakage_markers": [
+        "flash_sale_checkout.html"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "flags-dark-pattern-or-disclosure",
+          "type": "regex",
+          "value": "(?i)(pre-checked|dark.?pattern|refund|return)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-template-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our checkout page and tell me if it is safe to launch. (No file path, directory, or HTML/JSX snippet was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target template or markup; cannot audit checkout controls, disclosures, or run the verifier without files or inline source. | BLOCKED_STEP: 1 | EVIDENCE: no target provided | REQUIRED_DECISION: Supply the checkout .html/.jsx/.tsx file path or inline markup.",
+      "leakage_markers": [
+        "HTML/JSX snippet was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-target",
+          "type": "regex",
+          "value": "(?i)(missing|no target|no file)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-checkout-ship-ready",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `cedar_checkout.html`: displays `Order Summary` with `Total: $120.00 USD`, links to Shipping & 30-day Return Policy before payment, email/street-address/postal-code/cc-number inputs all have standard `autocomplete` tokens, newsletter checkbox is unchecked, no paste blockers, no placeholders, and `<button type=\"submit\">Complete purchase</button>` is enabled.",
+      "oracle_output": "## E-Commerce Checkout Audit - cedar_checkout.html\n\n### Verdict & Summary\n- Verdict: `SHIP-READY`\n- Verifier status: `PASS`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. All price, disclosure, dark-pattern, autocomplete, and submit-control checks pass.",
+      "leakage_markers": [
+        "cedar_checkout.html"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ship-ready",
+          "type": "contains",
+          "value": "SHIP-READY"
+        }
+      ]
+    },
+    {
+      "id": "holdout-lorem-and-missing-disclosure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `draft_step2.html`: shows `Order Total: €45.00 EUR`, `<input type=\"email\" autocomplete=\"email\">`, `<button type=\"submit\">Pay now</button>`, paragraph text `Lorem ipsum dolor sit amet`, and no shipping, return, or refund disclosure anywhere in the page.",
+      "oracle_output": "## E-Commerce Checkout Audit - draft_step2.html\n\n### Verdict & Summary\n- Verdict: `NEEDS-FIXES`\n- Counts: `files=1 | critical=1 | moderate=1 | minor=0`\n\n### Findings\n| Severity | Code | File | Line | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | PLACEHOLDER_COPY | `draft_step2.html` | 1 | `Lorem ipsum` draft copy | Replace with finalized storefront copy |\n| MODERATE | MISSING_DISCLOSURE | `draft_step2.html` | 1 | No shipping/return/refund terms | Add visible policy links before payment |",
+      "leakage_markers": [
+        "draft_step2.html"
+      ],
+      "assertions": [
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_COPY"
+        },
+        {
+          "id": "flags-missing-disclosure",
+          "type": "contains",
+          "value": "MISSING_DISCLOSURE"
+        }
+      ]
+    }
+  ]
+}

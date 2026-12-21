@@ -47,6 +47,7 @@
     "design.landing_conversion": "Audit SaaS and waitlist landing pages for above-the-fold hierarchy, CTA integrity, form friction, and proof clarity.",
     "design.slide_deck_audit": "Audit PowerPoint .pptx and Markdown/HTML slide decks for text overload, tiny fonts, missing titles, and placeholder copy.",
     "design.i18n_localization": "Audit i18n locale JSON bundles for missing keys, empty strings, placeholder mismatches, HTML tag drift, and RTL readiness.",
+    "design.ecommerce_checkout": "Audit storefront and checkout templates for pre-checked upsell dark patterns, blocked paste, missing totals, and autocomplete gaps.",
     "ops.static_api_publishing": "Build and verify pre-baked static JSON APIs, agent indexes, and SHA-256 integrity manifests.",
     "ops.programmatic_seo": "Pre-render crawlable static skill, domain, and pack HTML directories with self-canonicals, sitemaps, and strict JSON-LD.",
     "ops.dev_monetization_slots": "Architect zero-CLS, disclosure-labeled sponsor and ethical-ad slots strictly isolated from verification rankings.",
@@ -64,6 +65,8 @@
     "ops.terraform_plan": "Audit Terraform HCL and JSON plans for destructive stateful deletes, open admin ports, unencrypted storage, and missing locks.",
     "ops.kubernetes_manifests": "Audit Kubernetes YAML/JSON manifests for privileged pods, :latest tags, missing resource limits, and missing health probes.",
     "ops.home_automation": "Audit Home Assistant and smart-home YAML automations for hardcoded secrets, self-trigger feedback loops, and unsafe all-entity targets.",
+    "ops.incident_postmortem": "Author and audit blameless incident postmortems with UTC timelines, systemic root causes, and owner-bound action items.",
+    "ops.support_triage": "Design and audit customer-support routing playbooks for confidence thresholds, refund caps, SLAs, and human escalation rules.",
     "ops.infra_ci_security": "Audit Dockerfiles, Compose stacks, and CI workflow YAML for privilege escalation, unpinned actions, and misconfigurations.",
     "ops.agent_governance": "Audit autonomous agent manifests and configs for model pinning, prompt hashing, tool blast radius, and kill switches.",
     "ops.oss_launch": "Plan, audit, and package anti-hype open-source developer tool launches across README conversion, repo discoverability, Show HN, and community channels.",
@@ -86,11 +89,15 @@
     "writing.changelog_notes": "Generate and audit Keep-a-Changelog SemVer release notes separating breaking changes, features, fixes, and migration steps.",
     "writing.content_repurposing": "Adapt verified long-form source material into channel-native threads, newsletters, and summaries with zero invented stats.",
     "writing.document_structure": "Audit Word .docx and structured Markdown documents for unresolved tracked changes, open comments, heading jumps, and placeholders.",
+    "writing.knowledge_vault": "Audit Obsidian and Markdown knowledge vaults for broken wikilinks, malformed frontmatter, duplicate aliases, and orphan notes.",
+    "writing.subtitle_transcript": "Audit SRT/VTT captions and podcast RSS XML feeds for inverted or overlapping timestamps, CPS spikes, and invalid enclosures.",
+    "writing.study_deck": "Audit Anki and MCQ flashcard decks for malformed cloze syntax, duplicate prompts, non-atomic bloated answers, and invalid options.",
     "research.contradiction_audit": "Cross-check multiple sources to surface conflicting claims, assumptions, and dates.",
     "research.citation_verification": "Confirm cited passages accurately support the scope and wording of downstream statements.",
     "research.oss_monetization": "Design ethical, sustainable open-source monetization strategies and supporter conversion funnels.",
     "research.competitor_landscape": "Conduct evidence-backed comparative analysis of competing tools across features, licensing, and friction.",
     "research.deep_protocol": "Conduct multi-angle primary-source technical and design research that extracts concrete measurable specs, tradeoffs, and action plans.",
+    "research.contract_triage": "Perform non-legal operational triage of vendor MSAs, SaaS terms, and NDAs to surface commercial red flags for legal counsel.",
     "schema.validation": "Detect breaking or silent schema drift across structured data files and pipelines.",
     "data.database_migrations": "Audit SQL, Prisma, and Alembic database migrations for destructive DDL, table locking, rollback gaps, and missing RLS.",
     "data.rag_retrieval": "Audit RAG chunking hygiene, citation metadata, tenant filters, and low-score abstention thresholds.",
@@ -101,6 +108,9 @@
     "data.etl_reliability": "Audit ETL and batch data pipelines for non-atomic writes, swallowed row errors, missing idempotency, and hardcoded paths.",
     "data.ml_dataset_hygiene": "Audit ML and fine-tuning train/val/test datasets for split leakage, duplicate samples, class imbalance, and empty targets.",
     "data.game_dialogue": "Audit branching game dialogue and quest graphs for dangling transitions, soft-lock dead ends, orphan nodes, and broken flags.",
+    "data.financial_model": "Audit SaaS financial models and projections for subtotal mismatches, impossible churn or margin bounds, and formula errors.",
+    "data.backtest_bias": "Audit quantitative trading backtests for lookahead shifts, centered rolling windows, full-series scaling, and zero-cost assumptions.",
+    "data.invoice_reconciliation": "Audit CSV and JSON invoice batches with Decimal precision for duplicate IDs, arithmetic drift, mixed currencies, and orphan POs.",
     "writing.term_consistency": "Audit conceptual definitions, term stability, equivocation, and cross-chapter contradictions across philosophical or technical manuscripts.",
     "writing.argument_stress_test": "Stress-test philosophical and technical arguments via formal reconstruction, steelmanning, hidden-premise extraction, and counterexample generation.",
     "writing.claim_evidence": "Grade empirical and historical claims against cited sources and validate citation integrity.",
@@ -1119,10 +1129,140 @@
         "security/secret-leak-scanner",
         "ops/observability-logging-auditor"
       ]
+    },
+    "data/financial-model-auditor": {
+      "job_id": "data.financial_model",
+      "replaces": [],
+      "complements": [
+        "data/spreadsheet-formula-auditor",
+        "data/metric-definition-auditor",
+        "data/invoice-reconciliation-auditor"
+      ]
+    },
+    "data/backtest-bias-auditor": {
+      "job_id": "data.backtest_bias",
+      "replaces": [],
+      "complements": [
+        "data/ml-dataset-hygiene-auditor",
+        "data/tabular-dataset-profiler",
+        "data/financial-model-auditor"
+      ]
+    },
+    "data/invoice-reconciliation-auditor": {
+      "job_id": "data.invoice_reconciliation",
+      "replaces": [],
+      "complements": [
+        "data/financial-model-auditor",
+        "data/spreadsheet-formula-auditor",
+        "security/webhook-payment-auditor"
+      ]
+    },
+    "design/ecommerce-checkout-auditor": {
+      "job_id": "design.ecommerce_checkout",
+      "replaces": [],
+      "complements": [
+        "security/webhook-payment-auditor",
+        "design/landing-conversion-auditor",
+        "design/mobile-ux-ergonomics-auditor"
+      ]
+    },
+    "writing/knowledge-vault-auditor": {
+      "job_id": "writing.knowledge_vault",
+      "replaces": [],
+      "complements": [
+        "writing/study-deck-auditor",
+        "writing/cross-reference-integrity",
+        "writing/document-structure-auditor"
+      ]
+    },
+    "writing/subtitle-transcript-auditor": {
+      "job_id": "writing.subtitle_transcript",
+      "replaces": [],
+      "complements": [
+        "writing/content-repurposing-architect",
+        "writing/developer-copy-editor",
+        "design/i18n-localization-auditor"
+      ]
+    },
+    "writing/study-deck-auditor": {
+      "job_id": "writing.study_deck",
+      "replaces": [],
+      "complements": [
+        "writing/knowledge-vault-auditor",
+        "writing/claim-evidence-auditor",
+        "data/tabular-dataset-profiler"
+      ]
+    },
+    "ops/incident-postmortem-writer": {
+      "job_id": "ops.incident_postmortem",
+      "replaces": [],
+      "complements": [
+        "ops/observability-logging-auditor",
+        "ops/release-rollback-planner",
+        "code/systematic-bug-debugger"
+      ]
+    },
+    "ops/support-triage-designer": {
+      "job_id": "ops.support_triage",
+      "replaces": [],
+      "complements": [
+        "security/instruction-injection-auditor",
+        "ops/workflow-automation-auditor",
+        "design/ecommerce-checkout-auditor"
+      ]
+    },
+    "research/contract-clause-triager": {
+      "job_id": "research.contract_triage",
+      "replaces": [],
+      "complements": [
+        "writing/document-structure-auditor",
+        "security/privacy-pii-auditor",
+        "research/source-contradiction-checker"
+      ]
     }
   },
   "allowed_overlaps": [],
   "packs": [
+    {
+      "id": "finance-bookkeeping-quant",
+      "title": "Finance, Bookkeeping & Quant",
+      "description": "High-precision financial and quant verification stack: SaaS model arithmetic checks, quant backtest lookahead/survivorship bias detection, Decimal invoice reconciliation, Excel formula auditing, and KPI integrity.",
+      "skills": [
+        "data/financial-model-auditor",
+        "data/backtest-bias-auditor",
+        "data/invoice-reconciliation-auditor",
+        "data/spreadsheet-formula-auditor",
+        "data/metric-definition-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "creator-podcast-knowledge-vault",
+      "title": "Creator, Podcast & Knowledge Vault",
+      "description": "End-to-end studio toolkit for Obsidian/Markdown knowledge bases, SRT/VTT captions and podcast RSS feeds, spaced-repetition study decks, faithful content repurposing, and sharp product microcopy.",
+      "skills": [
+        "writing/knowledge-vault-auditor",
+        "writing/subtitle-transcript-auditor",
+        "writing/study-deck-auditor",
+        "writing/content-repurposing-architect",
+        "writing/product-microcopy-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ecommerce-support-legal-ops",
+      "title": "E-Commerce, Support & Vendor Ops",
+      "description": "Operational guardrails for online businesses: checkout UX anti-dark-patterns, payment webhook security, autonomous support triage caps, vendor contract red-flag triage, PII privacy, and incident postmortems.",
+      "skills": [
+        "design/ecommerce-checkout-auditor",
+        "security/webhook-payment-auditor",
+        "ops/support-triage-designer",
+        "research/contract-clause-triager",
+        "security/privacy-pii-auditor",
+        "ops/incident-postmortem-writer"
+      ],
+      "status": "active"
+    },
     {
       "id": "cloud-terraform-kubernetes",
       "title": "Cloud, Terraform & Kubernetes",

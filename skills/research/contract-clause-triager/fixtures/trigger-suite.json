@@ -1,0 +1,50 @@
+{
+  "skill": "contract-clause-triager",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Pre-screen this vendor SaaS MSA.docx for uncapped liability, silent auto-renewal, and unilateral terms changes.",
+      "Triage this mutual NDA draft before sending it to our legal counsel for review.",
+      "Check vendor_agreement.md for missing DPA breach-notification terms, governing law, and leftover TBD blanks.",
+      "Flag any broad perpetual or irrevocable clauses letting the vendor train AI models on our confidential data.",
+      "Run a non-legal-advice operational triage on our procurement vendor agreements directory.",
+      "Surface commercial red-flag clauses in this SaaS order form and MSA so counsel knows where to focus."
+    ],
+    "near_miss_negatives": [
+      "Audit package.json and Cargo.lock for GPL copyleft open-source dependency licenses.",
+      "Review our AWS IAM role policy JSON for wildcard Action and Resource grants.",
+      "Write formal legal advice confirming this MSA is legally binding and safe to sign.",
+      "Verify whether the footnotes in this economics whitepaper match the cited PDFs.",
+      "Audit our customer support routing YAML for uncapped autonomous refund limits.",
+      "Check our React checkout page for WCAG color contrast and keyboard focus defects."
+    ],
+    "sibling_distractors": [
+      "Use research/source-contradiction-checker to compare conflicting figures across two fixed analyst PDFs.",
+      "Use research/citation-scope-verifier to confirm our manuscript accurately quotes primary sources.",
+      "Use code/dependency-risk-reviewer to flag unpinned versions and copyleft packages in pyproject.toml."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Scan this vendor_msa.txt for unlimited indemnification, unilateral amendment rights, and unfilled [CLIENT NAME] blanks.",
+      "Do a preliminary clause triage on these three SaaS agreements and highlight auto-renewal terms for counsel.",
+      "Check whether this vendor contract includes termination-for-cause, confidentiality, and data-breach notice windows.",
+      "Extract and triage red-flag clauses from acme_vendor_terms.docx before our attorney review call."
+    ],
+    "near_miss_negatives": [
+      "Draft a binding commercial IP assignment contract ready for execution without an attorney.",
+      "Audit our Terraform plan JSON for public S3 buckets and overly broad security groups.",
+      "Check our REST API OpenAPI spec diff for breaking field removals.",
+      "Scan our backend repository for hardcoded API keys and private PEM certificates."
+    ],
+    "sibling_distractors": [
+      "Use security/cloud-iam-auditor to review IAM trust policies for privilege escalation paths.",
+      "Use security/privacy-pii-auditor to trace personal data leakage in application logs.",
+      "Use research/deep-research-protocol to plan an architecture trade-off brief with primary sources."
+    ]
+  }
+}

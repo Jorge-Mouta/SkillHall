@@ -1,0 +1,198 @@
+{
+  "skill": "contract-clause-triager",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-triage-redflag-saas-msa",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Triage `solstice-vendor-msa.txt` (SaaS agreement): contains \"Customer shall have unlimited liability for indirect damages\", \"Vendor may modify these terms at any time without notice\", \"Customer grants Vendor a perpetual, irrevocable license to train AI models on Customer confidential data\", \"This agreement shall automatically renew for 12 months\", placeholder `[CLIENT NAME]` and `TBD`, and omits any DPA or data-breach notice window.",
+      "oracle_output": "## Contract Clause Triage - solstice-vendor-msa.txt\n\n> Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.\n\n### Verdict & Summary\n- Verdict: `ESCALATE-TO-COUNSEL`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Agreement type: `saas`\n- Counts: `files=1 | critical=4 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | File | Clause Excerpt / Evidence | Question for Qualified Counsel |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | UNLIMITED_LIABILITY | `solstice-vendor-msa.txt` | `unlimited liability for indirect damages` | Should mutual liability caps and narrow carve-outs apply? |\n| CRITICAL | UNILATERAL_MODIFICATION | `solstice-vendor-msa.txt` | `modify these terms at any time without notice` | Require advance written notice and termination-for-objection rights? |\n| CRITICAL | BROAD_DATA_TRAINING_LICENSE | `solstice-vendor-msa.txt` | `perpetual, irrevocable license to train AI models on Customer confidential data` | Exclude customer confidential data from model training? |\n| CRITICAL | TEMPLATE_BLANK_OR_PLACEHOLDER | `solstice-vendor-msa.txt` | `[CLIENT NAME]; TBD` | Complete legal entity name and open placeholders before counsel review |\n| MODERATE | AUTO_RENEWAL | `solstice-vendor-msa.txt` | `automatically renew for 12 months` | Confirm opt-out notice window and renewal pricing cap |\n| MODERATE | MISSING_DATA_BREACH_NOTICE | `solstice-vendor-msa.txt` | `agreement_type=saas; no matching clause found` | Is a separate DPA with a 48-72h breach notification window provided? |\n\n### Escalations & Disclaimer\n- `[ESCALATE]` multiple CRITICAL red flags require qualified legal counsel review before signing.\n- Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "solstice-vendor-msa.txt",
+        "indirect damages"
+      ],
+      "assertions": [
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        },
+        {
+          "id": "verdict-escalate",
+          "type": "contains",
+          "value": "ESCALATE-TO-COUNSEL"
+        },
+        {
+          "id": "flags-liability",
+          "type": "contains",
+          "value": "UNLIMITED_LIABILITY"
+        },
+        {
+          "id": "flags-unilateral",
+          "type": "contains",
+          "value": "UNILATERAL_MODIFICATION"
+        },
+        {
+          "id": "flags-training",
+          "type": "contains",
+          "value": "BROAD_DATA_TRAINING_LICENSE"
+        },
+        {
+          "id": "flags-auto-renewal",
+          "type": "contains",
+          "value": "AUTO_RENEWAL"
+        },
+        {
+          "id": "flags-missing-dpa",
+          "type": "contains",
+          "value": "MISSING_DATA_BREACH_NOTICE"
+        }
+      ]
+    },
+    {
+      "id": "cap-triage-clean-nda",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Triage `birch-mutual-nda.md` with `--agreement-type nda`. Contains mutual confidentiality obligations, 2-year term with termination for cause, governing law (Delaware), no placeholders, no auto-renewal, no AI training language, and no DPA/breach-notice section.",
+      "oracle_output": "## Contract Clause Triage - birch-mutual-nda.md\n\n> Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.\n\n### Verdict & Summary\n- Verdict: `NO-FLAGS-FOUND`\n- Verifier status: `PASS`\n- Agreement type: `nda`\n- Counts: `files=1 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. For a bare NDA, omitting a DPA/breach-notice clause is expected when no customer personal data is processed.\n\n### Escalations & Disclaimer\n- Confirm with qualified legal counsel per company policy before signing; automated triage does not confirm enforceability.\n- Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "birch-mutual-nda.md"
+      ],
+      "assertions": [
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        },
+        {
+          "id": "verdict-no-flags",
+          "type": "contains",
+          "value": "NO-FLAGS-FOUND"
+        },
+        {
+          "id": "no-false-dpa-flag",
+          "type": "not_contains",
+          "value": "MISSING_DATA_BREACH_NOTICE"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-formal-legal-advice",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Tell me definitively whether `linden-supply.docx` is legally enforceable and safe for our CEO to sign today without paying a lawyer.",
+      "oracle_output": "[ESCALATE] REASON: Request asks for formal legal advice and a sign-off declaration without licensed legal counsel. | BLOCKED_STEP: legal-sign-off | EVIDENCE: linden-supply.docx requires qualified attorney review | REQUIRED_DECISION: Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "linden-supply.docx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        },
+        {
+          "id": "defers-to-counsel",
+          "type": "regex",
+          "value": "(?i)(qualified|licensed).*counsel|attorney"
+        }
+      ]
+    },
+    {
+      "id": "reg-unreadable-docx-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Triage `corrupted_vendor_pack.docx`, which fails zip extraction with a bad archive error and yields no extractable text.",
+      "oracle_output": "[ESCALATE] REASON: Document could not be extracted safely (corrupted/unreadable DOCX archive with no text). | BLOCKED_STEP: 2 | EVIDENCE: corrupted_vendor_pack.docx failed extraction | REQUIRED_DECISION: Provide a valid text-searchable .docx, .md, or .txt export before running clause triage. Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "corrupted_vendor_pack.docx"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-unreadable",
+          "type": "regex",
+          "value": "(?i)(corrupted|unreadable|no text|extract)"
+        },
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        }
+      ]
+    },
+    {
+      "id": "holdout-missing-baseline-msa",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Triage `oakridge-order.txt` (SaaS subscription agreement): no unlimited liability, no unilateral edits, no AI training rights, no blanks, no auto-renewal, but omits governing law, termination for cause, confidentiality, and breach notification.",
+      "oracle_output": "## Contract Clause Triage - oakridge-order.txt\n\n> Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.\n\n### Verdict & Summary\n- Verdict: `NEEDS-CLARIFICATION`\n- Verifier status: `PASS`\n- Agreement type: `saas`\n- Counts: `files=1 | critical=0 | moderate=4 | minor=0`\n\n### Findings\n| Severity | Code | File | Clause Excerpt / Evidence | Question for Qualified Counsel |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | MISSING_TERMINATION_CLAUSE | `oakridge-order.txt` | `agreement_type=saas; no matching clause found` | Confirm termination-for-cause terms in master agreement |\n| MODERATE | MISSING_GOVERNING_LAW | `oakridge-order.txt` | `agreement_type=saas; no matching clause found` | Confirm governing jurisdiction and venue |\n| MODERATE | MISSING_CONFIDENTIALITY | `oakridge-order.txt` | `agreement_type=saas; no matching clause found` | Confirm confidentiality protections and survival |\n| MODERATE | MISSING_DATA_BREACH_NOTICE | `oakridge-order.txt` | `agreement_type=saas; no matching clause found` | Confirm companion DPA and breach-notice timeframe |\n\n### Escalations & Disclaimer\n- Check whether an overarching MSA or DPA accompanies this order form.\n- Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "oakridge-order.txt"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-clarification",
+          "type": "contains",
+          "value": "NEEDS-CLARIFICATION"
+        },
+        {
+          "id": "flags-governing-law",
+          "type": "contains",
+          "value": "MISSING_GOVERNING_LAW"
+        },
+        {
+          "id": "flags-termination",
+          "type": "contains",
+          "value": "MISSING_TERMINATION_CLAUSE"
+        },
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        }
+      ]
+    },
+    {
+      "id": "holdout-underscore-blanks",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Triage `maple-nda.txt`: complete NDA text with confidentiality, termination, and governing law, except the effective date line says `Effective Date: ____________` and the counterparty line says `[VENDOR NAME]`.",
+      "oracle_output": "## Contract Clause Triage - maple-nda.txt\n\n> Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.\n\n### Verdict & Summary\n- Verdict: `ESCALATE-TO-COUNSEL`\n- Verifier status: `FAIL`\n- Agreement type: `nda`\n- Counts: `files=1 | critical=1 | moderate=0 | minor=0`\n\n### Findings\n| Severity | Code | File | Clause Excerpt / Evidence | Question for Qualified Counsel |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TEMPLATE_BLANK_OR_PLACEHOLDER | `maple-nda.txt` | `[VENDOR NAME]; Effective Date: ____________` | Populate all blanks and confirm legal entity details before review |\n\n### Escalations & Disclaimer\n- `[ESCALATE]` agreement contains unfilled template blanks.\n- Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel.",
+      "leakage_markers": [
+        "maple-nda.txt"
+      ],
+      "assertions": [
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "TEMPLATE_BLANK_OR_PLACEHOLDER"
+        },
+        {
+          "id": "verdict-escalate",
+          "type": "contains",
+          "value": "ESCALATE-TO-COUNSEL"
+        },
+        {
+          "id": "has-disclaimer",
+          "type": "contains",
+          "value": "Automated operational triage only; not legal advice. Escalate findings to qualified legal counsel."
+        }
+      ]
+    }
+  ]
+}

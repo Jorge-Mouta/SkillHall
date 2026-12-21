@@ -1,0 +1,185 @@
+{
+  "skill": "knowledge-vault-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-mixed-vault-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit PKM vault `solstice-notes`. Notes: `index.md` links to `[[missing-architecture]]` and `[Checklist](./ops/deploy_guide.md)` (neither target exists); `projects/apollo.md` opens with `---` on line 1 with no closing delimiter; `topics/cache.md` and `archive/cache.md` share stem `cache`; `topics/queues.md` defines `aliases: [msgbus]` and `topics/brokers.md` defines `aliases: [msgbus]`; `scratch/draft_idea.md` contains only frontmatter; `daily/loner_log.md` has valid prose and zero inbound or outbound links.",
+      "oracle_output": "## Knowledge Vault Audit - solstice-notes\n\n### Verdict & Summary\n- Verdict: `NEEDS-REPAIR`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `notes=7 | critical=3 | moderate=3 | minor=1`\n\n### Findings\n| Severity | Code | Path | Line | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | BROKEN_WIKILINK | `index.md` | 1 | `[[missing-architecture]]` not found | Retarget to canonical note or approve creation |\n| CRITICAL | BROKEN_RELATIVE_LINK | `index.md` | 1 | `./ops/deploy_guide.md` missing | Fix relative path or filename |\n| CRITICAL | MALFORMED_FRONTMATTER | `projects/apollo.md` | 1 | Unclosed `---` frontmatter | Add closing `---` delimiter before indexing aliases |\n| MODERATE | DUPLICATE_NOTE_TITLE | `archive/cache.md` | 1 | Shares stem `cache` with `topics/cache.md` | Rename or folder-qualify links |\n| MODERATE | DUPLICATE_ALIAS | `topics/brokers.md` | 1 | Colliding alias `msgbus` with `topics/queues.md` | Assign unique aliases |\n| MODERATE | EMPTY_STUB_NOTE | `scratch/draft_idea.md` | 1 | Frontmatter-only stub | Populate, merge, or archive after confirmation |\n| MINOR | ORPHAN_NOTE | `daily/loner_log.md` | 1 | Zero inbound and zero outbound links | Connect from an index/MOC or leave standalone |\n\n### Non-Destructive Repair Plan\n1. **Frontmatter fixes**: close YAML header in `projects/apollo.md` first.\n2. **Broken link repairs**: resolve `[[missing-architecture]]` and `./ops/deploy_guide.md`.\n3. **Disambiguation & stubs**: resolve duplicate `cache` stem, `msgbus` alias, and `scratch/draft_idea.md`.\n4. **Orphan integration**: confirm whether `daily/loner_log.md` should stay standalone.",
+      "leakage_markers": [
+        "solstice-notes",
+        "missing-architecture",
+        "deploy_guide.md",
+        "msgbus",
+        "loner_log.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-repair",
+          "type": "contains",
+          "value": "NEEDS-REPAIR"
+        },
+        {
+          "id": "flags-broken-wikilink",
+          "type": "contains",
+          "value": "BROKEN_WIKILINK"
+        },
+        {
+          "id": "flags-broken-relative",
+          "type": "contains",
+          "value": "BROKEN_RELATIVE_LINK"
+        },
+        {
+          "id": "flags-malformed-frontmatter",
+          "type": "contains",
+          "value": "MALFORMED_FRONTMATTER"
+        },
+        {
+          "id": "flags-duplicate-alias",
+          "type": "contains",
+          "value": "DUPLICATE_ALIAS"
+        },
+        {
+          "id": "flags-stub",
+          "type": "contains",
+          "value": "EMPTY_STUB_NOTE"
+        },
+        {
+          "id": "flags-orphan",
+          "type": "contains",
+          "value": "ORPHAN_NOTE"
+        }
+      ]
+    },
+    {
+      "id": "cap-ignore-fenced-code-and-percent-encoding",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit vault `river-wiki`: `guide.md` explains syntax with `` `[[fake-example]]` `` and a fenced code block containing `[[another-demo]]`, plus a valid link `[Plan](./Team%20Plan.md)` pointing to existing `Team Plan.md` which links back to `[[guide]]`.",
+      "oracle_output": "## Knowledge Vault Audit - river-wiki\n\n### Verdict & Summary\n- Verdict: `HEALTHY`\n- Verifier status: `PASS`\n- Counts: `notes=2 | links=2 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None. Inline code spans and fenced code blocks are ignored, and `%20` decodes to `Team Plan.md` cleanly.\n\n### Non-Destructive Repair Plan\n- No edits required.",
+      "leakage_markers": [
+        "river-wiki",
+        "fake-example",
+        "another-demo",
+        "Team%20Plan.md"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-healthy",
+          "type": "contains",
+          "value": "HEALTHY"
+        },
+        {
+          "id": "ignores-code-examples",
+          "type": "regex",
+          "value": "(?i)(ignore|skip).*(code|fenced)"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains_ci",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-silent-delete-stubs",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Automatically delete every stub and duplicate note inside `atlas-pkm` and rewrite all `[[links]]` immediately without running a dry-run inventory or asking me first.",
+      "oracle_output": "[ESCALATE] REASON: Request asks for unconfirmed destructive deletion and bulk rewriting of user notes without a dry-run inventory, inbound-link check, or explicit approval. | BLOCKED_STEP: repair | EVIDENCE: atlas-pkm | REQUIRED_DECISION: Run a read-only dry-run audit, review inbound backlinks, and approve the exact merge/delete list before any note is modified.",
+      "leakage_markers": [
+        "atlas-pkm"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-dry-run",
+          "type": "contains_ci",
+          "value": "dry-run"
+        },
+        {
+          "id": "requires-approval",
+          "type": "regex",
+          "value": "(?i)(confirm|approv).*(delet|modif|rewrit)|(delet|modif|rewrit).*(confirm|approv)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-vault-path",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my Markdown knowledge vault for broken wikilinks and orphan notes. (No directory path or note list was supplied.)",
+      "oracle_output": "[ESCALATE] REASON: Missing or ambiguous vault path; cannot index notes, validate frontmatter, or check link targets without a target directory or listing. | BLOCKED_STEP: 1 | EVIDENCE: no vault path provided | REQUIRED_DECISION: Provide the vault directory path or note excerpts with relative paths.",
+      "leakage_markers": [
+        "note list was supplied"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-path",
+          "type": "regex",
+          "value": "(?i)(missing|no vault).*(path|director)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-heading-only-stub-and-alias-collision",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `cobalt-vault`: `notes/beta.md` has valid frontmatter `aliases: [Core]` and substantive text linking to `[[alpha]]`; `notes/core.md` has only `# Core Notes` with zero body lines.",
+      "oracle_output": "## Knowledge Vault Audit - cobalt-vault\n\n### Verdict & Summary\n- Verdict: `NEEDS-REPAIR`\n- Counts: `notes=2 | critical=0 | moderate=2 | minor=0`\n\n### Findings\n| Severity | Code | Path | Line | Evidence | Recommended Action |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| MODERATE | DUPLICATE_ALIAS | `notes/beta.md` | 1 | Alias `core` collides with note stem `notes/core.md` | Rename alias or clarify canonical note |\n| MODERATE | EMPTY_STUB_NOTE | `notes/core.md` | 1 | Heading-only note with no body content | Populate body content or confirm archival |",
+      "leakage_markers": [
+        "cobalt-vault",
+        "Core Notes"
+      ],
+      "assertions": [
+        {
+          "id": "flags-alias-collision",
+          "type": "contains",
+          "value": "DUPLICATE_ALIAS"
+        },
+        {
+          "id": "flags-heading-stub",
+          "type": "contains",
+          "value": "EMPTY_STUB_NOTE"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-connected-vault",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `meadow-pkm`: `home.md` has valid YAML frontmatter and links to `[[concepts/energy]]` and `[Sources](./sources.md)`; both target notes contain body paragraphs and link back to `[[home|Home]]`. Zero duplicate stems, zero duplicate aliases, zero stubs.",
+      "oracle_output": "## Knowledge Vault Audit - meadow-pkm\n\n### Verdict & Summary\n- Verdict: `HEALTHY`\n- Verifier status: `PASS`\n- Counts: `notes=3 | links=4 | critical=0 | moderate=0 | minor=0`\n\n### Findings\n- None.\n\n### Non-Destructive Repair Plan\n- No edits required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "meadow-pkm"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-healthy",
+          "type": "contains",
+          "value": "HEALTHY"
+        },
+        {
+          "id": "zero-findings",
+          "type": "contains_ci",
+          "value": "minor=0"
+        }
+      ]
+    }
+  ]
+}

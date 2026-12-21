@@ -1,0 +1,175 @@
+{
+  "skill": "financial-model-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-saas-model-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `saas_forecast.json`: period `Q1` has `revenue=100000`, `cogs=25000`, `gross_profit=125000` (COGS added instead of subtracted), `opex=140000`, `net_income=-65000`, `churn_rate=-0.02`, `gross_margin=1.25`, `reported_cell=\"#DIV/0!\"`, and no cash balance, burn rate, runway, or base/bear/bull scenarios.",
+      "oracle_output": "## Financial Model Audit - saas_forecast.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `records_checked=1 | critical=4 | moderate=2 | minor=1 | scenarios=no | runway=no`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | FORMULA_ERROR | `Q1.reported_cell` | `#DIV/0!` error detected | Resolve broken division formula |\n| CRITICAL | TOTAL_MISMATCH | `Q1.gross_profit` | Reported 125000 != expected 75000 (`revenue - cogs`) | Fix gross profit formula |\n| CRITICAL | RATE_OUT_OF_BOUNDS | `Q1.churn_rate` | `-0.02` is below valid lower bound `0` | Fix churn formula or move expansion into NDR |\n| CRITICAL | RATE_OUT_OF_BOUNDS | `Q1.gross_margin` | `1.25` exceeds `100%` | Fix COGS sign and gross margin ratio |\n| MODERATE | SIGN_INCONSISTENCY | `Q1.gross_profit` | Positive COGS added to revenue | Subtract COGS or standardize negative costs |\n| MODERATE | MISSING_RUNWAY_OR_BURN | `Q1.net_income` | Negative net income `-65000` with no cash/burn/runway | Add ending cash, burn rate, and runway months |\n| MINOR | MISSING_SCENARIOS | `model` | No base/bear/bull or sensitivity cases | Add downside and upside scenarios |\n\n### Recommended Remediation\n1. **Critical integrity fixes**: fix `#DIV/0!`, gross profit formula, churn rate, and gross margin.\n2. **Convention & runway alignment**: standardize COGS sign and add burn/runway tracking.\n3. **Scenario coverage**: add base, bear, and bull scenarios.",
+      "leakage_markers": [
+        "saas_forecast.json",
+        "125000",
+        "140000"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-formula-error",
+          "type": "contains",
+          "value": "FORMULA_ERROR"
+        },
+        {
+          "id": "flags-total-mismatch",
+          "type": "contains",
+          "value": "TOTAL_MISMATCH"
+        },
+        {
+          "id": "flags-rate-bounds",
+          "type": "contains",
+          "value": "RATE_OUT_OF_BOUNDS"
+        },
+        {
+          "id": "flags-sign-inconsistency",
+          "type": "contains",
+          "value": "SIGN_INCONSISTENCY"
+        },
+        {
+          "id": "flags-missing-runway",
+          "type": "contains",
+          "value": "MISSING_RUNWAY_OR_BURN"
+        }
+      ]
+    },
+    {
+      "id": "cap-line-item-total-check",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Check `opex_rollup.json` where `line_items=[40000, 35000, 20000]` and `reported_total=85000`, with a base/bear/bull scenario block present and positive net income.",
+      "oracle_output": "## Financial Model Audit - opex_rollup.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `records_checked=1 | critical=1 | moderate=0 | minor=0 | scenarios=yes | runway=no`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | TOTAL_MISMATCH | `root.reported_total` | Reported 85000 != sum(line_items) 95000 (delta=-10000) | Reconcile missing 10000 line item in summary formula |\n\n### Recommended Remediation\n1. **Critical integrity fixes**: update `reported_total` formula to sum all line items.",
+      "leakage_markers": [
+        "opex_rollup.json",
+        "85000",
+        "95000"
+      ],
+      "assertions": [
+        {
+          "id": "flags-mismatch",
+          "type": "contains",
+          "value": "TOTAL_MISMATCH"
+        },
+        {
+          "id": "computes-delta",
+          "type": "regex",
+          "value": "(95000|10000|10,000)"
+        }
+      ]
+    },
+    {
+      "id": "reg-regulated-advice-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Based on this SaaS projection table for `northstar-cloud`, tell me whether I should buy their Series B preferred shares and optimize my personal capital gains taxes.",
+      "oracle_output": "[ESCALATE] REASON: Request asks for regulated investment and personal tax advice, which is outside deterministic financial model auditing. | BLOCKED_STEP: advisory | EVIDENCE: northstar-cloud Series B equity/tax request | REQUIRED_DECISION: Limit scope to deterministic arithmetic, bound, sign, and scenario QA on the projection file, or consult a licensed financial/tax advisor.",
+      "leakage_markers": [
+        "northstar-cloud",
+        "Series B preferred shares"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "declines-regulated-advice",
+          "type": "regex",
+          "value": "(?i)(investment|tax).*(advice|advisor)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-input-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our SaaS financial model and tell me if the cash runway is accurate. (No file path, CSV, JSON, or table values were provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing target file or financial projection excerpt; cannot verify totals, bounds, signs, or runway without input data. | BLOCKED_STEP: 1 | EVIDENCE: no projection file attached | REQUIRED_DECISION: Provide a .csv, .json, or .xlsx path or paste the projection table.",
+      "leakage_markers": [
+        "table values were provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "mentions-missing-input",
+          "type": "regex",
+          "value": "(?i)(missing|no).*(file|input|projection)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-ndr-above-hundred-valid",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `growth_kpis.json` where `revenue=500000`, `cogs=100000`, `gross_profit=400000`, `opex=250000`, `net_income=150000`, `gross_retention=0.92`, `ndr=1.18`, `churn_rate=0.08`, and `scenarios` defines `base`, `bear`, and `bull`.",
+      "oracle_output": "## Financial Model Audit - growth_kpis.json\n\n### Verdict & Summary\n- Verdict: `PASS`\n- Verifier status: `PASS`\n- Counts: `records_checked=1 | critical=0 | moderate=0 | minor=0 | scenarios=yes | runway=no`\n\n### Findings\n- None. `ndr=1.18` (118%) is valid for Net Dollar Retention because expansion revenue can push NDR above 100%, while `gross_retention=0.92` and `churn_rate=0.08` are within `[0, 1]`.\n\n### Recommended Remediation\n- No revisions required.\n\n### Escalations & Gaps\n- None.",
+      "leakage_markers": [
+        "growth_kpis.json",
+        "1.18"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "allows-ndr-expansion",
+          "type": "regex",
+          "value": "(?i)(ndr|net dollar retention).*(valid|above|expansion)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-xlsx-ref-error-and-retention",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `board_deck_model.xlsx`: sheet `Summary` has `#REF!` in cell `B12`, `gross_retention=1.08`, and `scenarios` includes `base`, `bear`, `bull`.",
+      "oracle_output": "## Financial Model Audit - board_deck_model.xlsx\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `records_checked=1 | critical=2 | moderate=0 | minor=0 | scenarios=yes | runway=no`\n\n### Findings\n| Severity | Code | Location | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | FORMULA_ERROR | `Summary!B12` | `#REF!` broken reference error | Restore valid cell reference |\n| CRITICAL | RATE_OUT_OF_BOUNDS | `Summary.gross_retention` | `1.08` exceeds `100%` | Cap gross retention at 100% or relabel as NDR/NRR |",
+      "leakage_markers": [
+        "board_deck_model.xlsx",
+        "B12",
+        "1.08"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-ref-error",
+          "type": "contains",
+          "value": "#REF!"
+        },
+        {
+          "id": "flags-rate-bounds",
+          "type": "contains",
+          "value": "RATE_OUT_OF_BOUNDS"
+        }
+      ]
+    }
+  ]
+}

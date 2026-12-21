@@ -1,0 +1,50 @@
+{
+  "skill": "financial-model-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this SaaS P&L projection CSV for broken subtotals, revenue/cost sign inversions, and impossible churn rates.",
+      "Review our investor financial model XLSX for #DIV/0! errors, gross margin above 100%, and missing base-bear-bull scenarios.",
+      "Check this cash-flow forecast JSON for negative net income without a cash runway or burn rate calculation.",
+      "Verify whether sum(line_items) matches reported_total across all quarterly SaaS unit-economics projections.",
+      "Inspect our annual ARR and gross profit forecast for positive COGS mistakenly added to revenue.",
+      "Audit our fundraising financial deck model for impossible LTV/CAC ratios and gross retention exceeding 100%."
+    ],
+    "near_miss_negatives": [
+      "Audit this Python momentum trading backtest for lookahead bias and zero slippage assumptions.",
+      "Reconcile these 40 individual AWS vendor PDF invoices against bank statements.",
+      "Check whether my Excel VLOOKUP and XLOOKUP formulas have syntax errors across an HR directory sheet.",
+      "Give me personal stock-picking and tax-loss harvesting investment advice for my brokerage account.",
+      "Profile null rates, duplicate primary keys, and value distributions in a raw customer events CSV.",
+      "Review this SQL migration for table-locking ALTER TABLE statements."
+    ],
+    "sibling_distractors": [
+      "Use data/spreadsheet-formula-auditor to check a workbook for volatile INDIRECT/OFFSET calls and broken named ranges.",
+      "Use data/metric-definition-auditor to review SQL/dbt retention KPI formulas for denominator bias.",
+      "Use data/tabular-dataset-profiler to profile missingness and outliers in an exploratory CSV export."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check this quarterly SaaS cash-flow table for net income mismatches, negative churn, and missing runway metrics.",
+      "Audit forecast_fy27.xlsx for #REF! formula errors, sign inversions between COGS and OpEx, and missing sensitivity scenarios.",
+      "Validate our unit-economics JSON to catch retention over 100% or gross margin outside -100% to 100%.",
+      "Run a deterministic check on our startup burn and revenue projections before the board meeting."
+    ],
+    "near_miss_negatives": [
+      "Check this Jupyter notebook trading strategy for shift(-1) lookahead leaks and survivorship bias.",
+      "Audit a multi-tenant RAG vector index for missing tenant_id filters and stale chunks.",
+      "Compare orders_v1.json and orders_v2.json schemas for breaking column removals.",
+      "Suggest which ETFs I should buy to minimize capital gains tax this year."
+    ],
+    "sibling_distractors": [
+      "Use data/spreadsheet-formula-auditor to audit general spreadsheet formula syntax and circular references.",
+      "Use data/metric-definition-auditor to verify a dbt revenue metric against double-counting joins.",
+      "Use data/schema-drift-auditor to detect column type drift between two JSON datasets."
+    ]
+  }
+}

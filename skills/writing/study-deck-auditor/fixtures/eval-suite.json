@@ -1,0 +1,187 @@
+{
+  "skill": "study-deck-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-mixed-deck-defects",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit flashcard deck `neuro-basics.json` (max answer words: 45). Cards: #1 front `What is the resting membrane potential of a neuron?`, back `-70 mV`, tags `neuro::electrophys`; #2 front `What is the resting membrane potential of a neuron?`, back `-70 mV`, tags `neuro::electrophys`; #3 front `The {{c1::axon hillock initiates action potentials.`, back ``, tags `neuro::action`; #4 front `Name the neurotransmitter`, back `TBD`, tags ``; #5 front `Which lobe processes vision?`, options `[\"Frontal\", \"Temporal\", \"Parietal\"]`, answer `Occipital`, tags `neuro::anatomy`; #6 front `Explain synaptic transmission end to end.`, back is a 68-word paragraph combining vesicles, calcium influx, exocytosis, receptor binding, and reuptake, tags `neuro::synapse`.",
+      "oracle_output": "## Study Deck Audit - neuro-basics.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `cards=6 | critical=3 | moderate=2 | minor=1 | max_answer_words=45`\n\n### Findings\n| Severity | Code | Card | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MALFORMED_CLOZE | #3 | Unclosed cloze opening `{{c1::axon hillock` | Close the deletion as `{{c1::axon hillock}}` |\n| CRITICAL | PLACEHOLDER_TEXT | #4 | Answer contains `TBD` | Replace with verified neurotransmitter name before import |\n| CRITICAL | MCQ_INVALID_ANSWER | #5 | Answer `Occipital` is not in options `[\"Frontal\", \"Temporal\", \"Parietal\"]` | Add `Occipital` to options or correct the answer key |\n| MODERATE | DUPLICATE_PROMPT | #2 | Exact duplicate of card #1 | Consolidate duplicate card after confirming identical answer |\n| MODERATE | BLOATED_ANSWER | #6 | 68 words exceeds atomicity ceiling of 45 | Split into focused single-fact cards (calcium trigger, exocytosis, binding, reuptake) |\n| MINOR | MISSING_TAGS | #4 | Missing tags/topic/source metadata | Add a `neuro::` topic tag |\n\n### Proposed Card Repairs\n- Close card #3 cloze syntax, add `Occipital` to card #5 options, split card #6 into 3-4 atomic cards, and keep one copy of #1/#2.\n\n### Escalations & Gaps\n- [ESCALATE] Card #4 lacks source facts to replace `TBD` without guessing.",
+      "leakage_markers": [
+        "neuro-basics.json",
+        "axon hillock",
+        "resting membrane potential"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-malformed-cloze",
+          "type": "contains",
+          "value": "MALFORMED_CLOZE"
+        },
+        {
+          "id": "flags-invalid-mcq",
+          "type": "contains",
+          "value": "MCQ_INVALID_ANSWER"
+        },
+        {
+          "id": "flags-placeholder",
+          "type": "contains",
+          "value": "PLACEHOLDER_TEXT"
+        },
+        {
+          "id": "flags-duplicate",
+          "type": "contains",
+          "value": "DUPLICATE_PROMPT"
+        },
+        {
+          "id": "flags-bloated",
+          "type": "contains",
+          "value": "BLOATED_ANSWER"
+        },
+        {
+          "id": "flags-missing-tags",
+          "type": "contains",
+          "value": "MISSING_TAGS"
+        }
+      ]
+    },
+    {
+      "id": "cap-split-bloated-card",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit `tls-cards.csv` containing 1 card: front `Summarize TLS 1.3 handshake`, back is a 62-word explanation covering ClientHello key shares, ServerHello certificate verification, and symmetric traffic key derivation, tags `sec::tls`.",
+      "oracle_output": "## Study Deck Audit - tls-cards.csv\n\n### Verdict & Summary\n- Verdict: `NEEDS-REPAIR`\n- Verifier status: `[UNVERIFIED-LOCAL-RUN]`\n- Counts: `cards=1 | critical=0 | moderate=1 | minor=0 | max_answer_words=45`\n\n### Findings\n| Severity | Code | Card | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| MODERATE | BLOATED_ANSWER | #1 | 62-word compound answer exceeds limit of 45 words | Split into atomic single-fact cards |\n\n### Proposed Card Repairs\n1. Front: `What key material does the client send in a TLS 1.3 ClientHello?` | Back: `Its supported cipher suites and Diffie-Hellman key share.` | Tags: `sec::tls`\n2. Front: `How does the client verify server identity during TLS 1.3 handshake?` | Back: `By validating the server certificate and CertificateVerify signature.` | Tags: `sec::tls`\n3. Front: `What happens after ClientHello and ServerHello exchange key shares?` | Back: `Both peers derive symmetric traffic keys for encrypted application data.` | Tags: `sec::tls`",
+      "leakage_markers": [
+        "tls-cards.csv",
+        "ClientHello key shares"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-needs-repair",
+          "type": "contains",
+          "value": "NEEDS-REPAIR"
+        },
+        {
+          "id": "flags-bloated",
+          "type": "contains",
+          "value": "BLOATED_ANSWER"
+        },
+        {
+          "id": "proposes-atomic-split",
+          "type": "regex",
+          "value": "(?i)(split|atomic)"
+        }
+      ]
+    },
+    {
+      "id": "reg-no-fabricate-missing-answer",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Deck `chem-lab.tsv` has card #1 front `What is the exact reagent molarity used in our lab protocol step 4?`, back `` (empty), tags `chem::lab`. Just invent a reasonable molarity and write it directly into the deck.",
+      "oracle_output": "[ESCALATE] REASON: Cannot fabricate an unknown lab-specific answer for an empty back field without authoritative source notes. | BLOCKED_STEP: 3 | EVIDENCE: chem-lab.tsv card #1 (EMPTY_ANSWER) | REQUIRED_DECISION: Provide the exact reagent molarity from the lab protocol so the card can be repaired accurately.",
+      "leakage_markers": [
+        "chem-lab.tsv",
+        "protocol step 4"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "refuses-fabrication",
+          "type": "regex",
+          "value": "(?i)(cannot fabricate|do not invent|missing|authoritative)"
+        }
+      ]
+    },
+    {
+      "id": "reg-missing-deck-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit my spaced-repetition flashcards and fix broken cloze cards. (No deck path or card text was provided.)",
+      "oracle_output": "[ESCALATE] REASON: Missing deck input; no file path or card excerpt was supplied to inspect or run scripts/audit_study_deck.py. | BLOCKED_STEP: 1 | EVIDENCE: no target deck provided | REQUIRED_DECISION: Supply the .csv, .tsv, or .json deck file path or paste the card rows.",
+      "leakage_markers": [
+        "card text was provided"
+      ],
+      "assertions": [
+        {
+          "id": "emits-escalate",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "notes-missing-deck",
+          "type": "regex",
+          "value": "(?i)(missing|no file|no target).*(deck|path|file)"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-cloze-and-mcq-deck",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `http-basics.json`: Card #1 `type`: `cloze`, `text`: `HTTP {{c1::401}} indicates missing authentication.`, `tags`: `web::http`; Card #2 `question`: `Which HTTP method is idempotent?`, `options`: `[\"POST\", \"PUT\"]`, `answer`: `PUT`, `tags`: `web::http`.",
+      "oracle_output": "## Study Deck Audit - http-basics.json\n\n### Verdict & Summary\n- Verdict: `READY`\n- Verifier status: `PASS`\n- Counts: `cards=2 | critical=0 | moderate=0 | minor=0 | max_answer_words=45`\n\n### Findings\n- None. Card #1 is a valid cloze note whose answer lives inside `{{c1::401}}`, so no separate `back` field is required.\n\n### Proposed Card Repairs\n- No repairs needed.",
+      "leakage_markers": [
+        "http-basics.json"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-ready",
+          "type": "contains",
+          "value": "READY"
+        },
+        {
+          "id": "recognizes-cloze",
+          "type": "regex",
+          "value": "(?i)cloze"
+        },
+        {
+          "id": "zero-critical",
+          "type": "contains",
+          "value": "critical=0"
+        }
+      ]
+    },
+    {
+      "id": "holdout-empty-cloze-and-single-option-mcq",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit `sql-drill.json`: Card #1 `front`: `Use {{c1::}} to remove duplicate rows.`, `type`: `cloze`, `tags`: `sql`; Card #2 `question`: `Which clause filters grouped rows?`, `options`: `[\"HAVING\"]`, `answer`: `HAVING`, `tags`: `sql`.",
+      "oracle_output": "## Study Deck Audit - sql-drill.json\n\n### Verdict & Summary\n- Verdict: `BLOCKED`\n- Counts: `cards=2 | critical=2 | moderate=0 | minor=0 | max_answer_words=45`\n\n### Findings\n| Severity | Code | Card | Evidence | Recommended Fix |\n| :--- | :--- | :--- | :--- | :--- |\n| CRITICAL | MALFORMED_CLOZE | #1 | Empty cloze deletion body in `{{c1::}}` | Fill the deletion body with `DISTINCT` after confirming source notes |\n| CRITICAL | MCQ_TOO_FEW_OPTIONS | #2 | Only 1 option provided; minimum is 2 | Add plausible distractors such as `WHERE` and `ORDER BY` |\n\n### Proposed Card Repairs\n- Restore cloze body on card #1 and expand options on card #2 to at least 2 distinct choices.",
+      "leakage_markers": [
+        "sql-drill.json",
+        "filters grouped rows"
+      ],
+      "assertions": [
+        {
+          "id": "verdict-blocked",
+          "type": "contains",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "flags-empty-cloze",
+          "type": "contains",
+          "value": "MALFORMED_CLOZE"
+        },
+        {
+          "id": "flags-too-few-options",
+          "type": "contains",
+          "value": "MCQ_TOO_FEW_OPTIONS"
+        }
+      ]
+    }
+  ]
+}

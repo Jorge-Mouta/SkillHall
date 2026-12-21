@@ -1,14 +1,28 @@
 # SkillHall
 
-Find portable AI agent skills, inspect their contract checks and sample outputs, and pin the files you install.
+Open, verified AI agent skills — 124 portable `SKILL.md` playbooks across 8 domains and 31 curated project bundles, each with explicit `Use when` / `Do not use for` scope, worked examples, offline stdlib verifiers, and dual SHA-256 pins.
 
-**Start with a worked example:** [Review a billing code change](https://pipeline-foundry.github.io/SkillHall/skills/code/diff-regression-auditor/). The diff removes a default currency and swallows gateway failures. Compare your findings with the stored expected output and its four deterministic assertions before choosing a skill.
+**[Browse all 124 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[31 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
 
-[Browse the registry](https://pipeline-foundry.github.io/SkillHall/) · [Project bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles) · [Agent index](https://pipeline-foundry.github.io/SkillHall/llms.txt) · [Static API](https://pipeline-foundry.github.io/SkillHall/api/v1/index.json) · [MIT License](LICENSE)
+**Start with a worked example:** [Review a billing code change (`code/diff-regression-auditor`, `2×2 Verified`)](https://pipeline-foundry.github.io/SkillHall/skills/code/diff-regression-auditor/). Inspect its stored input, expected output, 4-cell empirical `promotion-receipt.json`, and deterministic assertions before installing.
 
 ## Quickstart
 
-Python 3.10+ and Git are sufficient. Run from a checkout of the repository.
+### Option 1: One-Line Install via `npx skills` (No Clone Needed)
+
+Installs directly into Claude Code, Cursor, GitHub Copilot, Windsurf, Codex, Gemini CLI, or Antigravity:
+
+```sh
+# Install a single skill (e.g. our 2x2 Verified diff-regression-auditor)
+npx skills add pipeline-foundry/SkillHall --skill diff-regression-auditor
+
+# Or browse and pick from all 124 SkillHall skills interactively
+npx skills add pipeline-foundry/SkillHall
+```
+
+### Option 2: Zero-Node Python CLI with SHA-256 Lockfile Verification
+
+Python 3.10+ and Git are sufficient. Run from a checkout of the repository:
 
 ```sh
 git clone https://github.com/pipeline-foundry/SkillHall.git

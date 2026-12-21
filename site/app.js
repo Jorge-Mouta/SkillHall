@@ -60,12 +60,17 @@ const BANNED_SLUG_PREFIXES = [
 const MAX_SUGGEST_ISSUE_URL_LENGTH = 7500;
 const OVERLAP_STOPWORDS = new Set(["and", "for", "the", "with", "from", "into", "new", "tool", "skill", "helper"]);
 
-const VALID_COPY_MODES = new Set(["cli", "curl", "raw", "agent"]);
+const VALID_COPY_MODES = new Set(["npx", "cli", "curl", "raw", "agent"]);
 const COPY_MODE_META = {
+  npx: {
+    label: "npx skills",
+    buttonLabel: "Copy npx",
+    hint: "One-line install into Claude Code, Cursor, Copilot, Windsurf, Codex, Gemini CLI, or Antigravity via skills.sh.",
+  },
   cli: {
     label: "CLI",
     buttonLabel: "Copy CLI",
-    hint: "Copies the CLI install command with resolved --api-index URL.",
+    hint: "Copies the Python CLI install command with resolved --api-index URL and SHA-256 lockfile.",
   },
   curl: {
     label: "curl + SHA",
@@ -209,7 +214,7 @@ const state = {
   advancedOpen: false,
   sort: "name",
   view: "grid",
-  copyMode: "cli",
+  copyMode: "npx",
   selectedPack: new Set(),
   highlightedIndex: -1,
   visibleSkills: [],
@@ -602,7 +607,7 @@ function getAdvancedActiveCount() {
   if (state.tag !== "all") count += 1;
   if (state.curatedFilter !== "all") count += 1;
   if (state.view !== "grid") count += 1;
-  if (state.copyMode !== "cli") count += 1;
+  if (state.copyMode !== "npx") count += 1;
   if (state.sort !== "name") count += 1;
   return count;
 }
@@ -661,6 +666,28 @@ function getSkillOverlapMeta(id, skill, manifest) {
 /* =====================================================================
    Snippet Builders (Dynamic Live URLs)
    ===================================================================== */
+function npxInstallCommand(skillOrIds) {
+  const list = Array.isArray(skillOrIds) ? skillOrIds : [skillOrIds];
+  const names = list
+    .map((item) => {
+      if (typeof item === "string") {
+        const s = item.trim();
+        return s.includes("/") ? s.split("/").pop() : s;
+      }
+      if (item && typeof item === "object") {
+        if (item.name) return String(item.name).trim();
+        const id = skillId(item);
+        return id.includes("/") ? id.split("/").pop() : id;
+      }
+      return "";
+    })
+    .filter(Boolean);
+  const slug = `${DEFAULT_REPO_META.owner}/${DEFAULT_REPO_META.name}`;
+  if (!names.length) return `npx skills add ${slug}`;
+  const flags = names.map((n) => `--skill ${n}`).join(" ");
+  return `npx skills add ${slug} ${flags}`;
+}
+
 function cliInstallCommand(skillOrIds) {
   const indexUrl = liveUrl(INDEX_ENDPOINT);
   const ids = Array.isArray(skillOrIds) ? skillOrIds : [skillId(skillOrIds)];
@@ -917,6 +944,9 @@ async function fetchRawSkillMd(skill) {
 
 async function copyByCurrentMode(skill) {
   const id = skillId(skill);
+  if (state.copyMode === "npx") {
+    return copyText(npxInstallCommand(skill), `Copied npx install · ${id}`);
+  }
   if (state.copyMode === "cli") {
     return copyText(cliInstallCommand(skill), `Copied CLI install · ${id}`);
   }
@@ -979,7 +1009,7 @@ function syncUrlState() {
   setOrDel("domain", state.domain, "all");
   setOrDel("tag", state.tag, "all");
   setOrDel("view", state.view, "grid");
-  setOrDel("copy", state.copyMode, "cli");
+  setOrDel("copy", state.copyMode, "npx");
   setOrDel("curated", state.curatedFilter, "all");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
@@ -1334,7 +1364,7 @@ function renderActiveFiltersBar() {
   }
 
   for (const [label, value, defaultValue, reset] of [
-    ["Copy", COPY_MODE_META[state.copyMode].buttonLabel, "Copy CLI", () => els.copyModeControl.querySelector('[data-copy-mode="cli"]').click()],
+    ["Copy", COPY_MODE_META[state.copyMode].buttonLabel, "Copy npx", () => els.copyModeControl.querySelector('[data-copy-mode="npx"]').click()],
     ["Sort", state.sort, "name", () => { els.sort.value = "name"; els.sort.dispatchEvent(new Event("change")); }],
     ["View", state.view, "grid", () => els.viewGridBtn.click()],
   ]) {
@@ -2034,7 +2064,7 @@ function renderSkillsView() {
   }
 
   els.emptyState.hidden = true;
-  const copyMeta = COPY_MODE_META[state.copyMode] || COPY_MODE_META.cli;
+  const copyMeta = COPY_MODE_META[state.copyMode] || COPY_MODE_META.npx;
 
   if (state.view === "table") {
     els.grid.hidden = true;
@@ -2788,8 +2818,9 @@ function renderModalPanels() {
       "aria-labelledby": "tab-install",
       hidden: state.modalTab !== "install",
     },
-    h("p", { class: "preview-status example-evidence-note", text: "Run the CLI from a checkout of the SkillHall repository. The shell command checks the digest before naming the downloaded file SKILL.md." }),
-    makeCodeWindow("CLI Install", cliInstallCommand(manifest), { copyLabel: `Copied CLI install · ${id}` }),
+    h("p", { class: "preview-status example-evidence-note", text: "Install in one line via npx skills (works in Claude Code, Cursor, Copilot, Windsurf, Codex, Gemini CLI, and Antigravity), or use the Python CLI / curl commands below for strict SHA-256 verification." }),
+    makeCodeWindow("npx skills (One-Line Install)", npxInstallCommand(manifest), { copyLabel: `Copied npx install · ${id}` }),
+    makeCodeWindow("Python CLI + SHA-256 Lockfile", cliInstallCommand(manifest), { copyLabel: `Copied CLI install · ${id}` }),
     makeCodeWindow("curl + SHA-256 Verify", curlVerifyCommand(manifest), {
       copyLabel: `Copied curl + SHA-256 · ${id}`,
       wrap: true,

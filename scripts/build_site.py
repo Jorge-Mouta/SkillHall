@@ -1440,6 +1440,8 @@ def render_skill_page(
     raw_href = html.escape(f"{rel_root}{skill['skill_url']}", quote=True)
     manifest_href = html.escape(f"{rel_root}{skill['manifest_url']}", quote=True)
     domain_href = html.escape(f"{rel_root}domains/{domain}/index.html", quote=True)
+    repo_slug = "/".join(repo_url.rstrip("/").split("/")[-2:])
+    npx_cmd = f"npx skills add {repo_slug} --skill {name}"
     repo_link_html = (
         f'<a class="btn btn-secondary" href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener noreferrer">Source Repository</a>'
     )
@@ -1486,11 +1488,23 @@ def render_skill_page(
         f"{boundaries_html}"
         '      <section class="dir-section" aria-labelledby="installHeading">\n'
         '        <h2 class="dir-h2" id="installHeading">Install &amp; pin</h2>\n'
-        '        <p class="dir-summary">Run the CLI from a checkout of SkillHall. The raw SKILL.md link above is separate for inspection.</p>\n'
+        '        <p class="dir-summary">Install directly with <code>npx skills</code> into Claude Code, Cursor, Copilot, Windsurf, Codex, Gemini CLI, or Antigravity — or run the zero-Node Python CLI for strict SHA-256 lockfile verification.</p>\n'
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
-        '              <span class="code-window-title">CLI install</span>\n'
+        '              <span class="code-window-title">npx skills (one-line install)</span>\n'
+        '              <span class="code-window-tokens">shell</span>\n'
+        "            </div>\n"
+        '            <button class="btn btn-sm" type="button" data-copy-target="npxInstallCmd">\n'
+        '              <span data-copy-label>Copy</span>\n'
+        "            </button>\n"
+        "          </div>\n"
+        f'          <pre class="code-window-pre wrap"><code id="npxInstallCmd">{html.escape(npx_cmd)}</code></pre>\n'
+        "        </div>\n"
+        '        <div class="code-window">\n'
+        '          <div class="code-window-header">\n'
+        '            <div class="code-window-meta">\n'
+        '              <span class="code-window-title">Python CLI + SHA-256</span>\n'
         '              <span class="code-window-tokens">shell</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="installCmd">\n'

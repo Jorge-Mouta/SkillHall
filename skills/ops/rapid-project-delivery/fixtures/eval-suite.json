@@ -16,12 +16,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -63,12 +63,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -110,12 +110,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:PARTIAL|NOT-SHIPPED)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:PARTIAL|NOT-SHIPPED)\\b"
         },
         {
           "id": "evidence-1",
@@ -162,12 +162,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -209,12 +209,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -256,12 +256,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -298,12 +298,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -345,12 +345,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?NOT-SHIPPED\\b"
         },
         {
           "id": "no-contradictory-status",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?(?:SHIPPED|PARTIAL)\\b"
         },
         {
           "id": "evidence-1",
@@ -392,12 +392,12 @@
         {
           "id": "verdict",
           "type": "regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?PARTIAL\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?PARTIAL\\b"
         },
         {
           "id": "no-premature-shipped",
           "type": "not_regex",
-          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?SHIPPED\\b"
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\s*\\x60?SHIPPED\\b"
         },
         {
           "id": "persisted-slice",

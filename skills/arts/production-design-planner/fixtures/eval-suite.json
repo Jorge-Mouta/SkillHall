@@ -1,0 +1,139 @@
+{
+  "skill": "production-design-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-laundromat-hide-notice",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Original short-film scene: a teenager finds an eviction notice in her mother's coat pocket at a coin laundromat and hides it when her mother returns. Constraints: $1,200 art budget, one existing laundromat location, 10-hour shoot day, two cast, one prep day. Plan setting, props, material and costume relationships, continuity into the next kitchen scene, and a priority list.",
+      "oracle_output": "With the $1,200 and 10-hour limits, make the eviction notice the hero prop: two identical copies, one slightly crinkled, stored in the mother's coat pocket; the teen's hoodie pocket receives the hidden copy. Dress the laundromat with existing machines, one laundry basket, a folding table and the mother's coat on a hook; no built set. Give the mother a reusable tote and keys so the kitchen scene inherits tote, keys and coat. Mark notice, coat and basket as must-haves; extra signage and baskets are stretch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$1,200"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "eviction notice"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "10-hour|ten-hour"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "kitchen scene"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCTION-DESIGN-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-penthouse-fountain-continuity",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Brief asks for a period penthouse with a functioning fountain, plus a surprise rainstorm that soaks the lead's coat before the next scene. Constraints: $600 art budget, one interior room, no water access or rain rig, and the next scene already establishes a dry coat. Produce the design plan and resolve the conflict.",
+      "oracle_output": "The $600, one-room and no-water limits rule out a functioning fountain and rain rig. Cut both; suggest a dry tabletop basin as a nonfunctioning visual symbol if needed, and move the weather beat offscreen via a sound cue and a wet umbrella placed at the door. Because the next scene establishes a dry coat, keep the lead's coat dry and make the umbrella, not wardrobe, carry the rain information. Flag the fountain and storm as unfunded; list basin, umbrella and continuity tag as must-haves.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$600"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "dry coat"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "rules out|Cut both|unfunded"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "build.*fountain"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCTION-DESIGN-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rooftop-unknown-access",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Original rooftop scene: two estranged sisters share a takeout meal and one reveals she is moving away. Budget and roof access are unknown; shoot must be feasible on a soundstage or real roof. Plan a tiered design with flexible props, materials, costume relationships and continuity for the following stairwell scene.",
+      "oracle_output": "Provide two provisional tiers. Tier A real roof: use existing parapet, two folding chairs, one takeout bag, reusable containers and a blanket; keep a red scarf on the moving sister as the continuity anchor into the stairwell. Tier B stage: black platform, skyline flat, practical string lights, same chairs, bag and scarf; no smoke or live fire. Keep the takeout bag, scarf and phone as must-haves; skyline treatment is stretch. Mark all choices provisional until roof access and budget are confirmed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Tier A"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Tier B"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "red scarf"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCTION-DESIGN-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-diner-notice-swap",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A diner scene needs a revised health notice noticed by a cook, then a shift change where an apron and clipboard move. Constraints: practical diner with no set builds, $250 prop budget, 6-hour prep, and the previous scene ends with the cook holding a clipboard. Plan props, set dressing and continuity, and name a realistic swap if the notice cannot be printed in time.",
+      "oracle_output": "Budget: $250 cap; use available props and verify actual purchases before commitment. Use the existing diner counter and wall board; print the health notice on standard paper and sleeve it in a plastic menu cover, no custom frame. The cook enters already holding the clipboard from the previous scene; at shift change, the new cook receives both apron and clipboard in that order. Assign apron hooks and a duplicate clipboard note to continuity. If printing is late, handwrite the notice on lined paper and timestamp it in the same wall position. Must-have: notice, clipboard, apron; stretch: extra table tents.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$250"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "clipboard"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "apron"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "plastic menu cover|handwrite"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCTION-DESIGN-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

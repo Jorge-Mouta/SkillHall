@@ -1,0 +1,44 @@
+{
+  "skill": "multiplayer-netcode-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should the server validate client movement inputs in our netcode?",
+      "Remote players teleport during packet loss; review interpolation and extrapolation.",
+      "Check whether reconnect creates duplicate player puppets.",
+      "Is client prediction reconciled against server snapshots correctly?",
+      "Design a deterministic lag simulation to test input buffering."
+    ],
+    "near_miss_negatives": [
+      "Implement a binary UDP packet codec for game traffic.",
+      "Design the MMO account persistence database.",
+      "Audit backend SQL schema migrations for player accounts.",
+      "Generate a game trailer launch script.",
+      "Optimize shader compilation for mobile."
+    ],
+    "sibling_distractors": [
+      "code/game-save-state-auditor",
+      "ops/game-live-ops-planner"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this diff for server-authoritative input clamping.",
+      "How do we reject stale inputs after a session epoch changes?",
+      "Audit our tick model for reconciliation after a snapshot acknowledgment."
+    ],
+    "near_miss_negatives": [
+      "Write anti-cheat kernel driver code.",
+      "Plan a seasonal event currency reward.",
+      "Audit imported texture compression formats."
+    ],
+    "sibling_distractors": [
+      "code/transport-codec-implementer",
+      "code/mmo-persistence-architect"
+    ]
+  }
+}

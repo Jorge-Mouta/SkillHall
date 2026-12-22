@@ -1,0 +1,44 @@
+{
+  "skill": "community-governance-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design roles, moderation rules, feedback triage, and escalation for a paid membership forum.",
+      "Write a community governance plan with moderator permissions, appeals, consent, and severity tiers.",
+      "Our community needs a participation and moderation plan for a Slack-style workspace, including who handles harassment reports.",
+      "Draft a tabletop-tested escalation policy for spam raids and doxxing threats without taking live actions.",
+      "How should we define moderator roles, prohibited behavior, evidence retention, and feedback triage?"
+    ],
+    "near_miss_negatives": [
+      "Ban this user and delete their post from our live Discord server now.",
+      "Read our moderators' private messages and identify who is harassing whom.",
+      "Write a customer onboarding plan from signup to first value.",
+      "Design a sales pipeline with qualification and handoff stages.",
+      "Analyze retention cohorts and recommend experiments."
+    ],
+    "sibling_distractors": [
+      "ops/customer-onboarding-planner",
+      "ops/sales-pipeline-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create governance for a game studio's creator community, covering roles, appeals, consent, and escalation.",
+      "Plan moderation capacity and escalation for a neighborhood association forum; legal review is pending.",
+      "Our platform lacks private reporting; design consent-aware feedback triage and moderation roles."
+    ],
+    "near_miss_negatives": [
+      "Give legal advice on whether we must disclose a moderator's identity to police.",
+      "Write an automated moderation bot with code and API credentials.",
+      "Draft a marketing campaign to grow community signups."
+    ],
+    "sibling_distractors": [
+      "ops/retention-cohort-strategist",
+      "ops/trust-safety-incident-responder"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "cohort-retention-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "January had 1,200 signups; 540 returned in month 1 and 300 in month 2. What is retention, and can I compare it to logins?",
+      "Our retention dashboard has duplicate event IDs. Which denominator and dedupe rule should I use?",
+      "A recent cohort is only 3 weeks old. Should I report its month-1 retention now?",
+      "Treatment cohort retention is 48% vs 42% baseline, but the baseline cohort window is unknown. Can we say the campaign worked?",
+      "Can you separate retention from activity in this monthly cohort table?"
+    ],
+    "near_miss_negatives": [
+      "Compute churn in dollars for the enterprise segment.",
+      "Did the new onboarding flow cause higher retention? We have no random assignment.",
+      "Build a cohort table from raw events and deduplicate users.",
+      "Forecast subscriber counts for the next six months.",
+      "Explain why monthly active users increased in the product."
+    ],
+    "sibling_distractors": [
+      "data/budget-variance-auditor",
+      "data/experiment-analysis-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "What retention should I report for a March cohort if month-2 has not fully elapsed?",
+      "Our all-cohort active users rose in month 2. Does that mean January cohort retention improved?",
+      "Can I compare a 90-day cohort window to a 30-day window if I label it?"
+    ],
+    "near_miss_negatives": [
+      "Which marketing channel has the highest customer acquisition cost?",
+      "Audit the budget variance for the retention team.",
+      "Run a statistical test for conversion in our A/B test."
+    ],
+    "sibling_distractors": [
+      "data/forecast-validation-auditor",
+      "data/engagement-metrics-auditor"
+    ]
+  }
+}

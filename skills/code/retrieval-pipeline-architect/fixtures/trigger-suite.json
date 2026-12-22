@@ -1,0 +1,44 @@
+{
+  "skill": "retrieval-pipeline-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I design retrieval stages and a reranker for a documentation assistant?",
+      "What chunk metadata do I need so answers can cite the exact source page?",
+      "How do I stop a RAG pipeline from citing deleted or superseded documents?",
+      "Design source-visibility rules for multi-tenant retrieval",
+      "How should query rewriting, retrieval, and reranking be ordered?"
+    ],
+    "near_miss_negatives": [
+      "Audit embedding index dimension and delete consistency",
+      "Evaluate LLM answer quality with an offline benchmark",
+      "Fine-tune a reranker model on click logs",
+      "Validate a JSON extraction schema and repair loop",
+      "Audit agent tool permissions for confirmation"
+    ],
+    "sibling_distractors": [
+      "data/embedding-index-auditor",
+      "security/agent-tool-boundary-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "What is a good citation contract between retrieved chunks and generated answers?",
+      "How do I validate grounding and invalidate stale chunks in a RAG pipeline?",
+      "Should I merge adjacent chunks before reranking, and what metadata should carry through?"
+    ],
+    "near_miss_negatives": [
+      "Optimize HNSW parameter memory usage",
+      "Write a prompt for a support chatbot persona",
+      "Build a general web crawler and scraper"
+    ],
+    "sibling_distractors": [
+      "code/structured-output-validator",
+      "data/retrieval-relevance-evaluator"
+    ]
+  }
+}

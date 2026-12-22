@@ -1,0 +1,44 @@
+{
+  "skill": "mobile-privacy-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review our Android app's location and contacts permissions against the features that actually use them and our Data safety section.",
+      "Our iOS app uses analytics and crash-reporting SDKs; map what data they collect and whether the tracking permission gates tracking.",
+      "Compare our privacy policy and App Store privacy labels with the SDK telemetry inventory for our shopping app.",
+      "Audit whether account deletion in our mobile app removes data from third-party SDKs and telemetry.",
+      "Check our fitness app's background location, microphone and health permissions for overreach and disclosure mismatches."
+    ],
+    "near_miss_negatives": [
+      "Certify that our app complies with GDPR and COPPA.",
+      "Reverse engineer and intercept our app's network traffic to confirm SDK calls.",
+      "Draft a cookie consent banner for our website.",
+      "Fix the Android manifest to remove permissions and ship an update.",
+      "Review our mobile app's authentication and certificate pinning."
+    ],
+    "sibling_distractors": [
+      "security/data-retention-auditor",
+      "security/web-cookie-consent-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We're launching a kids' app with ad SDKs; review permissions, SDK data flows, telemetry disclosure and user controls, noting platform rule checks we cannot complete.",
+      "Our Android manifest declares exact alarms and a foreground service; help determine whether evidence supports need and what disclosures are missing.",
+      "After an SDK update, we added device identifiers to analytics; review whether labels, policy and consent controls stayed consistent."
+    ],
+    "near_miss_negatives": [
+      "Complete the Google Play Data safety form for us.",
+      "Write our mobile privacy policy.",
+      "Audit our backend API data retention."
+    ],
+    "sibling_distractors": [
+      "security/incident-response-planner",
+      "appsec/mobile-penetration-test-scoper"
+    ]
+  }
+}

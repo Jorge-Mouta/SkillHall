@@ -1,0 +1,44 @@
+{
+  "skill": "motion-graphics-director",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design the timing and easing for a 10-second title card that must stay readable on phones.",
+      "How should I pace three text facts in an 8-second social bumper with reduced motion?",
+      "Plan the rhythm and transitions for kinetic type in a vertical event bumper.",
+      "What hold times and easing should a motion title sequence use over supplied footage?",
+      "Create a readable information staging plan for a graphic transition with a supplied audio cue."
+    ],
+    "near_miss_negatives": [
+      "Build the After Effects template and export the motion graphics.",
+      "Storyboard the full narrative sequence shot by shot.",
+      "Plan set dressing, props and continuity for the live-action scene.",
+      "Review pacing and alternate timings for a supplied storyboard.",
+      "Plan an animated character's acting beats and silhouette."
+    ],
+    "sibling_distractors": [
+      "Who should design prop and costume continuity for a practical laundromat scene?",
+      "Who should review pacing and audience information in a supplied rough-cut storyboard?"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design a reduced-motion fallback for a 6-second title sequence with food photo and date.",
+      "How should I build a motion beat sheet for a 120 BPM explainer transition without code?",
+      "Set transition windows, title holds and contrast backing for a dark harbor title card."
+    ],
+    "near_miss_negatives": [
+      "Write the voiceover script and edit the sound mix.",
+      "Design a static brand identity system and typeface licensing plan.",
+      "Render the final video with codec and bitrate settings."
+    ],
+    "sibling_distractors": [
+      "Who should plan acting poses and weight for an animated character shot?",
+      "Who should implement this motion spec as code or render templates?"
+    ]
+  }
+}

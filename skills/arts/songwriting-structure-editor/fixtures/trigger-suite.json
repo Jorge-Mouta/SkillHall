@@ -1,0 +1,44 @@
+{
+  "skill": "songwriting-structure-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "My chorus repeats the same line four times and feels flat; how can I evolve the hook while keeping it memorable?",
+      "Can you check the prosody of my verse lyrics against a lilting folk melody?",
+      "I have verse-chorus-verse-chorus and no bridge; help me plan contrast and thematic growth.",
+      "My second verse restates the first; what should change lyrically and musically in an original song?",
+      "How do I make the final chorus feel earned without copying another song's lyric twist?"
+    ],
+    "near_miss_negatives": [
+      "Write me a chord progression and drum groove for my chorus.",
+      "Make my song sound exactly like a specific hit single, including the lyric phrasing.",
+      "Rewrite these lines from a famous song with synonyms so they aren't identical.",
+      "Choose synth patches and mix settings for the chorus.",
+      "Notate the bass line and horn arrangement for my bridge."
+    ],
+    "sibling_distractors": [
+      "arts/poetry-form-editor — Rework line breaks and sound in a lyric poem.",
+      "arts/sound-design-planner — Layer ambience and score for a scene."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My pre-chorus sets up the hook but the stress falls on weak syllables; help me revise the lines.",
+      "I want a bridge that shifts the song from nostalgia to resolve; what structural options fit?",
+      "Edit this original breakup lyric so the hook changes meaning by the last chorus."
+    ],
+    "near_miss_negatives": [
+      "Give me the exact guitar tab for my intro and solo.",
+      "Help me set up vocal comping and tuning for the track.",
+      "Write a new verse in the style of a named living songwriter."
+    ],
+    "sibling_distractors": [
+      "arts/comic-page-designer — Pace panels and balloon placement on a comic page.",
+      "arts/poetry-form-editor — Workshop a sonnet's turn and meter."
+    ]
+  }
+}

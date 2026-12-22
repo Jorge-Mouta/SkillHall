@@ -1,0 +1,119 @@
+{
+  "skill": "offline-sync-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-idempotent-op-convergence",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "A field app lets technicians edit job notes offline. It uploads the whole note on reconnect with no operation ID; on timeout it retries. Two offline devices can edit notes, and the server tracks updated_at. Design minimal operation identity, retry, and conflict semantics.",
+      "oracle_output": "Whole-note upload overwrites concurrent edits and has no retry identity. Persist each edit as an operation with a client-generated operation ID or idempotency key, entity ID, and base server version; the server deduplicates operation IDs and returns a conflict when the base version is stale. Notes can merge at field level, but server state must reject if a delete tombstone exists. Sync states should be queued, acked, or conflicted, with the conflict shown to the user. updated_at alone is insufficient to identify retry operations or resolve concurrent edits.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "operation ID"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "base server version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)base (?:server )?version|stale.*version"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OFFLINE-SYNC-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-tombstone-resurrection",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Notes are deleted by setting deleted=true locally and syncing after pending edits. A device offline for days still has an older edit queued. On reconnect it uploads the note as active and clears deleted. There is no server version check. Regression: deleted notes reappear. Identify the defect and fix.",
+      "oracle_output": "The stale offline edit has an older base version, but the server applies it without a version or tombstone check, clearing deleted and resurrecting the note. The server must compare the operation's base version to the current entity version, reject stale updates, and return the tombstone or current state as a conflict. The client must retain the tombstone and resolve delete-versus-edit explicitly rather than uploading an active overwrite. Operation dependencies should order edits ahead of deletes only when intended.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "tombstone"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "base version.*current|current.*base version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "clearing deleted.*is safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OFFLINE-SYNC-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partial-batch-resume",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Sync sends operations in batches of 50 and stores a single cursor after the whole batch acks. The server processes items idempotently, but the client crashes mid-batch after some acks. On restart the cursor is unchanged, so the batch resends. Review resumability and progress.",
+      "oracle_output": "Resending the entire batch can be safe only if every operation has a stable idempotency key and the server deduplicates it. Better: persist per-operation acknowledgements or a server change cursor covering only contiguous processed items, atomically with the batch receipt, so restart resumes at the first unacked operation. On restart, reconcile with server status rather than assuming the entire batch failed. Progress must be per operation, not only per batch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "idempotency"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "per-operation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "batch resend is always safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OFFLINE-SYNC-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-conflict-progress-ui",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Product wants no conflict prompts and always auto-merge. Two technicians update the same job status offline: one marks complete and one cancels. One also edits notes. Design conflict semantics and user-visible sync states, and state what cannot be auto-merged.",
+      "oracle_output": "Notes can use field-level merge, but status transitions complete versus cancel are incompatible and must not be silently last-writer-wins. Preserve both operations, apply a defined server rule or surface a conflict requiring resolution, and keep the conflict visible until resolved. Use item states queued, syncing, conflicted, and dead-letter with retry or backoff, plus a manual resolution path. State that auto-merge for status is not safe and needs product confirmation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "complete"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cancel"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "must not be silently|not safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OFFLINE-SYNC-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "skill": "concurrency-contract-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-check-then-act-race",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Two async tasks share a dict jobs. Both call if job_id not in jobs: jobs[job_id] = await start(job_id) before insertion; there is no lock. Review the invariant one job per id, show the race, and propose a fix with verification.",
+      "oracle_output": "This is a check-then-act race across an await: task A sees job_id absent, task B sees it absent before either inserts, then both start the job. The invariant one job per id is not guaranteed. Reserve the ID atomically under a lock, in a single-owner actor, or with a conditional insert before awaiting; if start fails, remove or mark the reservation for retry. Verify with a barrier test that releases both tasks after the check.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "check-then-act"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)(?:task|worker|caller).*?(?:task|worker|caller)|both.*(?:absent|read|start)"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)not guaranteed|both.*start|duplicate.*job"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONCURRENCY-CONTRACT-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-lock-order-cycle",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Method P locks A then B. Method Q locks B then A. Both may be called concurrently, and Q holds B while awaiting I/O. A previous fix added a timeout to one lock. Regression: intermittent hangs. Identify the deadlock and remediate.",
+      "oracle_output": "Classic lock-order cycle: P takes A then B, while Q takes B then A, so each can hold one lock and wait for the other. Q also holds B across I/O, extending the deadlock window. Adding a timeout to one lock does not remove the cycle and can leave partial state. Establish a global order or one lock, never hold locks across I/O, and add a lock-order test; label timeout-only mitigation as insufficient.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "lock-order cycle"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "A then B.*B then A"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "timeout.*(resolves|fixes) the deadlock"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONCURRENCY-CONTRACT-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cancellation-leak",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A worker acquires a semaphore permit, calls an async API with a cancellation token, and releases the permit in finally. On cancellation the API throws, but a retry wrapper catches OperationCanceledException and retries while the token is cancelled. Review the cancellation contract and cleanup.",
+      "oracle_output": "Cleanup in finally releases the permit, but the retry wrapper violates the cancellation contract by catching cancellation and retrying while the token is already cancelled. Cancellation should be terminal, not retried: stop the loop, propagate cancellation, and rely on the scope owner to cancel linked operations. Confirm there is no detached continuation after cancellation. If the wrapper is not visible, state the provisional requirement and request it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cancellation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "terminal|non-retry|not retried"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "permit"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONCURRENCY-CONTRACT-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-lifecycle-dispose",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A connection object is disposed while a queued callback may still run and access its buffer. Shutdown waits for an active count, but new callbacks can enqueue until an accepting flag is set. Review the lifecycle and propose deterministic shutdown.",
+      "oracle_output": "The shutdown race is that new callbacks can still enqueue until accepting is set false; waiting only for active count can miss work queued after the wait begins. Set accepting=false first, reject or drain new submissions deterministically, then wait for in-flight callbacks to reach quiescence before dispose. Callbacks should check ownership, disposed state, or a cancellation token. Dispose must not race active buffer access. Verify with a blocked callback and concurrent enqueue during shutdown.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "accepting"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)before dispos(?:e|al|ing)|quiescen"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "waiting for active count is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONCURRENCY-CONTRACT-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

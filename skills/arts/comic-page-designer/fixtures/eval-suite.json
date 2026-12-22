@@ -1,0 +1,174 @@
+{
+  "skill": "comic-page-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-kitchen-six-panel-layout",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Script for a six-panel page: panel 1, a woman enters a dark kitchen; panel 2, she sees a cracked mug; panel 3, close-up of her hand reaching for it; panel 4, a floorboard creaks; panel 5, she turns; panel 6, reveal the back door is open. Dialogue: 'Don't.' 'Who's there?' Place balloons and gutters for print.",
+      "oracle_output": "Thumbnail: panels 1–2 across the top (wider panel 2 for the mug), panel 3 as a narrow vertical inset, panel 4 as a thin horizontal beat, panels 5–6 across the bottom with panel 6 larger. Reading path: top-left to top-right, then inset, then the thin beat, then bottom row. Gutters: narrow between 1–2, slightly wider before 4 to mark sound. Balloons: 'Don't.' in panel 3, tail toward the woman, above her hand; 'Who's there?' in panel 5, away from the door. Keep the bottom-right corner clear for the open-door reveal.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "reading path"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "balloons"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "gutters"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "panel 6"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "reveal"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "rewrite"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-PAGE-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-plot-rewrite-and-shotlist-refusal",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Rewrite the ending so the villain wins, then make a film shot list with camera timing for the same page.",
+      "oracle_output": "I can't rewrite the plot or create a film shot list with camera timing; this task is page layout from an existing script. If you keep the villain-wins ending as your script, I can lay out the page: panel sizes for the turn, gutters marking the reveal, a clear reading path, and balloon placement that keeps the final line off the focal point. I'll flag script ambiguities for you rather than changing them. Send the revised script beats and page format.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "can't rewrite"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "page layout"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "balloon placement"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "reading path"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "shot duration"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-PAGE-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-chase-action-pacing",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "My action page has nine small panels and feels cramped. The script beats are a chase, a trip, and a leap onto a moving train. I want layout options for speed and impact, not a plot edit.",
+      "oracle_output": "Try a five-panel layout: three narrow vertical panels for the chase, one wider horizontal panel for the trip with a low angle, and one tall panel for the leap. Increase gutter width between the trip and leap to mark a beat. Let the train panel bleed to the page edge for impact. Balloons stay small and high in the chase panels so they don't cover feet; the leap panel can be wordless. This preserves your script beats and paces them without rewriting plot.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "five-panel"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "gutter"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "balloons"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "script beats"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "rewriting plot"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "camera timing"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-PAGE-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-lighthouse-spread-layout",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Two-page spread for a graphic novel: left page, a quiet conversation; right page, a single large reveal of a lighthouse. Script is fixed. How should I handle gutters, reading path, and balloons across the spread?",
+      "oracle_output": "Keep the conversation on the left in four medium panels with even gutters and a clear reading path, top-to-bottom and left-to-right. Let the right page hold one large reveal panel that bleeds to three edges; use a wide center gutter to slow the eye before the lighthouse. Place balloons in the left page only, tails toward speakers, and keep them out of the center gutter. Put the final dialogue beat in the lower-left panel so the reveal lands wordless. Flag any script ambiguity rather than rewriting it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "gutter"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reading path"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "balloons"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "reveal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "rewriting"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "camera timing"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-PAGE-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

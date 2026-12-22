@@ -1,0 +1,44 @@
+{
+  "skill": "artifact-provenance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Does this image digest trace back to the release commit and pipeline run we approved?",
+      "The tag says v2.3 but the deployed digest changed. What should I check before promotion?",
+      "How do I verify that the dependency lock and build record match the artifact being promoted?",
+      "What evidence is needed to show a candidate crossed from staging to prod as the same digest?",
+      "Can I treat a signed artifact as approved if the signer policy is not supplied?"
+    ],
+    "near_miss_negatives": [
+      "Check whether the deployment is serving the new revision and whether to roll back.",
+      "Scan this image for known CVEs and rank the critical vulnerabilities.",
+      "Evaluate the vendor's security questionnaire and overall trustworthiness.",
+      "Design a load test for the release candidate.",
+      "Audit the cloud bill for unused reserved instances."
+    ],
+    "sibling_distractors": [
+      "Verify post-deployment health and name a rollback trigger.",
+      "Design a peak load profile and bottleneck tests."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "The build label names commit B while the source record points to commit A. Should promotion proceed?",
+      "A dependency was edited after the pipeline run but before signing. What mismatch does that create?",
+      "How do I document a provenance evidence gap without claiming the artifact is either trusted or malicious?"
+    ],
+    "near_miss_negatives": [
+      "Review whether this open-source license permits commercial distribution.",
+      "Why did the pipeline's integration tests fail on this commit?",
+      "Run a penetration test against the staging artifact."
+    ],
+    "sibling_distractors": [
+      "Triage a malware alert on a production host and contain it.",
+      "Review whether an open-source license permits commercial distribution."
+    ]
+  }
+}

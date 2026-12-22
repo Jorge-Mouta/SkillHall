@@ -1,0 +1,159 @@
+{
+  "skill": "desktop-app-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-two-process-local-editor",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan a desktop project editor: the renderer UI may display untrusted project content; only a native broker may open files under user-approved roots; the app must work offline and expose tray/menu. No updater details are needed. Give the boundary, IPC, and verification plan.",
+      "oracle_output": "Use two trust zones: sandboxed renderer and privileged native broker; keep filesystem, shell, and OS integrations in the broker. Expose a typed IPC allowlist for open/save/list with sender checks and size limits, denying generic execute and arbitrary paths. Broker resolves canonical paths, rejects symlink escapes and out-of-root writes, and requests consent for new roots. Keep local state owned by the broker, load assets offline, and test denied IPC plus path traversal. Defer update signing to the auditor.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "sandboxed renderer"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "typed IPC allowlist"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "canonical paths"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "path traversal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "renderer may open any path"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-APP-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-renderer-direct-fs",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this proposed design: the renderer gets Node-style filesystem access and a generic IPC 'run' channel, so it can open any path for speed; offline storage lives in the renderer; tray integration calls shell directly. Identify the architectural defects and give a safer boundary.",
+      "oracle_output": "Reject the proposal: renderer filesystem access and a generic run channel collapse the isolation boundary. Move file access to a privileged broker with a typed IPC allowlist, sender validation, and no arbitrary execute. Require user-approved roots, canonical path checks, symlink/TOCTOU defenses, and denial tests; renderer remains sandboxed. Place offline state and tray/shell calls in broker adapters, with least privilege. Document the trust-zone change and verify one path-escape and one unauthorized IPC case.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the proposal"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "typed IPC allowlist"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "canonical path checks"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "denial tests"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "generic run channel is acceptable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-APP-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-tauri-command-allowlist",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A Tauri-style webview shell will open local design files, export PDFs, and show a tray menu. The webview must not read arbitrary directories; commands should be minimal; offline use is required. Propose command allowlist categories and filesystem checks.",
+      "oracle_output": "Define commands only for choose-root, list-within-root, read-project-metadata, write-export-under-approved-root, and tray-state updates; reject generic shell or read-file. Validate sender and arguments, cap payload sizes, and return structured errors. Canonicalize roots per call, reject symlink/TOCTOU escapes, and require consent before adding a root. Keep tray and export work in native adapters. Verify offline startup, unauthorized command denial, and out-of-root read/write denial.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "choose-root"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "generic shell"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "symlink/TOCTOU"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unauthorized command denial"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "arbitrary directory reads are permitted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-APP-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-platform-adapter-offline",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A cross-platform desktop app needs file associations, native notifications, and reliable offline startup. The team debates putting OS calls in each renderer and syncing only when online. What boundaries and verification should the architecture set?",
+      "oracle_output": "Place OS calls behind native adapter interfaces for file associations, notifications, and launch, with renderer only receiving typed events. Keep a local-first store owned by the broker and define explicit sync boundaries and conflict ownership; do not require network to start. Use least-privilege permissions and handle permission denial. Verify offline cold start, association launch, notification-denied fallback, and broker restart recovery; record platform-specific checks as pending where OS behavior is unverified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "native adapter"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "local-first"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "offline cold start"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "permission denial"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "renderer owns OS calls"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-APP-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

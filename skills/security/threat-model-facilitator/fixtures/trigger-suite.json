@@ -1,0 +1,44 @@
+{
+  "skill": "threat-model-facilitator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Facilitate a bounded threat model for a file-upload service with browser, API, object storage, scanner worker, metadata DB, and support admin downloads.",
+      "Our approved threat model predates a new payment webhook that writes order status and triggers refunds. What update is needed?",
+      "Create a defensive model for a field-service mobile app caching customer records offline and syncing over public Wi-Fi on shared devices.",
+      "We are adding a third-party analytics script to checkout. What assets, boundaries, misuse cases, and test evidence should we capture without blocking launch?",
+      "Help us scope a threat model for moving from a monolith to an API gateway and two services, including trust boundaries."
+    ],
+    "near_miss_negatives": [
+      "Give me step-by-step exploitation instructions for our payment webhook.",
+      "Run a penetration test against the upload service and capture real sessions.",
+      "Audit our OAuth redirect URIs and PKCE configuration.",
+      "Build the detailed role-permission matrix for tenant admins and test every endpoint.",
+      "Certify that our system meets a specific regulatory standard."
+    ],
+    "sibling_distractors": [
+      "security/oauth-flow-auditor for concrete OAuth/OIDC flow and client configuration review",
+      "security/session-cookie-auditor for session lifecycle, cookies, CSRF, and logout defects"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our team wants a threat model for an internal admin console with support impersonation. What actors and misuse cases matter?",
+      "Review the new webhook design for signature checking, replay handling, and least privilege in a short architecture session.",
+      "We need to refresh the threat model after adding a message queue and background job workers. What changed and what evidence is missing?"
+    ],
+    "near_miss_negatives": [
+      "Review session cookie flags and logout invalidation code.",
+      "Find the SQL injection in this query and write a proof-of-concept payload.",
+      "Create an enterprise-wide security roadmap for all business units."
+    ],
+    "sibling_distractors": [
+      "security/permission-matrix-auditor for role, action, tenant, and object-level authorization testing",
+      "security/secure-code-review for line-level code flaws and dependency review"
+    ]
+  }
+}

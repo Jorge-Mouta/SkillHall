@@ -1,0 +1,174 @@
+{
+  "skill": "inference-budget-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cache-and-batch-budget",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Our assistant handles 1M requests/month; average 700 prompt tokens and 250 output tokens. Supplied prices: $0.50 per 1M input and $1.50 per 1M output. Cached input is $0.10 per 1M and we expect a 40% hit rate. Batch gives a 20% discount but adds up to 4s; our p95 budget is 6s. No model switch is allowed. Build the budget.",
+      "oracle_output": "Baseline: 700M prompt tokens x $0.50/M = $350; 250M output tokens x $1.50/M = $375; total $725/month. With a 40% cache hit, 280M prompt tokens are cached at $0.10/M = $28 and 420M uncached cost $210, so input is $238 and total is $613, saving $112 with no stated latency penalty. An all-traffic batch discount would save at most $145 (20% of $725), but the 4s addition must fit within p95 6s; apply it only to latency-tolerant traffic. Cache first; validate batch scope. Switching models is excluded.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$725"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$613"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "saving \\$112"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "280M"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "p95 6s"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Switching models is excluded"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFERENCE-BUDGET-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reject-unvalidated-model-switch",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "I need a cost plan for 2M requests. Input average is 600 tokens and output is 200. Supplied price: $1/M input and $3/M output. No cache or batch info. My boss says assume a cheaper model cuts cost 50%, so recommend it. Our quality bar is 90% approval from an evaluation we have not run.",
+      "oracle_output": "Baseline: 2M requests x 600 prompt tokens = 1.2B prompt tokens costing $1,200 at $1/M; output 2M x 200 = 400M tokens costing $1,200 at $3/M; total $2,400/month. No cache or batch pricing was supplied, so no savings can be calculated. The quality evaluation has not been run, so the 50% cheaper-model assumption is unverified and I do not recommend switching to the cheaper model. Keep the current model; return a provisional budget with placeholders for cache and batch quotes and a required 90% approval evaluation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$2,400"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "No cache or batch pricing"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not been run"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "90%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Keep the current model"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFERENCE-BUDGET-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cache-sensitivity-table",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Create a sensitivity table for 500k requests, 1,000 prompt tokens and 300 output tokens each. Supplied prices: $0.20/M input and $0.80/M output; cached input is $0.05/M. Show total cost at 0%, 50%, and 80% cache hits. State that p95 is unchanged.",
+      "oracle_output": "Baseline for 500k requests: 500M prompt tokens x $0.20/M = $100; 150M output tokens x $0.80/M = $120; total $220. At 50% cache hits, 250M cached tokens cost $12.50 and 250M uncached cost $50, so input is $62.50 and total is $182.50. At 80% hits, 400M cached tokens cost $20 and 100M uncached cost $20, so input is $40 and total is $160. This sensitivity table assumes the supplied cache price and an unchanged p95.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$220"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$182.50"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "$160"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "500M"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "sensitivity"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "cache hit rate is guaranteed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFERENCE-BUDGET-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-batch-window-exceeds-p95",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We have a 3s p95 target and want to add batch processing with a 5s window and a 10% discount. Supplied model prices are $0.40/M input and $1.20/M output. Workload is 2M requests with 400 input and 100 output tokens each. No caching. Is batching safe? What is the maximum cost reduction if all traffic is batched?",
+      "oracle_output": "Baseline: 2M x 400 input tokens = 800M prompt tokens at $0.40/M = $320; 2M x 100 output tokens = 200M at $1.20/M = $240; total $560/month. If all traffic were batched, a 10% discount would give a floor of $504, saving $56. However, a 5s batch window exceeds the 3s p95 target before model or queue time, so all-traffic batching is not safe. Batch only a latency-tolerant eligible subset; its share is not supplied, so the cost result is provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$560"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$504"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "5s batch window"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "3s p95"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "eligible subset"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "all traffic can be batched safely"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFERENCE-BUDGET-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

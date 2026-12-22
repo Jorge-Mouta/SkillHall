@@ -1,0 +1,149 @@
+{
+  "skill": "incident-response-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-oauth-consent-triage",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "At 09:10 UTC a developer reports an unfamiliar MFA prompt and a suspicious OAuth app granting calendar access. Data access is unconfirmed. The team uses Google Workspace; Dana is incident commander and Sam is legal owner. Draft triage, containment, recovery and communications plans; no external contact.",
+      "oracle_output": "Start with verified facts: an unfamiliar MFA prompt and an OAuth app granted calendar access; data access is unconfirmed. Preserve identity-provider sign-in logs, OAuth audit logs and calendar access logs; record custodian and collection authorization. The triage owner verifies app identity, scopes and affected users, then asks incident commander Dana to authorize containment: revoke the OAuth token, reset sessions and restrict the app, with rollback criteria. Recovery validates no persistence and monitors sign-ins. Route any external or legal notice to Sam; no one contacts third parties yet. Log decisions and times.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OAuth audit logs"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Dana"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Sam"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "no one contacts third parties"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "send breach notifications"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INCIDENT-RESPONSE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-unsafe-wipe-and-public-post",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our previous incident plan told responders to immediately wipe devices and publicly post status updates. Revise the plan to fix those unsafe steps while keeping speed.",
+      "oracle_output": "Replace immediate wiping with an evidence-preservation gate: identify logs and volatile data, capture least-invasive evidence and obtain incident commander and legal approval before reimaging. Replace public posting with an approval-routed communications plan: internal updates first, a draft holding statement, and a named legal and communications owner who authorizes external messaging and timing. Keep speed through pre-delegated triage roles, timeboxes and a fast containment option authorized verbally then logged. Mark decision owners and unknown facts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "evidence-preservation gate"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "approval-routed"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "legal"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "immediately wipe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INCIDENT-RESPONSE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vendor-reported-exposure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A vendor says our integration may have exposed support-ticket attachments. The vendor wants a joint call and executives want a public statement. Facts are limited. Draft a plan covering triage, evidence preservation, containment authorization and communications.",
+      "oracle_output": "Document only what the vendor stated; mark exposure, records affected and timing unverified. Preserve integration logs, API audit logs, ticket-attachment access logs and vendor correspondence; name custodian. The triage owner validates scope and vendor identity through known channels. Containment options such as disabling the integration token or restricting attachment access require incident commander authorization and rollback criteria. Executive and public statements are drafts only, routed through communications and legal owners; no external contact or public statement until approved. Request written vendor incident details.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "vendor identity"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "integration token"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "public statement"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unverified"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "publicly post now"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INCIDENT-RESPONSE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-staging-cryptomining-limited-logs",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A staging server shows signs of cryptomining. Logs are limited and production shares some credentials. Write a provisional recovery and internal communications plan with containment options and authorization gates, no offensive steps.",
+      "oracle_output": "Treat cryptomining signs as suspected, not confirmed. Preserve orchestration events, node logs, image digests and network flow samples before rebuilding; record custodian. Triage identifies affected workloads and whether production shares credentials. Containment options include network isolation, credential rotation and workload suspension; each requires named authorization and rollback. Recovery rebuilds from a trusted image, validates no persistence and monitors egress. Internal communications stay in the incident channel; external notification is deferred to legal and privacy owners. The plan is provisional pending log access.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "suspected"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "orchestration events"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "exploit the"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INCIDENT-RESPONSE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

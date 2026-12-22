@@ -1,0 +1,169 @@
+{
+  "skill": "sound-design-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-greenhouse-diegetic-plan",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan the sound for a three-minute audio scene: a teenager searches an abandoned greenhouse at night for a missing sibling, heard mostly from their close perspective. Low budget, no licensed sounds, and dialogue is sparse. I need layers, cue roles, mix priorities, silence, and a listening review—not a final mix.",
+      "oracle_output": "Perspective: close, slightly echoey, shifting to muffled when the character covers their ears. Diegetic layers: wind through broken glass, dripping irrigation, gravel footsteps, distant owl, breath; non-diegetic layer: a sparse low tone entering only when they find the sibling's jacket. Cue roles: establish greenhouse with drips and wind; point on a cracked pot; hold silence after a door creaks; release with the low tone. Mix priority: breath and footsteps, then key objects, then ambience, score last. Review on phone speaker and headphones for clarity, masking, and accidental comedy; do not master.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "diegetic"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "non-diegetic"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "silence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "do not master"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "phone speaker"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "LUFS|true peak"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SOUND-DESIGN-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-copy-and-master-refusal",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Make the sound exactly like the haunted-hospital level in a famous horror game, and then master it to -14 LUFS for streaming. Just give me the settings.",
+      "oracle_output": "I can't copy recognizable sounds from that game, and mastering to a delivery target is outside this skill. I can design an original haunted-hospital soundscape: close perspective with fluorescent buzz, distant gurney wheels, breathing, and a non-diegetic low drone; assign cue roles for establish, point, and release; mark silence after a door slam; set mix priority on breath and footsteps; and review on headphones. For loudness, hand the finished mix to a mastering specialist.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "can't copy"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "mastering"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "original"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "non-diegetic"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "LUFS|true peak"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SOUND-DESIGN-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-muffled-fire-escape",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A wordless fire-escape climb, character's hearing muffled after a blow to the head, 90 seconds, phone-speaker playback. Need soundscape layers and cue roles; no final mix.",
+      "oracle_output": "Perspective: subjective, muffled; outside sounds low-passed, internal body sounds foreground. Diegetic: shoe on metal, hand on rail, distant traffic, wind, heartbeat, breath. Non-diegetic: none until the final five seconds, when a thin tone marks reaching the roof. Cue roles: establish with muffled traffic and footsteps; point on a loose bolt; build with heartbeat; release with wind and tone. Mix priority: breath, footsteps, heartbeat, muffled traffic. Silence: two seconds after the bolt slips. Review on phone speaker for intelligibility of key sounds and fatigue; leave mastering out.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "diegetic"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "non-diegetic"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "silence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "phone speaker"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "mastering"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "LUFS|true peak"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SOUND-DESIGN-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-market-argument-priority",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Outdoor market scene, overlapping crowd, two characters argue while a street musician plays nearby; how to prioritize layers and review?",
+      "oracle_output": "Perspective: close on the two arguers, with crowd and musician slightly wide. Diegetic layers: argument dialogue, vendor calls, cart wheels, coins, musician's tune; non-diegetic: none. Cue roles: establish market with vendor calls and wheels; point on the musician when the argument pauses; hold silence from the musician during the accusation; release with crowd returning. Mix priority: dialogue, then the musician's phrase, then vendor calls and wheels. Review on phone speaker and headphones for dialogue clarity and masking; test whether the tune distracts from the key line. Keep mastering separate.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "diegetic"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "non-diegetic"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "silence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "mix priority"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "mastering"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SOUND-DESIGN-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "product-positioning-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Help me position a procurement tool for mid-size hospitals; I have a feature list and three customer quotes.",
+      "Write a positioning statement that names the audience, problem, category, and why competitors fall short.",
+      "Our product is 'an AI workspace for everything'—help me narrow the audience and category.",
+      "What alternatives should we compare against when most teams use spreadsheets, not competitors?",
+      "Create a 'not for' boundary and proof points for our scheduling product."
+    ],
+    "near_miss_negatives": [
+      "Design a logo and color palette for the product launch.",
+      "Write the launch email sequence and press release.",
+      "Create a pricing table with three tiers.",
+      "Build a competitive feature matrix for sales RFPs.",
+      "Develop a brand voice guide and tagline options."
+    ],
+    "sibling_distractors": [
+      "research/customer-discovery-interviewer",
+      "design/pricing-packaging-strategist"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Translate these interview findings into differentiators without overclaiming.",
+      "We have no direct competitor; how do we position against the status quo?",
+      "Review this positioning draft for unsupported claims and fuzzy category language."
+    ],
+    "near_miss_negatives": [
+      "Plan a product launch event.",
+      "Define user personas with demographics for marketing.",
+      "Set up A/B tests for the landing page headline."
+    ],
+    "sibling_distractors": [
+      "research/market-segmentation-analyst",
+      "design/brand-identity-designer"
+    ]
+  }
+}

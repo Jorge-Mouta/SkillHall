@@ -1,0 +1,139 @@
+{
+  "skill": "animation-acting-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-dropped-key-hide-disappointment",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan acting for an original 2-second shot at 24 fps: a character notices a dropped house key, glances toward an unseen person, then hides disappointment. Keep silhouette readable, weight natural, expression subtle. No animation code.",
+      "oracle_output": "At 24 fps, 2 seconds is 48 frames. Beat 1, frames 0-8: neutral stance, eyes drop to key. Frames 9-14: anticipation, slight inhale, shoulders lift, hand starts toward key. Frames 15-22: reach and glance toward offscreen person, head leads eyes. Frames 23-30: lift key, small weight shift to back foot. Frames 31-40: mask disappointment, eyes lower before mouth settles, hand closes around key. Frames 41-48: settle, hold silhouette. Keep elbows clear of torso and verify the key hand reads at thumbnail size.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "48 frames"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "anticipation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "frames 0|Frames 0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "silhouette"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ANIMATION-ACTING-DIRECTOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-overpacked-one-second-extra",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Direct a 1-second shot at 24 fps with three separate emotional beats, surprise, grief and resolve, plus a two-handed prop exchange and full turn to camera. The character is a background extra with one simple costume, and the shot must read without emphasis. Plan the acting.",
+      "oracle_output": "One second at 24 fps is 24 frames; three emotional beats, a two-handed exchange and a full turn cannot each read in that span. Cut to one dominant beat, recognition, and let the prop exchange happen offscreen or before the cut. Keep one small head turn and a single hand gesture; end on a held silhouette so the extra reads in the background. Flag the original request as overpacked and reserve expression change for the clearest beat.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "24 frames"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "overpacked"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "cannot|Cut|offscreen"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "silhouette"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ANIMATION-ACTING-DIRECTOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-heavy-pack-sit-down",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a 4-second shot at 30 fps where an original character wearing a heavy hiking pack sits onto a low rock, exhausted. Needs anticipation, weight, follow-through, clear silhouette and restrained expression; no animation code.",
+      "oracle_output": "At 30 fps, 4 seconds is 120 frames. Frames 0-18: stand settling, pack pulling shoulders back. Frames 19-34: anticipation, knees bend slightly, hands grip shoulder straps, torso tips forward. Frames 35-62: controlled sit, hips move back and down, pack lags then drops; keep knees wide for silhouette. Frames 63-76: weight lands, torso compresses, pack settles with 6-frame overlap. Frames 77-96: exhale, forearms rest on knees, eyes close briefly. Frames 97-120: hold and let one hand slide from strap; verify profile silhouette and no foot slide.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "120 frames"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "anticipation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "pack"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "overlap|silhouette"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ANIMATION-ACTING-DIRECTOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silhouette-knock-decision",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Direct a silent silhouette shot of an original character deciding whether to knock on a door. The face is hidden; the shot is 3 seconds at 24 fps. Convey intention, hesitation and a final choice through posture, spacing and timing only. No code.",
+      "oracle_output": "At 24 fps, 3 seconds is 72 frames. Start with 12 frames of still weight on the back foot, fist already raised but off the door. Frames 13-26: small anticipation as shoulders lift; fist hovers. Frames 27-42: hesitation, hand retreats, head lowers, weight shifts backward. Frames 43-54: resolve, chest turns square, weight moves forward, fist returns; keep elbow in silhouette. Frames 55-66: knock lands with a sharp hold, then a 6-frame settle. Frames 67-72: hold. Verify the audience reads knock versus no-knock from posture alone.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "72 frames"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "silhouette"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "hesitation|resolve"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "knock"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ANIMATION-ACTING-DIRECTOR-4-ORACLE"
+      ]
+    }
+  ]
+}

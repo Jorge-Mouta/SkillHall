@@ -1,0 +1,44 @@
+{
+  "skill": "retention-cohort-strategist",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Here is a cohort retention table by signup month; suggest retention experiments and honest guardrail metrics.",
+      "Which signup segments look weaker in the supplied month-by-month retention data, and what tests should we run?",
+      "We only have one cohort and two months of retention; draft provisional experiments and label assumptions.",
+      "Design a retention experiment for new users who drop after week one, using success and guardrail metrics.",
+      "Read this retention cohort CSV and separate observed patterns from causal claims."
+    ],
+    "near_miss_negatives": [
+      "Predict churn probability and customer lifetime value from our retention cohort data.",
+      "Prove that onboarding calls caused the retention difference and calculate revenue lift.",
+      "Build a customer onboarding journey with milestones and support touchpoints.",
+      "Design a B2B sales pipeline with stages and qualification criteria.",
+      "Write community moderation rules and feedback triage."
+    ],
+    "sibling_distractors": [
+      "ops/customer-onboarding-planner",
+      "ops/sales-pipeline-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our cohort data shows team accounts retain better; plan experiments without claiming that teams cause retention.",
+      "Using only these retention counts, propose segment-specific tests and explain what cannot be inferred.",
+      "Create a retention experiment review template for cohorts with denominators and guardrails."
+    ],
+    "near_miss_negatives": [
+      "Create a cohort retention dashboard with a specific CSS layout.",
+      "Plan an automated re-engagement email campaign for all lapsed users.",
+      "Recommend pricing changes to increase expansion revenue from retained accounts."
+    ],
+    "sibling_distractors": [
+      "ops/community-governance-planner",
+      "ops/metrics-dashboard-designer"
+    ]
+  }
+}

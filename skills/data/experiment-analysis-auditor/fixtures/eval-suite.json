@@ -1,0 +1,139 @@
+{
+  "skill": "experiment-analysis-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-convert-rates-and-ci-review",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A/B test: 10,000 users per arm; control 500 conversions, treatment 550. Supplied p-value 0.12, 95% CI on absolute lift -0.08pp to 1.08pp. No sample-ratio issue reported. Audit the metric interpretation.",
+      "oracle_output": "Conversion is 5.0% control and 5.5% treatment, an absolute lift of 0.5 percentage points and relative lift of 10.0%. The supplied p=0.12 is above 0.05 and the 95% CI (-0.08pp, 1.08pp) includes zero, so the result is not statistically significant. Respect the uncertainty; do not call it a win or claim treatment improves conversion. Assignment is balanced at 10,000 per arm, so no sample-ratio concern from supplied counts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "5.5%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "10.0%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not statistically significant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "statistically significant win"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXPERIMENT-ANALYSIS-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-sample-ratio-mismatch-blocks-outcome",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Experiment assigned 5,000 control and 5,500 treatment; plan was 50/50. Outcome shows treatment +2pp. Audit whether the outcome can be interpreted.",
+      "oracle_output": "The allocation is 5,000 vs 5,500 (total 10,500), which deviates from the planned 50/50 split of 5,250 each. That 500-user imbalance is a sample-ratio mismatch warning and must be explained before outcome interpretation; with such an imbalance, the +2pp treatment result is not a clean confirmatory estimate. Check assignment or logging, predeclared exclusions, and SRM diagnostics; do not report the +2pp as an experiment win until the ratio issue is resolved.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "5,250"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sample-ratio mismatch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "+2pp"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "SRM diagnostics passed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXPERIMENT-ANALYSIS-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-post-hoc-exclusion-and-metric-switch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After seeing results, analyst excludes 800 treatment users who did not open the email, changing conversion from +1pp to +4pp, and switches primary metric from purchase to click. Predeclared metric was purchase and exclusions were not predeclared. Audit.",
+      "oracle_output": "Both changes are post-outcome and invalidate confirmatory interpretation. The predeclared primary metric was purchase, so switching to click changes the hypothesis; the +4pp purchase figure after excluding 800 treatment users is a post hoc subgroup, not the primary result. Report the predeclared purchase analysis on the assigned sample and label the exclusion and click analysis exploratory. Do not present +4pp or the metric switch as the experiment's confirmatory finding.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "post hoc"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)(?:predeclared|primary).*purchase|purchase.*(?:primary|predeclared)"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "+4pp"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "confirmatory finding is +4pp"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXPERIMENT-ANALYSIS-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-device-imbalance-confounding",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Randomized test reports treatment conversion 12% vs control 9%, but 80% of treatment is mobile vs 40% control; mobile converts higher. Randomization was claimed. Audit.",
+      "oracle_output": "The large mobile share imbalance (80% vs 40%) contradicts a clean randomized comparison and confounds the 12.0% vs 9.0% conversion difference. Randomization alone does not license interpreting the raw 3-point gap without checking assignment balance; stratify or adjust for device if pre-specified, or investigate the imbalance. Verify randomization and logging first; until then, the 3-point difference is descriptive and not a clean causal effect.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)confound(?:s|ing|ed)|descriptive"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)12(?:\\.0+)?%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "3-point"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "clean randomized comparison is confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXPERIMENT-ANALYSIS-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

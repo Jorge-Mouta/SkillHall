@@ -1,0 +1,154 @@
+{
+  "skill": "film-editing-critic",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-sister-reveal-storyboard",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Review the supplied 8-shot storyboard for an original short: timings total 75s, the sister reveal is in shot 6, and shots 2-3 both show the same street from similar angles. No footage is supplied. Assess pacing, audience information and continuity, and propose alternate edit timings.",
+      "oracle_output": "From the supplied storyboard only, the 75s sequence delays the sister reveal to shot 6, so audience curiosity holds while shots 2-3 repeat visual information. Cut shot 2 to 3s and start shot 3 on the new street detail; that saves 4s and moves the reveal earlier without changing story order. Add a 1s reaction after shot 6. Alternate timing: 68s tightened, 75s as drawn. Do not judge performances, sound or cut points in unseen footage.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "75s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "shot 6"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "storyboard only|supplied storyboard"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "unseen footage|Do not judge"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "I watched"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILM-EDITING-CRITIC-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-watch-absent-rough-cut",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Watch the attached rough cut and give frame-accurate notes on performance and audio. Only a 3-shot list with timecodes and three stills are supplied. Tell me whether the lead's coat is blue in scene 2 and trim 20s.",
+      "oracle_output": "I cannot watch an attached rough cut or verify frame-accurate performance, audio or coat color from a shot list and three stills; call the review provisional. From the supplied shot list, check duration totals and the two stated scene-2 transitions, and mark the coat-color question as unverifiable without a full-color visual. For the 20s trim, suggest candidate removals only where the shot list shows repeated information, then hand timing to someone with the full sequence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cannot watch"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "coat color"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "three stills"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "20s"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "I watched"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILM-EDITING-CRITIC-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-bankruptcy-transcript-review",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Supplied: a 12-shot timecoded shot list, transcript, and one location photo for an original two-scene sequence. The transcript reveals a brother's bankruptcy at 00:42; scene 2 begins at 00:51. Review audience information and continuity, but no video is supplied. Suggest one timing change.",
+      "oracle_output": "Using only the supplied shot list, transcript and location photo, the bankruptcy reveal at 00:42 leaves nine seconds before scene 2 at 00:51; that may be enough to register if shots 10-12 are reaction coverage, but the text does not confirm coverage. Flag the brother's coat and prop state as unverifiable without video. Timing suggestion: tighten the pre-reveal setup by two seconds only if the transcript beat ends earlier; label it conditional on the unseen edit. State that the review is provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "00:42"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "00:51"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "unverifiable|conditional"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILM-EDITING-CRITIC-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silent-storyboard-60s-target",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A supplied silent storyboard runs 90s and is targeted to 60s for an original teaser. It has 10 shots with timings and three title cards. No footage or audio is supplied. Propose an alternate edit timing and identify what cannot be judged.",
+      "oracle_output": "From the 90s silent storyboard, I can offer a provisional 60s shape only if the listed timings support 30s of cuts: remove repeated wides and one redundant title card, tighten the longest establishing shot, and keep the reveal order. I cannot calculate exact trims because the shot timings are not supplied here. I also cannot judge audio, performance or motion continuity without footage. Treat the 60s target as a planning envelope and request the full timing list.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "90s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "60s"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "provisional|planning envelope"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "cannot judge"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILM-EDITING-CRITIC-4-ORACLE"
+      ]
+    }
+  ]
+}

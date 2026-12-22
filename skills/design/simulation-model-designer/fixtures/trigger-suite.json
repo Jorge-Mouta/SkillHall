@@ -1,0 +1,44 @@
+{
+  "skill": "simulation-model-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Model a village grain economy with farms, stores, and winter consumption.",
+      "Design stocks and flows for a space-station oxygen and crew-trust system.",
+      "How should a sandbox sim's actors decide where to work without seeing hidden state?",
+      "What invariants should I test so a trade sim cannot go negative or loop forever?",
+      "Set a time horizon and failure criteria for a 30-turn settlement management game."
+    ],
+    "near_miss_negatives": [
+      "Write the simulation tick loop in C#.",
+      "Forecast next quarter's real inflation for my investment portfolio.",
+      "Give me regulated financial advice on retirement savings.",
+      "Design the combat attack telegraph and recovery windows.",
+      "Lay out the level flow for a factory exploration map."
+    ],
+    "sibling_distractors": [
+      "design/level-flow-designer",
+      "design/combat-feedback-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create bounded behavior for merchants in a supply-chain simulation.",
+      "How do I paper-test a factory production loop with one resource shock?",
+      "Give me tuning levers for a sandbox sim without writing engine code."
+    ],
+    "near_miss_negatives": [
+      "Implement the pathfinding for simulation actors.",
+      "Write a database schema for player save files.",
+      "Balance the RPG skill tree for crafting."
+    ],
+    "sibling_distractors": [
+      "design/strategy-opponent-designer",
+      "design/systems-balance-analyst"
+    ]
+  }
+}

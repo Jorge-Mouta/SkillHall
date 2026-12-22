@@ -1,0 +1,44 @@
+{
+  "skill": "vendor-evaluation-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare these two helpdesk vendors against our must-have SSO and data residency requirements; their quotes use different seat tiers.",
+      "We need a renewal comparison for our current payroll provider and one alternative; include hidden fees and migration dependencies.",
+      "Turn these vendor demos and requirement notes into a side-by-side matrix, marking what is actually evidenced.",
+      "Which of these three CRM vendors better fits our 30-person sales team, given these pricing sheets and integration constraints?",
+      "Draft a conditional vendor recommendation for our finance lead with open questions and a named decision owner."
+    ],
+    "near_miss_negatives": [
+      "Negotiate a discount with the vendor and send the counteroffer.",
+      "Approve the purchase order for the chosen vendor.",
+      "Review the vendor contract for legal liability and indemnity clauses.",
+      "Run a security penetration test on the vendor's SaaS.",
+      "Implement the selected vendor's API integration."
+    ],
+    "sibling_distractors": [
+      "ops/procurement-approval-router",
+      "legal/contract-risk-review"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our procurement packet has two proposals with incompatible billing units; build a comparison that normalizes pricing without inventing totals.",
+      "I have must-have and nice-to-have requirements plus vendor security questionnaires; show gaps and dependency risks for a decision meeting.",
+      "Assess these two logistics platforms for renewal risk, pricing assumptions, and what evidence we still need before choosing."
+    ],
+    "near_miss_negatives": [
+      "Write a generic RFP with no supplied requirements or vendor evidence.",
+      "Forecast our company budget for next year.",
+      "Choose the cheapest vendor solely by list price."
+    ],
+    "sibling_distractors": [
+      "finance/budget-variance-analysis",
+      "security/vendor-questionnaire-review"
+    ]
+  }
+}

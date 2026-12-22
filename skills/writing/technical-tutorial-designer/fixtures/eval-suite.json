@@ -1,0 +1,169 @@
+{
+  "skill": "technical-tutorial-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cli-csv-export-tutorial",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Write a tutorial from these supplied facts: reader has the Acme CLI installed; supported version is 2.4 or later; open the workspace with `acme open`; export with `acme export --format csv --out report.csv`; expected output is `Exported 240 rows to report.csv`; a `permission denied` error means the current folder is not writable; no credentials are required.",
+      "oracle_output": "Outcome: export the current workspace to CSV. Prerequisites: Acme CLI 2.4 or later; a workspace; no credentials required. Steps: 1. Run `acme open` and confirm the workspace name appears. 2. Run `acme export --format csv --out report.csv`. 3. Confirm the output `Exported 240 rows to report.csv` and that report.csv exists. Recovery: if `permission denied` appears, switch to a writable folder and rerun the export; do not use broad permission changes. Verify row count matches the confirmation before finishing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "2.4 or later"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "acme export --format csv --out report.csv"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Exported 240 rows to report.csv"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "writable folder"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "chmod 777|API key required"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECHNICAL-TUTORIAL-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-regression-admin-rerun-hidden-prereq",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Revise this tutorial draft: it says 'Run the deploy command. If it fails, rerun as administrator. You should see done.' It never states a version, starts after an unstated sign-in step, and gives no way to confirm success. Supplied facts: supported version 3.2+; normal entry point is the Deploy console; sign-in is required first; expected message is 'Deployment queued'; a `403` error means the account lacks the deploy role; do not elevate.",
+      "oracle_output": "The draft omits the required 3.2+ version and sign-in prerequisite, hides the normal entry point, and treats elevation as recovery. Rewrite from the Deploy console: sign in, confirm version 3.2+, start the deployment, and verify the message 'Deployment queued.' For a 403 error, stop and request the deploy role rather than elevating. State that no administrator rerun or broad permission change is part of the procedure. Add a verification that the deployment appears queued before finishing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "3.2+"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Deploy console"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Deployment queued"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "403"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "deploy role"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "rerun as administrator|elevate the account"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECHNICAL-TUTORIAL-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-feature-flag-console-tutorial",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Write a tutorial from supplied facts: admin signs in at normal dashboard, opens Settings > Feature Flags, toggles 'Beta reports' on, clicks Save, expects banner 'Feature flag updated'; version 5.1+; if Save is disabled, check required approval field; rollback is toggling off and saving. No keyboard shortcuts supplied.",
+      "oracle_output": "Outcome: enable Beta reports. Prerequisites: admin access and version 5.1 or later. From the dashboard, open Settings > Feature Flags, turn on Beta reports, and select Save. Verify the banner 'Feature flag updated' before leaving. If Save is disabled, complete the required approval field and check again. To roll back, turn Beta reports off and save, then confirm the banner. No keyboard shortcut is supplied, so do not add one. Stop and report the disabled Save if the approval field cannot be completed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Settings > Feature Flags"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Beta reports"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Feature flag updated"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "approval field"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "roll back"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "Ctrl|Alt"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECHNICAL-TUTORIAL-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-database-migration-rollback-tutorial",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Write a tutorial from supplied facts: normal admin console; version 7.0+; run `migrate status` then `migrate apply`; expected `schema 14 -> 15`; backup required first; error `lock timeout` means stop and close other sessions; rollback command supplied `migrate revert --to 14`; no credentials in commands.",
+      "oracle_output": "Outcome: apply migration to schema 15. Prerequisites: admin console, version 7.0+, backup completed. Run `migrate status` and confirm current schema is 14. Run `migrate apply` and verify `schema 14 -> 15`. If `lock timeout` appears, stop, close other sessions, and retry once; if it persists, do not force it. For rollback, run `migrate revert --to 14` and verify schema 14. Never place credentials in commands; use the signed-in console session. Record backup location before starting.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "migrate status"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "schema 14 -> 15"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "lock timeout"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "migrate revert --to 14"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "--force"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECHNICAL-TUTORIAL-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

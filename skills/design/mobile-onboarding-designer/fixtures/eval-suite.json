@@ -1,0 +1,119 @@
+{
+  "skill": "mobile-onboarding-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-photo-journal-first-entry",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design first-run for a photo journal app: the user should capture a first entry within 60s; camera and notifications permissions may be needed, but write-only contacts are not. Include skip, empty, error, retry and completion states.",
+      "oracle_output": "Flow: welcome with 'Start first entry'; ask for camera only on tapping Capture, with a one-line rationale; defer notifications until after the first save. Offer 'Skip for now' to sample content. If camera is denied, show 'Continue without camera' plus 'Open settings', not a loop; fallback to library. A failed capture preserves the draft and shows Retry. Empty state: 'Take first photo'. Completion is explicit: 'First entry saved' with next-step choices; count success when the entry persists. Do not request contacts. Test denial, offline and kill during capture.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Start first entry"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Open settings"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not request contacts"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-ONBOARDING-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-denied-camera-blank",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Onboarding regression: camera permission is denied on first launch, then the app shows a blank camera screen with no retry or skip; the notification prompt appears immediately before any value is shown. Fix the flow and states.",
+      "oracle_output": "Root causes: contextual permission is missing and the denied path has no state. On denial render a dedicated state: 'Camera access is off' with 'Open settings', 'Choose from library' and 'Skip for now'; never show a blank camera screen. Request notifications only after first entry saved and tie it to reminder value. Keep onboarding resumable so a later settings grant returns to Capture. Skip leads to a useful empty state. Test temporary denial, permanent denial, settings grant and deferred notification prompt.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Open settings"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "notifications only after first entry saved"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "never show a blank camera screen"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-ONBOARDING-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-offline-signin-loop",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A new user opens an offline note app with no network; onboarding asks them to sign in, fails, loops with Retry, and offers no skip. Design a first-use flow that reaches local note creation, requests permission at point of need, and signals completion.",
+      "oracle_output": "Do not block first value on sign-in. Open with 'Create a local note' and make account optional later. If sign-in fails offline, show 'You're offline' with 'Continue offline' and Retry, preserving typed input; no loop. Request microphone only when tapping voice note and notifications after first save. Empty state offers 'Write a note'. Completion: 'Note saved on this device' with a sync-later note. Verify airplane mode, failed sign-in, kill after typing and later sign-in.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Create a local note"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Continue offline"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not block first value on sign-in"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-ONBOARDING-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-photo-backup-skip-scan",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design onboarding for a photo backup app where storage permission is needed to scan existing photos but should not be requested at launch; the user can skip the scan. Include empty, progress, error, retry and completion states.",
+      "oracle_output": "Welcome explains backup in one sentence, then 'Back up my photos' with 'Skip for now'. Do not request photo access at launch; ask only after tapping backup and state the scope. On denial show 'Choose photos manually' and 'Open settings'. Scanning shows a count and Pause, not a fake percent; error preserves the scan cursor and offers Retry. Completion reads '3 photos backed up' plus 'Add more sources'. Skip lands on an empty backup screen with a clear next action. Test denial, zero photos, partial failure and resume.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Skip for now"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "3 photos backed up"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not request photo access at launch"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-ONBOARDING-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

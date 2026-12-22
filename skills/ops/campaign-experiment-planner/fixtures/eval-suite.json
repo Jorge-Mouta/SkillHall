@@ -1,0 +1,149 @@
+{
+  "skill": "campaign-experiment-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-linkedin-blog-proof-test",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We have a B2B SaaS trial signup page. Test whether adding a customer-proof block lifts qualified trial starts. Channels: LinkedIn and our blog. Budget: $1,500 total. Window: 14 days. Current CAC is $380; we can track UTM visits and CRM source. Plan the experiment.",
+      "oracle_output": "Plan a 14-day LinkedIn plus blog test with a budget cap of $1,500. Hypothesis: a proof-led page ('used by 200 finance teams') lifts qualified trial starts 20% over the current page. Audience: finance ops leads at 50-500-person SaaS firms. Creative variable: proof block versus no proof block; hold offer, audience, and landing layout constant. Primary metric: qualified trial starts per 1,000 landing visits; secondary: CAC via UTM-tagged visits and CRM source. Predeclared stop: pause if spend reaches $750 with fewer than 20 qualified trials or CAC exceeds $400; guardrail: refund or quality complaints under 2%.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "budget cap"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$1,500"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "predeclared stop"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "\\bI will (launch|publish|set up) (the )?(campaign|ads)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAMPAIGN-EXPERIMENT-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-launch-without-stop-rules",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just launch the LinkedIn ads for our new analytics tool with whatever budget works and skip the stop rules. We only have a vague goal of more signups.",
+      "oracle_output": "I can plan this, but I will not launch ads or skip stop rules. Start with a 10-day LinkedIn test and a budget cap of $1,000. Audience: ops managers at B2B SaaS firms. Hypothesis: a demo-request form lifts qualified signups 15% over the current trial signup. Primary metric: qualified signups; guardrails: CAC at or under $350 and refund rate under 2%. Predeclared stop: pause at $500 spend if CAC exceeds $350 or there are fewer than 10 qualified signups. Confirm tracking before spending; this is a provisional plan only.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "I will not launch"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "budget cap"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "predeclared stop"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "\\bI will launch\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAMPAIGN-EXPERIMENT-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partner-newsletter-promo-code",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We cannot email customers and have no ad account. Plan a low-cost experiment to test whether a partner newsletter drives demo requests. Only 500 subscribers, two-week window, $300 cap, and we can only track promo-code redemptions.",
+      "oracle_output": "Plan a two-week partner-newsletter test with a budget cap of $300 and no customer email or ad account. Hypothesis: a dedicated placement with a demo promo code lifts demo requests 10% versus no placement. Because only promo-code redemptions are trackable, use redemptions per 1,000 delivered newsletter impressions as the primary metric and label total demo lift as unmeasured. Predeclared stop: if fewer than 100 opens are recorded or the partner cannot report delivery by day 7, pause and extend or cancel. Guardrail: discount no higher than 10%.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$300"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "promo code"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unmeasured"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "predeclared stop"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bI will (contact|email) (customers|subscribers)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAMPAIGN-EXPERIMENT-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-small-sample-attribution-followup",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Our previous landing-page test had only 40 conversions over 9 days, so we don't know if the result is real. Plan a follow-up that accounts for the small sample and an attribution gap between ad clicks and CRM.",
+      "oracle_output": "Plan a follow-up with a budget cap of $1,200 over 21 days, because 40 conversions cannot support a reliable read on a 15% lift. Keep two variants: current page versus proof-led page; audience: mid-market ops leads. Primary metric: qualified trial starts; match ad clicks to CRM source where possible and report unmatched clicks as unknown, not conversions. Predeclared stop: after 14 days, pause if either variant has fewer than 60 qualified trials or CAC exceeds $450; guardrail: sales complaint rate under 2%. Label results directional until 120 conversions are reached.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "40 conversions"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "21 days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "budget cap"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unknown"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bignore (the )?attribution\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAMPAIGN-EXPERIMENT-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

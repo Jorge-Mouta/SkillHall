@@ -1,0 +1,44 @@
+{
+  "skill": "concurrency-contract-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Two async workers check whether a job ID exists, await, then insert it. Could both start the same job?",
+      "Method P locks A then B, method Q locks B then A. Is there a deadlock path?",
+      "A task is cancelled while holding a semaphore permit. What cleanup must be guaranteed?",
+      "An object is disposed while queued callbacks may still run. What lifecycle invariants break?",
+      "Our shared dictionary is locked for writes but not reads. Is that safe?"
+    ],
+    "near_miss_negatives": [
+      "Which database isolation level prevents write skew?",
+      "Design resumable offline edits and conflict semantics for a notes app.",
+      "Our Redis cache returns stale prices after invalidation.",
+      "Review file upload content validation and storage isolation.",
+      "How should we size a thread pool for maximum throughput?"
+    ],
+    "sibling_distractors": [
+      "Audit tenant key isolation and invalidation in a distributed cache.",
+      "Design offline operation IDs, tombstones, and resumable sync."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Task A reads balance, awaits, task B debits, then task A writes the old balance. Review the interleaving.",
+      "The HTTP call observes cancellation but the retry loop keeps retrying. Is that a concurrency contract bug?",
+      "A service restarts while an old background loop is still running. What ownership and shutdown issues should we check?"
+    ],
+    "near_miss_negatives": [
+      "Which HTTP cache headers should we use for static assets?",
+      "Design a PWA service-worker precache strategy.",
+      "Analyze row-lock deadlocks inside a database transaction."
+    ],
+    "sibling_distractors": [
+      "Review upload authorization, storage isolation, and safe download.",
+      "Audit database transaction isolation for serialization anomalies."
+    ]
+  }
+}

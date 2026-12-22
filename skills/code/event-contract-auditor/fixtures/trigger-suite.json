@@ -1,0 +1,44 @@
+{
+  "skill": "event-contract-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We want to add a required field to an order-created event; which consumers break and how should we version it?",
+      "Can we rename a field in our event schema without breaking existing consumers reading retained events?",
+      "Our consumer processes events out of order after a producer change; what ordering-key and partition rules should we audit?",
+      "Should consumers order by event time or ingest time when events arrive late?",
+      "We are replaying three days of events after a bug; how do we prevent duplicate side effects and handle old schema versions?"
+    ],
+    "near_miss_negatives": [
+      "Review our REST API response contract for backward compatibility.",
+      "Audit the idempotency key behavior of the POST /events endpoint.",
+      "Design retry and dead-letter handling for our background event publisher job.",
+      "Show the database write-skew interleaving for event deduplication.",
+      "Troubleshoot a CI job that fails while validating JSON fixtures."
+    ],
+    "sibling_distractors": [
+      "code/idempotency-contract-auditor",
+      "code/background-job-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Is it safe to change the partition key from customer id to order id for an existing event stream?",
+      "Can a new optional field with an unrecognized enum value break strict consumers?",
+      "What must a consumer do when an older event version appears during replay after a schema upgrade?"
+    ],
+    "near_miss_negatives": [
+      "Verify webhook signatures on incoming event callbacks.",
+      "Tune event table indexes for high-volume ingestion.",
+      "Plan a zero-downtime migration of the events table."
+    ],
+    "sibling_distractors": [
+      "REST API contract review",
+      "database schema migration review"
+    ]
+  }
+}

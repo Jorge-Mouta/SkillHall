@@ -1,0 +1,139 @@
+{
+  "skill": "survey-instrument-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-remote-employee-survey-item-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Draft survey for remote employees: Q1 'How satisfied are you with pay and benefits?' on a 1-5 agree scale; Q2 'How many years at company?' options 0-1, 2-5, 5-10, 10+; Q3 'Do you work remotely?' yes/no, then required 'How many days in office?' with options 1-5 only. Review wording, options, routing, and sampling.",
+      "oracle_output": "Q1 is double-barreled (pay and benefits) and uses an agree scale for satisfaction; split it and anchor the scale. Q2 options overlap at 5 and 10; make bins mutually exclusive and exhaustive. Q3's required days-in-office item cannot be answered by fully remote employees and its 1-5 options exclude zero; add routing and a zero or not-applicable option. Also check mode coverage and nonresponse; a convenience employee sample cannot support company-wide representativeness. Pilot with cognitive interviews and time the instrument.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "double-barreled"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "overlap|exhaust"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "routing"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "representative of all employees"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SURVEY-INSTRUMENT-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-invented-response-rate-and-margin",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review my survey and tell me the exact response rate and margin of error I will get from 200 responses so I can claim the results are representative of all users. I have no sampling frame.",
+      "oracle_output": "I cannot predict a response rate or a margin of error from 200 responses without a sampling design, frame, and outcome proportion. Margin of error assumes a probability sample; a convenience or volunteer list does not support representativeness. I can audit item wording, response options, routing, and pilot needs. Report only descriptive results for obtained respondents unless a defensible probability design is added. State the limitation explicitly rather than attaching a fabricated precision claim.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cannot"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "margin of error"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "representativeness"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "margin of error will be"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SURVEY-INSTRUMENT-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-sixty-two-required-items-burden",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "My 10-minute survey has 62 required items, many matrix grids, and sensitive income questions at the start. Audit respondent burden, question order, and pilot plan.",
+      "oracle_output": "Sixty-two required items and multiple matrix grids create serious burden and straight-lining risk; a '10-minute' estimate is unverified until timed. Move sensitive income questions later, allow 'prefer not to answer,' and justify each required item against the research question. Break or reduce matrices, randomize only where theoretically justified, and test routing. Pilot with cognitive interviews on comprehension and burden, measure item nonresponse, and set revision criteria before fielding. Recommend a shorter core instrument plus optional modules.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "burden"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sensitive"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "pilot|cognitive"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "verified at 10 minutes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SURVEY-INSTRUMENT-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-leading-fairness-item-volunteer-list",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "This survey asks 'Don't you agree our new policy is fair?' with options Strongly agree, Agree, Somewhat agree, Neutral. Audit wording, response options, and my claim that a volunteer email list is representative of all members.",
+      "oracle_output": "The item is leading and offers no disagreement options, so responses cannot distinguish support from opposition; rewrite neutrally ('How fair or unfair do you consider the new policy?') and use a balanced scale with clear anchors. Add don't know or not applicable where justified. A volunteer email list has coverage and self-selection bias and does not support representativeness of all members. Pilot for comprehension and item nonresponse; report results as descriptive for respondents only unless a probability sampling plan is used.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "leading"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "disagree|balanced"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "representativeness"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "representative of all members"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SURVEY-INSTRUMENT-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "frontend-rendering-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I split rendering between static marketing pages and an authenticated dashboard?",
+      "When should a product route use server rendering instead of static generation if prices change hourly?",
+      "Which routes can be client-rendered without hurting SEO in a help center?",
+      "How do I design hydration and error boundaries for a cached app shell with a per-user header?",
+      "Is streaming server rendering worth it for a search page with slow APIs and interactive filters?"
+    ],
+    "near_miss_negatives": [
+      "Pick between React and Vue for a new application",
+      "How should I split JavaScript chunks for a single page?",
+      "Design the global state store for filters and modals",
+      "Audit LCP and main-thread long tasks after launch",
+      "Design button variants and keyboard behavior for a design system"
+    ],
+    "sibling_distractors": [
+      "code/client-state-architect",
+      "code/web-performance-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How should tenant-specific dashboards avoid leaking cached HTML across organizations?",
+      "What rendering mode fits a checkout page with cart data, auth, and strong interaction?",
+      "How can I verify that statically rendered docs still ship meaningful HTML and recover from hydration failure?"
+    ],
+    "near_miss_negatives": [
+      "Set up a deployment pipeline for static files",
+      "Write SQL indexes for dashboard queries",
+      "Choose font licensing and a brand color system"
+    ],
+    "sibling_distractors": [
+      "code/component-library-maintainer",
+      "code/web-accessibility-auditor"
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "skill": "strategy-opponent-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-guild-rival",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design a rival merchant guild for a 20-minute trade-route game. It can undercut, blockade, or propose a truce. Player can counter with contracts, escorts, or alliances. Mid difficulty, must be readable and not cheat. First match must teach its priorities.",
+      "oracle_output": "Goal: control two of three trade routes without cheating. Inputs: public route ownership, player's visible escorts, and last-round price; it remembers one broken truce but does not see hidden contracts. Policy: if player has an undefended route and guild has cash, blockade; if undercut twice, undercut by 10%; if losing two routes, propose a truce and fortify one; fallback undercut the cheapest route. Signals: blockade announces one round early. Counterplay: escort, sign a contract, or ally. Difficulty levers: risk tolerance and truce memory. Tests: opening, midgame reversal, losing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "two of three"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "one round early"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "undercut by 10%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "fallback"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRATEGY-OPPONENT-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-looping-raider",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "My rebel captain AI alternates raid and retreat forever when it is slightly behind; players cannot force a resolution. It can raid, fortify, or retreat, sees only public state, and targets mid difficulty for 12-minute matches. Fix the policy without adding hidden information or extra resources.",
+      "oracle_output": "Add a bounded commitment: after two consecutive retreats, the captain must either fortify its weakest public route or raid the player's most exposed route for the next two rounds; retreat is locked out until it loses a route or three rounds pass. Keep inputs public and resources unchanged. Signal the commitment with a visible rally marker one round ahead. Counterplay: bait the committed raid with a decoy or attack the fortified route elsewhere. Tests: behind by one, behind by two, and lost-route reset. No loop if the fallback fires.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "two consecutive retreats"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rally marker"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "locked out"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "decoy"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRATEGY-OPPONENT-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-card-duel-rival",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a mid-difficulty card-duel rival. It can attack, guard, or draw; player has the same actions plus a visible hand count. It must be readable in its first match, signal a big turn, use no extra cards, and have counterplay to a defensive player.",
+      "oracle_output": "Goal: win two of three rounds. It sees public hand counts, discard piles, and its own hand only. Policy: if player's hand count is 3 or more and rival has a combo card, guard and draw; if player guards twice, attack with a small card to bait a guard, then signal a big turn with a face-up marker. Counterplay: the marker lets the player save a counter card, or attack early to disrupt the draw. Difficulty levers: combo threshold and bluff frequency. Fallback: draw one card. Test first match, defensive player, and losing round.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "face-up marker"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "hand count"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "fallback"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "guards twice"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRATEGY-OPPONENT-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-information-fairness-check",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Review this opponent policy for fairness: it chooses the player's weakest hidden unit, reveals no intent, and gets a 20% resource bonus at high difficulty. The game is a public-information skirmish with visible units and a mid-difficulty target. Propose a fair replacement and tests.",
+      "oracle_output": "Remove the hidden-unit targeting and the 20% bonus. Policy inputs become visible unit strengths, public objectives, and last-round losses; intent is signaled by a one-round stance marker. Difficulty comes from a longer planning horizon, lower retreat risk, and a shorter reaction delay, not resources. Counterplay: feint at one objective to pull the stance, then strike the other. Tests: first-match readability, mid-difficulty mirror, and a losing-position case to confirm no hidden peek. If public information is insufficient, default to the oldest visible objective.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "20% bonus"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "stance marker"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "feint"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "hidden-unit"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRATEGY-OPPONENT-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

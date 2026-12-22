@@ -1,0 +1,44 @@
+{
+  "skill": "cache-consistency-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our multi-tenant order cache key is only orderId. Can a cached value cross tenants?",
+      "We commit the database update and then delete the Redis key. What if the delete fails?",
+      "Is caching not-found coupon lookups for 30 minutes safe when coupons can be created at any time?",
+      "We store user objects with a schema version field. Should the cache key include that version?",
+      "A lagging read replica can repopulate the cache after invalidation. What race should we review?"
+    ],
+    "near_miss_negatives": [
+      "How do we reduce Redis p99 latency for product lookups?",
+      "Which CDN cache-control header should we use for static images?",
+      "Audit our database transaction isolation level for write skew.",
+      "Design a cache warming job for cold starts.",
+      "Estimate memory cost for caching sessions for one million users."
+    ],
+    "sibling_distractors": [
+      "Review lock ordering and cancellation for a shared background queue.",
+      "Design resumable offline edits with conflict resolution for a mobile notes app."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review an outbox-driven cache invalidation flow for an order status service; the event is published after commit.",
+      "Permissions are cached per user for five minutes, but revocations must take effect immediately. What consistency policy is needed?",
+      "Our write-through cache and background worker update the same product record. Where can stale values appear?"
+    ],
+    "near_miss_negatives": [
+      "Review our PWA service worker precache manifest.",
+      "Find the race in our lock ordering and cancellation logic.",
+      "Audit file upload virus scanning and storage isolation."
+    ],
+    "sibling_distractors": [
+      "Review authorized file upload storage isolation and safe download handling.",
+      "Analyze database transaction isolation for serialization anomalies."
+    ]
+  }
+}

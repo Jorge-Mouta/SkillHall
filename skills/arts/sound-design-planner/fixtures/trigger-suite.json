@@ -1,0 +1,44 @@
+{
+  "skill": "sound-design-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I layer ambience, footsteps, and score for a tense library scene told from a child's ear-level point of view?",
+      "I have a short audio drama scene in a rainy bus shelter; what sounds should carry the perspective and where should silence sit?",
+      "Help me decide which cues are diegetic and which are score for a night watchman's walk through a museum.",
+      "Plan mix priorities for a dialogue-heavy scene with a distant train and a subtle low hum.",
+      "What is a listening review plan for a podcast scene that will mostly be heard on phone speakers?"
+    ],
+    "near_miss_negatives": [
+      "Master this stereo mix to streaming loudness targets and give me true-peak settings.",
+      "Recreate the exact lightsaber hum from the films for my fan project.",
+      "Write a full orchestral score for my short film with notation.",
+      "Recommend plugin presets for a punchy trailer mix and loudness curve.",
+      "Record and edit dialogue for my scene, including noise removal."
+    ],
+    "sibling_distractors": [
+      "arts/songwriting-structure-editor — Revise my chorus hook and verse prosody so the song builds.",
+      "arts/comic-page-designer — Lay out a six-panel page with gutters and balloon placement."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My fantasy tavern scene feels like a wall of noise; how do I assign foreground and background roles without losing intimacy?",
+      "Design soundscape cues for a wordless climb up a fire escape where the character's hearing is muffled.",
+      "Which silence moments and cue transitions should I review in a five-minute ghost-story scene for headphones?"
+    ],
+    "near_miss_negatives": [
+      "Copy the ambient sound palette of a specific game level so mine is indistinguishable.",
+      "Set up my DAW session routing and print stems for delivery.",
+      "Tell me which commercial library track to license for my opening montage."
+    ],
+    "sibling_distractors": [
+      "arts/poetry-form-editor — Rework line breaks and sound in my free-verse poem.",
+      "arts/comic-page-designer — Design a two-page reveal with one large splash panel."
+    ]
+  }
+}

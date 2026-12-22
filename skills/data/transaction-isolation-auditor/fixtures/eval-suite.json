@@ -1,0 +1,119 @@
+{
+  "skill": "transaction-isolation-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-stock-lost-update",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Under READ COMMITTED, order A reads stock=5 and updates to 4 for quantity 1; order B concurrently reads stock=5 and updates to 4. The schema has CHECK(stock>=0). Audit whether stock can be wrong and give the minimal fix plus verification.",
+      "oracle_output": "Both transactions read 5 and write 4, so a lost update leaves stock=4 after two sales and the CHECK stock>=0 does not catch it because 4 is valid. Fix with an atomic conditional update: UPDATE stock SET qty=qty-? WHERE sku=? AND qty>=?, verify affected rows, or SELECT FOR UPDATE before decrement, plus a unique constraint if each order may decrement once. Add a concurrent test starting both sessions at the same snapshot and assert final qty=3 and affected-row behavior.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "lost update"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)atomic|for update"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)check constraint (prevents|catches) the lost update"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TRANSACTION-ISOLATION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-retry-outside-transaction",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The retry wrapper catches a deadlock and re-executes the whole method, including an HTTP call after commit; a duplicate ledger row was observed. Audit retry safety and the transaction boundary.",
+      "oracle_output": "Move the HTTP call outside the transaction or use an outbox or ledger row committed in the same transaction; retrying storage work must be deduplicated by a unique business key. Catch deadlock or serialization failures at the transaction boundary, roll back fully, and retry only the storage work with bounded attempts and jitter. Ensure the retry reloads current state rather than reusing a stale snapshot. Verify with forced deadlock and crash-after-commit tests that exactly one ledger row and one effect exist.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)outbox|ledger|business.key"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)outbox|ledger|business.key"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)http call inside the transaction is safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TRANSACTION-ISOLATION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-oncall-write-skew",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Invariant: at least two people on call. Each transaction counts current assignments and inserts one if count<2. Under READ COMMITTED, can both commit with one assignment? Proposal: SERIALIZABLE. Audit and specify retry.",
+      "oracle_output": "Yes: both transactions read count=1 before either inserts, then both insert, committing two rows total unless the count predicate is protected. READ COMMITTED does not prevent this write skew because the rows read are not the rows written. SERIALIZABLE with predicate protection can prevent it, but the losing transaction must catch serialization failure and retry from a fresh snapshot. Alternatively lock a per-team row or use a constraint-enforcing counter. Verify with two concurrent sessions and assert the invariant.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "write skew"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)retry.*fresh|fresh.*snapshot"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)read committed (prevents|blocks) write skew"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TRANSACTION-ISOLATION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-transfer-deadlock-order",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Transfers debit one account and credit another inside a transaction. Concurrent A->B and B->A occasionally deadlock; retry count is 3. The invariant is the sum of balances. Audit lock ordering, atomicity and retry.",
+      "oracle_output": "Deadlock arises from opposite lock acquisition order. Lock account rows in deterministic order, such as ascending account id, then apply debit and credit in one transaction with a sufficient-funds check and affected-row verification. Preserve the sum through all-or-nothing commit; catch deadlock or serialization failures, roll back, and retry the storage transaction with bounded jitter, never repeating external effects. Add a concurrent opposite-transfer test and assert sum conservation plus no negative balance after retries.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deterministic order"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sum"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)ignore deadlock"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TRANSACTION-ISOLATION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

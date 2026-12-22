@@ -1,0 +1,44 @@
+{
+  "skill": "press-kit-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Draft a press kit for our new product with boilerplate, fact sheet, and five Q&A.",
+      "We have approved company facts and logo rights; turn them into a media-ready kit.",
+      "Write a spokesperson bio and fact sheet without inventing quotes or metrics.",
+      "Create an FAQ for journalists covering our launch, including embargo status.",
+      "What should our press kit include for a B2B SaaS funding announcement?"
+    ],
+    "near_miss_negatives": [
+      "Pitch this story to five reporters and send the press release.",
+      "Write a paid landing page for the product launch.",
+      "Build a media outreach list with reporter emails.",
+      "Plan our editorial calendar for the launch month.",
+      "Map search intent for our launch keywords."
+    ],
+    "sibling_distractors": [
+      "Write a full product launch go-to-market plan.",
+      "Plan the content calendar for launch month."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our image rights are unclear - draft the kit and flag what needs approval.",
+      "Turn these approved customer proof points into a press kit proof section.",
+      "Prepare a Q&A for reporters that separates verified answers from placeholders."
+    ],
+    "near_miss_negatives": [
+      "Write a blog post announcing the funding round.",
+      "Create a social-media posting schedule for launch week.",
+      "Book paid placements in industry newsletters."
+    ],
+    "sibling_distractors": [
+      "Draft a media pitch email and follow-up sequence.",
+      "Write a customer case study with approved quotes."
+    ]
+  }
+}

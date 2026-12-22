@@ -155,7 +155,111 @@
     "code.persistent_game_world": "Design authoritative persistent multiplayer world ownership, partitioning, state transfer, consistency and recovery with explicit load assumptions.",
     "ops.game_launch": "Plan game-specific launch positioning, press, storefront discovery, creator outreach and honest community measures.",
     "design.game_monetization": "Plan sustainable game monetization models and player-fair revenue systems with transparent costs and explicit assumptions.",
-    "ops.product_launch_communications": "Plan general product launch communication, evidence-backed positioning, press and community outreach, channel calendar, and measurable audience development."
+    "ops.product_launch_communications": "Plan general product launch communication, evidence-backed positioning, press and community outreach, channel calendar, and measurable audience development.",
+    "ops.inference_budget_planner": "Model inference latency/cost budget with supplied prices/token counts, cache/batch/fallback tradeoffs and quality constraints; verify provider facts, no invented price or model switch.",
+    "data.model_monitoring_auditor": "Review deployment monitoring signal definitions, drift and delayed label caveats, slices, alarms and response thresholds, no arbitrary claims of accuracy.",
+    "code.model_serving_interface_designer": "Specify versioned pre/postprocessing request/response, batching/timeouts, error contract and compatibility between inference clients, no training-serving parity audit.",
+    "research.generated_output_review_planner": "Design reviewer workflows for AI generated artifacts, escalation, reproducible provenance, sampling and evidence; no generic AI governance audit.",
+    "research.model_evaluation_designer": "Design task-specific model evaluation, baseline, population/slices, metric validity, heldout and uncertainty, safety limits; no measured performance without trials.",
+    "data.evaluation_dataset_designer": "Create eval datasets with representative task cases, expected truth, leakage isolation, ambiguity and provenance, no empirical benchmark execution.",
+    "research.eval_judge_calibrator": "Calibrate subjective judges with blind swaps, agreement, tie handling, human-reviewed samples and uncertainty; avoid benchmark claims not observed.",
+    "data.dataset_label_auditor": "Audit annotation classes, ambiguous/unknown labels, inter-annotator disagreement, provenance and drift, no silently relabeling data.",
+    "data.embedding_index_auditor": "Review embedding model/index versions, dimension, distance metric, filtering, delete/update and rebuild consistency; no retrieval relevance measurement alone.",
+    "code.retrieval_pipeline_architect": "Design retrieval stages, chunk metadata, query/rerank, source visibility, citation contracts and invalidation/grounding checks; no LLM training.",
+    "security.agent_tool_boundary_auditor": "Audit tool capabilities, trusted inputs, tenant scope, execution/confirmation policies, sensitive side effects; no exploit payloads.",
+    "code.structured_output_validator": "Design typed extraction/structured output schema, parse/reject/repair boundary, validation, unknowns, retry exhaustion, downstream safe use, no model eval suite only.",
+    "arts.sound_design_planner": "Design original soundscape, cue roles, perspective, diegetic/non-diegetic layers, mix priorities, silence and listening review, no mastering or copying sounds.",
+    "arts.songwriting_structure_editor": "Develop original song lyrical/musical prosody, form, repetition and contrast, hook and thematic evolution, avoid copying protected lyrics; not instrumentation-only arrangement.",
+    "arts.poetry_form_editor": "Develop original poetry through image, sound, lineation, rhythm and form, workshop alternatives preserving author voice, no mimicking specific living artists.",
+    "arts.comic_page_designer": "Design sequential comic page layout, panels, gutters, reading path, balloon placement and visual pacing, no plot rewrite or film shot timing.",
+    "data.cache_consistency_auditor": "Review cache source of truth, key isolation, invalidation/version, stale/negative policy, concurrency and failure cases; no HTTP performance tuning only.",
+    "code.concurrency_contract_auditor": "Review asynchronous/threaded shared state invariants, races, cancellation, lock ordering, lifecycle and evidence via interleavings; no database isolation only.",
+    "code.offline_sync_architect": "Design resumable offline edits, conflict semantics, operation identity, version/tombstone policy, retry, sync progress and recovery, not generic PWA caches.",
+    "security.file_upload_boundary_auditor": "Review authorized file upload handling, identity/access, size/content/type and storage isolation, processing boundaries, safe download and failure; no exploit payloads or image editing.",
+    "code.idempotency_contract_auditor": "Trace operation identity, request fingerprint, atomic side effects, duplicate responses and expiry across retries and concurrent workers; no webhook signature audit.",
+    "data.transaction_isolation_auditor": "Audit storage read/write invariants under concurrent transactions, concrete interleaving, constraints, deadlocks/retries and verification; no generic database migration.",
+    "code.background_job_architect": "Specify queue delivery, work lease, retry/backoff, idempotency, poison handling, replay, bounded concurrency and observability; no CI job troubleshooting.",
+    "code.event_contract_auditor": "Audit event schemas, version evolution, producer/consumer compatibility, ordering keys, timestamp and replay semantics; no REST API contract review.",
+    "data.budget_variance_auditor": "Review budget-versus-actual data with compatible periods and dimensions, sign conventions, variance drivers, missing records and reconciliation, no financial advice.",
+    "data.cohort_retention_auditor": "Audit cohort definition, denominators, censoring, windows, duplicates and baseline comparisons, distinguish retention from activity; no causal claims.",
+    "data.experiment_analysis_auditor": "Audit experiment assignment, sample exclusions, predeclared metrics, uncertainty, sample ratio and confounding, verify supplied computations, no invented statistical significance.",
+    "data.forecast_validation_auditor": "Review supplied forecasts and backtesting windows, leakage, baseline, error metrics/slices, uncertainty and drift; no investment advice or trading backtests.",
+    "ops.vendor_evaluation_planner": "Create transparent vendor comparison with actual requirements, evidence, pricing basis, dependency risks and decision-owner, no purchasing or legal approval.",
+    "ops.inventory_workflow_auditor": "Trace inventory movement, reservation, adjustment, returns, audit trail and discrepancy closure, no accounting policy advice or mutations.",
+    "ops.process_handoff_designer": "Design human operational handoffs with entry/exit conditions, owning role, acceptance evidence, escalation and exceptions, no generic software project delivery.",
+    "ops.customer_feedback_triage": "Triage user feedback into evidence-backed issues, dedupe, severity and prioritization, maintain provenance and follow-up drafts, no auto messaging.",
+    "ops.customer_onboarding_planner": "Plan customer onboarding journey from signup to first value, milestones, blockers, support and evidence, no dev quickstart component.",
+    "ops.retention_cohort_strategist": "Use supplied cohort retention data to form retention experiments, segments and honest success/guardrail metrics, no causal or revenue prediction from correlation.",
+    "ops.community_governance_planner": "Design community roles, moderation policy, participation, feedback triage, escalation and consent; no external moderation action.",
+    "ops.sales_pipeline_designer": "Define ethical B2B sales stages, qualification, handoffs, follow-up, evidence and metrics, no automated unsolicited messages or sales guarantees.",
+    "code.desktop_app_architect": "Plan desktop application process boundaries, native/renderer communication, filesystem isolation, distribution/offline and platform-specific integration, no generic web architecture.",
+    "code.desktop_update_auditor": "Review desktop updater manifest and integrity, version/rollback, interrupted update retry, safe installation path and release evidence; no raw deployment automation.",
+    "design.mobile_notification_designer": "Design consented useful mobile notifications, priority, frequency, quiet controls and opt-out, accessibility and fallback channels, no spam or actual sending.",
+    "ops.mobile_store_release_planner": "Prepare app-store release assets, signed build identity, test tracks, privacy declarations and staged release/readiness, verify current platform rules from official docs; no actual submission without authorization.",
+    "arts.production_design_planner": "Translate original screen scene/production brief into setting, props, material, costume relationships and continuity, practical budget and scene constraints, no art direction across all media.",
+    "arts.motion_graphics_director": "Design original kinetic type/graphic transitions, timing, easing and rhythm, readable information staging and reduced motion where applicable, no implementation or storyboard story sequence.",
+    "arts.film_editing_critic": "Review supplied footage/storyboard sequence for pacing, continuity, audience information and alternate edit timings, no claims of viewing absent footage or video encoding.",
+    "arts.animation_acting_director": "Plan acting poses, intention, beats, anticipation and timing/spacing, weight, silhouette and expression across an original character shot; no animation code.",
+    "design.level_flow_designer": "Design playable spatial level flow, routes, landmarks, encounter cadence, optional paths and checkpoint recovery from original level brief; no copied level or spatial code.",
+    "design.combat_feedback_designer": "Design readable original combat attacks, telegraphs, counterplay, hit feedback, difficulty and recovery; no game-loop code or RPG progression.",
+    "design.strategy_opponent_designer": "Design original strategic opponent behavior, bounded decision policies, information fairness, counterplay and difficulty tests, no implementation AI or real-world strategy.",
+    "design.simulation_model_designer": "Design management/sandbox simulation state, stocks/flows, actor behavior, time horizon and invariant/playtest failure criteria; no engine code or financial forecasts.",
+    "design.quest_structure_designer": "Design original quest objectives, optional branches, prerequisites, failure/recovery, pacing and reward links; not dialogue graph auditing or narrative arcs.",
+    "design.game_accessibility_planner": "Plan original game input/remap, subtitles, visual/audio feedback, motion options, difficulty assistance, accessibility testing; no normative compliance certification.",
+    "data.game_balance_analyzer": "Review supplied gameplay/economy balance observations with denominators, conditions, scenario comparisons, distribution and confounders; no fabricated balance metrics or monetization.",
+    "ops.game_playtest_coordinator": "Design practical opt-in playtest sessions, recruitment, scenarios, observation and debrief; separate reported experience and measured telemetry, no claimed outcomes.",
+    "code.multiplayer_netcode_auditor": "Review real-time game network state synchronization, authoritative input validation, disconnect, interpolation/prediction/reconciliation and lag simulation; no transport codec implementation or MMO persistence architecture.",
+    "code.game_save_state_auditor": "Review save data versioning, atomic persistence, corruption recovery, autosave/load roundtrip and migrations, no backend DB migration audit.",
+    "ops.game_asset_pipeline_auditor": "Audit original asset import/build pipelines: source vs generated, platform variants, naming, licenses, dimensions/memory/animation dependencies and rebuild evidence, no game asset generation.",
+    "ops.game_live_ops_planner": "Plan post-launch game updates/events with player value, maintenance, safe economy changes, incident handling, feedback and measures, no dark patterns or launch PR.",
+    "ops.campaign_experiment_planner": "Plan measurable acquisition experiments with hypothesis, audience/channel, creative variables, budget cap, metrics/attribution, predeclared stop and guardrails; no actual paid campaign execution.",
+    "research.seo_intent_mapper": "Map queries and evidence to search intent, content page ownership, topic gaps and cannibalization risks, no technical SEO audit or scraped personal data.",
+    "writing.press_kit_writer": "Draft factual product/company press kit including boilerplate, fact sheet, spokesperson, proof, images rights, Q&A and embargo status; no contacting media.",
+    "ops.editorial_calendar_planner": "Plan a practical multi-channel content editorial calendar, content pillars, dependencies, owners, reuse, approval and metrics, not general product launch strategy.",
+    "code.mobile_offline_state_auditor": "Review mobile local/offline data flow, interrupted lifecycle, retries, expiry and recovery UX, no architecture plan only.",
+    "code.cross_platform_storage_auditor": "Review platform-specific paths/storage, shared durable records, upgrades, sandbox permissions and Unicode/path compatibility, no filesystem mutation without permission.",
+    "design.keyboard_navigation_architect": "Design desktop-heavy app interaction via predictable tab/order, keyboard shortcuts, roving focus, state and dialogs; no full WCAG compliance audit.",
+    "design.mobile_onboarding_designer": "Design short mobile first-use flow, permissions at point of need, empty/error/retry states, optional skip, completion signal; not developer CLI onboarding.",
+    "ops.deployment_health_verifier": "Verify actual deployed revision and target health, critical journey, observable metrics and rollback trigger, no asserting local build means live.",
+    "ops.capacity_load_planner": "Design representative load profiles, workload assumptions, concurrency/throughput and latency distributions, safety caps, bottleneck tests, no performance estimates as results.",
+    "ops.infrastructure_cost_auditor": "Review supplied service usage/bills and resource owners, unit basis, allocation, anomalies and scenario tradeoffs; no live billing changes or regulated advice.",
+    "ops.artifact_provenance_auditor": "Review artifact source revision, dependency/pipeline evidence, digest/signature expectations, provenance mismatch and promotion boundary, no supply-skill trust audit.",
+    "research.customer_discovery_interviewer": "Plan evidence-grounded neutral discovery interviews, recruitment, consent, probes, synthesis, negative evidence and decisions; not sales pitches.",
+    "design.product_positioning_architect": "Define a product's audience/problem, category, differentiators, alternatives and verifiable positioning, no brand color/logo or launch execution.",
+    "research.market_segmentation_analyst": "Analyze supplied customer/market data for actionable segments, needs, sample limits and decision rules; no invented market size.",
+    "design.pricing_packaging_strategist": "Compare transparent SaaS/product plan entitlements, upgrade boundaries, value/cost scenarios and experiments, no investment/legal advice or OSS/game-specific pricing.",
+    "ops.slo_budget_planner": "Define observable user journeys, valid-event denominators, success thresholds, window, error budget and action policy; calculate only supplied values.",
+    "ops.backup_restore_validator": "Review actual backup/restore coverage, tested artifact identity/checksum, dependency restoration, recovery time/data-loss objectives and restore drill evidence; no deleting data.",
+    "ops.alert_routing_auditor": "Review alert rules for actionable signals, ownership, urgency, grouping, suppression, runbooks and test firing; no invented monitoring results.",
+    "ops.config_drift_auditor": "Compare declared deployment config with authorized observed source, release revision, environment isolation and drift classification; no credentials access or automatic remediation.",
+    "research.study_design_reviewer": "Review nonclinical research question, operational definitions, study population/sampling, measures, bias/confounding, uncertainty and feasibility, no medical/legal advice or fabricated findings.",
+    "research.interview_guide_designer": "Develop neutral qualitative research guide tied to question, recruiting criteria, consent, probes and interpretation, distinct from customer discovery.",
+    "research.thematic_analysis_auditor": "Review qualitative codebook, coded excerpts, themes, counterexamples, reflexivity, disagreement and provenance, no invented participant quotes.",
+    "research.survey_instrument_auditor": "Review questionnaire wording, order, mutually exclusive response options, scale direction, sampling and pilot plan, no fabricated statistical representativeness.",
+    "security.data_retention_auditor": "Review purpose, data inventory, retention schedules, backups and deletion/recovery propagation; identify gaps with evidence, no legal advice or destructive actions.",
+    "security.incident_response_planner": "Draft authorized security incident triage and containment/recovery communications plan with evidence preservation, owners and authorization gates; no offensive tactics or automatic external contact.",
+    "security.mobile_privacy_auditor": "Review mobile app permission/data flow inventory, third-party SDK behavior, telemetry disclosure and user controls; verify platform requirements, no legal certification.",
+    "security.dependency_provenance_reviewer": "Review dependency origin, expected integrity pins, maintainer/release evidence and change in provenance, distinct from broad dependency health and bulk artifact checks.",
+    "security.oauth_flow_auditor": "Audit authorized OAuth/OIDC app configuration and flow: redirect exactness, state/nonce as applicable, PKCE where required, issuer/audience, token storage and consent; verify official standards, no exploit or secret harvesting.",
+    "security.session_cookie_auditor": "Audit authorized application session lifecycle, cookie attributes, CSRF, expiration, rotation/logoff and isolation, no token harvesting or exploitation.",
+    "security.permission_matrix_auditor": "Review role/resource/action matrix, defaults, tenant ownership and object-level authorization, negative tests; distinct from reviewing generic auth code.",
+    "security.threat_model_facilitator": "Create bounded architecture threat model, assets, actors, data flows/trust boundaries, realistic misuse cases, mitigations and test evidence; defensive only, no attack instructions.",
+    "arts.photography_shot_planner": "Plan original photography shoot shot list, intent, composition, location/light, subject consent, equipment constraints and contact sheet review, no real shoot claim.",
+    "arts.lighting_composition_director": "Design light direction/quality, value grouping, depth, practical fixtures and visual intent for image or scene; no electrical/safety advice or generic composition-only critique.",
+    "arts.color_palette_designer": "Develop expressive original art palettes with value hierarchy, warmth/cool, saturation, focal roles, context-specific proofing, no UI WCAG token system.",
+    "arts.visual_development_architect": "Plan coherent original fictional world visual development: shape grammar, locations, cultures without stereotypes, environment prop continuity, scale and production studies, no whole-project brand direction.",
+    "design.information_architecture_planner": "Plan site/app content taxonomy, navigation, user intents, findability, deep links, search/group labels, card sorting and tree testing; not UI component coding.",
+    "design.system_governor": "Define design system component/token lifecycle, variants, documentation, ownership, change/deprecation and migration checks, not creating brand identity or CSS implementation.",
+    "design.usability_test_planner": "Plan task-based usability tests, neutral moderation, participant criteria, success/failure definitions, observation and privacy, no empirical claim before actual sessions.",
+    "design.form_flow_designer": "Design multi-step input/form flows, field purpose, validation/recovery, save/resume, review and submission state, accessible labels, no checkout-specific audit.",
+    "code.frontend_rendering_architect": "Choose server/static/client rendering per route based on data, SEO, interaction, auth and caching, hydration/failure boundaries and verification; no framework-specific versions unless verified.",
+    "code.client_state_architect": "Map client/server/derived state ownership, async request order, optimistic state, invalidation, reset and navigation behavior, no generic modular architecture.",
+    "code.web_performance_auditor": "Diagnose measured web critical rendering resources, waterfalls, layout shift, main-thread long tasks, representative field/lab distinctions and fixes; no invented performance scores.",
+    "code.component_library_maintainer": "Maintain reusable public UI components: variant API, state semantics, compatibility, visual/keyboard/interaction contract, downstream migration; no visual brand styling.",
+    "research.reproducibility_auditor": "Audit supplied reproducibility package: data provenance, constraints, environment version, random seeds, commands, outputs and missing dependencies; no invented rerun evidence.",
+    "writing.course_lesson_designer": "Design accessible lesson sequence, learning objective, examples, practice, formative checks and adaptation, no assessment-alignment audit only.",
+    "writing.technical_tutorial_designer": "Author procedural tutorials grounded in normal entry points, prerequisites, reproducible steps, expected outputs, recovery and version constraints; no README hype.",
+    "writing.fiction_scene_editor": "Edit original fiction scenes for POV, subtext, moment-level desire/resistance and pacing while preserving voice, no story-level structure or imitation."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1493,6 +1597,934 @@
         "writing/content-repurposing-architect",
         "design/brand-identity-architect"
       ]
+    },
+    "ops/inference-budget-planner": {
+      "job_id": "ops.inference_budget_planner",
+      "replaces": [],
+      "complements": [
+        "ops/token-quota-saver",
+        "ops/context-budget-guard",
+        "code/performance-bottleneck-auditor"
+      ]
+    },
+    "data/model-monitoring-auditor": {
+      "job_id": "data.model_monitoring_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/observability-logging-auditor",
+        "data/metric-definition-auditor",
+        "ops/alert-routing-auditor"
+      ]
+    },
+    "code/model-serving-interface-designer": {
+      "job_id": "code.model_serving_interface_designer",
+      "replaces": [],
+      "complements": [
+        "research/generated-output-review-planner",
+        "code/api-contract-checker",
+        "research/reproducibility-auditor"
+      ]
+    },
+    "research/generated-output-review-planner": {
+      "job_id": "research.generated_output_review_planner",
+      "replaces": [],
+      "complements": [
+        "code/model-serving-interface-designer",
+        "code/api-contract-checker",
+        "research/reproducibility-auditor"
+      ]
+    },
+    "research/model-evaluation-designer": {
+      "job_id": "research.model_evaluation_designer",
+      "replaces": [],
+      "complements": [
+        "code/eval-harness-designer",
+        "data/metric-definition-auditor",
+        "research/reproducibility-auditor"
+      ]
+    },
+    "data/evaluation-dataset-designer": {
+      "job_id": "data.evaluation_dataset_designer",
+      "replaces": [],
+      "complements": [
+        "data/ml-dataset-hygiene-auditor",
+        "data/tabular-dataset-profiler",
+        "research/reproducibility-auditor"
+      ]
+    },
+    "research/eval-judge-calibrator": {
+      "job_id": "research.eval_judge_calibrator",
+      "replaces": [],
+      "complements": [
+        "data/dataset-label-auditor",
+        "data/metric-definition-auditor",
+        "data/experiment-analysis-auditor"
+      ]
+    },
+    "data/dataset-label-auditor": {
+      "job_id": "data.dataset_label_auditor",
+      "replaces": [],
+      "complements": [
+        "research/eval-judge-calibrator",
+        "data/metric-definition-auditor",
+        "data/experiment-analysis-auditor"
+      ]
+    },
+    "data/embedding-index-auditor": {
+      "job_id": "data.embedding_index_auditor",
+      "replaces": [],
+      "complements": [
+        "code/retrieval-pipeline-architect",
+        "data/rag-retrieval-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "code/retrieval-pipeline-architect": {
+      "job_id": "code.retrieval_pipeline_architect",
+      "replaces": [],
+      "complements": [
+        "data/embedding-index-auditor",
+        "data/rag-retrieval-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "security/agent-tool-boundary-auditor": {
+      "job_id": "security.agent_tool_boundary_auditor",
+      "replaces": [],
+      "complements": [
+        "security/instruction-injection-auditor",
+        "ops/agent-governance-auditor",
+        "ops/context-budget-guard"
+      ]
+    },
+    "code/structured-output-validator": {
+      "job_id": "code.structured_output_validator",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "code/eval-harness-designer",
+        "code/test-suite-auditor"
+      ]
+    },
+    "arts/sound-design-planner": {
+      "job_id": "arts.sound_design_planner",
+      "replaces": [],
+      "complements": [
+        "arts/musical-arrangement-planner",
+        "arts/storyboard-sequence-director"
+      ]
+    },
+    "arts/songwriting-structure-editor": {
+      "job_id": "arts.songwriting_structure_editor",
+      "replaces": [],
+      "complements": [
+        "arts/poetry-form-editor",
+        "arts/musical-arrangement-planner"
+      ]
+    },
+    "arts/poetry-form-editor": {
+      "job_id": "arts.poetry_form_editor",
+      "replaces": [],
+      "complements": [
+        "arts/songwriting-structure-editor",
+        "arts/musical-arrangement-planner"
+      ]
+    },
+    "arts/comic-page-designer": {
+      "job_id": "arts.comic_page_designer",
+      "replaces": [],
+      "complements": [
+        "arts/illustration-brief-director",
+        "arts/character-visual-designer",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "data/cache-consistency-auditor": {
+      "job_id": "data.cache_consistency_auditor",
+      "replaces": [],
+      "complements": [
+        "code/concurrency-contract-auditor",
+        "security/auth-boundary-reviewer",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "code/concurrency-contract-auditor": {
+      "job_id": "code.concurrency_contract_auditor",
+      "replaces": [],
+      "complements": [
+        "data/transaction-isolation-auditor",
+        "code/test-suite-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "code/offline-sync-architect": {
+      "job_id": "code.offline_sync_architect",
+      "replaces": [],
+      "complements": [
+        "code/idempotency-contract-auditor",
+        "code/event-contract-auditor",
+        "code/test-suite-auditor"
+      ]
+    },
+    "security/file-upload-boundary-auditor": {
+      "job_id": "security.file_upload_boundary_auditor",
+      "replaces": [],
+      "complements": [
+        "security/auth-boundary-reviewer",
+        "security/privacy-pii-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "code/idempotency-contract-auditor": {
+      "job_id": "code.idempotency_contract_auditor",
+      "replaces": [],
+      "complements": [
+        "security/webhook-payment-auditor",
+        "data/transaction-isolation-auditor",
+        "code/api-contract-checker"
+      ]
+    },
+    "data/transaction-isolation-auditor": {
+      "job_id": "data.transaction_isolation_auditor",
+      "replaces": [],
+      "complements": [
+        "code/idempotency-contract-auditor",
+        "security/webhook-payment-auditor",
+        "code/api-contract-checker"
+      ]
+    },
+    "code/background-job-architect": {
+      "job_id": "code.background_job_architect",
+      "replaces": [],
+      "complements": [
+        "code/event-contract-auditor",
+        "data/schema-drift-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "code/event-contract-auditor": {
+      "job_id": "code.event_contract_auditor",
+      "replaces": [],
+      "complements": [
+        "code/background-job-architect",
+        "data/schema-drift-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "data/budget-variance-auditor": {
+      "job_id": "data.budget_variance_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/infrastructure-cost-auditor",
+        "ops/vendor-evaluation-planner",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "data/cohort-retention-auditor": {
+      "job_id": "data.cohort_retention_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/retention-cohort-strategist",
+        "ops/customer-feedback-triage",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "data/experiment-analysis-auditor": {
+      "job_id": "data.experiment_analysis_auditor",
+      "replaces": [],
+      "complements": [
+        "research/eval-judge-calibrator",
+        "data/dataset-label-auditor",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "data/forecast-validation-auditor": {
+      "job_id": "data.forecast_validation_auditor",
+      "replaces": [],
+      "complements": [
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "data/chart-report-binding-auditor"
+      ]
+    },
+    "ops/vendor-evaluation-planner": {
+      "job_id": "ops.vendor_evaluation_planner",
+      "replaces": [],
+      "complements": [
+        "ops/infrastructure-cost-auditor",
+        "data/budget-variance-auditor",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "ops/inventory-workflow-auditor": {
+      "job_id": "ops.inventory_workflow_auditor",
+      "replaces": [],
+      "complements": [
+        "data/invoice-reconciliation-auditor",
+        "data/tabular-dataset-profiler",
+        "ops/workflow-automation-auditor"
+      ]
+    },
+    "ops/process-handoff-designer": {
+      "job_id": "ops.process_handoff_designer",
+      "replaces": [],
+      "complements": [
+        "ops/customer-feedback-triage",
+        "ops/support-triage-designer",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "ops/customer-feedback-triage": {
+      "job_id": "ops.customer_feedback_triage",
+      "replaces": [],
+      "complements": [
+        "ops/retention-cohort-strategist",
+        "data/metric-definition-auditor",
+        "research/customer-discovery-interviewer"
+      ]
+    },
+    "ops/customer-onboarding-planner": {
+      "job_id": "ops.customer_onboarding_planner",
+      "replaces": [],
+      "complements": [
+        "ops/sales-pipeline-designer",
+        "research/customer-discovery-interviewer",
+        "ops/support-triage-designer"
+      ]
+    },
+    "ops/retention-cohort-strategist": {
+      "job_id": "ops.retention_cohort_strategist",
+      "replaces": [],
+      "complements": [
+        "ops/customer-feedback-triage",
+        "data/metric-definition-auditor",
+        "research/customer-discovery-interviewer"
+      ]
+    },
+    "ops/community-governance-planner": {
+      "job_id": "ops.community_governance_planner",
+      "replaces": [],
+      "complements": [
+        "ops/customer-feedback-triage",
+        "security/privacy-pii-auditor",
+        "ops/support-triage-designer"
+      ]
+    },
+    "ops/sales-pipeline-designer": {
+      "job_id": "ops.sales_pipeline_designer",
+      "replaces": [],
+      "complements": [
+        "ops/customer-onboarding-planner",
+        "research/customer-discovery-interviewer",
+        "ops/support-triage-designer"
+      ]
+    },
+    "code/desktop-app-architect": {
+      "job_id": "code.desktop_app_architect",
+      "replaces": [],
+      "complements": [
+        "code/modular-architecture-designer",
+        "security/auth-boundary-reviewer",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "code/desktop-update-auditor": {
+      "job_id": "code.desktop_update_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/package-artifact-auditor",
+        "ops/release-rollback-planner",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "design/mobile-notification-designer": {
+      "job_id": "design.mobile_notification_designer",
+      "replaces": [],
+      "complements": [
+        "ops/mobile-store-release-planner",
+        "security/mobile-privacy-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "ops/mobile-store-release-planner": {
+      "job_id": "ops.mobile_store_release_planner",
+      "replaces": [],
+      "complements": [
+        "design/mobile-notification-designer",
+        "security/mobile-privacy-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "arts/production-design-planner": {
+      "job_id": "arts.production_design_planner",
+      "replaces": [],
+      "complements": [
+        "arts/film-editing-critic",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/motion-graphics-director": {
+      "job_id": "arts.motion_graphics_director",
+      "replaces": [],
+      "complements": [
+        "arts/editorial-typography-architect",
+        "arts/musical-arrangement-planner",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/film-editing-critic": {
+      "job_id": "arts.film_editing_critic",
+      "replaces": [],
+      "complements": [
+        "arts/production-design-planner",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/animation-acting-director": {
+      "job_id": "arts.animation_acting_director",
+      "replaces": [],
+      "complements": [
+        "arts/character-visual-designer",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "design/level-flow-designer": {
+      "job_id": "design.level_flow_designer",
+      "replaces": [],
+      "complements": [
+        "design/combat-feedback-designer",
+        "design/gameplay-systems-designer"
+      ]
+    },
+    "design/combat-feedback-designer": {
+      "job_id": "design.combat_feedback_designer",
+      "replaces": [],
+      "complements": [
+        "design/level-flow-designer",
+        "design/gameplay-systems-designer"
+      ]
+    },
+    "design/strategy-opponent-designer": {
+      "job_id": "design.strategy_opponent_designer",
+      "replaces": [],
+      "complements": [
+        "design/gameplay-systems-designer",
+        "data/game-balance-analyzer",
+        "data/spreadsheet-formula-auditor"
+      ]
+    },
+    "design/simulation-model-designer": {
+      "job_id": "design.simulation_model_designer",
+      "replaces": [],
+      "complements": [
+        "ops/game-playtest-coordinator",
+        "data/game-balance-analyzer",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "design/quest-structure-designer": {
+      "job_id": "design.quest_structure_designer",
+      "replaces": [],
+      "complements": [
+        "design/rpg-progression-architect",
+        "data/game-dialogue-auditor",
+        "writing/consistency-auditor"
+      ]
+    },
+    "design/game-accessibility-planner": {
+      "job_id": "design.game_accessibility_planner",
+      "replaces": [],
+      "complements": [
+        "design/combat-feedback-designer",
+        "design/gameplay-systems-designer"
+      ]
+    },
+    "data/game-balance-analyzer": {
+      "job_id": "data.game_balance_analyzer",
+      "replaces": [],
+      "complements": [
+        "design/strategy-opponent-designer",
+        "design/gameplay-systems-designer",
+        "data/spreadsheet-formula-auditor"
+      ]
+    },
+    "ops/game-playtest-coordinator": {
+      "job_id": "ops.game_playtest_coordinator",
+      "replaces": [],
+      "complements": [
+        "design/simulation-model-designer",
+        "data/game-balance-analyzer",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "code/multiplayer-netcode-auditor": {
+      "job_id": "code.multiplayer_netcode_auditor",
+      "replaces": [],
+      "complements": [
+        "code/realtime-websocket-auditor",
+        "code/performance-bottleneck-auditor",
+        "code/game-loop-auditor"
+      ]
+    },
+    "code/game-save-state-auditor": {
+      "job_id": "code.game_save_state_auditor",
+      "replaces": [],
+      "complements": [
+        "code/test-suite-auditor",
+        "code/safe-refactoring-planner",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "ops/game-asset-pipeline-auditor": {
+      "job_id": "ops.game_asset_pipeline_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/game-live-ops-planner",
+        "ops/release-rollback-planner",
+        "ops/incident-postmortem-writer"
+      ]
+    },
+    "ops/game-live-ops-planner": {
+      "job_id": "ops.game_live_ops_planner",
+      "replaces": [],
+      "complements": [
+        "ops/game-asset-pipeline-auditor",
+        "ops/release-rollback-planner",
+        "ops/incident-postmortem-writer"
+      ]
+    },
+    "ops/campaign-experiment-planner": {
+      "job_id": "ops.campaign_experiment_planner",
+      "replaces": [],
+      "complements": [
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "design/landing-conversion-auditor"
+      ]
+    },
+    "research/seo-intent-mapper": {
+      "job_id": "research.seo_intent_mapper",
+      "replaces": [],
+      "complements": [
+        "design/information-architecture-planner",
+        "design/list-pagination-ux-architect",
+        "design/technical-seo-auditor"
+      ]
+    },
+    "writing/press-kit-writer": {
+      "job_id": "writing.press_kit_writer",
+      "replaces": [],
+      "complements": [
+        "writing/product-microcopy-architect",
+        "writing/claim-evidence-auditor",
+        "ops/product-launch-communications"
+      ]
+    },
+    "ops/editorial-calendar-planner": {
+      "job_id": "ops.editorial_calendar_planner",
+      "replaces": [],
+      "complements": [
+        "research/seo-intent-mapper",
+        "writing/content-repurposing-architect",
+        "design/technical-seo-auditor"
+      ]
+    },
+    "code/mobile-offline-state-auditor": {
+      "job_id": "code.mobile_offline_state_auditor",
+      "replaces": [],
+      "complements": [
+        "code/cross-platform-storage-auditor",
+        "code/offline-sync-architect",
+        "data/schema-drift-auditor"
+      ]
+    },
+    "code/cross-platform-storage-auditor": {
+      "job_id": "code.cross_platform_storage_auditor",
+      "replaces": [],
+      "complements": [
+        "code/mobile-offline-state-auditor",
+        "code/offline-sync-architect",
+        "data/schema-drift-auditor"
+      ]
+    },
+    "design/keyboard-navigation-architect": {
+      "job_id": "design.keyboard_navigation_architect",
+      "replaces": [],
+      "complements": [
+        "design/wcag-a11y-auditor",
+        "code/react-component-auditor",
+        "design/ui-craft-details"
+      ]
+    },
+    "design/mobile-onboarding-designer": {
+      "job_id": "design.mobile_onboarding_designer",
+      "replaces": [],
+      "complements": [
+        "design/mobile-notification-designer",
+        "design/progressive-ux-architect",
+        "security/mobile-privacy-auditor"
+      ]
+    },
+    "ops/deployment-health-verifier": {
+      "job_id": "ops.deployment_health_verifier",
+      "replaces": [],
+      "complements": [
+        "ops/artifact-provenance-auditor",
+        "ops/release-rollback-planner",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "ops/capacity-load-planner": {
+      "job_id": "ops.capacity_load_planner",
+      "replaces": [],
+      "complements": [
+        "code/performance-bottleneck-auditor",
+        "ops/observability-logging-auditor",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "ops/infrastructure-cost-auditor": {
+      "job_id": "ops.infrastructure_cost_auditor",
+      "replaces": [],
+      "complements": [
+        "data/budget-variance-auditor",
+        "ops/vendor-evaluation-planner",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "ops/artifact-provenance-auditor": {
+      "job_id": "ops.artifact_provenance_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/deployment-health-verifier",
+        "ops/release-rollback-planner",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "research/customer-discovery-interviewer": {
+      "job_id": "research.customer_discovery_interviewer",
+      "replaces": [],
+      "complements": [
+        "research/interview-guide-designer",
+        "research/thematic-analysis-auditor",
+        "research/study-design-reviewer"
+      ]
+    },
+    "design/product-positioning-architect": {
+      "job_id": "design.product_positioning_architect",
+      "replaces": [],
+      "complements": [
+        "research/market-segmentation-analyst",
+        "research/competitor-landscape-auditor",
+        "research/deep-research-protocol"
+      ]
+    },
+    "research/market-segmentation-analyst": {
+      "job_id": "research.market_segmentation_analyst",
+      "replaces": [],
+      "complements": [
+        "design/product-positioning-architect",
+        "research/competitor-landscape-auditor",
+        "research/deep-research-protocol"
+      ]
+    },
+    "design/pricing-packaging-strategist": {
+      "job_id": "design.pricing_packaging_strategist",
+      "replaces": [],
+      "complements": [
+        "data/financial-model-auditor",
+        "design/landing-conversion-auditor",
+        "data/experiment-analysis-auditor"
+      ]
+    },
+    "ops/slo-budget-planner": {
+      "job_id": "ops.slo_budget_planner",
+      "replaces": [],
+      "complements": [
+        "ops/alert-routing-auditor",
+        "ops/observability-logging-auditor",
+        "ops/incident-postmortem-writer"
+      ]
+    },
+    "ops/backup-restore-validator": {
+      "job_id": "ops.backup_restore_validator",
+      "replaces": [],
+      "complements": [
+        "data/database-migration-auditor",
+        "ops/release-rollback-planner",
+        "security/data-retention-auditor"
+      ]
+    },
+    "ops/alert-routing-auditor": {
+      "job_id": "ops.alert_routing_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/slo-budget-planner",
+        "ops/observability-logging-auditor",
+        "ops/incident-postmortem-writer"
+      ]
+    },
+    "ops/config-drift-auditor": {
+      "job_id": "ops.config_drift_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/terraform-plan-auditor",
+        "ops/kubernetes-manifest-auditor",
+        "ops/infra-ci-auditor"
+      ]
+    },
+    "research/study-design-reviewer": {
+      "job_id": "research.study_design_reviewer",
+      "replaces": [],
+      "complements": [
+        "research/customer-discovery-interviewer",
+        "research/interview-guide-designer",
+        "research/thematic-analysis-auditor"
+      ]
+    },
+    "research/interview-guide-designer": {
+      "job_id": "research.interview_guide_designer",
+      "replaces": [],
+      "complements": [
+        "research/customer-discovery-interviewer",
+        "research/thematic-analysis-auditor",
+        "research/study-design-reviewer"
+      ]
+    },
+    "research/thematic-analysis-auditor": {
+      "job_id": "research.thematic_analysis_auditor",
+      "replaces": [],
+      "complements": [
+        "research/customer-discovery-interviewer",
+        "research/interview-guide-designer",
+        "research/study-design-reviewer"
+      ]
+    },
+    "research/survey-instrument-auditor": {
+      "job_id": "research.survey_instrument_auditor",
+      "replaces": [],
+      "complements": [
+        "design/form-flow-designer",
+        "data/tabular-dataset-profiler",
+        "research/citation-scope-verifier"
+      ]
+    },
+    "security/data-retention-auditor": {
+      "job_id": "security.data_retention_auditor",
+      "replaces": [],
+      "complements": [
+        "ops/backup-restore-validator",
+        "data/database-migration-auditor",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "security/incident-response-planner": {
+      "job_id": "security.incident_response_planner",
+      "replaces": [],
+      "complements": [
+        "ops/incident-postmortem-writer",
+        "ops/observability-logging-auditor",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "security/mobile-privacy-auditor": {
+      "job_id": "security.mobile_privacy_auditor",
+      "replaces": [],
+      "complements": [
+        "design/mobile-notification-designer",
+        "ops/mobile-store-release-planner",
+        "ops/release-rollback-planner"
+      ]
+    },
+    "security/dependency-provenance-reviewer": {
+      "job_id": "security.dependency_provenance_reviewer",
+      "replaces": [],
+      "complements": [
+        "code/dependency-risk-reviewer",
+        "ops/artifact-provenance-auditor"
+      ]
+    },
+    "security/oauth-flow-auditor": {
+      "job_id": "security.oauth_flow_auditor",
+      "replaces": [],
+      "complements": [
+        "security/session-cookie-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "security/session-cookie-auditor": {
+      "job_id": "security.session_cookie_auditor",
+      "replaces": [],
+      "complements": [
+        "security/oauth-flow-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner"
+      ]
+    },
+    "security/permission-matrix-auditor": {
+      "job_id": "security.permission_matrix_auditor",
+      "replaces": [],
+      "complements": [
+        "security/auth-boundary-reviewer",
+        "security/code-boundary-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "security/threat-model-facilitator": {
+      "job_id": "security.threat_model_facilitator",
+      "replaces": [],
+      "complements": [
+        "security/code-boundary-auditor",
+        "security/instruction-injection-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "arts/photography-shot-planner": {
+      "job_id": "arts.photography_shot_planner",
+      "replaces": [],
+      "complements": [
+        "arts/lighting-composition-director",
+        "arts/visual-composition-critic",
+        "arts/creative-concept-ideator"
+      ]
+    },
+    "arts/lighting-composition-director": {
+      "job_id": "arts.lighting_composition_director",
+      "replaces": [],
+      "complements": [
+        "arts/photography-shot-planner",
+        "arts/visual-composition-critic",
+        "arts/creative-concept-ideator"
+      ]
+    },
+    "arts/color-palette-designer": {
+      "job_id": "arts.color_palette_designer",
+      "replaces": [],
+      "complements": [
+        "arts/visual-composition-critic",
+        "arts/illustration-brief-director"
+      ]
+    },
+    "arts/visual-development-architect": {
+      "job_id": "arts.visual_development_architect",
+      "replaces": [],
+      "complements": [
+        "arts/character-visual-designer",
+        "arts/creative-concept-ideator",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "design/information-architecture-planner": {
+      "job_id": "design.information_architecture_planner",
+      "replaces": [],
+      "complements": [
+        "research/seo-intent-mapper",
+        "design/list-pagination-ux-architect",
+        "design/technical-seo-auditor"
+      ]
+    },
+    "design/system-governor": {
+      "job_id": "design.system_governor",
+      "replaces": [],
+      "complements": [
+        "design/web-color-architect",
+        "writing/docs-code-drift-auditor",
+        "code/architecture-decision-writer"
+      ]
+    },
+    "design/usability-test-planner": {
+      "job_id": "design.usability_test_planner",
+      "replaces": [],
+      "complements": [
+        "design/form-flow-designer",
+        "design/ux-accessibility-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "design/form-flow-designer": {
+      "job_id": "design.form_flow_designer",
+      "replaces": [],
+      "complements": [
+        "design/usability-test-planner",
+        "design/ux-accessibility-auditor",
+        "security/privacy-pii-auditor"
+      ]
+    },
+    "code/frontend-rendering-architect": {
+      "job_id": "code.frontend_rendering_architect",
+      "replaces": [],
+      "complements": [
+        "design/technical-seo-auditor",
+        "security/auth-boundary-reviewer",
+        "code/web-performance-auditor"
+      ]
+    },
+    "code/client-state-architect": {
+      "job_id": "code.client_state_architect",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "code/typescript-strict-auditor",
+        "code/test-suite-auditor"
+      ]
+    },
+    "code/web-performance-auditor": {
+      "job_id": "code.web_performance_auditor",
+      "replaces": [],
+      "complements": [
+        "code/frontend-rendering-architect",
+        "design/technical-seo-auditor",
+        "security/auth-boundary-reviewer"
+      ]
+    },
+    "code/component-library-maintainer": {
+      "job_id": "code.component_library_maintainer",
+      "replaces": [],
+      "complements": [
+        "design/wcag-a11y-auditor",
+        "code/typescript-strict-auditor",
+        "code/test-suite-auditor"
+      ]
+    },
+    "research/reproducibility-auditor": {
+      "job_id": "research.reproducibility_auditor",
+      "replaces": [],
+      "complements": [
+        "research/model-evaluation-designer",
+        "code/eval-harness-designer",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "writing/course-lesson-designer": {
+      "job_id": "writing.course_lesson_designer",
+      "replaces": [],
+      "complements": [
+        "writing/technical-tutorial-designer",
+        "writing/assessment-alignment-auditor",
+        "design/wcag-a11y-auditor"
+      ]
+    },
+    "writing/technical-tutorial-designer": {
+      "job_id": "writing.technical_tutorial_designer",
+      "replaces": [],
+      "complements": [
+        "writing/course-lesson-designer",
+        "writing/assessment-alignment-auditor",
+        "design/wcag-a11y-auditor"
+      ]
+    },
+    "writing/fiction-scene-editor": {
+      "job_id": "writing.fiction_scene_editor",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor",
+        "arts/narrative-structure-editor",
+        "writing/author-voice-mimic"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -2364,6 +3396,951 @@
         "writing/product-microcopy-architect"
       ],
       "status": "active"
+    },
+    {
+      "id": "spatial-level-encounter-design",
+      "title": "Spatial Level & Encounter Design",
+      "description": "Design original level routing, landmark cadence, checkpoint recovery and readable combat encounters for action-adventure spaces.",
+      "skills": [
+        "design/level-flow-designer",
+        "design/combat-feedback-designer",
+        "design/gameplay-systems-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "strategy-opponent-policy-design",
+      "title": "Strategy Opponent & Fairness Design",
+      "description": "Design bounded strategy-opponent policies, fair information, counterplay and difficulty scenarios for original tactical games.",
+      "skills": [
+        "design/strategy-opponent-designer",
+        "design/gameplay-systems-designer",
+        "data/game-balance-analyzer",
+        "data/spreadsheet-formula-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "simulation-model-playtest-validation",
+      "title": "Simulation Model & Playtest Validation",
+      "description": "Model management-simulation stocks, flows and actor behavior, then validate invariant and failure criteria with playtest and balance evidence.",
+      "skills": [
+        "design/simulation-model-designer",
+        "ops/game-playtest-coordinator",
+        "data/game-balance-analyzer",
+        "data/metric-definition-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "quest-branch-recovery-design",
+      "title": "Quest Branching & Recovery Design",
+      "description": "Design original quest objectives, optional branches, prerequisites, failure recovery, pacing and reward links.",
+      "skills": [
+        "design/quest-structure-designer",
+        "design/rpg-progression-architect",
+        "data/game-dialogue-auditor",
+        "writing/consistency-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "accessible-game-input-planning",
+      "title": "Accessible Game Input & Feedback",
+      "description": "Plan remappable game input, subtitles, visual and audio feedback, motion options, difficulty assistance and accessibility testing.",
+      "skills": [
+        "design/game-accessibility-planner",
+        "design/combat-feedback-designer",
+        "design/gameplay-systems-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "playtest-balance-evidence-review",
+      "title": "Playtest & Balance Evidence Review",
+      "description": "Plan opt-in playtest sessions and review balance observations, denominators, scenario comparisons and telemetry distinctions without claiming unmeasured outcomes.",
+      "skills": [
+        "ops/game-playtest-coordinator",
+        "data/game-balance-analyzer",
+        "data/metric-definition-auditor",
+        "data/spreadsheet-formula-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "multiplayer-netcode-lag-review",
+      "title": "Multiplayer Netcode & Lag Review",
+      "description": "Review authoritative game state synchronization, input validation, disconnect handling, interpolation, prediction and lag simulation for real-time multiplayer.",
+      "skills": [
+        "code/multiplayer-netcode-auditor",
+        "code/realtime-websocket-auditor",
+        "code/performance-bottleneck-auditor",
+        "code/game-loop-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-save-migration-audit",
+      "title": "Game Save & Version Migration Audit",
+      "description": "Audit save-data versioning, atomic persistence, corruption recovery, autosave and load roundtrips and migrations for original games.",
+      "skills": [
+        "code/game-save-state-auditor",
+        "code/test-suite-auditor",
+        "code/safe-refactoring-planner",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-asset-liveops-readiness",
+      "title": "Game Asset Pipeline & Live Ops Readiness",
+      "description": "Audit asset import and build provenance, platform variants, licenses and rebuild evidence, then plan safe post-launch updates and incident handling.",
+      "skills": [
+        "ops/game-asset-pipeline-auditor",
+        "ops/game-live-ops-planner",
+        "ops/release-rollback-planner",
+        "ops/incident-postmortem-writer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "information-architecture-findability",
+      "title": "Information Architecture & Findability",
+      "description": "Plan site and app taxonomy, navigation labels, user intents, deep links, search grouping and findability validation through card sorting and tree testing.",
+      "skills": [
+        "design/information-architecture-planner",
+        "research/seo-intent-mapper",
+        "design/list-pagination-ux-architect",
+        "design/technical-seo-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "design-system-governance-lifecycle",
+      "title": "Design System Governance & Lifecycle",
+      "description": "Define component and token lifecycle, variants, documentation ownership, change and deprecation policy and migration checks for an existing product system.",
+      "skills": [
+        "design/system-governor",
+        "design/web-color-architect",
+        "writing/docs-code-drift-auditor",
+        "code/architecture-decision-writer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "usability-test-form-flow-review",
+      "title": "Usability Test & Form Flow Review",
+      "description": "Plan task-based usability sessions and design multi-step input flows with field purpose, validation recovery, save and resume, review and accessible labels.",
+      "skills": [
+        "design/usability-test-planner",
+        "design/form-flow-designer",
+        "design/ux-accessibility-auditor",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "route-rendering-strategy-review",
+      "title": "Route Rendering Strategy Review",
+      "description": "Choose server, static or client rendering per route from data, SEO, interaction, auth and caching needs, including hydration and failure boundaries.",
+      "skills": [
+        "code/frontend-rendering-architect",
+        "design/technical-seo-auditor",
+        "security/auth-boundary-reviewer",
+        "code/web-performance-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "client-state-async-ownership",
+      "title": "Client State & Async Ownership",
+      "description": "Map client, server and derived state ownership, async request order, optimistic updates, invalidation, reset and navigation behavior.",
+      "skills": [
+        "code/client-state-architect",
+        "code/api-contract-checker",
+        "code/typescript-strict-auditor",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "public-component-library-maintenance",
+      "title": "Public Component Library Maintenance",
+      "description": "Maintain reusable UI component APIs, variants, state semantics, keyboard and interaction contracts, compatibility and downstream migration.",
+      "skills": [
+        "code/component-library-maintainer",
+        "design/wcag-a11y-auditor",
+        "code/typescript-strict-auditor",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "idempotent-payment-retry-contracts",
+      "title": "Idempotent Payment & Retry Contracts",
+      "description": "Trace operation identity, request fingerprints, atomic side effects, duplicate responses and expiry across payment retries and concurrent workers.",
+      "skills": [
+        "code/idempotency-contract-auditor",
+        "security/webhook-payment-auditor",
+        "data/transaction-isolation-auditor",
+        "code/api-contract-checker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "transaction-isolation-invariant-audit",
+      "title": "Transaction Isolation & Invariant Audit",
+      "description": "Audit storage read and write invariants under concurrent transactions using concrete interleavings, constraints, deadlock and retry behavior and verification.",
+      "skills": [
+        "data/transaction-isolation-auditor",
+        "code/concurrency-contract-auditor",
+        "code/test-suite-auditor",
+        "ops/observability-logging-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "background-jobs-event-contracts",
+      "title": "Background Jobs & Event Contracts",
+      "description": "Specify queue delivery, leases, retry and backoff, poison handling, bounded concurrency and event schema evolution, ordering, timestamps and replay.",
+      "skills": [
+        "code/background-job-architect",
+        "code/event-contract-auditor",
+        "data/schema-drift-auditor",
+        "ops/observability-logging-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cache-coherence-invalidation-audit",
+      "title": "Cache Coherence & Invalidation Audit",
+      "description": "Review cache source of truth, key isolation, invalidation and versioning, stale and negative policies, concurrency and failure behavior.",
+      "skills": [
+        "data/cache-consistency-auditor",
+        "code/concurrency-contract-auditor",
+        "security/auth-boundary-reviewer",
+        "ops/observability-logging-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "offline-sync-conflict-architecture",
+      "title": "Offline Sync & Conflict Architecture",
+      "description": "Design resumable offline edits with conflict semantics, operation identity, version and tombstone policy, retry, sync progress and recovery.",
+      "skills": [
+        "code/offline-sync-architect",
+        "code/idempotency-contract-auditor",
+        "code/event-contract-auditor",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "file-upload-processing-boundary",
+      "title": "File Upload & Processing Boundary Review",
+      "description": "Review authorized upload identity and access, size, content and type checks, storage isolation, processing boundaries, safe download and failure handling.",
+      "skills": [
+        "security/file-upload-boundary-auditor",
+        "security/auth-boundary-reviewer",
+        "security/privacy-pii-auditor",
+        "ops/observability-logging-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "desktop-process-platform-architecture",
+      "title": "Desktop Process & Platform Architecture",
+      "description": "Plan desktop process boundaries, native and renderer communication, filesystem isolation, offline behavior and platform-specific integration.",
+      "skills": [
+        "code/desktop-app-architect",
+        "code/modular-architecture-designer",
+        "security/auth-boundary-reviewer",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "desktop-update-release-integrity",
+      "title": "Desktop Update & Release Integrity",
+      "description": "Review updater manifests, integrity, version rollback, interrupted-update retry, safe install paths and release evidence.",
+      "skills": [
+        "code/desktop-update-auditor",
+        "ops/package-artifact-auditor",
+        "ops/release-rollback-planner",
+        "security/secret-leak-scanner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "mobile-notification-store-release",
+      "title": "Mobile Notification & Store Release",
+      "description": "Design consented mobile notifications with priority and quiet controls, then prepare signed store release assets, privacy declarations and staged rollout.",
+      "skills": [
+        "design/mobile-notification-designer",
+        "ops/mobile-store-release-planner",
+        "security/mobile-privacy-auditor",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "mobile-offline-storage-compatibility",
+      "title": "Mobile Offline & Cross-Platform Storage Review",
+      "description": "Review mobile offline data flow, interrupted lifecycle, retries, expiry, platform storage paths, shared durable records, upgrades and sandbox permissions.",
+      "skills": [
+        "code/mobile-offline-state-auditor",
+        "code/cross-platform-storage-auditor",
+        "code/offline-sync-architect",
+        "data/schema-drift-auditor",
+        "security/mobile-privacy-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "keyboard-navigation-focus-architecture",
+      "title": "Keyboard Navigation & Focus Architecture",
+      "description": "Design desktop-heavy app tab order, shortcuts, roving focus, state persistence and dialog behavior for predictable keyboard interaction.",
+      "skills": [
+        "design/keyboard-navigation-architect",
+        "design/wcag-a11y-auditor",
+        "code/react-component-auditor",
+        "design/ui-craft-details"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "mobile-first-use-onboarding",
+      "title": "Mobile First-Use Onboarding",
+      "description": "Design short mobile first-use flows with permissions at point of need, empty, error and retry states, optional skip and clear completion signals.",
+      "skills": [
+        "design/mobile-onboarding-designer",
+        "design/mobile-notification-designer",
+        "design/progressive-ux-architect",
+        "security/mobile-privacy-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "slo-alert-operations",
+      "title": "SLO & Alert Operations",
+      "description": "Define user-journey SLOs and error-budget policies, then audit alert ownership, grouping, suppression, runbooks and observability signals for actionable on-call response.",
+      "skills": [
+        "ops/slo-budget-planner",
+        "ops/alert-routing-auditor",
+        "ops/observability-logging-auditor",
+        "ops/incident-postmortem-writer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "backup-restore-assurance",
+      "title": "Backup & Restore Assurance",
+      "description": "Verify backup coverage, artifact identity and restore drills against recovery objectives, then check rollback and database migration paths for recoverable changes.",
+      "skills": [
+        "ops/backup-restore-validator",
+        "data/database-migration-auditor",
+        "ops/release-rollback-planner",
+        "security/data-retention-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "config-drift-change-control",
+      "title": "Config Drift & Change Control",
+      "description": "Compare declared infrastructure and deployment configuration with authorized observed revisions, then review Terraform plans, Kubernetes manifests and CI controls for isolated drift.",
+      "skills": [
+        "ops/config-drift-auditor",
+        "ops/terraform-plan-auditor",
+        "ops/kubernetes-manifest-auditor",
+        "ops/infra-ci-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "deployment-health-verification",
+      "title": "Deployment Health Verification",
+      "description": "Confirm live deployed revision, target health and critical user journeys after release, with artifact provenance and rollback triggers before traffic expansion.",
+      "skills": [
+        "ops/deployment-health-verifier",
+        "ops/artifact-provenance-auditor",
+        "ops/release-rollback-planner",
+        "ops/infra-ci-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "capacity-load-planning",
+      "title": "Capacity & Load Planning",
+      "description": "Design representative load profiles, concurrency and latency assumptions, safety caps and bottleneck tests grounded in defined throughput and latency metrics.",
+      "skills": [
+        "ops/capacity-load-planner",
+        "code/performance-bottleneck-auditor",
+        "ops/observability-logging-auditor",
+        "data/metric-definition-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "infrastructure-cost-governance",
+      "title": "Infrastructure Cost Governance",
+      "description": "Review supplied cloud usage and bills by resource owner, unit basis and allocation, identify anomalies and compare budget scenarios without live billing changes.",
+      "skills": [
+        "ops/infrastructure-cost-auditor",
+        "data/budget-variance-auditor",
+        "ops/vendor-evaluation-planner",
+        "data/metric-definition-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "oauth-session-security",
+      "title": "OAuth & Session Security Review",
+      "description": "Audit authorized OAuth/OIDC flows and application sessions for redirect exactness, PKCE and state handling, cookie attributes, CSRF, rotation and logout isolation.",
+      "skills": [
+        "security/oauth-flow-auditor",
+        "security/session-cookie-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "permission-tenant-authorization",
+      "title": "Permission Matrix & Tenant Authorization",
+      "description": "Review role, resource and action matrices, default-deny behavior, tenant ownership and object-level authorization with negative-test evidence.",
+      "skills": [
+        "security/permission-matrix-auditor",
+        "security/auth-boundary-reviewer",
+        "security/code-boundary-auditor",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "architecture-threat-modeling",
+      "title": "Architecture Threat Modeling",
+      "description": "Facilitate a bounded defensive threat model covering assets, actors, data flows, trust boundaries, realistic misuse cases and testable mitigations.",
+      "skills": [
+        "security/threat-model-facilitator",
+        "security/code-boundary-auditor",
+        "security/instruction-injection-auditor",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "data-retention-privacy-lifecycle",
+      "title": "Data Retention & Deletion Lifecycle",
+      "description": "Review data inventory, purpose, retention schedules, backup and deletion propagation and recovery exceptions, documenting gaps without destructive action or legal advice.",
+      "skills": [
+        "security/data-retention-auditor",
+        "security/privacy-pii-auditor",
+        "security/personal-data-scrubber",
+        "ops/backup-restore-validator"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "security-incident-response-plan",
+      "title": "Security Incident Response Plan",
+      "description": "Draft authorized triage, containment, evidence preservation and communication gates with owners, escalation paths and post-incident review handoff.",
+      "skills": [
+        "security/incident-response-planner",
+        "ops/incident-postmortem-writer",
+        "ops/observability-logging-auditor",
+        "security/secret-leak-scanner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "mobile-privacy-permission-review",
+      "title": "Mobile Privacy & Permission Review",
+      "description": "Review mobile permission and data-flow inventories, third-party SDK telemetry, disclosure and user controls against platform review expectations.",
+      "skills": [
+        "security/mobile-privacy-auditor",
+        "security/privacy-pii-auditor",
+        "code/mobile-app-readiness-auditor",
+        "design/mobile-ux-ergonomics-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model-evaluation-design",
+      "title": "Model Evaluation Design",
+      "description": "Design task-specific evaluation with baselines, population slices, valid metrics, held-out isolation, uncertainty and safety limits before making performance claims.",
+      "skills": [
+        "research/model-evaluation-designer",
+        "code/eval-harness-designer",
+        "data/metric-definition-auditor",
+        "research/reproducibility-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "prompt-eval-dataset-construction",
+      "title": "Prompt Eval Dataset Construction",
+      "description": "Build representative prompt-eval datasets with expected truths, leakage isolation, ambiguity handling and provenance for repeatable model checks.",
+      "skills": [
+        "data/evaluation-dataset-designer",
+        "data/ml-dataset-hygiene-auditor",
+        "data/tabular-dataset-profiler",
+        "research/reproducibility-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "judge-calibration-label-quality",
+      "title": "Judge Calibration & Label Quality",
+      "description": "Calibrate subjective model judges and annotation labels using blind swaps, agreement, tie handling, human-reviewed samples and documented uncertainty.",
+      "skills": [
+        "research/eval-judge-calibrator",
+        "data/dataset-label-auditor",
+        "data/metric-definition-auditor",
+        "data/experiment-analysis-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "retrieval-index-pipeline-design",
+      "title": "Retrieval Index & Pipeline Design",
+      "description": "Review embedding index versions, dimensions, distance metrics, filtering and rebuild consistency, and design chunk metadata, query/rerank, citations and invalidation.",
+      "skills": [
+        "data/embedding-index-auditor",
+        "code/retrieval-pipeline-architect",
+        "data/rag-retrieval-auditor",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "agent-tool-boundary-governance",
+      "title": "Agent Tool Boundary Governance",
+      "description": "Audit agent tool capabilities, trusted inputs, tenant scope, confirmation policies and sensitive side effects, with injection defense and context budget limits.",
+      "skills": [
+        "security/agent-tool-boundary-auditor",
+        "security/instruction-injection-auditor",
+        "ops/agent-governance-auditor",
+        "ops/context-budget-guard"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "structured-output-contracts",
+      "title": "Structured Output Contracts",
+      "description": "Design typed extraction schemas, parse/reject/repair boundaries, unknown handling, retry exhaustion and downstream-safe consumption for model outputs.",
+      "skills": [
+        "code/structured-output-validator",
+        "code/api-contract-checker",
+        "code/eval-harness-designer",
+        "code/test-suite-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "inference-cost-latency-budget",
+      "title": "Inference Cost & Latency Budget",
+      "description": "Plan model inference cost and latency budgets from supplied prices and token counts, comparing cache, batch and fallback tradeoffs under quality constraints.",
+      "skills": [
+        "ops/inference-budget-planner",
+        "ops/token-quota-saver",
+        "ops/context-budget-guard",
+        "code/performance-bottleneck-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model-monitoring-drift-alerts",
+      "title": "Model Monitoring & Drift Alerts",
+      "description": "Define deployment monitoring signals, drift and delayed-label caveats, slice checks, alarm ownership and response thresholds without asserting unmeasured accuracy.",
+      "skills": [
+        "data/model-monitoring-auditor",
+        "ops/observability-logging-auditor",
+        "data/metric-definition-auditor",
+        "ops/alert-routing-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "serving-contracts-output-review",
+      "title": "Serving Contracts & Output Review",
+      "description": "Specify versioned inference request/response contracts, batching, timeouts and compatibility, and design reproducible AI output review and escalation workflows.",
+      "skills": [
+        "code/model-serving-interface-designer",
+        "research/generated-output-review-planner",
+        "code/api-contract-checker",
+        "research/reproducibility-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "customer-discovery-synthesis",
+      "title": "Customer Discovery & Synthesis",
+      "description": "Plan neutral discovery interviews with consent and probes, then synthesize themes, negative evidence and decision implications without pitching.",
+      "skills": [
+        "research/customer-discovery-interviewer",
+        "research/interview-guide-designer",
+        "research/thematic-analysis-auditor",
+        "research/study-design-reviewer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "market-segmentation-positioning",
+      "title": "Market Segmentation & Positioning",
+      "description": "Analyze supplied customer and market evidence into actionable segments, then define audience, problem, category, alternatives and verifiable positioning.",
+      "skills": [
+        "research/market-segmentation-analyst",
+        "design/product-positioning-architect",
+        "research/competitor-landscape-auditor",
+        "research/deep-research-protocol"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "pricing-packaging-strategy",
+      "title": "Pricing & Packaging Strategy",
+      "description": "Compare transparent SaaS plan entitlements, upgrade boundaries and value/cost scenarios, with experiment design and conversion checks; no legal or investment advice.",
+      "skills": [
+        "design/pricing-packaging-strategist",
+        "data/financial-model-auditor",
+        "design/landing-conversion-auditor",
+        "data/experiment-analysis-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "acquisition-experiment-planning",
+      "title": "Acquisition Experiment Planning",
+      "description": "Plan measurable acquisition tests with hypotheses, audience and channel choices, creative variables, budget caps, attribution, stop rules and guardrails.",
+      "skills": [
+        "ops/campaign-experiment-planner",
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "design/landing-conversion-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "search-intent-editorial-calendar",
+      "title": "Search Intent & Editorial Calendar",
+      "description": "Map queries and evidence to search intent, page ownership and topic gaps, then schedule multi-channel content with owners, dependencies, reuse and approval.",
+      "skills": [
+        "research/seo-intent-mapper",
+        "ops/editorial-calendar-planner",
+        "writing/content-repurposing-architect",
+        "design/technical-seo-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "press-kit-media-facts",
+      "title": "Press Kit & Media Fact Pack",
+      "description": "Draft a factual press kit with boilerplate, fact sheet, spokesperson, proof, image rights, Q&A and embargo status, with consistent product copy and email-ready outreach.",
+      "skills": [
+        "writing/press-kit-writer",
+        "writing/product-microcopy-architect",
+        "writing/claim-evidence-auditor",
+        "ops/product-launch-communications"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "b2b-sales-onboarding-handoff",
+      "title": "B2B Sales Pipeline & Onboarding Handoff",
+      "description": "Define ethical B2B qualification stages, evidence, human follow-up and a post-sale onboarding plan from signature to first value, blockers, support and handoff acceptance.",
+      "skills": [
+        "ops/sales-pipeline-designer",
+        "ops/customer-onboarding-planner",
+        "research/customer-discovery-interviewer",
+        "ops/support-triage-designer",
+        "ops/email-deliverability-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "retention-cohort-experiment-loop",
+      "title": "Retention Cohorts & Experiment Loop",
+      "description": "Use supplied cohort data to form retention experiments, segments, guardrails and honest success metrics, and route feedback into evidence-backed follow-up without causal overreach.",
+      "skills": [
+        "ops/retention-cohort-strategist",
+        "ops/customer-feedback-triage",
+        "data/metric-definition-auditor",
+        "research/customer-discovery-interviewer",
+        "data/cohort-retention-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "community-governance-feedback",
+      "title": "Community Governance & Feedback Triage",
+      "description": "Design community roles, moderation policy, consent, escalation and feedback triage with provenance and privacy boundaries; produce policy and response drafts without external moderation actions.",
+      "skills": [
+        "ops/community-governance-planner",
+        "ops/customer-feedback-triage",
+        "security/privacy-pii-auditor",
+        "ops/support-triage-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "editorial-photography-shoot",
+      "title": "Editorial Photography Shoot Planning",
+      "description": "Plan an original photo shoot with shot intent, composition, location and light constraints, subject consent, equipment limits and contact-sheet review criteria.",
+      "skills": [
+        "arts/photography-shot-planner",
+        "arts/lighting-composition-director",
+        "arts/visual-composition-critic",
+        "arts/creative-concept-ideator"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "expressive-art-palette-system",
+      "title": "Expressive Art Palette & Value Hierarchy",
+      "description": "Develop original art palettes with value grouping, warmth and cool balance, saturation, focal roles and context-specific proofing; not a UI accessibility token system.",
+      "skills": [
+        "arts/color-palette-designer",
+        "arts/visual-composition-critic",
+        "arts/illustration-brief-director"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "fictional-world-visual-development",
+      "title": "Fictional World Visual Development",
+      "description": "Plan coherent original fictional-world visuals: shape grammar, locations, cultural treatment, environment and prop continuity, scale and production studies without stereotypes.",
+      "skills": [
+        "arts/visual-development-architect",
+        "arts/character-visual-designer",
+        "arts/creative-concept-ideator",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "film-scene-design-edit-review",
+      "title": "Film Scene Design & Edit Review",
+      "description": "Translate an original screen scene into setting, props, materials and costume continuity, then review supplied footage or storyboard for pacing, continuity, audience information and alternate timings.",
+      "skills": [
+        "arts/production-design-planner",
+        "arts/film-editing-critic",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "kinetic-type-motion-graphics",
+      "title": "Kinetic Type & Motion Graphics Direction",
+      "description": "Design original kinetic typography and graphic transitions with timing, easing, rhythm, readable information staging and reduced-motion alternatives; no implementation.",
+      "skills": [
+        "arts/motion-graphics-director",
+        "arts/editorial-typography-architect",
+        "arts/musical-arrangement-planner",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "character-animation-acting-beats",
+      "title": "Character Animation Acting & Beats",
+      "description": "Plan an original character shot through intention, poses, beats, anticipation, timing and spacing, weight, silhouette and expression; no animation code.",
+      "skills": [
+        "arts/animation-acting-director",
+        "arts/character-visual-designer",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "soundscape-cue-design",
+      "title": "Soundscape & Cue Design",
+      "description": "Design original soundscape and cue roles with perspective, diegetic layers, mix priorities, silence and listening-review criteria; no mastering or copied sounds.",
+      "skills": [
+        "arts/sound-design-planner",
+        "arts/musical-arrangement-planner",
+        "arts/storyboard-sequence-director"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "lyric-poetry-song-form",
+      "title": "Lyric, Poetry & Song Form",
+      "description": "Develop original song lyrics and poetry through prosody, form, repetition, contrast, image, sound, lineation and thematic evolution while preserving author voice.",
+      "skills": [
+        "arts/songwriting-structure-editor",
+        "arts/poetry-form-editor",
+        "arts/musical-arrangement-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "comic-page-pacing-layout",
+      "title": "Comic Page Layout & Visual Pacing",
+      "description": "Design sequential comic pages with panel layout, gutters, reading path, balloon placement and visual pacing, coordinating original character and illustration briefs.",
+      "skills": [
+        "arts/comic-page-designer",
+        "arts/illustration-brief-director",
+        "arts/character-visual-designer",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "nonclinical-study-design-review",
+      "title": "Nonclinical Study Design Review",
+      "description": "Review a nonclinical research question, operational definitions, population and sampling, measures, bias and confounding, uncertainty and feasibility without medical or legal advice or invented findings.",
+      "skills": [
+        "research/study-design-reviewer",
+        "research/source-contradiction-checker",
+        "writing/claim-evidence-auditor",
+        "data/metric-definition-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "survey-instrument-pretest-review",
+      "title": "Survey Instrument & Pretest Review",
+      "description": "Audit questionnaire wording, item order, mutually exclusive options, scale direction, sampling and pilot plan; flag fabricated representativeness claims.",
+      "skills": [
+        "research/survey-instrument-auditor",
+        "design/form-flow-designer",
+        "data/tabular-dataset-profiler",
+        "research/citation-scope-verifier"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "qualitative-interview-theme-audit",
+      "title": "Qualitative Interview & Theme Audit",
+      "description": "Develop neutral interview guides with consent and recruiting, then audit codebooks, themes, counterexamples, reflexivity, disagreement and provenance without inventing quotes.",
+      "skills": [
+        "research/interview-guide-designer",
+        "research/thematic-analysis-auditor",
+        "security/privacy-pii-auditor",
+        "writing/claim-evidence-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "reproducibility-package-audit",
+      "title": "Reproducibility Package Audit",
+      "description": "Audit a supplied reproducibility package for data provenance, constraints, environment versions, seeds, commands, outputs and missing dependencies without inventing rerun evidence.",
+      "skills": [
+        "research/reproducibility-auditor",
+        "data/tabular-dataset-profiler",
+        "code/test-suite-auditor",
+        "writing/docs-code-drift-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "accessible-lesson-tutorial-design",
+      "title": "Accessible Lesson & Tutorial Design",
+      "description": "Design accessible lesson sequences and procedural tutorials with objectives, prerequisites, examples, practice, expected outputs, recovery, formative checks and version constraints.",
+      "skills": [
+        "writing/course-lesson-designer",
+        "writing/technical-tutorial-designer",
+        "writing/assessment-alignment-auditor",
+        "design/wcag-a11y-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "fiction-scene-craft-edit",
+      "title": "Fiction Scene Craft & Edit",
+      "description": "Edit original fiction scenes for POV, subtext, moment-level desire and resistance, pacing and continuity while preserving author voice; no story-level rewrite.",
+      "skills": [
+        "writing/fiction-scene-editor",
+        "writing/consistency-auditor",
+        "arts/narrative-structure-editor",
+        "writing/author-voice-mimic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "budget-variance-reconciliation",
+      "title": "Budget Variance & Reconciliation Review",
+      "description": "Review budget-versus-actual data with compatible periods and dimensions, sign conventions, variance drivers, missing records and reconciliation; no financial advice.",
+      "skills": [
+        "data/budget-variance-auditor",
+        "data/spreadsheet-formula-auditor",
+        "data/invoice-reconciliation-auditor",
+        "data/financial-model-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cohort-retention-experiment-audit",
+      "title": "Cohort Retention & Experiment Audit",
+      "description": "Audit cohort definitions, denominators, censoring, windows and experiment assignment, exclusions, predeclared metrics, uncertainty and sample-ratio checks; distinguish retention from activity.",
+      "skills": [
+        "data/cohort-retention-auditor",
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "data/tabular-dataset-profiler"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "forecast-backtest-drift-review",
+      "title": "Forecast Backtest & Drift Review",
+      "description": "Review supplied forecasts and backtesting windows for leakage, baselines, error metrics and slices, uncertainty and drift; no investment advice or trading backtests.",
+      "skills": [
+        "data/forecast-validation-auditor",
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "data/chart-report-binding-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "vendor-evaluation-contract-risk",
+      "title": "Vendor Evaluation & Contract Risk Review",
+      "description": "Build a transparent vendor comparison from real requirements, evidence, pricing basis, dependency risk and decision owners, with contract red-flag triage; no purchasing or legal approval.",
+      "skills": [
+        "ops/vendor-evaluation-planner",
+        "research/contract-clause-triager",
+        "security/privacy-pii-auditor",
+        "data/financial-model-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "inventory-movement-reconciliation",
+      "title": "Inventory Movement & Reconciliation Audit",
+      "description": "Trace inventory reservations, adjustments, returns, audit trails and discrepancy closure while reconciling supporting records; no accounting-policy advice or mutations.",
+      "skills": [
+        "ops/inventory-workflow-auditor",
+        "data/invoice-reconciliation-auditor",
+        "data/tabular-dataset-profiler",
+        "ops/workflow-automation-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "feedback-triage-handoff-design",
+      "title": "Customer Feedback & Operational Handoff",
+      "description": "Triage user feedback into evidence-backed, deduplicated issues with severity and follow-up drafts, then define human handoff ownership, acceptance evidence, exceptions and escalation.",
+      "skills": [
+        "ops/customer-feedback-triage",
+        "ops/process-handoff-designer",
+        "ops/support-triage-designer",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "dependency-origin-integrity-review",
+      "title": "Dependency Origin & Integrity Review",
+      "description": "Trace dependency source, integrity and maintainer evidence alongside artifact provenance and dependency risk before promoting a release.",
+      "skills": [
+        "security/dependency-provenance-reviewer",
+        "code/dependency-risk-reviewer",
+        "ops/artifact-provenance-auditor"
+      ],
+      "status": "active"
     }
   ],
   "themes": [
@@ -2406,6 +4383,30 @@
             "game-web-discovery-seo",
             "game-monetization-and-economy"
           ]
+        },
+        {
+          "title": "Genre Design & Level Design",
+          "pack_ids": [
+            "spatial-level-encounter-design",
+            "strategy-opponent-policy-design",
+            "simulation-model-playtest-validation"
+          ]
+        },
+        {
+          "title": "Game Experience & Systems",
+          "pack_ids": [
+            "quest-branch-recovery-design",
+            "accessible-game-input-planning",
+            "playtest-balance-evidence-review"
+          ]
+        },
+        {
+          "title": "Game Engineering & Live Operations",
+          "pack_ids": [
+            "multiplayer-netcode-lag-review",
+            "game-save-migration-audit",
+            "game-asset-liveops-readiness"
+          ]
         }
       ],
       "visual_domain": "code"
@@ -2432,6 +4433,30 @@
             "web-discovery-seo",
             "product-launch-pr-seo"
           ]
+        },
+        {
+          "title": "User Experience & Design Systems",
+          "pack_ids": [
+            "information-architecture-findability",
+            "design-system-governance-lifecycle",
+            "usability-test-form-flow-review"
+          ]
+        },
+        {
+          "title": "Web Rendering & Interaction Engineering",
+          "pack_ids": [
+            "route-rendering-strategy-review",
+            "client-state-async-ownership",
+            "public-component-library-maintenance"
+          ]
+        },
+        {
+          "title": "Application Security Workflows",
+          "pack_ids": [
+            "oauth-session-security",
+            "permission-tenant-authorization",
+            "architecture-threat-modeling"
+          ]
         }
       ],
       "visual_domain": "design"
@@ -2456,6 +4481,22 @@
             "sql-analytics-reporting",
             "scraping-etl-workflow-automation"
           ]
+        },
+        {
+          "title": "Reliable Backend Transactions",
+          "pack_ids": [
+            "idempotent-payment-retry-contracts",
+            "transaction-isolation-invariant-audit",
+            "background-jobs-event-contracts"
+          ]
+        },
+        {
+          "title": "Sync, Caches & Integration Boundaries",
+          "pack_ids": [
+            "cache-coherence-invalidation-audit",
+            "offline-sync-conflict-architecture",
+            "file-upload-processing-boundary"
+          ]
         }
       ],
       "visual_domain": "data"
@@ -2479,6 +4520,30 @@
             "production-ship-guard",
             "cli-package-release"
           ]
+        },
+        {
+          "title": "Reliability & Operations",
+          "pack_ids": [
+            "slo-alert-operations",
+            "backup-restore-assurance",
+            "config-drift-change-control"
+          ]
+        },
+        {
+          "title": "Delivery, Capacity & Cost",
+          "pack_ids": [
+            "deployment-health-verification",
+            "capacity-load-planning",
+            "infrastructure-cost-governance"
+          ]
+        },
+        {
+          "title": "Security Operations & Privacy",
+          "pack_ids": [
+            "data-retention-privacy-lifecycle",
+            "security-incident-response-plan",
+            "mobile-privacy-permission-review"
+          ]
         }
       ],
       "visual_domain": "ops"
@@ -2501,6 +4566,30 @@
           "pack_ids": [
             "data-and-analytics-guard",
             "sql-analytics-reporting"
+          ]
+        },
+        {
+          "title": "AI Evaluation & Data Quality",
+          "pack_ids": [
+            "model-evaluation-design",
+            "prompt-eval-dataset-construction",
+            "judge-calibration-label-quality"
+          ]
+        },
+        {
+          "title": "Agent & Retrieval Engineering",
+          "pack_ids": [
+            "retrieval-index-pipeline-design",
+            "agent-tool-boundary-governance",
+            "structured-output-contracts"
+          ]
+        },
+        {
+          "title": "AI Runtime & Monitoring",
+          "pack_ids": [
+            "inference-cost-latency-budget",
+            "model-monitoring-drift-alerts",
+            "serving-contracts-output-review"
           ]
         }
       ],
@@ -2526,14 +4615,38 @@
             "web-discovery-seo",
             "product-monetization-sustainability"
           ]
+        },
+        {
+          "title": "Product Discovery & Strategy",
+          "pack_ids": [
+            "customer-discovery-synthesis",
+            "market-segmentation-positioning",
+            "pricing-packaging-strategy"
+          ]
+        },
+        {
+          "title": "Acquisition & Marketing",
+          "pack_ids": [
+            "acquisition-experiment-planning",
+            "search-intent-editorial-calendar",
+            "press-kit-media-facts"
+          ]
+        },
+        {
+          "title": "Customer Lifecycle & Revenue",
+          "pack_ids": [
+            "b2b-sales-onboarding-handoff",
+            "retention-cohort-experiment-loop",
+            "community-governance-feedback"
+          ]
         }
       ],
       "visual_domain": "ops"
     },
     {
       "id": "mobile-browser-extensions",
-      "title": "Mobile & Browser Extensions",
-      "description": "Build, audit and prepare mobile apps and browser extensions for release.",
+      "title": "Desktop, Mobile & Browser Apps",
+      "description": "Build desktop, mobile and browser applications with platform-aware architecture, offline behavior, secure updates, privacy and release readiness.",
       "groups": [
         {
           "title": "Mobile & Extension Development",
@@ -2548,6 +4661,22 @@
           "pack_ids": [
             "production-ship-guard",
             "product-launch-pr-seo"
+          ]
+        },
+        {
+          "title": "Desktop & Mobile Application Workflows",
+          "pack_ids": [
+            "desktop-process-platform-architecture",
+            "desktop-update-release-integrity",
+            "mobile-notification-store-release"
+          ]
+        },
+        {
+          "title": "Mobile Experience & Data",
+          "pack_ids": [
+            "mobile-offline-storage-compatibility",
+            "keyboard-navigation-focus-architecture",
+            "mobile-first-use-onboarding"
           ]
         }
       ],
@@ -2573,6 +4702,22 @@
             "production-ship-guard",
             "universal-ai-auditing-suite"
           ]
+        },
+        {
+          "title": "Secure Delivery & Dependencies",
+          "pack_ids": [
+            "dependency-origin-integrity-review",
+            "deployment-health-verification",
+            "desktop-update-release-integrity"
+          ]
+        },
+        {
+          "title": "Application & Interface Contracts",
+          "pack_ids": [
+            "public-component-library-maintenance",
+            "idempotent-payment-retry-contracts",
+            "structured-output-contracts"
+          ]
         }
       ],
       "visual_domain": "code"
@@ -2596,6 +4741,30 @@
             "illustration-character-worlds",
             "fiction-film-storyboard",
             "music-motion-performance"
+          ]
+        },
+        {
+          "title": "Photography & Visual Development",
+          "pack_ids": [
+            "editorial-photography-shoot",
+            "expressive-art-palette-system",
+            "fictional-world-visual-development"
+          ]
+        },
+        {
+          "title": "Film, Animation & Motion",
+          "pack_ids": [
+            "film-scene-design-edit-review",
+            "kinetic-type-motion-graphics",
+            "character-animation-acting-beats"
+          ]
+        },
+        {
+          "title": "Audio, Writing & Comics",
+          "pack_ids": [
+            "soundscape-cue-design",
+            "lyric-poetry-song-form",
+            "comic-page-pacing-layout"
           ]
         }
       ],
@@ -2621,6 +4790,22 @@
             "research-and-oss-strategy",
             "systematic-literature-review",
             "education-course-assessment"
+          ]
+        },
+        {
+          "title": "Research Methods & Evidence",
+          "pack_ids": [
+            "nonclinical-study-design-review",
+            "survey-instrument-pretest-review",
+            "qualitative-interview-theme-audit"
+          ]
+        },
+        {
+          "title": "Teaching & Professional Writing",
+          "pack_ids": [
+            "reproducibility-package-audit",
+            "accessible-lesson-tutorial-design",
+            "fiction-scene-craft-edit"
           ]
         }
       ],
@@ -2652,9 +4837,108 @@
             "product-monetization-sustainability",
             "web-discovery-seo"
           ]
+        },
+        {
+          "title": "Finance & Operational Analytics",
+          "pack_ids": [
+            "budget-variance-reconciliation",
+            "cohort-retention-experiment-audit",
+            "forecast-backtest-drift-review"
+          ]
+        },
+        {
+          "title": "Business Operations & Workflow",
+          "pack_ids": [
+            "vendor-evaluation-contract-risk",
+            "inventory-movement-reconciliation",
+            "feedback-triage-handoff-design"
+          ]
         }
       ],
       "visual_domain": "data"
+    },
+    {
+      "id": "security-privacy-governance",
+      "title": "Security, Privacy & Governance",
+      "description": "Review application trust boundaries, protect data, prepare response workflows and establish traceable security evidence.",
+      "visual_domain": "security",
+      "groups": [
+        {
+          "title": "Identity & Authorization",
+          "pack_ids": [
+            "oauth-session-security",
+            "permission-tenant-authorization",
+            "backend-api-and-security"
+          ]
+        },
+        {
+          "title": "Secure Application Boundaries",
+          "pack_ids": [
+            "architecture-threat-modeling",
+            "file-upload-processing-boundary",
+            "mobile-privacy-permission-review"
+          ]
+        },
+        {
+          "title": "Security Operations & Data Protection",
+          "pack_ids": [
+            "data-retention-privacy-lifecycle",
+            "security-incident-response-plan",
+            "backup-restore-assurance"
+          ]
+        },
+        {
+          "title": "AI & Supply Chain",
+          "pack_ids": [
+            "agent-tool-boundary-governance",
+            "dependency-origin-integrity-review",
+            "desktop-update-release-integrity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marketing-growth",
+      "title": "Marketing, PR & Growth",
+      "description": "Develop positioning, launch and press materials, improve search discovery, and plan sustainable acquisition, retention and revenue.",
+      "visual_domain": "ops",
+      "groups": [
+        {
+          "title": "Audience & Positioning",
+          "pack_ids": [
+            "customer-discovery-synthesis",
+            "market-segmentation-positioning",
+            "pricing-packaging-strategy"
+          ]
+        },
+        {
+          "title": "Launch & PR",
+          "pack_ids": [
+            "product-launch-pr-seo",
+            "game-launch-community-pr",
+            "press-kit-media-facts"
+          ]
+        },
+        {
+          "title": "Discovery & SEO",
+          "pack_ids": [
+            "web-discovery-seo",
+            "game-web-discovery-seo",
+            "search-intent-editorial-calendar",
+            "acquisition-experiment-planning"
+          ]
+        },
+        {
+          "title": "Conversion, Retention & Revenue",
+          "pack_ids": [
+            "b2b-sales-onboarding-handoff",
+            "retention-cohort-experiment-loop",
+            "product-monetization-sustainability",
+            "game-monetization-and-economy",
+            "community-governance-feedback"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,44 @@
+{
+  "skill": "slo-budget-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I turn a checkout user journey into an SLO with a valid-event denominator and error budget?",
+      "Given supplied success counts and a 30-day window, calculate remaining error budget for an API SLO.",
+      "What should an error-budget action policy say when 75% is consumed?",
+      "Help define SLI success criteria and exclusions for a login journey without extra telemetry.",
+      "Draft a release-freeze policy tied to error-budget consumption using only the numbers I provide."
+    ],
+    "near_miss_negatives": [
+      "Restore the production database from last night's backup and verify checksums.",
+      "Audit whether our PagerDuty alert routes page the primary on-call.",
+      "Compare declared Kubernetes replicas with the live production cluster and classify drift.",
+      "Summarize the incident timeline and root cause for last night's outage.",
+      "Build a synthetic monitor that measures checkout availability."
+    ],
+    "sibling_distractors": [
+      "Validate backup checksums, dependency restore results, and RTO/RPO evidence for an orders database.",
+      "Audit alert ownership, runbook quality, and whether a test-fire reached the intended on-call."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My SLO proposal used all requests instead of valid events; can you correct the budget math?",
+      "We have only a reliability goal and no counts. Can you outline a provisional SLO plan?",
+      "Translate supplied burn-rate thresholds into page and ticket actions for a 99.9% SLO."
+    ],
+    "near_miss_negatives": [
+      "Run a load test and invent an error-budget number for checkout.",
+      "Delete old backups after 30 days and confirm retention.",
+      "List every alert rule missing a runbook and test-fire it in production."
+    ],
+    "sibling_distractors": [
+      "Compare declared production replicas and image tags with an authorized observed export.",
+      "Write a blameless incident review with a timeline and corrective actions."
+    ]
+  }
+}

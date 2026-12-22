@@ -1,0 +1,44 @@
+{
+  "skill": "structured-output-validator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I design a JSON schema and repair loop for extracting fields from contracts?",
+      "What should happen when the model returns an unknown value for an enum field?",
+      "How many repair retries should a structured output parser allow before giving up?",
+      "How do I stop missing invoice totals from being coerced to zero?",
+      "Design a parse, validate, reject boundary for LLM structured output"
+    ],
+    "near_miss_negatives": [
+      "Evaluate an LLM's extraction accuracy across a test suite",
+      "Design a retrieval pipeline with reranking and citations",
+      "Audit agent tool confirmation policies",
+      "Audit embedding index delete consistency",
+      "Fine-tune a model to produce JSON"
+    ],
+    "sibling_distractors": [
+      "data/embedding-index-auditor",
+      "code/retrieval-pipeline-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "What is the safe way to use validated model output downstream?",
+      "Should I accept extra fields from model JSON output, and how should parsing be configured?",
+      "How do I handle retry exhaustion and escalate to human review in extraction?"
+    ],
+    "near_miss_negatives": [
+      "Choose the best prompt for summarization quality",
+      "Write a database schema for invoices",
+      "Implement streaming token output handling for a chat UI"
+    ],
+    "sibling_distractors": [
+      "security/agent-tool-boundary-auditor",
+      "data/retrieval-relevance-evaluator"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "strategy-opponent-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a rival merchant guild that competes for trade routes without cheating.",
+      "Create bounded decision rules for a rebel captain who can raid, fortify, or retreat.",
+      "How do I make a strategic opponent readable but still hard on mid difficulty?",
+      "What information should an AI general see, and what should stay hidden?",
+      "Give counterplay to an opponent policy that always punishes undefended supply lines."
+    ],
+    "near_miss_negatives": [
+      "Write the AI behavior tree in code for this strategy game.",
+      "Implement pathfinding for the opponent's armies.",
+      "Give me real-world advice on winning a competitive market.",
+      "Plan a military campaign for an actual conflict.",
+      "Design the game's tech tree and unit progression."
+    ],
+    "sibling_distractors": [
+      "design/combat-feedback-designer",
+      "design/level-flow-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design difficulty levers for a card-duel rival without giving it extra resources.",
+      "How do I prevent a strategy AI from looping or stalemating?",
+      "Make an opponent signal intent before a big attack so players can respond."
+    ],
+    "near_miss_negatives": [
+      "Balance resource costs for all factions.",
+      "Write the turn scheduler and game-loop code.",
+      "Create a multiplayer matchmaking system."
+    ],
+    "sibling_distractors": [
+      "design/simulation-model-designer",
+      "design/ai-implementation-engineer"
+    ]
+  }
+}

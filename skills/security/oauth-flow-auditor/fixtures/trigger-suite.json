@@ -1,0 +1,44 @@
+{
+  "skill": "oauth-flow-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We have a public SPA using authorization code with two redirect URIs, one wildcard, and no code_challenge in the callback trace. What should we fix?",
+      "Our OIDC login checks state but not nonce. Is nonce required for this code flow, and what should we verify?",
+      "Review this redacted client config: exact redirect URI, PKCE S256, issuer set, ID token aud equals our API instead of the client. What is wrong?",
+      "We store access and refresh tokens in browser localStorage and refresh tokens are not rotated. What token-handling issues should we report?",
+      "Our consent screen asks for profile and admin:write at first login though normal use only reads profile. How should we assess scope consent?"
+    ],
+    "near_miss_negatives": [
+      "Inspect our session cookie flags and logout behavior for fixation and CSRF issues.",
+      "Build a permission matrix for tenant admins and test cross-tenant invoice access.",
+      "Run a penetration test against our OAuth provider and attempt token replay to prove impact.",
+      "Write a script to harvest authorization codes from logs and exchange them.",
+      "Design the overall API authorization model for a new multi-tenant product."
+    ],
+    "sibling_distractors": [
+      "security/session-cookie-auditor for cookie attributes, session rotation, logout, and CSRF",
+      "security/permission-matrix-auditor for role, action, tenant, and object-level authorization"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "After a previous fix, callbacks without state are accepted again and users are logged in. What regression occurred and how do we contain it?",
+      "A confidential web app has a server session but still stores OAuth tokens in the browser for API calls. What are the tradeoffs and checks?",
+      "Our authorization request includes state and PKCE, but the callback accepts a mismatched code_verifier and retries without PKCE. What should the review flag?"
+    ],
+    "near_miss_negatives": [
+      "Review our JWT signing key storage and key rotation implementation in code.",
+      "Facilitate a threat model workshop for the new payment webhook architecture.",
+      "Audit our password reset flow for account enumeration and rate limiting."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for architecture boundaries and misuse-case modeling",
+      "security/secure-code-review for language-level implementation flaws outside OAuth flow behavior"
+    ]
+  }
+}

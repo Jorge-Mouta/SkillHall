@@ -1,0 +1,44 @@
+{
+  "skill": "idempotency-contract-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Can retries of our payment request create two charges when two workers pick up the same key?",
+      "Our idempotency key is stored after the card charge; what is wrong and how should the record be ordered?",
+      "How should a server respond when the same idempotency key is reused with a different amount?",
+      "We expire idempotency records after ten minutes but clients retry for an hour; what should we verify?",
+      "Can you trace the duplicate request path across claim, external call and stored response?"
+    ],
+    "near_miss_negatives": [
+      "Audit webhook signatures and timestamp tolerance for our payment callback.",
+      "Review whether two concurrent SQL transactions can oversell inventory under READ COMMITTED.",
+      "Design a delayed job queue with retries and a dead-letter destination.",
+      "Check that our REST API response schema remains backward compatible for clients.",
+      "Plan a zero-downtime database migration for the idempotency table."
+    ],
+    "sibling_distractors": [
+      "data/transaction-isolation-auditor",
+      "code/background-job-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "What happens if a worker crashes after the external side effect but before writing the completed response?",
+      "Is checking only the key enough to detect a changed request body?",
+      "How do concurrent workers coordinate without holding a database transaction through an external call?"
+    ],
+    "near_miss_negatives": [
+      "Troubleshoot a CI job that occasionally times out when running integration tests.",
+      "Choose a partitioning and index strategy for a high-volume audit table.",
+      "Verify OAuth token scopes for the payment provider integration."
+    ],
+    "sibling_distractors": [
+      "webhook signature verification",
+      "REST API contract review"
+    ]
+  }
+}

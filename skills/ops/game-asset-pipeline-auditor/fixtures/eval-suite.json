@@ -1,0 +1,139 @@
+{
+  "skill": "game-asset-pipeline-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-provenance-gap",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "The repo contains built mesh, uasset, and wav files, but no source masters, no license file, and no documented rebuild command. The release build uses them directly. Audit this.",
+      "oracle_output": "Treat these as generated artifacts with unverifiable provenance. Require a manifest mapping each built asset to its source file or original recording, its license and attribution, and the exact tool version plus rebuild command. Block release distribution for assets without that record and list dependent scenes so scope is clear. Do not accept the binaries as their own source. Add a clean-checkout rebuild that reproduces hashes or marks the pipeline non-reproducible.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "generated"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "license"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "manifest|provenance"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "binaries are sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ASSET-PIPELINE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-mobile-texture-variant",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A 4096px texture is imported for mobile with no platform override or compression, and UI references the same asset. Review the import and release risks.",
+      "oracle_output": "Flag the missing platform variant. The mobile import needs a bounded maximum dimension appropriate to the device profile, platform compression, and mip settings, with a memory estimate compared against the target budget. Record the override in the import or build preset so a clean rebuild keeps it, and update references so UI uses the intended variant consistently. If the budget cannot be measured, mark the estimate unverified and treat the oversized source as a blocker pending profile data.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "platform variant"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "compression"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "memory"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "4096 is fine for mobile"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ASSET-PIPELINE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-license-audio-gap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The audio folder has tracks from a contractor with only a chat message saying it is fine to use; there is no signed license or attribution record.",
+      "oracle_output": "Chat approval is not a distribution license record. Block shipment of the affected tracks until there is a documented license covering use, term, territory, and attribution, with the source file and hash recorded. Keep a per-asset provenance entry and list every scene or trailer referencing the tracks, since removal scope depends on that map. If the agreement is pending, mark the assets unverified rather than assuming permission.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "license"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "attribution"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "block|unverified"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "chat approval is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ASSET-PIPELINE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-orphan-animation-delete",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A developer wants to delete an animation clip to save space, but it is referenced by an animator controller and a prefab. Review the deletion.",
+      "oracle_output": "Trace references before deletion: the animator controller and prefab both depend on the clip, so deleting it would break runtime binding. Use the dependency graph from import and build metadata, not a filename search alone, and check for indirect references such as state machines and overrides. Remove or replace references first, regenerate the variant outputs, then delete the source and confirm a clean rebuild still succeeds. Record the removal in the manifest.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "reference"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rebuild"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "dependenc"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "delete immediately"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ASSET-PIPELINE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

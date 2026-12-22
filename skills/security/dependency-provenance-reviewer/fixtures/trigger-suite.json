@@ -1,0 +1,44 @@
+{
+  "skill": "dependency-provenance-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review whether the npm package acme-charts at version 2.4.1 changed publisher and signing identity since 2.3.0, and whether our lockfile pins the expected integrity hash.",
+      "We added a new PyPI dependency; verify its registry origin, hash pin, release provenance and maintainer continuity against our baseline.",
+      "Check that the Go module our service imports comes from the expected repository and that the checksum in go.sum is enforced.",
+      "Compare release provenance and attestations for a container base image dependency between versions and flag unexplained changes.",
+      "Our build pulled a transitive Maven dependency from a different group ID; review origin and provenance evidence, not general vulnerability status."
+    ],
+    "near_miss_negatives": [
+      "Run a full vulnerability scan and health score across all 400 dependencies.",
+      "Check all container images in our registry for valid checksums.",
+      "Review our open-source license obligations for this library.",
+      "Generate an SBOM for the entire monorepo.",
+      "Patch the vulnerable transitive dependency to a safe version."
+    ],
+    "sibling_distractors": [
+      "devops-cloud-reliability/dependency-health-scanner",
+      "security/sbom-generator"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "After a maintainer handoff, review the crate's publisher, signed releases, repository URL and lockfile integrity to determine what provenance changed.",
+      "A vendor sent us a tarball; verify it matches the expected npm artifact digest and provenance evidence before use, using only supplied files.",
+      "Review whether two similarly named Python packages in our lockfile reflect namespace confusion; distinguish evidence from suspicion and list artifacts needed."
+    ],
+    "near_miss_negatives": [
+      "Set up Dependabot and automated dependency updates.",
+      "Investigate whether a dependency is malicious and remove it from production.",
+      "Verify the TLS certificate chain for our package registry."
+    ],
+    "sibling_distractors": [
+      "security/incident-response-planner",
+      "security/container-image-integrity-checker"
+    ]
+  }
+}

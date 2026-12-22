@@ -1,0 +1,44 @@
+{
+  "skill": "visual-development-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I develop an original visual language for a fictional coastal trading town without relying on stereotypes?",
+      "Can you define shape grammar, scale cues and prop continuity for a mountain refuge environment?",
+      "What production studies should I include for repeated market stalls and a recurring courier prop?",
+      "How do I keep cultural signifiers specific and respectful in a fictional desert library?",
+      "Plan environment continuity for a rain-soaked harbor district across exterior and interior scenes."
+    ],
+    "near_miss_negatives": [
+      "Write brand guidelines and logo direction for my whole game studio.",
+      "Create expressive color palettes for each district.",
+      "Plan lighting and composition for a harbor night scene.",
+      "Make a photography shot list for location scouting.",
+      "Design a character's costume sewing pattern."
+    ],
+    "sibling_distractors": [
+      "arts/photography-shot-planner",
+      "arts/lighting-composition-director"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I need a visual development packet for an underground archive with three districts and consistent wayfinding props.",
+      "How do I test scale and silhouette readability for a fictional cliffside workshop?",
+      "What should I document so a prop seen in an establishing shot matches a later close-up?"
+    ],
+    "near_miss_negatives": [
+      "Write a screenplay for a short film set in the town.",
+      "Build a UI icon set for the game menu.",
+      "Give me a marketing campaign concept for the game."
+    ],
+    "sibling_distractors": [
+      "arts/color-palette-designer",
+      "arts/brand-identity-director"
+    ]
+  }
+}

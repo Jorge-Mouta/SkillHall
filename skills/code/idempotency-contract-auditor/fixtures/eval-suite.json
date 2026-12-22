@@ -1,0 +1,119 @@
+{
+  "skill": "idempotency-contract-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-idem-key-fingerprint",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A POST /payments handler accepts Idempotency-Key and a body; retries hit two workers. Current code stores the key after charging the card and compares only the key. Audit the contract and propose minimal changes. Facts: provider charge is external; DB unique index available; response body includes payment id; keys expire after 24h.",
+      "oracle_output": "Store an idempotency record before charging, in a transaction or claim keyed by merchant and key with a request fingerprint over method, path and normalized body. On duplicate, return the stored response only when the fingerprint matches; otherwise return a conflict. Use pending and complete states and a unique constraint on the idempotency key or charge attempt to gate the external call; workers that lose the claim read the completed record. Reconcile ambiguous external results before retry. Expire records only after the provider retry window, and test concurrent duplicate requests.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "fingerprint"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)pending|complete|conflict"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)(?:record|claim).*(?:before charging|before.*side effect|gate the external call)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-IDEMPOTENCY-CONTRACT-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-idem-expiry-race",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "After idempotency record expiry was reduced from 24h to 10m, retries after a timeout cause duplicate refunds. Logs show the original request completed at 9m and a retry arrived at 11m; the key was deleted. Audit and give a concrete regression fix. Do not assume the provider supports query-by-idempotency-key.",
+      "oracle_output": "A shorter expiry than the provider or client retry horizon lets a late retry miss the record and execute a second refund. Retain completed idempotency records for at least the maximum retry and retention window, and extend or pin a pending record while an external call is in flight. Add a refund-attempt unique constraint tied to the original operation and reconcile with the provider transaction listing before retry. Add a concurrent retry test at the expiry boundary and alert on duplicate refund attempts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "expiry"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)retry boundary|expiry boundary"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)retain.*(?:retry|retention) window|pin.*pending"
+        }
+      ],
+      "leakage_markers": [
+        "SH-IDEMPOTENCY-CONTRACT-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-idem-concurrent-workers",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Two workers receive the same key concurrently; both read no record and both call the provider. The database uses READ COMMITTED and has a unique key table. Audit the race and specify the exact claim protocol, duplicate responses, conflict and recovery.",
+      "oracle_output": "The read-then-insert gap allows both workers to see no row and call the provider. Use INSERT with ON CONFLICT DO NOTHING or a serializable claim before any side effect. The winner stores the fingerprint and pending state, performs the call, then atomically writes the completed response; the loser waits or polls for a terminal state. If the loser's fingerprint differs, return a conflict. On stale pending, requeue only after checking provider state or using a unique side-effect ledger. Never hold a database transaction across the external call.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "fingerprint"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)on conflict|serializable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)read-then-insert is safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-IDEMPOTENCY-CONTRACT-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-idem-mismatch-body",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A client reuses an idempotency key with a changed amount from 10 to 12; existing code returns the original success. A worker also crashes after charging but before saving the response. Audit both defects and the response mapping.",
+      "oracle_output": "Returning the original success for a changed fingerprint hides a semantic conflict; store a canonical fingerprint over operation, path, normalized body and relevant headers, compare on every reuse, and return a conflict status without executing. For crash-after-charge, persist pending before the call and use a side-effect idempotency token or ledger with the provider if available; after restart, reconcile the attempt before retry. If the provider lacks lookup, keep the pending record and require operator reconciliation rather than a blind re-charge. Duplicate successful requests return the stored status, body and headers.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)409|conflict"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reconcile"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "(?i)mismatch should return original success"
+        }
+      ],
+      "leakage_markers": [
+        "SH-IDEMPOTENCY-CONTRACT-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

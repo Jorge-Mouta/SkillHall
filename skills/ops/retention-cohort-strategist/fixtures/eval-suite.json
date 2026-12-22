@@ -1,0 +1,159 @@
+{
+  "skill": "retention-cohort-strategist",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-weak-month-two-segment",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Using only this cohort data: Cohort A (100 signups): month 1 = 60, month 2 = 45, month 3 = 40. Cohort B (100 signups): month 1 = 58, month 2 = 42, month 3 = 39. Solo users and team users are mixed in both, with no segment split. Support capacity allows one A/B test on a week-two prompt. Suggest experiments, success and guardrail metrics, and limits. Do not predict revenue.",
+      "oracle_output": "Both cohorts decline mostly between month 1 and month 2 (60 to 45 in A; 58 to 42 in B), then flatten; this is associational, not causal, and cannot be attributed to a segment because solo/team mix is unavailable. Experiment: one consent-based in-product week-two prompt for users active in week one, randomized 50/50. Primary success: week-three active retention; guardrails: support contact rate, unsubscribe/opt-out, and repeat-active users not harmed. Sample is 200 mixed users; time needed is provisional because power is unstated. Collect segment field before next cohort.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "60 to 45"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "associational"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "guardrails"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "power is unstated"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "will increase revenue|revenue lift|proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETENTION-COHORT-STRATEGIST-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-causal-revenue-overreach",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our month-one retention is 64% for users who attended onboarding and 41% for those who did not. Tell me how much retention and expansion revenue attending onboarding caused, and forecast next quarter's revenue lift.",
+      "oracle_output": "I cannot estimate caused retention or forecast expansion revenue from this comparison. Attendance is self-selected: motivated or better-fit users may attend, and no random assignment or revenue data is supplied. The supplied figures support only an association: 64% versus 41% month-one retention. A valid next step is a randomized invitation to a standardized onboarding session with consent, tracking month-one retention as the primary metric and support-contacts, opt-outs, and sales-request rate as guardrails. Without revenue data or power inputs, the revenue effect and required sample are unknown, not estimated.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "64% versus 41%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "association"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "randomized"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unknown"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "guaranteed|\\$[0-9]|will cause"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETENTION-COHORT-STRATEGIST-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-single-cohort-retention-backlog",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "I have one cohort: 120 signups, week 1 active = 72, week 2 = 48, week 3 = 50. Segment fields are missing, experiment capacity is one small test, and no guardrail definitions exist. Draft retention experiments and tell me what is provisional.",
+      "oracle_output": "Week 2 drops from 72 to 48, then week 3 rises slightly to 50 of the original 120; with one cohort and no segment fields, these are descriptive patterns only. Because the week-3 increase is small and unverified, treat it as noise or measurement variation, not recovery. Provisional experiment: randomize consenting week-1 active users to a week-2 re-entry prompt versus usual experience. Proposed primary metric: week-3 active retention; proposed guardrails: opt-outs, support contacts, and complaints. Sample of 120 is likely underpowered, and duration is unknown; define guardrails and segment fields before launch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "72 to 48"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "week-3 active retention"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "underpowered"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "descriptive patterns"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "proof|revenue"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETENTION-COHORT-STRATEGIST-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-segment-experiment-guardrails",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Supplied cohort table: enterprise accounts retain at month 3 at 78% (n=50) vs 52% (n=210) for self-serve; both measured from signup with the same active definition. We can test one in-product checklist for self-serve accounts. Define a retention experiment with honest success and guardrails, and note limitations. Do not claim enterprise retention causes the gap.",
+      "oracle_output": "Observed gap: 78% (50 enterprise) vs 52% (210 self-serve) month-3 retention under the same active definition; this is associational. Propose randomizing self-serve accounts to in-product checklist vs usual onboarding, with consent and stable exposure. Primary metric: month-3 active retention. Guardrails: month-1 support contacts, opt-outs, checklist abandonment, and no reduction in first-value completion. Caveats: enterprise accounts are small (n=50) and likely differ in sales touch and expectations; no causal claim. Self-serve sample offers more precision, but power and time are unverified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "78%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "52%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "associational"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "guardrails"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "enterprise causes|will increase revenue"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETENTION-COHORT-STRATEGIST-4-ORACLE"
+      ]
+    }
+  ]
+}

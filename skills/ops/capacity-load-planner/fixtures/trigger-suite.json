@@ -1,0 +1,44 @@
+{
+  "skill": "capacity-load-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I turn daily order volume and a peak multiplier into a realistic load-test profile?",
+      "What concurrency and request-rate steps should a stepped ramp use for checkout?",
+      "We have a p95 target of 800 ms. How should the test define latency distributions and failure criteria?",
+      "Which safety caps should stop a load test before it overwhelms a shared database?",
+      "How can I design a bottleneck test for the payment path without making the mix unrealistic?"
+    ],
+    "near_miss_negatives": [
+      "Check whether the new revision is actually serving production traffic and should be rolled back.",
+      "Reconcile last month's bill and identify unused reserved instances.",
+      "Verify that a container image digest maps to the approved commit.",
+      "Why did our last load test show 2% errors? Debug the application logs now.",
+      "Tune this SQL query and propose an index for the orders table."
+    ],
+    "sibling_distractors": [
+      "Judge whether a deployment is healthy now and name its rollback trigger.",
+      "Audit a supplied usage export for unit allocation and cost anomalies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our test environment autoscales while production has fixed replicas. How should that change the plan?",
+      "We only have a launch forecast, not measured traffic. What provisional load profile makes assumptions clear?",
+      "How do I separate an application bottleneck from a database connection limit with staged tests?"
+    ],
+    "near_miss_negatives": [
+      "Define an SLO and error-budget policy for the checkout service.",
+      "Estimate cloud spend for next quarter under a new pricing plan.",
+      "Write the executive summary of completed benchmark results we already ran."
+    ],
+    "sibling_distractors": [
+      "Review database query execution plans and propose index changes for slow reads.",
+      "Draft an incident postmortem for a database failover."
+    ]
+  }
+}

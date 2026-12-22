@@ -1,0 +1,159 @@
+{
+  "skill": "usability-test-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-onboarding-task-plan",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan three moderated tasks to test a prototype for creating a team workspace and inviting members. The prototype has no billing screens. Participants are small-business admins. Include success definitions and one neutrality rule.",
+      "oracle_output": "Tasks: create a workspace for your team, invite two colleagues with different roles, and find where a pending invite can be resent. Start each task at the scene where that work begins, without naming buttons. Define success as completing the goal unaided, partial as completing with a moderator hint, and failure as not reaching the goal or abandoning. Because billing is absent, exclude billing tasks and note the untested path. Neutrality rule: read the scenario verbatim and ask 'what are you thinking?' rather than naming the expected control.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "create a workspace"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "partial"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "billing"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "verbatim"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "click the invite button"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-TEST-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-leading-moderation-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A draft moderation script says: 'Click the Settings tab, then open Billing, and tell me how easy that was.' The study tests whether users can find billing settings unaided. Identify the defect and rewrite the instruction.",
+      "oracle_output": "The script gives away the path and asks for an evaluation, so it cannot test unaided findability. Rewrite the task as: 'You want to update the card your team uses for the subscription. Starting from the dashboard, show me how you would do that.' Keep probes neutral, such as asking what the participant expected and what they noticed. Save 'how easy was that?' for after task completion only if the study includes a subjective rating.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "gives away the path"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unaided"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "update the card"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "neutral"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "Click the Settings tab, then open Billing"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-TEST-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-privacy-consent-plan",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A team wants to record screen and audio for remote usability sessions and keep clips for future training. What should the plan require for consent and retention?",
+      "oracle_output": "Require explicit consent before recording, covering screen, audio, and any future training use, with a plain-language explanation and an option to participate without recording. Collect only necessary identifiers, store clips in an access-controlled location, and set a defined retention period with deletion. If training use is optional, obtain separate consent or anonymize examples. Do not promise confidentiality that cannot be met, and tell participants how to withdraw and request deletion.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "explicit consent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "retention period"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "withdraw"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "without recording"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "no need to ask"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-TEST-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-success-definition-evidence",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A task asks users to 'set up notifications.' Two users reach a settings page but do not save changes. How should success be defined before sessions, and what evidence should be captured?",
+      "oracle_output": "Define success as saving the intended notification settings, not just reaching the settings page. Reaching the page without saving is partial if the participant identified the correct controls but stopped, or failure if they never completed the goal. Capture the final state, observed blockers, participant comments, and any moderator hints. Predefine these criteria before sessions so the team does not redefine success after seeing the recordings.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "saving"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "partial"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "final state"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "before sessions"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "reaching the page is success"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-TEST-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

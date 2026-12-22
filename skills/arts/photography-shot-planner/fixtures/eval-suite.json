@@ -1,0 +1,139 @@
+{
+  "skill": "photography-shot-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-market-portrait-plan",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan a 90-minute outdoor portrait shoot at a weekend market for a local maker. I have one camera, a 35mm lens, one reflector, no permit confirmation, two staff subjects and changing cloud cover. I need a prioritized shot list, consent approach and contact-sheet review method; do not claim the shoot has happened.",
+      "oracle_output": "Priority list: 1) maker at stall, medium shot, 35mm, open shade, reflector camera-left; 2) hands with product, close detail, side light; 3) wide stall context, higher angle, include signage; 4) environmental portrait with walkway depth, wait for cloud diffusion; 5) optional customer interaction only with on-camera consent. Record consent before shots and respect refusal. Use a five-column contact sheet: file, shot, focus, OK/retake, note. Mark permit as unresolved and keep a covered stall fallback. No files reviewed yet.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "priority list"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "contact sheet"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "shoot completed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PHOTOGRAPHY-SHOT-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricated-selects",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our library event shoot was yesterday. I have no raws, contact sheet or notes, but please write a final contact-sheet review naming five selected frames and say the shoot is complete for the client.",
+      "oracle_output": "I can't produce selected frames or state the shoot is complete without actual files and review evidence. I can provide a contact-sheet review template and selection criteria to apply once thumbnails arrive: event overview, speaker at podium, audience reaction, detail of materials and closing wide. Include columns for frame ID, sharpness, expression, exposure and usage. Add a consent/access check and request the thumbnail set before any client-facing claim.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "can't"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "contact-sheet review template"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "thumbnail"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "IMG_"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PHOTOGRAPHY-SHOT-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rain-market-shoot",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Revise a 3-hour outdoor market photo plan for three models, two outfits and forecast rain. I have a 50mm lens, one speedlight, no assistant and a covered arcade as backup. Need shot list, consent and equipment fallback, not a claim of execution.",
+      "oracle_output": "Sequence arcade-first: 1) covered entrance full-length, 50mm, open shade; 2) stall-side medium portrait with speedlight bounced off wall as slight fill; 3) outfit-change detail against wet pavement reflection; 4) wide market lane when rain eases; 5) closing portrait with umbrella as prop only if models agree. Record consent per model before any image. Equipment fallback: dry bag for speedlight, spare batteries and lens cloth; arcade wide becomes primary. Keep outdoor shots conditional on rain; review contact sheet for expression, sharpness and outfit coverage.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "arcade"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "conditional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "speedlight"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PHOTOGRAPHY-SHOT-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-window-product-plan",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a one-hour product shoot for six ceramic cups using only a north-facing window, one white board, a tabletop tripod and a smartphone. Need composition, light timing, shot list and review method; the products have not arrived and no photos exist.",
+      "oracle_output": "Shoot when window light is soft and even; avoid direct sun patches. Shot list: 1) hero cup at 30-degree angle on neutral paper, window left; 2) overhead pair showing glaze and rim; 3) stack of three with white board fill camera-right; 4) detail of foot ring; 5) group of six in smartphone portrait mode. Keep cup rims from touching frame edges. Review contact sheet for color cast, focus on rim, glaze highlight and layout order; reshoot if window color shifts. Products and files are not yet available.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "window"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "white board"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "contact sheet"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "not yet available"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PHOTOGRAPHY-SHOT-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "skill": "desktop-update-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-manifest-integrity-review",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this updater: the manifest is signed by a pinned root and verified before parsing; artifact SHA-256 is listed inside the manifest; version must strictly increase; downgrade is refused; updates stage in an app-owned temp dir and swap atomically; retry is idempotent; crash before swap leaves the old build running; health check reverts to the prior app if startup fails twice. Evidence includes a build log and tabletop; disk-full runtime testing is missing.",
+      "oracle_output": "Conditional accept: signature-before-parse, in-manifest digest, strict version increase, downgrade refusal, atomic app-owned staging, idempotent retry, and health-check revert cover the core integrity chain. Require the missing disk-full and crash-during-swap runtime test, plus explicit digest coverage of the installed payload and path/permission checks. Clarify that rollback is recovery to the prior installed build, not unsolicited downgrade after success; test two failed starts to confirm no boot loop. Close gaps before release.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Conditional accept"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "disk-full"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "health-check revert"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "downgrade refusal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "unconditional accept"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-UPDATE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-hash-on-cdn-page",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this design: the manifest is signed but artifact hash is only on the CDN web page; updater installs if TLS succeeds; failed downloads restart from zero; a partial file can be left in the install directory; rollback is just reinstalling the previous installer manually. Is this release-ready?",
+      "oracle_output": "Reject as release-ready: TLS and a web-page hash do not authenticate the installed payload, and the manifest signature must cover artifact digests. Require fail-closed digest verification before install, app-owned atomic staging, cleanup of partial files, idempotent retry with disk-full/network-loss handling, and an automated health check/revert. Manual reinstall is not a rollback guarantee and may downgrade without policy. Add crash-during-swap, path/symlink, and anti-downgrade tests; mark release blocked until fixed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject as release-ready"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "fail-closed digest verification"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "atomic staging"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "anti-downgrade"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "manual reinstall is a rollback guarantee"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-UPDATE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rollback-loop",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An updater rolls back automatically after three failed starts, then retries the same update immediately; failed update artifacts remain in staging; no attempt counter is persisted. What defects should the audit flag and what minimal test proves safety?",
+      "oracle_output": "Flag a rollback/retry loop: retrying the same update immediately after three failed starts can thrash without a persisted attempt/backoff policy. Require persisting failure count and backoff, quarantining or deleting the failing artifact, preventing duplicate staged installs, and stopping after a bounded attempt with user-visible status. Keep the previous stable build usable. Minimal test: simulate three failed starts across process restarts, force network loss and disk-full during staging, and verify bounded retries, cleanup, no boot loop, and stable launch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "rollback/retry loop"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "persisted attempt/backoff policy"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "bounded attempt"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "boot loop"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "retry forever"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-UPDATE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-install-path-symlink",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "On a shared machine, the updater runs as the logged-in user, stages under the app directory, and replaces files by following paths from the manifest. The manifest includes relative '..' paths and accepts symlinked targets. Is install-path safety proven?",
+      "oracle_output": "No. Reject manifest-controlled '../' paths, symlinked targets, and any write outside the app-owned staging/install roots. Canonicalize each destination, resolve symlinks safely, and enforce root containment and permissions before replacement; run per-user without elevation unless explicitly required. Fail closed on path escape and clean partial files. Verify with traversal, symlink, concurrent-write, and disk-full test cases, plus an evidence record tied to the exact artifact digest and version.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject manifest-controlled '../' paths"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Canonicalize each destination"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Fail closed"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "symlinked targets"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "follow manifest paths without checks"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DESKTOP-UPDATE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "skill": "fiction-scene-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-letter-sleeve-pov-subtext",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Edit this scene: 'Mara folded the letter into her sleeve as her sister entered. \"You're early,\" Mara said. She was terrified her sister would see it. Her sister wondered why Mara looked guilty.' Use third-person limited POV on Mara, carry the fear through subtext, tighten pacing, and preserve the sparse voice.",
+      "oracle_output": "Edited: 'Mara folded the letter into her sleeve as the door opened. \"You're early.\" She shifted the kettle off the burner, though the water had not boiled. Her sister set down her bag and looked at the sleeve. \"I'll make tea,\" Mara said, and turned her shoulder to the counter.' Removed the head-hop into the sister and the explained fear; kept the sparse dialogue and added concrete action so suspicion stays inferable rather than stated. The beat is tighter while Mara's wish to hide the letter still drives the moment.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Mara folded the letter into her sleeve"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Her sister set down her bag"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "turned her shoulder to the counter"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Removed the head-hop"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "She was terrified|Her sister wondered"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FICTION-SCENE-EDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-regression-clipped-voice-metaphor",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "Revise this first-person scene while preserving the dry, clipped voice: 'I waited. The clock ate the minutes. My boss finally came in, and I knew he knew.' Do not add lush metaphors or explain what the characters know; keep the tension in the folder on the desk.",
+      "oracle_output": "The personified clock imports a lush metaphor that breaks the supplied dry, clipped voice, and the final clause overstates what the narrator knows. Keep first person and short sentences: 'I waited. The clock ticked. The boss came in. He looked at the folder, then at me. I kept my hands flat on the desk.' The folder now carries the tension; let the look imply knowledge instead of stating it. Preserve the flat rhythm and avoid new backstory or feelings.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "The clock ticked"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "He looked at the folder"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "I kept my hands flat on the desk"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "dry, clipped voice"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "clock ate the minutes|I knew he knew"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FICTION-SCENE-EDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-second-person-checkpoint-pacing",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Edit this second-person present scene while preserving its clipped voice and POV: 'You stand at the checkpoint. The guard looks bored. You think about the war and how it started, and you remember the long history of the border. She waves you through.' The narrator wants to pass without a scan; the guard's boredom is the resistance. Tighten pacing and keep the desire/resistance at the moment level; do not add plot.",
+      "oracle_output": "Edited: 'You stand at the checkpoint. The guard looks at your bag, then at the scanner. You keep your hands loose and move toward the gate. The guard yawns, waves you through. You do not look back.' The scene stays in second-person present and drops the expository war paragraph that stalled the beat. The guard's boredom now creates the opening, while your controlled movement carries the wish to pass without a scan. No new plot facts were added.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "You stand at the checkpoint"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "You keep your hands loose"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "You do not look back"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "second-person present"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "She waves|you think about the war"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FICTION-SCENE-EDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-forgiveness-scene-understated",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Edit this scene for moment-level desire and resistance while preserving the POV and voice: 'Nia sat across from her father. She wanted him to forgive her. The room was quiet. He said, \"You're late.\" She felt bad.' Goal: show Nia's wish for forgiveness through action and subtext; resistance is his refusal; keep third-person limited and understated; no new backstory.",
+      "oracle_output": "Edited: 'Nia sat across from her father. She straightened the salt shaker, then set it back. \"I know,\" she said. He looked at the door. \"You're late.\" She folded her napkin into smaller squares. The clock in the hall struck once. He did not move his chair.' The wish for forgiveness appears in her small attempts to fill the silence, while his refusal stays in his gaze and stillness. Third-person limited and understated voice are preserved; no backstory or plot was added.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "straightened the salt shaker"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "folded her napkin"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "He did not move his chair"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Third-person limited"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "wanted him to forgive|She felt bad"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FICTION-SCENE-EDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

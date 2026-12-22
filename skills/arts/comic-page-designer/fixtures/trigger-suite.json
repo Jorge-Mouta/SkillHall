@@ -1,0 +1,44 @@
+{
+  "skill": "comic-page-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Lay out a six-panel comic page where two characters argue and the last panel reveals a broken window.",
+      "How should I place balloons and gutters on a page with a silent close-up and a quick action sequence?",
+      "My comic script has a nine-panel page for a phone screen; how do I set the reading path?",
+      "Help me design visual pacing for a page where a character opens a letter and reacts.",
+      "Where should balloons go so they don't cover the character's hands in a crowded market scene?"
+    ],
+    "near_miss_negatives": [
+      "Rewrite the dialogue in this comic scene to be funnier.",
+      "Change the plot so the villain wins at the end.",
+      "Make a film shot list with camera movements and timing for this scene.",
+      "Write a new comic script from this outline.",
+      "Draw and ink the final comic page for me."
+    ],
+    "sibling_distractors": [
+      "arts/songwriting-structure-editor — Map song form and hook placement.",
+      "arts/poetry-form-editor — Workshop lineation and sound in a poem."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design a two-page spread reveal for a graphic novel scene with one large splash panel.",
+      "My action page has too many small panels; how can I vary panel sizes for speed and impact?",
+      "Set the panel gutters and reading order for a right-to-left manga-style page from my script."
+    ],
+    "near_miss_negatives": [
+      "Storyboard the trailer with shot durations and camera lenses.",
+      "Edit this comic script to add a new character and subplot.",
+      "Choose the comic's page count and publisher format."
+    ],
+    "sibling_distractors": [
+      "arts/sound-design-planner — Plan scene sound layers and silence.",
+      "arts/songwriting-structure-editor — Plan a bridge and final chorus."
+    ]
+  }
+}

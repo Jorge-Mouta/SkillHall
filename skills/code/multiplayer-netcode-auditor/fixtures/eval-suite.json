@@ -1,0 +1,139 @@
+{
+  "skill": "multiplayer-netcode-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-server-authority-input-clamp",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Our client sends a movement delta each frame and the server applies the raw value directly. Review this path and specify what validation and reconciliation are needed.",
+      "oracle_output": "Treat the server as authoritative: the client movement delta is a request, not a state. Validate finiteness and magnitude, clamp to the maximum speed per tick, and reject bursts that exceed the input budget. Apply accepted input at the server tick, then send a snapshot with the last acknowledged input tick. The client must reconcile by replaying unacknowledged inputs from that snapshot rather than trusting its local position. Add a lag-injection test that delays and drops inputs to prove the clamp and reconciliation hold.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "authoritative"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "clamp"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "reconcil\\w*"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "trust the client"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MULTIPLAYER-NETCODE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-disconnect-rejoin-duplicate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Reconnecting players sometimes leave a duplicate puppet, and delayed inputs from the old connection still move the new character. Diagnose and specify the fix.",
+      "oracle_output": "On disconnect, clear the puppet and cancel pending inputs. Assign each session a monotonically increasing epoch token and include it in input and spawn messages. The server rejects any input or spawn carrying an older epoch, so delayed packets from the previous session cannot affect the new one. Spawn handling must be idempotent by player and session key: a reconnect replaces or reuses the existing puppet instead of creating a duplicate. Add a test that delays rejoin packets across the epoch boundary and asserts one puppet per player.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "epoch"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "idempotent"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "duplicate|stale"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "accept older epoch"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MULTIPLAYER-NETCODE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-interpolation-extrapolation-spike",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "During jitter and packet loss, remote players snap and sometimes keep sliding. Review the interpolation and extrapolation approach and propose bounded behavior.",
+      "oracle_output": "Separate interpolation from extrapolation. Interpolation should buffer snapshots and render slightly behind the newest snapshot, using a playout delay sized to observed jitter. Extrapolation is a short fallback when the buffer underruns: cap it at roughly two to three ticks and blend back when a snapshot arrives rather than projecting indefinitely. Smooth corrections over several frames so recovery is not a visible teleport, and avoid extrapolating combat-critical positions without validation. Test with elevated latency, jitter, and packet loss together.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "interpolation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "extrapolation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "jitter"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "infinite extrapolation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MULTIPLAYER-NETCODE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-deterministic-lag-test",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "QA wants lag simulation for prediction testing, but the current harness uses random sleeps and only tests latency. Specify what the harness must cover.",
+      "oracle_output": "Make lag simulation deterministic and reproducible: seed the injector and schedule latency, jitter, packet loss, reordering, and duplication by server tick, not with random sleeps. Expose a test mode that logs injected conditions and resulting input acknowledgment ticks. Assert that prediction converges after each disturbance and that no legitimate player is killed or penalized by a simulated stall. Keep the harness out of production builds or gate it behind a debug flag.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deterministic"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "seed"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "reorder"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "nondeterministic"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MULTIPLAYER-NETCODE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

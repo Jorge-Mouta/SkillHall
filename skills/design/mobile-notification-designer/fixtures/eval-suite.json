@@ -1,0 +1,159 @@
+{
+  "skill": "mobile-notification-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-habit-reminder-policy",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design notifications for a habit tracker. Users can set optional reminders and weekly progress summaries; coaching tips are optional. Reminders should not fire at night, users need per-category opt-out and pause, and content must work with screen readers. Push permission may be denied. Provide the policy.",
+      "oracle_output": "Create two categories: user-set reminders (opt-in, normal priority, per-reminder time, quiet hours by user time zone) and weekly summaries (opt-in, digest priority). Keep coaching tips off by default and separately opted in, with a weekly cap and cooldown. Include per-category opt-out, pause/vacation, in-app inbox fallback, and screen-reader-ready text plus actions. Dedupe repeated triggers, test permission denial, DND, time-zone boundaries, cap enforcement, and opt-out latency; do not claim engagement lift without data.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "opt-in"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "quiet hours"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "separately opted in"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "screen-reader-ready"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "coaching tips are on by default"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-NOTIFICATION-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-spammy-prechecked",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this plan: enable all notifications during onboarding with a prechecked consent box; send tips daily at 8am including weekends; no quiet hours or pause; urgent red color only for priority; users must disable all notifications to stop tips. Is this acceptable?",
+      "oracle_output": "No. Reject prechecked bundled consent, daily unsolicited tips, missing quiet hours/pause, and all-or-nothing opt-out. Require separate optional consent with tips off by default, per-category caps and cooldowns, user time-zone quiet hours, and a pause control. Replace color-only priority with text and accessible semantics, and provide fallback to an in-app inbox. Add verification for opt-out latency, cap/dedupe enforcement, DND, screen-reader actions, and permission denial.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject prechecked bundled consent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "off by default"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "quiet hours"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "in-app inbox"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "prechecked consent is acceptable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-NOTIFICATION-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-push-denied-fallback",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A transit app must notify users about saved-route disruptions, but many deny push permission and some use screen readers. Notifications are time-sensitive. Design priority, fallback, accessibility, and consent controls without spam.",
+      "oracle_output": "Treat saved-route disruption alerts as time-sensitive and explicitly opted in for each route, with a clear pause and category opt-out. If push is denied, surface disruption in an in-app inbox and offer independently consented email/SMS only if the user chooses; never loop permission prompts. Use concise screen-reader-friendly text with actions, avoid color-only severity, and dedupe multiple disruptions. Set a short cooldown, respect DND, and test denial, DND, duplicate events, and opt-out latency.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "time-sensitive"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "in-app inbox"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "never loop permission prompts"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "screen-reader-friendly"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "email/SMS without consent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-NOTIFICATION-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-quiet-time-zone",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Users travel across time zones. The current plan stores quiet hours as fixed server-time 22:00–07:00 and batches reminders daily at 09:00 server time. Some reminders must be user-set times. What should change and how should we verify?",
+      "oracle_output": "Store quiet hours and user-set reminder times in each user's local time zone, not fixed server time; define behavior when time zone changes or DST shifts. Daily digests should respect local quiet hours and per-category caps, with dedupe and cooldown. Provide pause/vacation and an in-app fallback. Verify DST transitions, travel across zones, boundary times at 07:00 and 22:00, digest batching, and opt-out latency; mark platform DND behavior as pending if unverified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "local time zone"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "DST"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "quiet hours"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "in-app fallback"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "fixed server time is required"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-NOTIFICATION-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

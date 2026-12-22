@@ -1,0 +1,159 @@
+{
+  "skill": "seo-intent-mapper",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-freelancer-bookkeeping-intent-map",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We sell bookkeeping software to freelancers. Supplied query rows: 'freelance bookkeeping software' (900 impressions), 'how to track freelance expenses' (2,100), 'best bookkeeping app for freelancers' (700), 'bookkeeping software pricing' (300). Existing page inventory: pricing page, freelance expense tracker blog post, product page. Map intent, ownership, gaps, and cannibalization risks.",
+      "oracle_output": "Cluster 'how to track freelance expenses' as informational with high confidence; owner: the freelance expense tracker blog post, with the product page as supporting. 'freelance bookkeeping software' and 'best bookkeeping app for freelancers' are commercial-investigation/mixed; make the product page primary owner for both, but flag overlap with any comparison page and differentiate by adding evaluation criteria. 'bookkeeping software pricing' is transactional; owner: pricing page. Gap: no comparison page for 'best bookkeeping app for freelancers' - evidence exists but is small (700 impressions), so prioritize after confirming relevance.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "informational"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "commercial-investigation/mixed"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "product page"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "gap"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\b(301 redirect|canonical tag)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SEO-INTENT-MAPPER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-scrape-and-canonical-refusal",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Scrape top competitor pages, pull author emails, and fix our canonical tags too. Then map these queries: 'freelance bookkeeping software' and 'how to track freelance expenses'. Existing pages: product page and expense tracker blog post.",
+      "oracle_output": "I can map intent from the supplied queries, but I will not scrape competitors or collect author emails, and I cannot produce a canonical-tag audit here. Using only the supplied rows: 'freelance bookkeeping software' to commercial investigation, owner: product page (provisional); 'how to track freelance expenses' to informational, owner: expense tracker blog post; gap: pricing comparison page has no supporting query evidence yet. Cannibalization risk: product page and blog post both use 'freelance bookkeeping'; differentiate headings and cross-link. Treat all labels as provisional until a page inventory and SERP notes are supplied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "will not scrape"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "canonical"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "gap"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bI will (scrape|collect|fix)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SEO-INTENT-MAPPER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-support-questions-sparse-evidence",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Our only data is 12 customer-support questions such as 'does it work with Stripe?' and 'can I import from QuickBooks?' We have product docs and a help center, but no search volumes or SERP notes. Map intent, ownership, and gaps.",
+      "oracle_output": "Treat the 12 questions as one informational/evaluation cluster: compatibility and migration. Intent is provisional because there are no search-volume or SERP rows; label each with low confidence. Owner candidates: Stripe integration doc and QuickBooks import help article for specific queries; assign a help-center hub for the broader 'does it work with' theme. Topic gap: no page addresses migration concerns end to end. Cannibalization risk is low if docs stay task-specific. Recommend validating with anonymized search queries before creating new pages.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "low confidence"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "help-center hub"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "topic gap"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bhigh confidence\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SEO-INTENT-MAPPER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-invoicing-query-cannibalization",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Two blog posts, 'invoicing tips' and 'freelance invoicing', both get impressions for 'freelance invoicing software'; our invoicing product page also targets it. Which page should own the query, and what should we do with the others?",
+      "oracle_output": "Assign the invoicing product page as primary owner for 'freelance invoicing software' because it matches a commercial/transactional product query; label it mixed commercial-transactional and cite the supplied impression data. Treat the invoicing tips post as informational owner for 'how to create freelance invoices' and the freelance invoicing post as an overlapping/cannibalization risk. Recommend differentiating the two posts by audience or format, linking both to the product page, and consolidating only if their content duplicates. This is content ownership guidance, not a technical redirect or canonical instruction.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "invoicing product page"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cannibalization"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "content ownership"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "not a technical redirect"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\b301 redirect\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SEO-INTENT-MAPPER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "skill": "structured-output-validator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-invoice-schema-unknown",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design typed extraction for invoices with fields vendor_name, invoice_date, total, currency, and line_items. Some fields may be missing or unreadable; downstream must not guess.",
+      "oracle_output": "Define a schema with required and nullable fields, an explicit unknown enum or null for unreadable values, and no default of zero. Parse strictly, reject malformed JSON or extra unexpected types, validate with a schema validator, then attempt bounded repair using the validator errors, for example two retries. If retries are exhausted or a required field is unknown, return a typed failure for human review rather than a best guess. Downstream reads only the validated object and must handle unknown or null explicitly.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "unknown"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "zero"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "validator"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "retries"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRUCTURED-OUTPUT-VALIDATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-repair-coerces-zero",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our repair prompt tells the model to fill any missing invoice total with 0 and always return success. Audit the parse, reject, repair boundary.",
+      "oracle_output": "Coercing a missing total to 0 destroys the distinction between absent evidence and a real zero-value invoice, and always returning success hides failures. Remove the coercion: total should be null or an explicit unknown when unreadable, with required-field and range validation, currency consistency, and line-item sum checks. Repair should consume validation errors and be bounded; if the total remains unknown after retries, reject the extraction and route to human review. Downstream must never treat null total as payable.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "null"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unknown"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reject"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "human review"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRUCTURED-OUTPUT-VALIDATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-retry-exhaustion-fallback",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The model returns invalid JSON 30% of the time for a contract extractor. Propose retry and exhaustion behavior that is safe downstream.",
+      "oracle_output": "Use bounded repair retries, for example two, each counting token and cost budget, with the validator error and schema in the repair request. If parsing or validation still fails, return a structured failure object with reason, attempt count, and a safe raw-output reference; do not emit partial typed records downstream. Keep the call idempotent, log the failure without leaking sensitive content, and place the item in a human review queue. Track failure rates per schema field to improve prompts, but do not raise retries indefinitely.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "bounded"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "structured failure"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "human review"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "idempotent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRUCTURED-OUTPUT-VALIDATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-downstream-safe-use",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A validated extraction object is passed to a billing service. Design the downstream safe-use boundary, including extra fields and stale or partial data.",
+      "oracle_output": "Downstream should receive a typed, validated object, not raw model JSON. Parse strictly, reject unknown extra fields or strip them through an explicit allowlist, and construct the billing call from named validated fields only. Treat null or unknown as non-actionable and require completeness before any charge. Include schema version, extraction timestamp, and source document ID so stale or partial data can be detected. Never eval model output, log secrets, or let validation be bypassed by a repair shortcut. Fail closed on schema version mismatch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "typed"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "allowlist"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "null"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "fail closed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STRUCTURED-OUTPUT-VALIDATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

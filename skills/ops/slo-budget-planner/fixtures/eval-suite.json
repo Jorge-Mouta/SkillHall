@@ -1,0 +1,164 @@
+{
+  "skill": "slo-budget-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-checkout-error-budget",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan an SLO for checkout from these supplied facts: 1,000,000 valid payment attempts in 30 days, 500 failed; success means payment authorized; target 99.9%; policy may freeze releases when 75% of budget is consumed. No other data.",
+      "oracle_output": "Journey: checkout payment authorization. Valid denominator: 1,000,000 attempted payments; exclude only documented non-user events, none supplied. Success: authorization completed, 999,500 successes. Window: 30 days. Target 99.9% allows 1,000 failures; 500 consumed, 500 remaining (50%). Policy: at 75% consumed, enter change freeze review; current consumption does not trigger freeze. Keep exclusions empty until defined. This is arithmetic on supplied values only.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1,000,000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1,000 failures"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "500 remaining"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "75% consumed"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\b(?:2,000,000|99\\.99)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SLO-BUDGET-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-denominator-exclusion-defect",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this SLO proposal: 2,000,000 requests, 20,000 client cancellations excluded, 9,000 failures, 99.5% target over 30 days. The author used 2,000,000 as the denominator and reported 1,000 budget remaining.",
+      "oracle_output": "Reject the denominator. Valid events are 2,000,000 minus 20,000 client cancellations = 1,980,000. At 99.5%, failure budget is 0.5% x 1,980,000 = 9,900. Observed failures 9,000 leave 900 remaining, not 1,000. The proposal's use of 2,000,000 inflates the budget by 100 and is inconsistent with its own exclusion. Require the corrected calculation and keep the exclusion rule documented.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1,980,000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "9,900"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "900 remaining"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "inflates the budget by 100"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "1,000 remaining"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SLO-BUDGET-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vague-checkout-slo",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The checkout team says 'make checkout reliable' and provides no counts, no journey definition, no target, and no window. Draft an SLO plan without inventing numbers.",
+      "oracle_output": "Provisional plan only. Define candidate journey as payment authorization and identify where counts must come from: valid attempts, successes, failures, retries, and exclusions. Mark threshold, window, and error budget as unresolved. Provide a blank calculation table showing formula: budget = (1 - target) x valid events. Do not claim 99.9%, 30 days, or any percentage. Action policy stays conditional until target and counts are approved.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Provisional plan only"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unresolved"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "blank calculation table"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "stays conditional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "remaining budget is \\d"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SLO-BUDGET-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-burn-rate-action-state",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Use supplied policy: page on 1-hour burn rate >=14.4, ticket on 6-hour >=6.0; current rates are 7.2 and 6.5. Produce the action state and note missing budget data; 30-day SLO is 99.9%.",
+      "oracle_output": "Action state: ticket, not page. The 6-hour burn rate 6.5 meets the supplied ticket threshold of 6.0; the 1-hour rate 7.2 is below the page threshold 14.4. Record that the 1-hour value is current but page condition is not met. Keep 30-day remaining budget as unavailable unless consumed-budget counts are supplied. Do not infer a page from the 6-hour breach.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Action state: ticket"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "not page"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "6.5"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "7.2"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "unavailable"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Do not infer a page"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SLO-BUDGET-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

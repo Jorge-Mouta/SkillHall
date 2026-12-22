@@ -1,0 +1,164 @@
+{
+  "skill": "form-flow-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-grant-application-steps",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "A grant application collects applicant details, project summary, budget lines, supporting uploads, and two references. It is long and users may need to gather documents. Design the step flow, save/resume behavior, and review state. Backend autosave rules are unconfirmed.",
+      "oracle_output": "Start with applicant details, then project summary, budget lines, uploads, and references, introducing each as a clear task with progress and back navigation. Save a draft after each completed step or field change, show when it was last saved, and let users resume at the first incomplete step; mark autosave behavior provisional until backend rules are confirmed. Add an editable review summary before submit, with uploads and budget totals visible. Warn before leaving with unsaved changes and expire drafts only under an explicit policy.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "draft"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "resume"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "review"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "unsaved changes"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "autosave is confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORM-FLOW-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-validation-clears-input",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A multi-step form clears all fields on step two when one required field fails validation, then shows 'Invalid input.' What defect must be fixed and what should replace it?",
+      "oracle_output": "Clearing input on validation failure destroys user work and forces re-entry; the defect must be fixed by preserving entered values. Replace 'Invalid input' with a field-level message that names the problem and the fix, associated with the field, and show a submit-level summary if more than one error exists. Move focus to the first invalid field or the summary, keep the user on step two, and ensure keyboard and screen-reader users hear the same guidance.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "preserving entered values"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "field-level"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "first invalid field"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "screen-reader"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "clear all fields"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORM-FLOW-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-conditional-fields-plan",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An intake form asks whether the applicant is applying as an individual or an organization. Organization reveals company name, tax ID, and signatory fields. How should the flow handle conditional fields and validation without surprising users?",
+      "oracle_output": "Ask the applicant type first as a clear choice, then reveal only the fields that apply, with a short explanation of why they are needed. Keep previously entered data if the choice changes, and validate hidden fields only when they are active. Announce the changed fields to assistive technology and keep the primary action in the same logical place. If backend rules for tax ID formats or signatory requirements are unconfirmed, mark those validations provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "choice"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "previously entered data"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "assistive technology"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "always validate hidden fields"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORM-FLOW-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-session-expiry-submit",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A user fills an eight-step reimbursement form, signs in, and submits after a long pause. The session expires on submit. What should the submission and recovery states be?",
+      "oracle_output": "Do not discard the completed form on session expiry. Preserve the data, show a clear expired-session state with a sign-in step, then return the user to review with their entries intact. Prevent duplicate submission while the request is pending, show a pending state, and confirm success with a reference only after the server confirms. If confirmation cannot be guaranteed, show a failure/retry state with guidance for checking whether the submission already exists.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "preserve"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "expired-session"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "duplicate submission"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "retry"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "start over from step one"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORM-FLOW-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

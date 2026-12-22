@@ -1,0 +1,44 @@
+{
+  "skill": "file-upload-boundary-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Users upload PDFs through a signed URL. How do we keep one tenant from reading another tenant's file?",
+      "Our upload check only looks at the filename extension. What validation is needed before storage and parsing?",
+      "The upload API accepts tenant_id from the client. Is that an access-control problem?",
+      "Where should malware scanning and document parsing happen relative to upload storage?",
+      "How should downloads be authorized when files are served through signed URLs?"
+    ],
+    "near_miss_negatives": [
+      "How do we crop and resize uploaded profile photos?",
+      "Write an exploit payload to bypass image validation.",
+      "Tune CDN caching for uploaded images.",
+      "Audit Redis cache invalidation for file metadata.",
+      "Review database transaction isolation for upload records."
+    ],
+    "sibling_distractors": [
+      "Audit cache consistency and tenant scoping for file metadata.",
+      "Review concurrency races in the upload worker's shared queue."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review a profile-photo flow with a public bucket, client-chosen filenames, and no size cap. What boundaries are missing?",
+      "A worker downloads uploaded archives and extracts them. What processing and isolation risks should we review?",
+      "Failed uploads return raw storage exceptions and keep temp files. What safe failure behavior is needed?"
+    ],
+    "near_miss_negatives": [
+      "Design offline sync for uploaded file metadata.",
+      "Find a race condition in our upload worker queue.",
+      "What image compression quality should we use for thumbnails?"
+    ],
+    "sibling_distractors": [
+      "Design resumable offline synchronization for upload records and metadata.",
+      "Optimize image encoding, resizing, and CDN cache TTLs for uploads."
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "production-design-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Break down an original laundromat scene into props, set dressing and continuity needs on a $1,200 one-day budget.",
+      "How should I plan costume relationships and hero props for a bakery scene where a character hides a letter?",
+      "Turn a short film scene brief into a practical production design plan with budget and location limits.",
+      "What should a scene design breakdown include for a motel room shoot with two actors and one prep day?",
+      "Plan continuity anchors for a jacket and a red notebook across a bus-stop scene and the next kitchen scene."
+    ],
+    "near_miss_negatives": [
+      "Write a cross-media art direction system with palette, typography and campaign imagery.",
+      "Draw a six-panel storyboard for the chase sequence.",
+      "Review my rough cut for pacing and audience comprehension.",
+      "Plan the character's acting poses and anticipation for the key shot.",
+      "Specify the camera movement and lens for the entrance shot."
+    ],
+    "sibling_distractors": [
+      "Who should plan the character's anticipation, weight and silhouette for the animated key shot?",
+      "Who should critique pacing and continuity in a supplied storyboard sequence?"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create a tiered design plan for a rooftop dialogue scene when the budget and roof access are still unknown.",
+      "Map set dressing changes across a diner scene where a character reads a new notice at the counter.",
+      "Help me choose practical swaps for a scripted snow-globe prop when only a $150 art budget remains."
+    ],
+    "near_miss_negatives": [
+      "Create a sewing pattern and fabrication steps for the hero jacket.",
+      "Budget the entire film shoot across all departments.",
+      "Design a kinetic title sequence with easing and motion timing."
+    ],
+    "sibling_distractors": [
+      "Who designs kinetic typography timing and a reduced-motion fallback?",
+      "Who should build a storyboard sequence and shot progression from this script?"
+    ]
+  }
+}

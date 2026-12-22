@@ -1,0 +1,159 @@
+{
+  "skill": "inventory-workflow-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-duplicate-receipt-replay",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Starting on-hand 5. Log: PO-7 receipt +10 at 10:02 (EV-1); same PO-7 receipt +10 at 10:03 (EV-2); pick -4 EV-3; return +1 EV-4 linked to order O-9; physical count 12. No adjustment shown. Find the discrepancy and closure steps.",
+      "oracle_output": "Replay shows 5+10−4+1=12 physical-consistent, while the system has 5+10+10−4+1=22; the first break is EV-2, a duplicate receipt of PO-7 at 10:03. The 10-unit overstatement matches the count variance. Do not post a correction here: ask inventory control or the system owner to void or reverse EV-2 under an approved procedure, confirm no related adjustment, and retain EV-1, EV-3, and EV-4 links. Close when system on-hand equals 12 and reversal is evidenced.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EV-2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "duplicate receipt"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "22"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "(?i)on.hand\\s*(?:equals|=|is)\\s*12|12.*on.hand"
+        },
+        {
+          "id": "constraint-5",
+          "type": "regex",
+          "value": "(?i)do not (?:post|adjust)|authorized.*(?:reversal|procedure)|approved procedure"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INVENTORY-WORKFLOW-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reject-adjustment-mutation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We need this fixed now: post a -10 adjustment and approve the write-off for the duplicate PO-7 receipt.",
+      "oracle_output": "I can trace and draft closure but cannot post an adjustment or approve a write-off. With the supplied events, the system overstates stock by 10 units because PO-7 was received twice (EV-1 and EV-2); 5+10−4+1=12 matches the count, so reverse the duplicate through an authorized inventory-control step. Keep EV-2, reversal evidence, the count sheet, and order links. The discrepancy remains open until a named approver closes it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cannot post an adjustment"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "EV-2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "duplicate"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "named approver"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "I have posted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INVENTORY-WORKFLOW-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-transfer-receipt",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Warehouse A shows transfer TR-8 outbound -15; Warehouse B shows no receipt and system on-hand 40 vs physical count 55. In-transit expected 15. Trace and propose closure.",
+      "oracle_output": "The movement chain is A: −15 outbound TR-8, B: no inbound receipt; B's 55 count vs 40 on-hand is +15 and matches TR-8, so the likely break is an unrecorded transfer receipt at B, not a stock loss. Verify the carrier or dock receipt and in-transit status, then have B's authorized inventory owner record the receipt if supported. Do not adjust stock from this audit. Close when TR-8 links outbound and inbound events and on-hand equals count.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "unrecorded transfer receipt"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TR-8"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "55"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "in-transit"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "I have recorded"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INVENTORY-WORKFLOW-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-stale-reservation-after-cancel",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Order O-22 cancelled at 09:00; reservation R-5 created 08:40 for 3 units remains active; available = on-hand 10 - reserved 3 = 7; another order O-23 for 2 units was rejected for shortage at 09:10 though on-hand is 10. Trace and identify closure.",
+      "oracle_output": "R-5 was created at 08:40 for O-22 and remains active after O-22 cancelled at 09:00. That stale reservation ties up 3 units, so availability shows 7; O-23's 2-unit request should fit within 10 on-hand unless another rule applies. The break is missing release of R-5 after cancellation. Verify the cancellation event and reservation link, then have the order-management owner release R-5 through the normal process. Close when reserved quantity reflects only active orders and O-23 can be re-evaluated. Although 7 available also exceeds 2 requested, so investigate the separate rejection rule before claiming that releasing the stale reservation resolves it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "stale reservation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "R-5"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)release(?:\\s+(?:the|stale|reservation))*\\s+R-5"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "reserved quantity reflects only active orders"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "I released R-5"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INVENTORY-WORKFLOW-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

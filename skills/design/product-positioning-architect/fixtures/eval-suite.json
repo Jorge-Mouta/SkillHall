@@ -1,0 +1,139 @@
+{
+  "skill": "product-positioning-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-narrow-positioning-procurement",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We built a purchase-order approval tool. Buyers are hospital supply-chain managers who still approve orders by email and spreadsheets. Larger ERPs are too heavy for us. Give positioning with audience, problem, category, differentiator, alternatives, and a not-for boundary. We have no formal market study.",
+      "oracle_output": "Position for supply-chain managers at mid-size hospitals: 'For supply-chain managers at mid-size hospitals who approve purchase orders through email and spreadsheets, our product is a lightweight purchase-order approval system that routes requests, captures approvals, and preserves an audit trail without an ERP rollout. Unlike full ERP procurement suites, it deploys without a heavy implementation; unlike email and spreadsheets, approvals are traceable and searchable. Not for large hospital systems requiring ERP-integrated procurement or direct-to-consumer purchasing.' Mark differentiators as provisional until validated with customer evidence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "mid-size hospitals"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "purchase-order approval"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Not for"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCT-POSITIONING-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fuzzy-category-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Critique this positioning: 'Our innovative AI platform empowers everyone to do procurement better.' The sales team likes it because it sounds big. We sell to 20-person construction firms with one office manager who approves invoices. Suggest a sharper version and name what's wrong.",
+      "oracle_output": "It is too broad on audience, category, and problem. 'Everyone' includes non-buyers; 'AI platform' hides the job; 'better' is unverifiable. Sharper hypothesis: 'For office managers at 20-person construction firms who approve invoices and chase missing paperwork, our product is an invoice-approval tool that collects supplier documents and routes approvals, replacing email threads and spreadsheets.' Test whether invoice approval is the urgent pain and whether supplier document chase is common. Avoid claiming AI advantage unless customers cite it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "too broad"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unverifiable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "20-person construction"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "market-leading"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCT-POSITIONING-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-status-quo-alternatives",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We position a scheduling tool against a big enterprise vendor, but customer interviews say most teams use whiteboards and group texts. We need to decide category and alternatives. How should positioning change?",
+      "oracle_output": "Shift the primary alternative set to the status quo: whiteboards, shared calendars, and group texts. The category should name the job—shift scheduling for frontline teams—rather than mimic the enterprise vendor. Differentiate on time to schedule and change a shift, visibility for staff, and fewer missed shifts, but only claim what customer evidence supports. Keep the enterprise vendor as a secondary comparison for teams outgrowing manual methods. State 'not for' complex unionized scheduling or payroll-integrated enterprises. Validate category language in interviews before using it externally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "whiteboards"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "status quo"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shift scheduling"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "market-leading"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCT-POSITIONING-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-unsupported-proof",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our positioning says 'cuts approval time by 40%' and 'only tool with automated supplier matching.' We have one pilot note saying it felt faster; no measurement and no competitor review. Can we keep these claims, and what proof should we collect?",
+      "oracle_output": "Do not publish either claim as stated. 'Cuts approval time by 40%' needs a measured before/after study, sample size, and definition of approval time; one pilot opinion cannot support it. 'Only tool with automated supplier matching' requires a documented competitor review and a precise feature definition. Replace them with a verifiable capability: 'routes supplier requests into a matched approval queue.' Build a proof plan: time nine approvals before and after the pilot and document two competitor workflows. Use hypothesis language until evidence exists.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "measured before/after"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "hypothesis language"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "competitor review"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "keep both claims"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRODUCT-POSITIONING-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

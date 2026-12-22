@@ -1,0 +1,184 @@
+{
+  "skill": "model-serving-interface-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-additive-batching-v2-contract",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We are adding batching to /predict. Existing clients send {text} and read {label, score}. Server preprocessing lowercases and truncates to 256 tokens. Max batch is 32, batch window 50ms, client timeout 2s. Design a v2 contract and migration.",
+      "oracle_output": "Keep /predict for v1 clients. Define v2 as an additive contract: request accepts items[] with a client-supplied id and text, plus an optional batch_hint; the server owns lowercasing and 256-token truncation preprocessing and documents it. Response returns results[] in input order with per-item ok or error, contract_version, and request_id. Enforce max 32 items and a 50ms window while honoring the 2s client deadline. Allow retry only for retryable errors and give v1 a deprecation window.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "items[]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "results[]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "256-token"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "request_id"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2s"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "contract_version"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "Keep /predict"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-SERVING-INTERFACE-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-breaking-rename-without-version",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A client currently sends POST /score {features:[...]} and expects {probability}. The team wants to rename to {inputs, score}, wrap the response as {data:{score}}, and use the same endpoint with no version bump. They also want errors as plain-text 500 responses. Review the plan.",
+      "oracle_output": "Renaming fields from features to inputs and probability to score, wrapping the response in data, and keeping the same endpoint without a version bump is a breaking change. Existing clients will fail. Introduce an explicit version or adapter, preserve the old payload during a deprecation window, and publish the removal date. Errors as plain-text 500 responses are also inadequate: return structured errors with stable code, status, retryable flag, and request ID. Add contract tests using old payloads and error cases.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "breaking change"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "old payload"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "structured errors"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "request ID"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "no version bump is fine"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-SERVING-INTERFACE-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-timeout-and-idempotent-retry",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design timeout and retry behavior for a batched endpoint: client deadline 1.5s, server queue up to 800ms, model 500ms, batch window 100ms. What should happen on timeout and retry?",
+      "oracle_output": "Worst-case path is 100ms batch window + 800ms queue + 500ms model = 1.4s, leaving only 100ms for overhead under the 1.5s client deadline. Set a server deadline below 1.5s and return a structured timeout or overload error rather than letting the client abandon an in-flight batch. Retry only when the request carries an idempotency key, and do not process expired queued batches. For partial batch failure, retry failed items only; never retry the whole batch without idempotency.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1.4s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1.5s"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "idempotency key"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "partial batch"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "structured timeout"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "retry failed items only"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-SERVING-INTERFACE-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-single-endpoint-shape-detection",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We need v1 and v2 clients to coexist. v1 sends flat fields; v2 sends nested items and expects per-item errors. The team suggests one endpoint that detects payload shape. Is that a good contract, and what should we test?",
+      "oracle_output": "Detecting payload shape on one endpoint is a fragile compatibility contract. Prefer explicit version routing or content negotiation with separate handlers, sharing internal preprocessing. A v1 adapter maps flat fields and its all-or-nothing response; v2 supports items[] and per-item errors. Contract-test unchanged v1 payloads, v2 mixed success and failure, unknown fields, timeout behavior, and request ID propagation. Within v2, allow only additive optional fields; breaking changes require a new version. Document adapter ownership and removal criteria.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "explicit version"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "adapter"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unknown fields"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "request ID"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "per-item"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "detect payload shape is ideal"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-SERVING-INTERFACE-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

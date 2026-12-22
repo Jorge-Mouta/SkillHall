@@ -1,0 +1,139 @@
+{
+  "skill": "pricing-packaging-strategist",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-export-metering-boundary",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Our project-management SaaS has Starter at $10/user/month and Pro at $25/user/month. We charge no usage fee, but exports cost us about $0.15 per export and heavy users export 4,000 times/month. Pro includes SSO and unlimited exports. We want to keep pricing transparent and protect margin. Suggest packaging and an experiment. We have no competitor pricing data.",
+      "oracle_output": "Keep seat pricing transparent and add a visible export allowance: Starter includes 500 exports per user per month, Pro 2,000, then $0.10 per 1,000 exports or a soft cap after notice. This matches cost exposure: a 4,000-export user is not subsidized on Starter. Set SSO as a Pro entitlement tied to admin control, not arbitrary. Scenario: a 10-user Starter team at 500 exports per user costs $1.50 per user in exports, preserving margin; a heavy 4,000-export user triggers upgrade or metered billing. Make allowances visible and test with a pilot, tracking upgrade rate, export volume, support tickets, and margin.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "export allowance"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "margin"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "upgrade"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "unlimited"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRICING-PACKAGING-STRATEGIST-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-dark-pattern-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our pricing page auto-selects the annual plan, hides the monthly price until checkout, and says 'only 2 seats left' even though seats are unlimited. A designer says it boosts conversion. What should change and what experiment can we run?",
+      "oracle_output": "Remove the deceptive defaults: show monthly and annual prices, renewals, and per-seat totals on the plan page; do not preselect annual without clear labeling; delete the false scarcity claim. Run an experiment with honest framing: one arm shows monthly first with an annual savings calculator, another shows annual first but both prices visible. Primary metric is 30-day revenue and upgrade conversion; guardrails are refunds, churn, complaint rate, and support contacts. Hypotheses must state that transparency may lower initial conversion but should improve retained revenue. Obtain legal review for auto-renewal disclosures.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deceptive"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "false scarcity"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "guardrails"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "only 2 seats left"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRICING-PACKAGING-STRATEGIST-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-unit-economics",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We want to add a per-workspace fee to our project SaaS. Current plans are $15/user and $30/user. We know support costs rise with workspaces but have no per-workspace cost figure. Can we set a price and how should we decide?",
+      "oracle_output": "Do not set a firm per-workspace price without cost and value evidence. Draft provisional bands and state assumptions: if support cost per workspace is unknown, model break-even at $2, $5, and $10 per workspace and test willingness in conversations. Check whether the value metric is seats or workspaces; charging both can create double-penalty perceptions. Run a transparent pilot with a published fee and a guardrail on refunds, churn, and support cost per account. Collect actual workspace counts and support minutes, then revise. Defer contract and tax review to finance and legal.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "assumptions"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "willingness"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Do not set a firm"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRICING-PACKAGING-STRATEGIST-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-sso-boundary",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "SSO is in Pro at $25/user. Enterprise buyers at 500-person companies ask for SSO plus audit logs and role controls. Pro buyers at 50-person companies barely use SSO. Should SSO move to Enterprise? We have no enterprise plan yet.",
+      "oracle_output": "Separate the job from the feature name. At 50-person companies SSO is a security baseline with low usage; gating it may feel punitive and lose deals. At 500-person companies, SSO is part of an admin and compliance package with audit logs, role controls, and provisioning. Keep SSO available in Pro and create an Enterprise tier that packages SSO with audit logs, role controls, and support. Test upgrade triggers with 500-person prospects; use a transparent price range, not a hidden quote, and validate willingness in pricing conversations. Label the Enterprise price as provisional until co-designed with prospects.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Keep SSO available in Pro"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Enterprise tier"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "SSO should move to Enterprise"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRICING-PACKAGING-STRATEGIST-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "transaction-isolation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Two sessions decrement the same stock row under READ COMMITTED; can stock go negative?",
+      "Show the interleaving that permits two on-call schedulers to each see one existing assignee and both insert, leaving the invariant broken.",
+      "Our double-entry transfer sum drifts under concurrent transfers; is this a lost update or write skew?",
+      "Will a unique constraint prevent duplicate reservations, or does the application check still race?",
+      "Our retry wrapper reruns a transaction after a deadlock; could that duplicate a ledger entry?"
+    ],
+    "near_miss_negatives": [
+      "Audit whether our idempotency key returns the same stored response after a retry.",
+      "Plan the table migration that adds a nullable column and backfills values.",
+      "Design queue lease duration and poison-message handling for background workers.",
+      "Review event schema compatibility between producer version 2 and consumers.",
+      "Tune a slow reporting query and recommend indexes."
+    ],
+    "sibling_distractors": [
+      "code/idempotency-contract-auditor",
+      "code/event-contract-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does SERIALIZABLE eliminate this write skew, and what does the client need to retry?",
+      "Can a phantom read break our rule that at most five active jobs exist per tenant?",
+      "Which row or predicate lock closes the gap without serializing unrelated tenants?"
+    ],
+    "near_miss_negatives": [
+      "Troubleshoot a failing CI test that starts PostgreSQL in a container.",
+      "Verify webhook HMAC signatures against replay attacks.",
+      "Define retry and backoff for a third-party HTTP client."
+    ],
+    "sibling_distractors": [
+      "generic database migration review",
+      "query performance tuning"
+    ]
+  }
+}

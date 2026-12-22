@@ -1,0 +1,134 @@
+{
+  "skill": "model-evaluation-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-support-router-eval-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We are replacing a support-ticket router that assigns tickets to 12 queues. The current report gives one top-1 accuracy of 91% on last month's tickets. We have two candidate models, 5,000 historical tickets, and a tight budget. Design the evaluation protocol before any trial; no measured performance claims.",
+      "oracle_output": "Treat the supplied 91% top-1 accuracy as an unverified historical report, not a result from this evaluation. Pre-register the decision: replace only if a candidate improves the agreed queue-routing cost without worse safety or escalation errors. Use the current router and a majority-queue baseline; define the ticket population and slices such as queue rarity, language, and escalation risk. Hold out a stratified split, check contamination and duplicate tickets, and plan paired uncertainty intervals. No new performance claims until trials run.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "unverified historical report"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "majority-queue baseline"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "stratified split"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "No new performance claims"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-EVALUATION-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-leakage-baseline-gap",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A draft eval plan for a document QA model lists: accuracy on a random 80/20 split, no baseline, no slice plan, uncertainty as 'we will see', and no safety limits. The team asks to approve it. Identify what must be fixed and give a corrected protocol skeleton. Do not invent results.",
+      "oracle_output": "Reject the draft as incomplete: a random split alone does not establish contamination control or slice performance, and 'we will see' is not an uncertainty method. Add a majority/retrieval baseline, population and slices for document type, question type, and refusal cases, a held-out set with duplicate and leakage checks, a predeclared uncertainty method and decision threshold, and safety stop rules for unsupported answers. Keep all numbers unmeasured and mark the plan provisional until trials run.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the draft as incomplete"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "majority/retrieval baseline"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "leakage checks"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unmeasured"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-EVALUATION-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-agent-safety-separation",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We are designing an evaluation for a coding agent that can run shell commands. Leadership wants one overall score. Constraint: safety failures must not be averaged into capability scores; no trial data yet. What protocol should we define?",
+      "oracle_output": "Define two reporting tracks: capability and safety. Capability uses task success and a baseline agent, with slices for repository size and task type; safety uses prohibited-action tests, refusal and stop-rule checks, and containment failures, reported as separate gate conditions. Predefine held-out tasks, contamination checks, and uncertainty for capability. Set a safety stop rule: any unauthorized destructive action blocks deployment regardless of capability score. Report no measured performance until trials run; mark the plan provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "two reporting tracks"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "separate gate conditions"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "no measured performance"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-EVALUATION-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-underdefined-population",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A team wants to evaluate a triage model on 'all users' with 300 examples and no demographic or severity strata. Budget allows 600 labels. Design a feasible provisional evaluation that does not overclaim representation.",
+      "oracle_output": "Do not treat 300 examples as representative of all users. Define a sampling frame and name known coverage gaps; with 600 labels, allocate a stratified held-out set across severity and common language groups, and mark omitted groups as exploratory or unmeasured. Pre-register the primary metric, baseline, uncertainty method, and slices; report coverage limits with any result. Keep safety and refusal checks separate. Label the plan provisional and avoid population-wide claims without additional sampling.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "representative of all users"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "600 labels"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "coverage limits"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "population-wide claims"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-EVALUATION-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

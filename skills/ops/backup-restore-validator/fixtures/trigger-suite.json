@@ -1,0 +1,44 @@
+{
+  "skill": "backup-restore-validator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review our backup coverage and restore drill evidence against RTO and RPO targets.",
+      "A backup job exited zero; is that enough to call restore validation complete?",
+      "Check whether a restored database artifact matches the backup checksum and release revision.",
+      "What dependencies must be restored to prove a three-tier app can recover?",
+      "Assess whether last year's restore drill still supports current recovery claims."
+    ],
+    "near_miss_negatives": [
+      "Calculate the remaining error budget for our checkout SLO over 30 days.",
+      "Audit alert ownership, routing, and runbook quality for disk alerts.",
+      "Compare declared production config with an authorized observed export.",
+      "Delete backups older than 90 days to free storage.",
+      "Write a user-facing status update about last night's outage."
+    ],
+    "sibling_distractors": [
+      "Plan an SLO for checkout with a valid-event denominator and error-budget action policy.",
+      "Audit whether disk alerts are actionable and correctly routed to storage on-call."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "The restored orders DB was fast, but the cache restore was skipped; is recovery validated?",
+      "Backup artifact says r479 while the declared release is r482; does restore evidence cover r482?",
+      "Draft a non-destructive restore test plan for identity, orders, and files."
+    ],
+    "near_miss_negatives": [
+      "Run the restore into production now and drop the affected tables first.",
+      "Create a synthetic check to measure checkout availability.",
+      "Fix the secondary-oncall alert route and deploy the change."
+    ],
+    "sibling_distractors": [
+      "Classify production config drift between declared and observed replicas.",
+      "Review incident escalation timing and on-call handoff."
+    ]
+  }
+}

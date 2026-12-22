@@ -1,0 +1,134 @@
+{
+  "skill": "cross-platform-storage-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-shared-settings-path-unicode",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review a shared settings store used on iOS, Android and Windows: settings.json is saved under a hand-built path string, keys include 'Profile/Name' and user names with composed and decomposed accents; the v2 upgrade rewrites the file in place. Surface path, Unicode, permission and upgrade risks; do not change files.",
+      "oracle_output": "Review only; do not mutate files. Hand-built path strings bypass platform app-data location APIs and can break under sandbox or container changes; route via a platform adapter and verify symlink resolution. Normalize comparison keys and display names to a defined Unicode form, keep a case-sensitive canonical key, and test 'café' NFC/NFD plus trailing spaces. Upgrade must write temp, fsync, validate and atomically rename with backup, never rewrite in place. Request only app-scoped storage permission, not broad filesystem access. Verify round-trip names, upgrade rollback and permission-denied read.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "do not mutate files"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "atomically rename"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "app-scoped storage permission"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "never rewrite in place"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CROSS-PLATFORM-STORAGE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-case-collision-migration",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Windows users with names differing only by case ('Sam' vs 'sam') see one record overwrite the other after the v2 migration; the macOS build also duplicates records when path casing differs. Review and propose a minimal migration fix plus tests.",
+      "oracle_output": "Defect is a case-collision during migration: two IDs map to the same target path and the later write wins. Store records by opaque ID with display name in payload. Before commit, scan target paths with the target filesystem's case rules; on collision, move one record to a suffixed path and record the mapping. Never overwrite an existing target; keep a backup and atomic rename per record. Add tests for 'Sam'/'sam', path case change, repeated migration and crash between temp write and rename.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "opaque ID"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "case rules"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Never overwrite an existing target"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "Sam.*sam"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CROSS-PLATFORM-STORAGE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-android-folder-grant",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Android 11+ scoped storage review: the app exports backups to a user-chosen folder and later reopens them via raw path; the permission persists only until process death. Diagnose and define a safe flow without silently requesting broad access.",
+      "oracle_output": "Raw paths and one-shot grants are unsafe here. Use the platform document picker to obtain a persistable URI permission, store the URI rather than a path, and re-request through the picker when the grant is revoked. Do not request broad storage permission. Export via a temporary document then replace if the provider supports it, and surface provider errors. Show 'Choose backup folder' as recovery. Verify process death, revoked grant and provider-unavailable cases, plus readability after app restart.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "persistable URI"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Choose backup folder"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not request broad storage permission"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CROSS-PLATFORM-STORAGE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-portable-filename-collisions",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A cross-platform sync folder runs on macOS, Linux and Windows; filenames include emoji, RTL text, a trailing dot and a 300-character path. Linux accepts them, while Windows rejects or renames them. Review path portability and shared record mapping.",
+      "oracle_output": "Separate display filenames from portable storage IDs. Normalize Unicode to a chosen form, reject or encode reserved characters and trailing dots or spaces for Windows, and cap segment and total path length; map each original name to a stable ID and store metadata so Linux names survive Windows sync. Detect collisions after normalization and case folding, and reject traversal or empty names. Do not silently rename without recording a mapping. Verify round-trip emoji and RTL, long path, trailing dot and collision; keep a manifest.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "stable ID"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "trailing dots"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not silently rename without recording a mapping"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "manifest"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CROSS-PLATFORM-STORAGE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

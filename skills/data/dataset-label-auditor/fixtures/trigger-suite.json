@@ -1,0 +1,44 @@
+{
+  "skill": "dataset-label-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit a 10,000-row intent dataset for ambiguous classes, missing labels, and inter-annotator disagreement.",
+      "Our annotators used 'other' inconsistently; how should I report unknown labels without relabeling them?",
+      "Check this labeled dataset for provenance gaps, duplicates, and split leakage before training.",
+      "Quantify disagreement between annotators on sentiment labels and separate ambiguity from errors.",
+      "Labels for a moderation dataset shifted after a guideline update; audit drift by batch and annotator."
+    ],
+    "near_miss_negatives": [
+      "Create 100 new eval prompts with expected answers and leakage isolation.",
+      "Design baseline, metric, uncertainty, and safety protocol for a model evaluation.",
+      "Calibrate an LLM judge using blind swaps and agreement.",
+      "Relabel these disputed rows to majority vote and delete disagreements.",
+      "Tell me if this dataset is GDPR compliant."
+    ],
+    "sibling_distractors": [
+      "Route to data/prompt-eval-dataset-designer: build new eval prompts and expected truth for a defined task.",
+      "Route to research/eval-judge-calibrator: calibrate a judge's agreement and tie handling on open-ended outputs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this annotation file for overlapping class definitions and missing adjudication records.",
+      "How can I report label quality when some rows lack annotator IDs and source metadata?",
+      "Audit a multilingual dataset for per-language ambiguity and annotator disagreement without silently fixing labels."
+    ],
+    "near_miss_negatives": [
+      "Run a benchmark and report model accuracy on this labeled set.",
+      "Generate synthetic labels for all unlabeled rows.",
+      "Train a classifier on this dataset and return the best hyperparameters."
+    ],
+    "sibling_distractors": [
+      "Keep here: audit existing annotation classes, ambiguous or unknown labels, disagreement, provenance, and drift.",
+      "Keep here: produce a versioned remediation register without relabeling source data."
+    ]
+  }
+}

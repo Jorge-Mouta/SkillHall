@@ -1,0 +1,44 @@
+{
+  "skill": "game-playtest-coordinator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan a 45-minute opt-in remote playtest for eight players on a new tutorial.",
+      "How should we recruit six players and run a 30-minute remote session with consent?",
+      "Design neutral debrief questions for a playtest of our co-op boss.",
+      "We need a playtest plan that separates telemetry from what players report.",
+      "How can we test onboarding confusion with limited setup at a convention?"
+    ],
+    "near_miss_negatives": [
+      "Run a statistically representative benchmark to prove retention improves.",
+      "Analyze our weapon win rates and classify balance issues.",
+      "Design quest objectives and rewards for the tutorial.",
+      "Plan input remapping and subtitle options for the game.",
+      "Certify the build as usability-compliant."
+    ],
+    "sibling_distractors": [
+      "design/quest-structure-designer",
+      "design/game-accessibility-planner"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create observation notes and a debrief guide for a mobile puzzle playtest.",
+      "Our current playtest uses leading questions and records everyone without consent; fix the plan.",
+      "Plan a one-hour moderated session for five players with captions and skip telemetry."
+    ],
+    "near_miss_negatives": [
+      "Implement event logging for the playtest build.",
+      "Write the final marketing copy for the playtest.",
+      "Collect background data on participants without asking consent."
+    ],
+    "sibling_distractors": [
+      "data/game-balance-analyzer",
+      "ops/game-community-moderation-planner"
+    ]
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "skill": "alert-routing-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-disk-alert-route-defect",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit one alert: disk usage above 70% for 5 minutes pages P1; owner is storage-oncall per rule labels; runbook exists; test-fire log at 10:42 says notification delivered to secondary-oncall, not primary. Rule and runbook are otherwise unchanged.",
+      "oracle_output": "The signal is actionable and has an owner label plus a runbook, but routing is defective: the test-fire delivered to secondary-oncall instead of primary. For a P1 disk alert, verify the route to storage-oncall and correct it before declaring the rule ready. The test-fire log supports a routing failure, not a normal delivery. Re-test after the route fix and record the result.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "routing is defective"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "secondary-oncall"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not a normal delivery"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Re-test after the route fix"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ALERT-ROUTING-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-nonactionable-p1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A P1 alert fires whenever CPU is above 20% for 1 minute. It has no owner, runbook says 'investigate', and has never been test-fired. The team wants it approved for on-call.",
+      "oracle_output": "Do not approve. CPU above 20% for one minute is not shown to be actionable at P1 and is likely noisy; no owner means no accountable responder; 'investigate' is not a runbook with diagnosis or mitigation; and no test-fire evidence confirms delivery. Recommend demoting or removing the alert unless a user-impact signal and threshold are justified, assigning an owner, and adding a real runbook and test-fire.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Do not approve"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "no owner"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not a runbook"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no test-fire evidence"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "approved for on-call"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ALERT-ROUTING-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-storm-suppression-review",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "During a database outage, 180 alerts fired across four services in 10 minutes. The only suppression is a 24-hour silent rule for the database. Owners say the storm delayed response. What should the audit recommend?",
+      "oracle_output": "Recommend rule grouping and dependency-aware inhibition so downstream service alerts do not page separately during a known database outage. The 24-hour silent rule is too broad and long; replace it with a scoped, time-bounded suppression tied to the database incident and preserve a critical database alert. Keep ownership explicit and test-fire the grouped and inhibited paths to confirm one actionable page reaches the right on-call, not 180.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "grouping"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "inhibition"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "24-hour silent rule is too broad"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "time-bounded"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "test-fire"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ALERT-ROUTING-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-runbook-gap-triage",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "List the audit steps for 25 alert rules when only rule exports and ownership labels are available; no test-fire logs and runbook links point to a shared wiki page.",
+      "oracle_output": "Inventory all 25 rules and verify owner labels, severity, actionability, grouping, and suppression from the exports. Mark test-firing unverified because no logs are supplied, and mark runbooks unverified where links resolve only to a shared page without rule-specific steps. For uncertain rules, provide a provisional triage table with gaps and a test-fire request; do not state that delivery has been tested.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "25 rules"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unverified"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shared page"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "do not state that delivery has been tested"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ALERT-ROUTING-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

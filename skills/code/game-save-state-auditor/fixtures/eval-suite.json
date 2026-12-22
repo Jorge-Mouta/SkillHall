@@ -1,0 +1,139 @@
+{
+  "skill": "game-save-state-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-atomic-save-write",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Our save function opens player.sav directly and writes bytes in place, so a crash can leave a truncated file. Review and specify a safe write path.",
+      "oracle_output": "Write to a temporary file in the same directory, flush and fsync it, then atomically rename over the slot. Keep the previous good save as a backup until the new file validates, and store a checksum plus version header. On load, validate checksum and structure before mutating game state; if invalid, fall back to the backup and quarantine the corrupt file. Prune backups only after successful validation, never mid-write.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "temporary"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rename"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "fsync|flush"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "write directly"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-SAVE-STATE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-migration-drops-unknown",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Migration v3 to v5 stops at the first unknown key and fills missing fields with defaults; no backup is taken first. Review the migration.",
+      "oracle_output": "Create a backup copy of the source save before migrating and record the original version. Run ordered v3 to v4 to v5 steps, each validating its own output; preserve unknown fields instead of stopping, so newer or modded data survives. Missing fields should be defaulted only with an explicit per-field default and logged, not silently. Validate a roundtrip on fixtures representing old, current, and unknown-key saves, and keep the pre-migration copy for rollback.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "preserve unknown"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "v3.{0,12}v4|ordered"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "backup"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "stop at first unknown"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-SAVE-STATE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-autosave-ring-corrupt",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Autosave uses one slot and overwrites it every few minutes; a checksum failure leaves no loadable save. Specify recovery and rotation.",
+      "oracle_output": "Use a rotating ring of at least two validated autosave generations plus the manual slot, each with version and checksum metadata. Write the next generation to a temp file and atomically promote it; never overwrite the last known-good generation until the new one passes validation. On load, validate newest first, then fall back older, quarantine the corrupt file, and tell the player which save was used. Add a test that corrupts the newest generation and asserts fallback.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ring"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "quarantine"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "fallback"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "single slot is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-SAVE-STATE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-future-version-load",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A save from a newer build is loaded by an older build; the loader ignores the unknown version and partially parses fields. Review this behavior.",
+      "oracle_output": "Reject saves whose version exceeds the build supported maximum with a clear message, and leave the file untouched. Do not partially apply fields before the version check; parse the version header first. Preserve the file and offer a backup or slot choice rather than overwriting it. Add a fixture for a future-version save that asserts a rejection path and unchanged bytes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "reject"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "untouched"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "version header|version check"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "ignore the version"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-SAVE-STATE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

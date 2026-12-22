@@ -1,0 +1,139 @@
+{
+  "skill": "data-retention-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-analytics-export-restore-gaps",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Our customer analytics dataset is documented as 180-day retention. The warehouse table keeps 180 days, an S3 export never expires, a nightly backup retains 35 days, and a restore last month repopulated a 400-day-old table. No legal review is requested. What gaps should we document and what evidence do we still need?",
+      "oracle_output": "Document confirmed gaps: the S3 export has no expiry, so data can persist beyond 180 days, and the restore repopulated 400-day-old rows, showing expiry or deletion did not propagate into the restored table. Verify whether the nightly backup's 35-day window applies after restore and whether stale rows re-entered production or reporting. Mark backup and restore propagation unverified until evidence. Require owner authorization before any deletion test. Request S3 lifecycle configuration, restore runbook and deletion logs. Route policy interpretation to the privacy owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "S3 export"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "180 days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "400-day-old"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "delete all"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATA-RETENTION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-missed-derived-copies",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "After last quarter's review, a deleted user's profile remained accessible in a Redis cache for 45 days and an analytics export for 90 days. Policy says deletion within 30 days. Review what the earlier method missed and adjust the audit steps.",
+      "oracle_output": "The earlier review stopped at the primary database and missed derived copies. Add a propagation step covering Redis caches, analytics exports, search indexes and backups, recording each copy's residual window and evidence. Confirm the 30-day deletion policy applies to every copy; if the reported ages are verified, the cache exceeded the window by 15 days and the export by 60 days. Request deletion traces, export expiry settings and owner-approved remediation. Keep legal conclusions with privacy counsel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Redis cache"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "analytics export"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "30-day"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "delete all"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATA-RETENTION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-multi-region-inventory",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Review this inventory: EU telemetry retains 90 days in primary and one year in backups; US telemetry 180 days in primary and 180 days in backups; APAC telemetry says keep indefinitely. Deletion job reports success after 24 hours. Identify retention and propagation gaps and what cannot be verified. No legal advice.",
+      "oracle_output": "APAC keep indefinitely lacks a purpose and defined retention period, so flag it as policy ambiguity needing an owner decision. EU backups at one year conflict with the 90-day primary schedule and need a documented backup exception or correction. US backup matches primary, but a deletion job reporting success after 24 hours does not prove backup expiry or replica propagation. Request lifecycle configs, deletion logs and restore tests; mark propagation unconfirmed until evidence. Do not interpret regional law.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "APAC"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "one year"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "24 hours"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "GDPR|CCPA"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATA-RETENTION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-staging-restore-exposure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our quarterly restore test brought 14-month-old support tickets into a staging reporting table; the schedule says 12 months maximum. Staging may be shared with engineers. What should we flag and request?",
+      "oracle_output": "Flag the staging table as a confirmed retention exposure if the records are verified: 14-month-old tickets exceed the 12-month maximum, and possible engineer access widens exposure. Treat the restore path as failing deletion or expiry propagation unless evidence shows approved post-restore cleanup. Request the restore runbook, staging access list, cleanup configuration and isolation evidence from production. Assign an owner and require authorization before any cleanup test; do not delete staging data without approval.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "14-month-old"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12-month"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "restore runbook"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "delete staging data now"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATA-RETENTION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

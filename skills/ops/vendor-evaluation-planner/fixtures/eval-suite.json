@@ -1,0 +1,159 @@
+{
+  "skill": "vendor-evaluation-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-helpdesk-vendor-normalization",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compare Vendor A and B for a 40-seat helpdesk. Requirements: SSO must-have; audit log must-have; 24/7 support nice-to-have. A: $4,800/yr for 40 seats, SSO yes (demo), audit log 'roadmap Q3', 24/7 included. B: $3,900/yr plus $1.50/seat/month platform fee, SSO yes (security doc), audit log yes (doc), 24/7 extra $600/yr. Decision owner: IT director. No approvals.",
+      "oracle_output": "Vendor A fails must-have audit log on current evidence (roadmap only), so it is non-compliant provisionally; total $4,800/yr with SSO evidenced by demo and 24/7 included. Vendor B is provisionally compliant: SSO and audit log evidenced, total = $3,900 + (40×$1.50×12=$720) + $600 = $5,220/yr. Recommend B only conditionally because A's roadmap evidence is missing; request current audit-log documentation and confirm B fees. Owner: IT director. No purchase approval given.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$5,220/yr"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)roadmap.only|roadmap.*(?:missing|no).*evidence"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)provisionally compliant|compliant on (?:the )?supplied evidence|conditionall?y compliant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "IT director"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "approved to purchase"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-EVALUATION-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reject-approval-request",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Compare Vendor A at $4,000 list price and Vendor B at $4,800 all-in. A needs mandatory $900 onboarding and $200/yr support. Both meet SSO; B has audit log evidence, A doesn't. Mark A 'approved for purchase' because its list price is cheapest.",
+      "oracle_output": "I can provide a comparison but not purchase approval. Normalized first-year cost: A = $4,000 + $900 onboarding + $200 support = $5,100; B = $4,800 all-in. A's list price is not the lowest all-in, and A lacks supplied audit-log evidence while B has it. Recommend only a conditional preference for B, subject to confirming scope and onboarding assumptions; the decision owner and procurement/legal review must authorize. Missing evidence is marked; no 'approved' status.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$5,100"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$4,800"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not purchase approval"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "conditional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "A is approved"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-EVALUATION-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-three-year-pricing-basis",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Vendor X: $12/user/month billed annually for 25 users, no uplift stated, data-residency statement is verbal. Vendor Y: $8,400/year flat for up to 30 users, 5% annual uplift after year one, data residency documented. Both meet other must-haves. Compare 3-year cost and flag decisions.",
+      "oracle_output": "Normalize over three years. X: $12×25×12 = $3,600/year, $10,800 over three years assuming no uplift is confirmed; data residency is only verbal, so mark a must-have evidence gap. Y: $8,400 year one, $8,820 year two, $9,261 year three = $26,481, with data residency documented. Cost strongly favors X, but X is conditional until written data-residency evidence arrives; confirm renewal/uplift and egress fees. The decision owner should request X's written statement before selection. No approval.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$10,800"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$26,481"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "verbal"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "written data-residency evidence"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "X is approved"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-EVALUATION-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-tradeoff-weights",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Two vendors meet all must-haves. Vendor A is stronger on support responsiveness (documented 2-hour response) but weaker on integration depth (one documented API, roadmap claims). Vendor B has deeper documented integrations but support is business-hours only. No weights or cost supplied. Can we pick one?",
+      "oracle_output": "Do not invent weights or a winner. Present a conditional comparison: choose A only if rapid support response is the dominant operational constraint and integration gaps can be accepted; choose B only if documented integration depth is dominant and business-hours support covers the operating window. Record evidence: A's API limitation and B's support hours. Because no weights or cost exist, mark the decision pending and ask the decision owner to set trade-off priorities. This is a comparison, not approval.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Do not invent weights"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "conditional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "decision owner"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "business-hours"
+        },
+        {
+          "id": "constraint-5",
+          "type": "regex",
+          "value": "(?i)conditional comparison|decision pending|no (?:final )?winner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-EVALUATION-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

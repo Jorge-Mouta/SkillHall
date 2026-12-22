@@ -1,0 +1,44 @@
+{
+  "skill": "budget-variance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our quarterly budget was $250k but actual spend hit $275k; can you check whether that is an unfavorable variance and what is still unreconciled?",
+      "Budget is by region and month, while actuals are only by region per quarter. Can you tell me if the comparison is valid?",
+      "Revenue is $40k over plan and expenses are $12k under plan; both are being called favorable. Is that sign convention right?",
+      "We found duplicate actuals rows and a missing budget cost center. How should I restate the variance before reporting?",
+      "Can you reconcile budget-versus-actual totals and list the records I need to fix before calling the variance final?"
+    ],
+    "near_miss_negatives": [
+      "Build next year's operating budget from our headcount plan.",
+      "Should we take a loan to cover the quarterly shortfall?",
+      "Explain the difference between GAAP and cash accounting.",
+      "Audit whether our marketing campaign improved customer retention.",
+      "Forecast next quarter's revenue and compare it to a naive baseline."
+    ],
+    "sibling_distractors": [
+      "data/cohort-retention-auditor",
+      "data/forecast-validation-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our fiscal year starts in April but the budget file is calendar year. Can I compare Q1 actuals directly?",
+      "Is a 5% expense overrun material if it is all in one cost center and the total is on plan?",
+      "Can you audit why the dashboard says +$8k favorable when actual revenue is below plan?"
+    ],
+    "near_miss_negatives": [
+      "Record the $12k accrual journal entry for March.",
+      "Why did employee engagement scores drop this quarter?",
+      "Recommend whether to invest surplus cash in Treasury bills."
+    ],
+    "sibling_distractors": [
+      "data/experiment-analysis-auditor",
+      "finance/close-reconciliation-review"
+    ]
+  }
+}

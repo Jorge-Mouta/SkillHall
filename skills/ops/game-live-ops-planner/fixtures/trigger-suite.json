@@ -1,0 +1,44 @@
+{
+  "skill": "game-live-ops-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan a post-launch event that adds double currency without wrecking the economy.",
+      "How should we schedule maintenance and rollback for a live update?",
+      "What is a safe way to test an economy reward change after launch?",
+      "Design an incident response and remedy for a live exploit.",
+      "How do we measure player value and feedback for a seasonal event?"
+    ],
+    "near_miss_negatives": [
+      "Write a pre-launch press release for our game.",
+      "Generate concept art for a seasonal cosmetic.",
+      "Audit local save file atomic writes.",
+      "Review netcode for reconnect duplication.",
+      "Implement a UDP codec for matchmaking."
+    ],
+    "sibling_distractors": [
+      "ops/game-asset-pipeline-auditor",
+      "code/game-save-state-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Plan a staged rollout for a shop price change.",
+      "Review this live event for manipulative dark patterns.",
+      "What should happen if a live update causes a currency duplication exploit?"
+    ],
+    "near_miss_negatives": [
+      "Design a streak mechanic that pressures daily play.",
+      "Audit backend account migration.",
+      "Optimize mobile shader compilation."
+    ],
+    "sibling_distractors": [
+      "code/multiplayer-netcode-auditor",
+      "marketing/launch-pr-strategist"
+    ]
+  }
+}

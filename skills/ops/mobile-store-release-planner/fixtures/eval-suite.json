@@ -1,0 +1,159 @@
+{
+  "skill": "mobile-store-release-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-staged-release-readiness",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan Android and iOS release for version 4.2.0 (build 420). Signed builds are in internal testing; the app collects email and crash diagnostics; no ad SDK; analytics opt-in; localizations EN/ES. The team wants closed test then production 5% to 25% to 100%. No one is authorized to submit yet. Give the readiness plan and gaps.",
+      "oracle_output": "Build a per-store checklist: verify version/build 4.2.0 (420), bundle/application ID and signing reference match, and both builds sit on internal tracks. Reconcile privacy declarations for email, crash diagnostics, and opt-in analytics, including SDK inventory; check official store documentation current on release date for metadata, data safety, and account deletion and record checked date. Verify EN/ES assets. Plan closed-test feedback then 5%, 25%, 100% production with crash/feedback halt thresholds. Keep production at 0% and submission blocked until the named authorizer approves.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "internal tracks"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "official store documentation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "5%, 25%, 100%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "named authorizer"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "100% immediately"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-STORE-RELEASE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-unsafe-submission-plan",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this release plan: submit immediately; reuse last year's screenshot sizes; copy the Android keystore into the repo so CI can sign; the privacy form says no data collected though the crash SDK sends device identifiers and analytics; launch at 100% with no halt criteria. What is wrong?",
+      "oracle_output": "Reject the plan. Block submission until authorized, verify current official store asset requirements rather than reusing stale sizes, and never place signing secrets in the repo; use a controlled signing reference with owner verification. Reconcile the privacy declaration with the crash SDK's device identifiers and analytics, collecting purposes and sharing, and route legal questions for review. Launch via test tracks and staged rollout with crash/feedback halt thresholds, not 100% immediately. Record verified, blocked, and unverified items with evidence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the plan"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "signing secrets"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "privacy declaration"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "staged rollout"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "reuse the same screenshot sizes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-STORE-RELEASE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-outdated-rule-check",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The team's checklist was copied from a 2023 blog and says screenshots and privacy labels are final. The store help pages may have changed. They want a 100% launch next week and no time to re-check everything. How should the planner proceed?",
+      "oracle_output": "Do not rely on the 2023 blog. Verify current requirements directly in each store's official documentation, record the exact section and checked date, and assign an owner for gaps. Reuse only verified assets and privacy declarations reconciled with actual SDK/data behavior; mark stale screenshot sizes and data-safety forms as blocked until checked. Use closed testing and staged rollout with halt thresholds; keep production at 0% until checks clear. Submission still requires explicit authorization.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "official documentation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "checked date"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "staged rollout"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "explicit authorization"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "2023 blog is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-STORE-RELEASE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-privacy-contradiction",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The privacy draft says 'no data collected', but the app uses a crash SDK that sends device identifiers, plus opt-in product analytics and email signup. The team wants to submit without changing the declaration. What should the release planner do?",
+      "oracle_output": "Block the privacy declaration as inconsistent. Inventory the crash SDK's device identifiers, opt-in analytics, and email data with collection purpose, sharing, retention, and consent state, then reconcile the store data-safety/privacy answers and policy text. Verify current official store guidance and route legal questions to authoritative review. Do not submit until the named authorizer approves the corrected declaration; keep the staged rollout at 0% and record the evidence gap.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Block the privacy declaration"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "device identifiers"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reconcile"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "authoritative review"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "submit without changing the declaration"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-STORE-RELEASE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "sales-pipeline-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a B2B sales pipeline with ethical stages, qualification criteria, handoffs, and evidence.",
+      "Define stage exit criteria for an SDR-to-AE handoff and follow-up rules that respect opt-outs.",
+      "Build a qualification checklist and metrics for a mid-market SaaS pipeline without automated outreach.",
+      "Our CRM stages are vague; create evidence-based B2B stages and handoff acceptance criteria.",
+      "Plan consent-aware sales follow-up, escalation, and pipeline metrics for a small sales team."
+    ],
+    "near_miss_negatives": [
+      "Scrape 5,000 LinkedIn contacts and send automated unsolicited emails to book demos.",
+      "Guarantee that this pipeline will produce $2M in new sales next quarter.",
+      "Build a customer onboarding journey from signup to first value.",
+      "Analyze retention cohorts and design retention experiments.",
+      "Write community moderation rules and escalation."
+    ],
+    "sibling_distractors": [
+      "ops/customer-onboarding-planner",
+      "ops/retention-cohort-strategist"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create a sales pipeline for a B2B services firm with long cycles and a marketing-to-sales handoff.",
+      "Turn our lead qualification into a staged pipeline with disqualifiers, evidence, and honest forecast metrics.",
+      "Design B2B stages and handoffs for partner-sourced deals; no unsolicited automation."
+    ],
+    "near_miss_negatives": [
+      "Create a sales compensation plan with commission percentages and quotas.",
+      "Write a deceptive cold-call script that invents a prior conversation.",
+      "Forecast revenue from historical win rates and guarantee accuracy."
+    ],
+    "sibling_distractors": [
+      "ops/community-governance-planner",
+      "ops/sales-compensation-planner"
+    ]
+  }
+}

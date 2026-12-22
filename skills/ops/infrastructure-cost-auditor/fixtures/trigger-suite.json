@@ -1,0 +1,44 @@
+{
+  "skill": "infrastructure-cost-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I check whether this cloud bill's storage and egress charges use a consistent unit basis?",
+      "Can you review this usage export for unowned shared services and questionable allocation?",
+      "Which line items in this month's bill are anomalies versus normal growth, given the traffic data?",
+      "How should I split a shared observability bill between two product teams?",
+      "What savings scenarios make sense from the supplied reserved-instance and egress numbers?"
+    ],
+    "near_miss_negatives": [
+      "Delete these idle load balancers and purchase reserved instances for us.",
+      "Tell me whether this expense is tax-deductible and how to book it.",
+      "Check whether the deployment is healthy after the release.",
+      "Design a load test for next month's peak.",
+      "Verify whether the container image came from the approved commit."
+    ],
+    "sibling_distractors": [
+      "Verify live revision health and decide whether to roll back.",
+      "Design a representative load profile with safety caps."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our bill rose after a region launch. How do I trace the increase without changing anything live?",
+      "The finance export includes credits and mixed currencies. How should I compare two months?",
+      "Can we cut 25% by moving workloads to spot? Show the assumptions and what needs confirming."
+    ],
+    "near_miss_negatives": [
+      "Dispute this invoice with the vendor on our behalf.",
+      "Choose the cheapest database vendor for our regulated workload and sign the contract.",
+      "Profile the application to reduce p95 latency."
+    ],
+    "sibling_distractors": [
+      "Negotiate a vendor contract renewal and approve the discount.",
+      "Determine the accounting treatment and tax deductibility of this expense."
+    ]
+  }
+}

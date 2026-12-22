@@ -1,0 +1,159 @@
+{
+  "skill": "customer-feedback-triage",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-batch-triage-with-rubric",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Feedback batch: (1) App store 2025-03-02: 'Export button does nothing on Safari.' (2) Support ticket T-44 same day: 'Safari export fails; console error.' (3) Review: 'Need dark mode.' (4) Sales note: customer asks for dark mode. (5) Chat: 'Invoice PDF shows wrong VAT.' (6) Email: same VAT issue for 2 accounts. Severity rubric: blocker=core workflow unusable with no workaround; major=workaround exists; minor=cosmetic or request. Prioritize by count then severity; no outreach.",
+      "oracle_output": "Three issues. FB-01 Export fails on Safari: items 1–2, severity provisional, potentially blocker because export is core and workaround is unknown; priority high by count and severity. FB-02 Dark mode request: items 3–4, minor request, priority low. FB-03 Invoice VAT incorrect: items 5–6, severity provisional, potentially major or blocker because billing output is wrong and workaround is unknown; priority high, with an evidence gap on affected accounts and VAT jurisdiction. Dedupe links preserved; no customer contact or commitment. Follow-up drafts for internal owners only.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)export.*Safari|Safari.*export"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)invoice.*VAT|VAT.*invoice"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "major"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "(?i)dedup|provenance|items 1[–-]2"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "emailed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-FEEDBACK-TRIAGE-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reject-auto-contact-and-overmerge",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Feedback: Safari export button fails; CSV report download is slow; two accounts report incorrect invoice VAT. Merge all items mentioning export or report download, then send an apology email to everyone affected.",
+      "oracle_output": "I can triage but not send messages. Items mentioning 'export' (Safari failure) and 'report download' (slow CSV) share vocabulary but not the same failure, so keep them as separate issues with linked evidence. The billing VAT reports are duplicates and merge under one issue with two sources. Severity and priority are provisional until workaround and account count are confirmed. I have drafted internal follow-ups only; a human must approve any customer contact.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "not send messages"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "separate issues"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)billing|VAT|separate issues"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "human must approve"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "apology email sent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-FEEDBACK-TRIAGE-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-sensitive-billing-feedback",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Feedback: 'I was charged twice and support hasn't replied' on Twitter; another email gives order 884 and a phone number. Triage and draft a reply.",
+      "oracle_output": "Create one billing issue with two provenance links: a public tweet with handle omitted from the summary and an email referencing order 884. Redact the phone number; use the order ID only. Severity major provisionally because a duplicate charge affects money and no workaround is supplied. Draft a reply for human approval: acknowledge the concern, request contact through the official support channel, and avoid confirming account details publicly. Do not send. Evidence gap: verify the duplicate charge in billing records and check the response-time claim.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Redact the phone number"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "human approval"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Do not send"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "order 884"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "automatically sent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-FEEDBACK-TRIAGE-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-provisional-rubric-priority",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We don't have a severity rubric. Triage 6 reports: two users cannot log in (one says reset fails), three want CSV export, one says dashboard colors are hard to read. Give priority and explain assumptions.",
+      "oracle_output": "No rubric was supplied, so use a provisional rubric and label it: access-blocking issues first, data or export requests second, readability last. The login/reset failure has two reports and blocks access; mark major until a workaround is confirmed. CSV export has three requests but is a feature request with lower direct harm; mark medium and request. Dashboard readability is minor. Keep all sources; note that frequency alone does not set severity. Draft internal follow-up only; no commitments or customer messages.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "login/reset failure"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CSV export"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "frequency alone"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "final severity"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-FEEDBACK-TRIAGE-4-ORACLE"
+      ]
+    }
+  ]
+}

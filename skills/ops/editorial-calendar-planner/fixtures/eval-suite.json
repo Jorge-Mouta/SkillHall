@@ -1,0 +1,159 @@
+{
+  "skill": "editorial-calendar-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-six-week-saas-calendar",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Build a six-week editorial calendar for our B2B SaaS. Channels: weekly blog and biweekly newsletter. Team: two writers and one approver. Pillars to use: onboarding, expense policy, customer stories, product updates. We want reuse and channel metrics.",
+      "oracle_output": "Use four pillars - onboarding, expense policy, customer stories, product updates - with one blog post weekly and one newsletter every two weeks over six weeks. Assign Writer A to blog drafts and Writer B to newsletter curation and reuse; one approver reviews Thursdays for Monday and Tuesday publishing. Sequence one anchor customer story in week 2, then reuse its quotes in the week 3 newsletter and a short blog update. Primary metrics: blog qualified visits and newsletter click-through; review at week 3. Mark the week 4 product-update item as dependent on confirmed release notes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "four pillars"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Writer A"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Thursdays"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "click-through"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\b(launch strategy|publish immediately)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-CALENDAR-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-calendar-plus-pricing-pr",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Plan a six-week calendar and also set our launch pricing, write the PR pitch, and book media interviews. We have no channels or team capacity listed.",
+      "oracle_output": "I can only build the content calendar; pricing, PR pitching, and media booking are out of scope, and no media will be contacted. Because channels and capacity are missing, use a provisional four-week, two-channel plan for blog and newsletter, assume one writer and one approver, and mark owners TBD. Add three proposed pillars, one item per channel weekly, and a capacity-check list. Do not treat dates as commitments until owners confirm.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "out of scope"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "owners TBD"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "capacity-check"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bI will (set pricing|book media|contact media)\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-CALENDAR-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-release-webinar-dependencies",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We have a product release on Nov 12, a customer webinar on Nov 19, and one designer who needs five days per asset. Plan four weeks of blog and LinkedIn content with dependencies and approvals.",
+      "oracle_output": "Build a four-week blog plus LinkedIn calendar anchored to the Nov 12 release and Nov 19 webinar. Put release-note and launch blog drafts in the week of Nov 3 with designer assets due Nov 7, allowing five working days; schedule LinkedIn teasers Nov 10 and a recap Nov 20. Mark webinar promotion dependent on speaker confirmation and blog assets. Add one approver gate 48 hours before each publish date. Flag the designer as a capacity bottleneck; limit to two visual assets per week and mark week 2 posts provisional until release notes are final.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Nov 12"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "five working days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "designer"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bignore (the )?dependencies\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-CALENDAR-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-review-capacity-reuse",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "One subject-matter expert can review only two items a week, but we want daily LinkedIn posts, two blog posts weekly, and a weekly newsletter. Build a four-week calendar that respects review capacity.",
+      "oracle_output": "Cap the calendar at two reviewed items weekly: one blog post and one newsletter, with LinkedIn repurposing the approved blog and newsletter excerpts rather than requiring new SME review. Schedule blog review Mondays, newsletter review Wednesdays, and LinkedIn posts derived from approved excerpts Tuesdays and Thursdays; mark any original LinkedIn post as optional and dependent on unused review capacity. Use three pillars and track qualified visits, newsletter clicks, and LinkedIn engagement. Flag that daily original posts are not feasible under the stated review limit; label the plan provisional if SME availability changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "two reviewed items"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "LinkedIn repurposing"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not feasible"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\bdaily original posts are approved\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-CALENDAR-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

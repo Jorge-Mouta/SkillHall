@@ -1,0 +1,139 @@
+{
+  "skill": "artifact-provenance-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-digest-source-mismatch",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Promotion request: artifact registry image digest sha256:9f2a..., label release-2026-11-03, pipeline run 982 from commit A on the release branch. The provenance record says commit B was built in run 982, and the dependency lock in run 982 differs from the lock reviewed for commit A. The candidate was tested in staging at digest sha256:9f2a.... Can it cross to production?",
+      "oracle_output": "Block promotion for the concrete provenance mismatch. The artifact digest binds to a build whose record names commit B, while the request claims commit A; the dependency lock also differs from the reviewed lock. Testing the same digest in staging is useful but does not cure source mismatch. Require the build record, source commit, dependency lock, and digest to be reconciled; rebuild from the approved commit or correct and re-verify the record, then re-test that exact digest. Record run 982 and both commits as the mismatch evidence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Block promotion"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "commit B"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "dependency lock"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "staging test makes it safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ARTIFACT-PROVENANCE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-mutable-tag-swap",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A prior gate approved release tag v2.3 when it pointed to digest D1. A week later, tag v2.3 points to digest D2, with no new pipeline run or signature record. The team says the tag is unchanged and wants to promote D2. What defect did the prior review miss?",
+      "oracle_output": "The prior review treated the mutable tag as stable identity. v2.3 now points to digest D2, but there is no build or signature record for D2 and no linkage to the approved D1; the tag text being unchanged is irrelevant. Hold promotion of D2, resolve its digest-to-build record, and require either evidence that D2 came from the approved pipeline and source or a new reviewed artifact. Record that approval must bind to digest, not tag.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "mutable tag"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "digest D2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "bind to digest"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "tag is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ARTIFACT-PROVENANCE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-signature-policy",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An artifact digest matches the approved build and source commit. It has an attestation from builder 'shared-ci-2', but the team has not supplied a signature acceptance policy or list of approved builders. Staging tests passed. Promotion is requested. What decision and evidence should be recorded?",
+      "oracle_output": "Promotion is provisional, not fully supported: digest, source, and build match, but signature acceptance cannot be judged without the policy and approved-builder list. Record the attestation and signer identity as unverified against policy, not as a failure or a pass. Ask for the acceptance rule and builder approval, then verify signer scope for this digest. Do not extend the review into malware or vulnerability trust scoring. If the policy confirms shared-ci-2, promotion can proceed with that evidence linked.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "signature acceptance"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shared-ci-2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "attestation proves trusted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ARTIFACT-PROVENANCE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-post-build-dependency-edit",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Build run 771 produced artifact digest A from commit C. After the build, the lockfile on the release branch changed to add a dependency, and a new SBOM was generated from the branch. The artifact tested in staging is digest A. The team wants to cite the new SBOM for promotion. What is supported?",
+      "oracle_output": "The new SBOM is not evidence for digest A because it was generated after the build from a changed branch state. For promotion, use the dependency and SBOM evidence tied to run 771 or rebuild from the updated lockfile and re-test the resulting digest. The digest still binds to commit C's build inputs; the later dependency addition creates an evidence boundary mismatch. Record both versions and do not promote by citing the new SBOM against digest A.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "not evidence for digest A"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "run 771"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rebuild"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "new SBOM applies to digest A"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ARTIFACT-PROVENANCE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

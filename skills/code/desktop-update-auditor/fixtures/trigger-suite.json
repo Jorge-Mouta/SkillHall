@@ -1,0 +1,44 @@
+{
+  "skill": "desktop-update-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should we review our desktop updater manifest for signature coverage, downgrade protection, interrupted retry, and rollback?",
+      "Our updater downloads a signed file and swaps binaries; how do we test crash-during-install and partial retries?",
+      "Can an update channel roll back to an older build, and what anti-downgrade checks should an audit demand?",
+      "How can release evidence prove artifact digest verification happens before installation?",
+      "How should we audit staging, symlink handling, permissions, and safe install path for a Windows/macOS updater?"
+    ],
+    "near_miss_negatives": [
+      "Build a CI/CD deployment pipeline to publish desktop installers.",
+      "Design desktop process boundaries and IPC isolation.",
+      "Prepare App Store test tracks and privacy declarations.",
+      "Design consented mobile notification cadence and quiet hours.",
+      "Generate a code signing certificate and store the private key for the team."
+    ],
+    "sibling_distractors": [
+      "code/desktop-app-architect",
+      "ops/mobile-store-release-planner"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our manifest is signed but the artifact hash appears only on a CDN page; is that acceptable?",
+      "What should block a desktop update release when interrupted-update tests and cleanup evidence are missing?",
+      "What verdict applies to rollback-loop risk and duplicate-install prevention in our updater?"
+    ],
+    "near_miss_negatives": [
+      "Investigate and contain a compromised update-server security incident.",
+      "Write user-facing release notes for version 3.2.",
+      "Implement an auto-update library integration in the desktop app."
+    ],
+    "sibling_distractors": [
+      "ops/release-engineer",
+      "security/incident-responder"
+    ]
+  }
+}

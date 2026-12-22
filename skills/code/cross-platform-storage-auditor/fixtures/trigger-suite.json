@@ -1,0 +1,44 @@
+{
+  "skill": "cross-platform-storage-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review our shared mobile settings store for path and Unicode issues across iOS, Android and Windows.",
+      "Why does an upgrade overwrite records whose names differ only by case?",
+      "Audit app data migration for atomicity, backup and rollback.",
+      "Check whether our storage code requests only sandbox-appropriate permissions on each platform.",
+      "We need a compatibility review of durable records when filenames include emoji, RTL text and trailing dots."
+    ],
+    "near_miss_negatives": [
+      "Design a cloud sync protocol and server schema.",
+      "Run a penetration test on app sandbox permissions.",
+      "Audit the offline retry queue and recovery UX after an interruption.",
+      "Write and run a script that migrates user files now.",
+      "Review keyboard shortcuts and focus management for our desktop settings dialog."
+    ],
+    "sibling_distractors": [
+      "code/mobile-offline-state-auditor",
+      "design/mobile-onboarding-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Does our Android backup export survive process death after the user picks a folder?",
+      "Review cross-platform path normalization and collision handling, without changing files.",
+      "Find upgrade and sandbox risks in our local data layer."
+    ],
+    "near_miss_negatives": [
+      "Design first-run permission prompts for a mobile app.",
+      "Evaluate mobile database encryption algorithms and key storage.",
+      "Benchmark file I/O speed across platforms."
+    ],
+    "sibling_distractors": [
+      "code/cloud-schema-migration-auditor",
+      "security/app-sandbox-pentester"
+    ]
+  }
+}

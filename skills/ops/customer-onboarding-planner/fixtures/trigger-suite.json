@@ -1,0 +1,44 @@
+{
+  "skill": "customer-onboarding-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan onboarding from signup to first value for a B2B analytics trial, with milestones and blockers.",
+      "We have signup segments but no time-to-value data; draft a provisional onboarding journey with support touchpoints and evidence.",
+      "Turn our activation checklist into stage gates with owners, exit criteria, and a measurement plan.",
+      "Design first-week onboarding for self-serve users including where support should step in and how we will know they hit first value.",
+      "Our trial users stall after setup; create a customer onboarding plan that finds blockers and ties each stage to evidence."
+    ],
+    "near_miss_negatives": [
+      "Write a developer quickstart with SDK install, API keys, and code samples.",
+      "Build a sales demo script and discovery call question list.",
+      "Forecast churn from signup cohort data and estimate revenue impact.",
+      "Draft community moderation rules and moderator roles.",
+      "Write automated drip email sequences to all trial signups."
+    ],
+    "sibling_distractors": [
+      "ops/retention-cohort-strategist",
+      "ops/sales-pipeline-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Map a post-purchase onboarding path for a subscription box, from account creation to first repeat order.",
+      "Create an onboarding plan for newly signed franchisees, including handoff from sales and support escalation.",
+      "Plan onboarding for a fintech app with identity checks and a defined first-value moment, without writing developer docs."
+    ],
+    "near_miss_negatives": [
+      "Debug why our signup webhook fails in production.",
+      "Create a pricing page comparison table for plans.",
+      "Analyze correlation between onboarding calls and retention to prove causation."
+    ],
+    "sibling_distractors": [
+      "ops/community-governance-planner",
+      "ops/support-macro-writer"
+    ]
+  }
+}

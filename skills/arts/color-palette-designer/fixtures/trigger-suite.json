@@ -1,0 +1,44 @@
+{
+  "skill": "color-palette-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Can you build an original art palette for a dusk harbor book cover with clear focal roles?",
+      "How do I organize warm and cool swatches and saturation steps for a textile pattern?",
+      "What value hierarchy would make a single red lantern read first in a night scene?",
+      "Help me design a limited palette for a risograph poster using three inks plus paper.",
+      "How should I proof a palette for a mural under daylight and warm gallery lamps?"
+    ],
+    "near_miss_negatives": [
+      "Create accessible UI color tokens with WCAG AA contrast for a dashboard.",
+      "Plan the lighting and value structure for a night market scene.",
+      "Write a photo shoot shot list.",
+      "Develop shape grammar and prop continuity for a fictional town.",
+      "Tell me which CMYK profile to use for press."
+    ],
+    "sibling_distractors": [
+      "arts/photography-shot-planner",
+      "arts/lighting-composition-director"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I need an expressive palette for a snow-refuge interior that keeps figures distinct from walls.",
+      "Can you assign focal, support and neutral roles to my six-color fantasy landscape palette?",
+      "What palette adjustments should I test before printing a four-color book illustration?"
+    ],
+    "near_miss_negatives": [
+      "Suggest brand colors and logo typography.",
+      "Color grade my film to look teal and orange.",
+      "Check whether this text-background pair passes accessibility contrast."
+    ],
+    "sibling_distractors": [
+      "arts/visual-development-architect",
+      "arts/ui-design-system-accessibility"
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "skill": "capacity-load-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-checkout-peak-profile",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan a load test for a checkout launch. Supplied observations: 150,000 daily sessions; peak 8x the daily average rate over a 10-minute window; journey mix 70% browse, 20% add-to-cart, 10% purchase; target p95 under 800 ms; database max 200 connections; test environment is shared; three fixed app replicas. Include arithmetic, safety caps, and bottleneck steps. Do not claim the service will pass.",
+      "oracle_output": "Model daily average as 150,000/86,400, about 1.74 sessions/s; 8x peak is about 13.9 RPS, with purchase at about 1.4 RPS. Show concurrency from RPS times latency rather than picking a virtual-user count. Set safety caps at 160 database connections, 1% error abort, and a staged ramp to 2x, 4x, 8x, then a purchase-only bottleneck step. Use 70/20/10 mix in general steps, 30-minute steady state, warmup, and shared-environment quota. These are modeled assumptions, not results; report measured latency distributions and environment limits.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "13.9"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1.4 RPS"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "160 database connections"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "will pass"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAPACITY-LOAD-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-average-rps-misread",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "An earlier plan used 1.7 requests per second from daily volume, then assigned 100 virtual users with zero think time and declared the test representative of peak. It reported no bottleneck. What is wrong, and what should replace it?",
+      "oracle_output": "Using daily average 1.7 RPS understates the stated peak; assigning 100 virtual users with no think time invents concurrency and can look like a different workload. Replace it with peak-factor-derived RPS by journey, explicit think time and session behavior, and concurrency calculated from throughput times latency. Add staged ramp and a purchase-path bottleneck test, define latency distributions and error caps, and label unmeasured capacity as an estimate. Also show whether 100 users would imply far more than 1.7 RPS under the plan's service time.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "peak-factor-derived RPS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "think time"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "throughput times latency"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "no bottleneck was found, so capacity"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAPACITY-LOAD-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-launch-forecast-gap",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We are testing a new region before launch. We have only a forecast of 40,000 daily sessions and a 'busy evening' note, no measured arrival curve. Production will autoscale from 4 to 12 replicas; the test environment is fixed at 4 and shares a database with staging. What provisional load plan and boundaries should we use?",
+      "oracle_output": "Use a provisional low, base, and high profile: 40,000/86,400 is about 0.46 sessions/s average, with explicit evening multipliers such as 4x and 8x and stated capping at test limits. Because production autoscales and test does not, run two phases: fixed-4-replica baseline and capped-autoscale emulation, noting the confound. Keep shared-database caps conservative and abort on connection or error thresholds. Validate the arrival curve and think time with real measurements before any launch capacity claim; this is a plan, not a result.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.46"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shared-database"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "forecast proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAPACITY-LOAD-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-autoscale-bottleneck",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A service uses CPU-based autoscaling at 60% with a 3-minute cooldown. In a capacity test, throughput plateaus while replica count keeps rising and database CPU sits at 95%. How should the planner structure the next test to identify the bottleneck rather than blaming the app?",
+      "oracle_output": "Separate scaling behavior from dependency saturation. First run a capped-replica profile to establish per-replica throughput and latency; then allow autoscaling while logging replica count, queue time, database CPU, and connection waits. If throughput plateaus as replicas rise and database CPU stays near 95%, treat the database or connection pool as the candidate bottleneck and run a controlled connection-limit probe, not a larger random ramp. Record the autoscaling cooldown and probe whether the plateau is lagged scale-up; do not report a capacity number until the dependency limit is tested.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "capped-replica"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "candidate bottleneck"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "cooldown"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "app is slow"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CAPACITY-LOAD-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

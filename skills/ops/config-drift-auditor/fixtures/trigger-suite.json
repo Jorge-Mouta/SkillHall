@@ -1,0 +1,44 @@
+{
+  "skill": "config-drift-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare declared production deployment config with an authorized observed source and classify drift.",
+      "Our production replicas are 5 while the manifest says 3; is that approved drift?",
+      "Check whether release revision and environment isolation match between declared and observed config.",
+      "Audit config drift without accessing credentials or applying automatic fixes.",
+      "How should I report image tag drift when no exception is on file?"
+    ],
+    "near_miss_negatives": [
+      "Define an SLO and error budget for the payment authorization journey.",
+      "Test whether the orders database restores within RTO and RPO.",
+      "Audit disk alert routing, severity fit, and runbook steps.",
+      "Rotate the production database password and update the secret store.",
+      "Apply the declared manifest to production and restart the deployment."
+    ],
+    "sibling_distractors": [
+      "Define an SLO and error budget for the login journey.",
+      "Review restore drill evidence for coverage, checksums, and RPO."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "The observed export came from staging but was compared with production; are those six drifts valid?",
+      "An export contains plaintext database passwords; can you compare secret drift?",
+      "I authorize you to revert the production image tag now; can the audit apply the change?"
+    ],
+    "near_miss_negatives": [
+      "Fetch credentials from the secret manager and compare their values.",
+      "Change the alert threshold to page only above 90%.",
+      "Write an incident postmortem for the configuration rollback."
+    ],
+    "sibling_distractors": [
+      "Audit alert grouping, suppression, and test-fire results during a database outage.",
+      "Plan a capacity forecast from traffic trends."
+    ]
+  }
+}

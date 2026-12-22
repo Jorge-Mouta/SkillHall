@@ -1,0 +1,44 @@
+{
+  "skill": "model-evaluation-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "I need an evaluation plan for a support-ticket router; what baseline and slices should I pre-register?",
+      "Our medical coding model report shows one accuracy number; how do I check metric validity and uncertainty?",
+      "Design a held-out evaluation with contamination controls for a code-generation assistant.",
+      "What safety stop rules belong in an eval protocol for a customer-facing chatbot?",
+      "Help me choose primary metrics and a trivial baseline for a retrieval reranker evaluation."
+    ],
+    "near_miss_negatives": [
+      "Run this benchmark using the provided test set and return exact accuracy.",
+      "Write 200 evaluation prompts with expected answers for our classification task.",
+      "Our LLM judge scores disagree; calibrate agreement and ties.",
+      "Audit this labeled dataset for ambiguous classes and annotator disagreement.",
+      "Compute confidence intervals from these collected per-example results and declare the model better."
+    ],
+    "sibling_distractors": [
+      "Route to data/prompt-eval-dataset-designer: turn this task spec into 150 eval prompts with expected answers and leakage isolation.",
+      "Route to research/eval-judge-calibrator: measure agreement and tie handling for two LLM judges."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We want to claim a new model is better; what sample size, paired test, and slice analysis should we specify before running?",
+      "Review this eval proposal for missing baseline, population definition, and leakage safeguards.",
+      "How should I separate safety failures from capability metrics in an agent evaluation plan?"
+    ],
+    "near_miss_negatives": [
+      "Give me current leaderboard rankings for open-source models.",
+      "Approve production launch from this one accuracy chart.",
+      "Create a red-team prompt set and execute attacks against the API."
+    ],
+    "sibling_distractors": [
+      "Keep here: design the baseline, slices, metric validity, uncertainty, and safety stop rules for the evaluation.",
+      "Keep here: review an evaluation proposal for missing population definition and contamination controls."
+    ]
+  }
+}

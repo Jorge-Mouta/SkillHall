@@ -1,0 +1,44 @@
+{
+  "skill": "experiment-analysis-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our A/B test has 10,000 per arm, 500 vs 550 conversions, and p=0.12. Can we call it a win?",
+      "Assignment was supposed to be 50/50, but we got 5,000 control and 5,500 treatment. Should we trust the outcome?",
+      "After results, we excluded users who did not open the email and switched the primary metric. Is that okay?",
+      "Can you check whether our treatment and control are balanced on mobile share before interpreting conversion?",
+      "Verify the confidence interval and primary metric in this experiment readout."
+    ],
+    "near_miss_negatives": [
+      "Design an A/B test for a new pricing page.",
+      "Calculate the sample size needed to detect a 2% lift.",
+      "Why did our NPS score change last month?",
+      "Audit cohort retention for January signups.",
+      "What is the forecast error for next quarter's sales?"
+    ],
+    "sibling_distractors": [
+      "data/cohort-retention-auditor",
+      "data/forecast-validation-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We saw a significant lift only after removing 800 treatment users. Is that confirmatory?",
+      "The test was randomized, but treatment is 80% mobile and control is 40% mobile. Does that affect the result?",
+      "Can you compute whether the allocation ratio is off in this 5,000 vs 5,500 split?"
+    ],
+    "near_miss_negatives": [
+      "Run a regression to predict customer lifetime value.",
+      "Should we roll out the feature based on this p-value alone? Recommend a go/no-go.",
+      "Explain how to implement random assignment in our feature flag tool."
+    ],
+    "sibling_distractors": [
+      "data/budget-variance-auditor",
+      "data/survey-analysis-auditor"
+    ]
+  }
+}

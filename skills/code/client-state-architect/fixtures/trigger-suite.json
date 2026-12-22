@@ -1,0 +1,44 @@
+{
+  "skill": "client-state-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Who should own the selected filters and page number for a searchable table?",
+      "How do I stop an older search response from overwriting newer results?",
+      "Where should optimistic todo state live, and how should it roll back if save fails?",
+      "What should be invalidated after a user edits a project name?",
+      "How should client caches reset when a user logs out or switches tenant?"
+    ],
+    "near_miss_negatives": [
+      "How do I organize frontend folders by feature and layer?",
+      "Choose server or static rendering for a public profile page",
+      "Audit a slow dashboard load and long tasks",
+      "Design accessible variants for a shared button component",
+      "Write a SQL transaction around invoice creation"
+    ],
+    "sibling_distractors": [
+      "code/frontend-rendering-architect",
+      "code/web-performance-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How do I keep modal open state separate from URL filters and server data?",
+      "What request ordering and cancellation rules fit autosave with navigation?",
+      "How should back and forward restore filter state without stale-data flashes?"
+    ],
+    "near_miss_negatives": [
+      "Pick a global state library and version",
+      "Style a dark-mode theme for the application",
+      "Set up a CDN cache key for public assets"
+    ],
+    "sibling_distractors": [
+      "code/component-library-maintainer",
+      "code/api-contract-designer"
+    ]
+  }
+}

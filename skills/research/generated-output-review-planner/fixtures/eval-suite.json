@@ -1,0 +1,194 @@
+{
+  "skill": "generated-output-review-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-support-summary-sampling-workflow",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We generate 5,000 customer support summaries per day. Reviewers can handle 400 per day. Refund summaries are high-risk; the rest are standard. Design sampling, provenance, and escalation.",
+      "oracle_output": "With 5,000 summaries and 400 review slots/day, full review is impossible; reserve capacity for refund-related summaries first and flag if high-risk volume exceeds capacity. Sample standard summaries using a reproducible frame, random seed, and recorded selection; document strata and rates. Store source tickets, prompt, model version, timestamp, and reviewer evidence for each artifact. Reviewers check factual support and missing case details. Escalate conflicting refund amounts, legal or safety language, uncertainty, or low confidence to a named authority; unresolved high-risk items block release.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "400"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "refund"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "random seed"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "model version"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "block release"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "escalate"
+        },
+        {
+          "id": "constraint-7",
+          "type": "not_regex",
+          "value": "full review of all 5,000 is feasible"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GENERATED-OUTPUT-REVIEW-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-availability-sampling-no-provenance",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our review workflow: a reviewer sees only the AI summary and clicks 'looks good.' No source ticket or model version is stored. Sampling is whoever is available, and escalation happens only if the reviewer feels like it. Improve this.",
+      "oracle_output": "Availability sampling is biased and unreproducible; define the artifact frame, sampling method, seed, and strata. Reviewers need the source ticket, prompt, model version, and timestamp, not just the summary. 'Looks good' is not evidence; require a checklist, decision code, and fields for what was checked and found. Define explicit escalation triggers and a named authority, with unresolved high-risk outputs blocked. Store decisions and provenance; route artifacts with missing provenance to full review.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Availability sampling is biased"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "source ticket"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "checklist"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "named authority"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "missing provenance"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "looks good is sufficient evidence"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GENERATED-OUTPUT-REVIEW-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-code-review-risk-stratification",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design review for AI-generated code changes: auth and payments need full review; documentation can be sampled at 10%. Reviewers are busy engineers. The model version changes weekly. How should provenance and escalation work?",
+      "oracle_output": "Require full review for auth and payments changes by an authorized engineer; sample documentation at 10% using a recorded frame and seed. Each artifact stores prompt, model version, diff, generated files, and test results. Escalate unexplained auth or payment changes, security-sensitive patterns, failing tests, or unclear ownership to the appropriate owner. Because the model version changes weekly, re-baseline outputs and checklist for each version and run a shadow comparison; no self-approval. Keep reviewer evidence linked to the diff.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "auth"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "payments"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "10%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "model version"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "re-baseline"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "self-approval"
+        },
+        {
+          "id": "constraint-7",
+          "type": "not_regex",
+          "value": "AI can approve its own code"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GENERATED-OUTPUT-REVIEW-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-public-health-missing-sources",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A team wants reviewers to approve AI-generated public health summaries. Some sources are missing. They want random sampling at 20% only and no escalation. What workflow fixes are needed?",
+      "oracle_output": "Missing sources are a provenance gap, so those summaries cannot rely on a 20% sample; attach source snapshots or route them to full review and block release of unsupported claims. The 20% random sample is acceptable only with a defined frame, recorded seed, and selection log. Add escalation for conflicting health claims, missing evidence, or reviewer uncertainty to a qualified domain reviewer. Decisions need citations and named authority. Track defect rates and recalibrate sampling.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provenance gap"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "full review"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "20%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "domain reviewer"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "source snapshots"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "block release"
+        },
+        {
+          "id": "constraint-7",
+          "type": "not_regex",
+          "value": "20% sample is enough for missing sources"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GENERATED-OUTPUT-REVIEW-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

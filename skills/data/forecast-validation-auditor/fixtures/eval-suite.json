@@ -1,0 +1,139 @@
+{
+  "skill": "forecast-validation-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-mae-bias-and-missing-baseline",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Monthly forecast vs actual: forecast 100, 110, 90; actual 105, 100, 95. Compute MAE and bias, and state whether a baseline was supplied.",
+      "oracle_output": "Absolute errors are |100-105|=5, |110-100|=10, |90-95|=5; MAE = 20/3 = 6.67 units. Forecast minus actual errors are -5, +10, -5, summing to 0, so mean bias is 0.0 units; errors offset and MAE still matters. No baseline forecast was supplied, so this validates error magnitude only and cannot establish skill versus a naive or seasonal benchmark. Slice, uncertainty, and forecast-origin leakage review remain open.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "6.67"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)mean bias\\s*(?:is|=|of)?\\s*0(?:\\.0+)?\\b"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "No baseline"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORECAST-VALIDATION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-test-week-target-leakage",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Backtest uses a feature equal to actual demand in the test week, and reports MAPE 2%. The model is claimed deployable. Audit.",
+      "oracle_output": "The 2% MAPE is invalid because the feature uses actual demand from the test week, which is unavailable at the forecast origin. This is target leakage, not evidence of forecast skill. Rerun the backtest with only information available when each forecast was made, using rolling-origin windows and the same preprocessing, then compare against a supplied baseline. Do not treat 2% as deployable performance.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "target leakage"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unavailable at the forecast origin"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "2% MAPE is valid"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORECAST-VALIDATION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-small-backtest-without-uncertainty",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "On five monthly backtest points, model MAE is 8 and naive baseline MAE is 10. Report says model is reliably better. No confidence intervals or per-period errors are supplied. Audit.",
+      "oracle_output": "The model's MAE is 2 units lower than the naive baseline (8 vs 10) on only five points, which is a descriptive backtest result, not evidence of reliable superiority. Without per-period errors, forecast-origin windows, or uncertainty intervals, the 20% MAE reduction cannot be tested for stability. Report the comparison as provisional, require rolling-origin backtests and error dispersion or slices, and avoid reliably-better language unless uncertainty supports it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)8\\s*(?:vs\\.?|versus|compared with)\\s*10"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)(?:only\\s*)?(?:five|5)\\s+points"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "(?i)20\\s*%.*(?:reduction|lower)|reduction.*20\\s*%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "statistically proven"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORECAST-VALIDATION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-overall-average-hides-slices-and-drift",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Overall MAPE is 5% across 24 months, but holiday months are 25% and the last six months average 12% versus 4% earlier. Report uses overall 5% for peak-season inventory. Audit.",
+      "oracle_output": "The overall 5% MAE/MAPE average masks two material slices: holiday months at 25% and the latest six months at 12% versus 4% earlier. Using overall 5% for peak-season planning is not supported; report per-slice error and the recent drift explicitly. Require a holiday-adjusted or recent-window backtest and an uncertainty range before relying on the forecast for peak inventory decisions. No investment or trading use is implied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "25%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "per-slice"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "drift"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "overall 5% is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FORECAST-VALIDATION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

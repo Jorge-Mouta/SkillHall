@@ -1,0 +1,44 @@
+{
+  "skill": "background-job-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our email worker sometimes sends the same message twice after a long send; how should leases and retries work?",
+      "Design retry and dead-letter handling for jobs that fail because of a partner API outage versus malformed payloads.",
+      "How do we prevent a poison message from blocking a tenant's queue forever?",
+      "What concurrency limit and backoff should we specify for a worker that calls a rate-limited API?",
+      "We need to replay failed notification jobs from last week without resending successful ones; what must the design include?"
+    ],
+    "near_miss_negatives": [
+      "Our CI pipeline job occasionally times out during integration tests; help diagnose it.",
+      "Audit whether our payment endpoint returns the stored response for duplicate idempotency keys.",
+      "Review event schema versioning for producer-consumer compatibility.",
+      "Show the database interleaving that causes a lost update in inventory.",
+      "Choose a REST pagination contract for the jobs listing endpoint."
+    ],
+    "sibling_distractors": [
+      "code/idempotency-contract-auditor",
+      "code/event-contract-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A worker loses its lease while still processing; how should ack and heartbeat behave?",
+      "Which signals tell us jobs are aging, getting poisoned or duplicating side effects?",
+      "Can we safely increase worker count per queue without causing duplicate deliveries?"
+    ],
+    "near_miss_negatives": [
+      "Verify webhook signatures for the job status callback.",
+      "Tune a slow database query used by the job dashboard.",
+      "Design a zero-downtime migration for the jobs table."
+    ],
+    "sibling_distractors": [
+      "CI job troubleshooting",
+      "queue capacity planning"
+    ]
+  }
+}

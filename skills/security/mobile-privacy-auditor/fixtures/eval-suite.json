@@ -1,0 +1,139 @@
+{
+  "skill": "mobile-privacy-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-android-permissions-sdk-consent",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Android app version 4.2 requests ACCESS_FINE_LOCATION, READ_CONTACTS and RECORD_AUDIO. Location supports a store-finder map, contacts supports invite friends, and microphone supports voice search. Two ad SDKs initialize at startup before consent. The Data safety form lists approximate location and contacts but not audio. Review gaps and needed evidence; no legal certification.",
+      "oracle_output": "Map each permission to its feature and consent timing. Location and contacts have stated feature purposes but still need runtime request and minimization checks. The microphone appears undisclosed in the Data safety form, which is a confirmed disclosure discrepancy if audio is collected or processed. Ad SDK initialization before consent raises a telemetry and consent-gating gap; request SDK versions, event schemas and configuration. Confirm whether invite and voice features are optional. Verify platform requirements against current official Android documentation and mark legal conclusions out of scope.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Data safety"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ad SDK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "certified compliant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-PRIVACY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-missed-startup-telemetry",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our last privacy review checked permissions only and missed that an analytics SDK sends a device ID at first launch before any consent prompt. What should the audit change, and what do we flag for version 5.0?",
+      "oracle_output": "The prior method covered only declared permissions, not SDK initialization timing or identifiers. Add an SDK data-flow step recording each SDK version, events, identifiers, initialization point, consent gate and retention, using SDK documentation or team-supplied test evidence. Flag first-launch device-ID telemetry before consent as a confirmed control and disclosure gap if confirmed in the privacy policy, and request policy or label updates or deferral of SDK initialization. Verify current platform tracking requirements; keep legal conclusions with counsel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "device-ID"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "initialization"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "certified"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-PRIVACY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-kids-app-ad-sdk-review",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A kids' app for ages 6 to 10 has no account, collects coarse location and device ID through two ad SDKs, and its privacy policy says no personal data. Review permissions, SDK data flows, disclosure and user controls, and state platform verification limits.",
+      "oracle_output": "The policy statement no personal data conflicts with coarse location and device ID collection via ad SDKs; flag it as a disclosure discrepancy pending confirmation of actual SDK behavior. Inventory each SDK's data types, purposes, initialization timing and sharing; request versions and configuration. Review whether ads are contextual and what controls exist for parents; lack of account may remove some controls, so specify what remains. Verify applicable platform kids requirements from current official documentation; where evidence is missing, mark unverified rather than certifying.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "no personal data"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "device ID"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unverified"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "certified"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-PRIVACY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-sdk-update-label-mismatch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "SDK update 3.1 added a device identifier and changed analytics events. The App Store privacy label still says only usage data, the privacy policy is unchanged, and no tracking permission prompt is shown. Review consistency and evidence needed.",
+      "oracle_output": "Compare SDK 3.1 data types against the App Store privacy label, privacy policy and consent flow. Device identifier collection not reflected in usage data only is a likely disclosure mismatch; if it enables cross-app tracking, absence of the tracking permission prompt is a platform-requirement gap, but confirm SDK behavior and app configuration first. Request SDK 3.1 documentation, event schema, initialization timing and an authorized team test capture. Update inventories and draft label and policy changes for owner review; no legal certification.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "privacy label"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "device identifier"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tracking permission"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "3\\.1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-PRIVACY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

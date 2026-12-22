@@ -1,0 +1,44 @@
+{
+  "skill": "interview-guide-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Draft a semi-structured interview guide for a study on how night-shift nurses experience handoff communication.",
+      "Turn my research question about first-generation students' library use into neutral interview questions and probes.",
+      "My draft interview questions feel leading. Help me rewrite them and add a consent opening.",
+      "What recruiting criteria should I use for a qualitative study of remote onboarding, and how should I plan interpretation?",
+      "Build a 30-minute guide with consent language and probes for a study of volunteer retention."
+    ],
+    "near_miss_negatives": [
+      "Write customer discovery interview questions to test demand for my app.",
+      "Screen this transcript for themes and code it.",
+      "Write a survey with Likert items for 200 alumni.",
+      "Review my study design for sampling bias and confounding.",
+      "Draft a therapy intake interview for a client with anxiety."
+    ],
+    "sibling_distractors": [
+      "research/study-design-reviewer",
+      "research/thematic-analysis-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I need an interview guide for a doctoral study on how small nonprofit managers decide whether to accept restricted funding; include recruiting and consent.",
+      "Rewrite this guide to avoid yes/no questions and add probes for counterexamples without turning it into a sales script.",
+      "My interview guide is for a study about grief and workplace support; what consent and interpretation safeguards should be built in before piloting?"
+    ],
+    "near_miss_negatives": [
+      "Recruit participants by scraping LinkedIn and sending unsolicited DMs.",
+      "Summarize interview findings and generate representative quotes.",
+      "Create a focus group moderation guide to compare five ad concepts."
+    ],
+    "sibling_distractors": [
+      "research/survey-instrument-auditor",
+      "research/customer-discovery-interviewer"
+    ]
+  }
+}

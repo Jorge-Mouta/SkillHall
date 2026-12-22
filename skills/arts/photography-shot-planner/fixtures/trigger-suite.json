@@ -1,0 +1,44 @@
+{
+  "skill": "photography-shot-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I turn a portrait brief into a practical shot list with lighting and location options?",
+      "What should I check before photographing people at a public market, including consent and gear limits?",
+      "Can you plan a small product photography session around available window light and a one-hour schedule?",
+      "How do I review a contact sheet and mark selects without pretending I saw files I don't have?",
+      "What belongs in a photo shoot plan when the location permit is still unconfirmed?"
+    ],
+    "near_miss_negatives": [
+      "Design the key, fill and rim lighting for my night portrait.",
+      "Build a four-color palette for my harbor illustration.",
+      "Create shape-language rules and prop continuity for a fictional town.",
+      "Write a mood board description for a fashion campaign.",
+      "Recommend a camera and lens under $800."
+    ],
+    "sibling_distractors": [
+      "arts/lighting-composition-director",
+      "arts/color-palette-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I have three models, two outfits and rain expected; help me sequence the shot list and backup location.",
+      "How do I document contact-sheet feedback for a client when only low-res thumbnails are available?",
+      "What equipment constraints should I record for a low-budget editorial shoot using one prime lens?"
+    ],
+    "near_miss_negatives": [
+      "Retouch this portrait to remove blemishes.",
+      "Critique the composition of this single photo.",
+      "Write a legal model release template."
+    ],
+    "sibling_distractors": [
+      "arts/visual-development-architect",
+      "arts/photo-retoucher"
+    ]
+  }
+}

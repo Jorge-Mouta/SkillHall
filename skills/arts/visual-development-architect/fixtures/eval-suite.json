@@ -1,0 +1,159 @@
+{
+  "skill": "visual-development-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-coastal-town-vd",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Develop visual development for an original coastal trading town: two districts, a recurring courier satchel, a market lane and cliff stair. Need shape grammar, cultural signifiers without stereotypes, prop continuity, scale and production studies. No whole-project brand direction.",
+      "oracle_output": "Shape grammar: harbor district uses broad low arches, salt-worn horizontal cladding and wide market canopies; cliff district uses narrow vertical stairs, rope lashings and compressed doorways. Give cultures specificity through trade tools, repair marks, mixed local materials and hand-painted stall signs, not generic exotic motifs; flag sensitive signifiers for cultural review. Track the courier satchel with oxidized brass clasp, patched left strap and same buckle in every scene. Add human, doorway and handcart scale studies; produce satchel turnarounds, modular market-stall kit, cliff-stair silhouette test and wet/dry material sheet. Stay within environment visual development, not studio branding.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shape grammar"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cultural review"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "satchel"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "scale"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "brand guidelines"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-DEVELOPMENT-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-whole-brand-scope",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Give me the whole project's brand direction for my game: logo, typography, mascot, UI icons, marketing voice and visual development for the coastal town. Make it all one deliverable.",
+      "oracle_output": "Whole-project brand direction is outside this skill; I can't set logo, typography, mascot, UI icons or marketing voice here. I can package coastal-town visual development: low-arch and vertical-stair shape grammar, specific trade-tool and repair-mark cultural details with a cultural review pass, courier-satchel continuity with clasp and patched strap, doorway and handcart scale studies, and market-stall production studies. Hand the brand elements to a brand or identity owner and keep this packet focused on environment and props.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "outside"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "brand"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shape grammar"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "satchel"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "logo concept"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-DEVELOPMENT-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-underground-archive-vd",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan visual development for an underground archive with three districts, a recurring brass reading lamp and consistent wayfinding props. Need shape grammar, non-stereotyped cultural details, continuity, scale and production studies. No brand direction.",
+      "oracle_output": "Shape grammar: entry district uses compressed vaulted brick and low beams; stacks district uses tall narrow steel shelving and rolling ladders; restoration district uses wide stone tables and cloth-covered lamps. Differentiate cultures through specific family repair marks, bookbinding tools, bilingual label patterns and worn handholds, then send sensitive symbols to cultural review. Track the brass reading lamp with a green glass shade, one dented base and a left-side crank in every appearance. Add human-to-shelf, ladder-to-aisle and table scale studies; produce modular shelf kit, lamp turnarounds and a wayfinding sign readability test.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shape grammar"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cultural review"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reading lamp"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "scale"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "brand guidelines"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-DEVELOPMENT-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cliff-workshop-vd",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Develop a visual development packet for a fictional cliffside workshop: silhouette readability, workbench props, hoist, stairs and a recurring tool roll. Need shape grammar, scale studies and prop continuity; cultural details should avoid shorthand.",
+      "oracle_output": "Shape grammar: cliff workshop uses cantilevered beams, diagonal braces and wind-bent roof planes; exterior silhouette reads as one hooked mass with a tall hoist mast. Cultural detail comes from specific tool repair, rope splice styles, carved owner marks and worn workbench corners, not generic rustic shorthand; flag symbolic marks for review. Track the tool roll with three chisels, leather tie and a stitched square patch on the right side. Add human-to-workbench, stair-tread and hoist-clearance scale studies; produce hoist silhouette test, tool-roll turnaround and modular bench kit.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shape grammar"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "silhouette"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tool roll"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "scale"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "brand"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-DEVELOPMENT-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

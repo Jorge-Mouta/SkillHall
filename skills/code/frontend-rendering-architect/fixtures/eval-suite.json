@@ -1,0 +1,139 @@
+{
+  "skill": "frontend-rendering-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-marketing-and-dashboard",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Plan rendering for two routes in one app: a public pricing page whose content changes weekly and an account dashboard requiring a session cookie and fresh invoice data. Marketing needs crawlable HTML and fast first paint; the dashboard has a filterable table and must not leak one tenant's HTML to another. What per-route plan and verification would you specify?",
+      "oracle_output": "Render the pricing page as static HTML regenerated weekly or on publish, cached at the edge by URL, with client hydration only for the billing-period toggle. Render the dashboard server-side per request using the session, and key any cache by tenant plus user-safe dimensions; do not edge-cache personalized HTML. Add route-level loading, error, and auth-redirect boundaries, and stream the table only if the shell is useful before data. Verify by viewing source for pricing copy, checking tenant A/B cache isolation, and simulating a failed invoice fetch without blanking the shell.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "static HTML"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "server-side"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tenant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "cache personalized HTML at the edge"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRONTEND-RENDERING-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-client-only-docs-seo",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A docs page was changed from static generation to a client-only fetch after a release. Search indexing dropped, and the HTML now shows an empty root until JavaScript runs. The team wants the least invasive rollback while keeping a small interactive code-sample switcher. What rendering and verification change do you recommend?",
+      "oracle_output": "Restore static generation for the docs article so the title, headings, and body text exist in initial HTML; keep only the code-sample switcher as a hydrated client island. Compile or fetch the article at build or revalidation time, and add a revalidation trigger on editorial publish. Verify by disabling JavaScript and viewing source for the article copy, confirming the switcher hydrates without mismatch, and crawling representative URLs against the rendered HTML. Do not move article fetching back into a client effect.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "static generation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "viewing source"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "revalidat"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "article body requires JavaScript"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRONTEND-RENDERING-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-checkout-hybrid",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Design rendering for a checkout route. It needs the user's cart and session on first paint, has payment widgets that cannot render on the server, and must survive a slow inventory check. Marketing prefers caching, but cart totals must be accurate. How would you split server and client concerns and handle failure?",
+      "oracle_output": "Render a server-side checkout shell with authenticated cart identity, order summary, and safe totals using request-scoped data; never cache that HTML by a shared key. Mount payment fields and address autocomplete as client components after hydration. Treat inventory revalidation as an explicit pending or conflict state rather than blocking first paint; if the inventory service fails, keep the cart visible and disable submission with a retry message. Verify with session isolation checks, JavaScript-failure behavior, and a delayed inventory response in a test environment.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "server-side checkout shell"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "never cache"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "inventory"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "shared cache key for checkout"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRONTEND-RENDERING-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-help-center-stream",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A help center has mostly static articles, but search results are personalized by region and can involve a slow search API. The team proposes streaming server rendering for every page because it is modern. What rendering split would you choose, and what assumptions would you state?",
+      "oracle_output": "Keep article pages static and cached with revalidation; render only the search results route server-side with streaming if the shell is useful before results arrive. Personalize by region only where required, and include region in the cache key for any cached fragment. State assumptions for article freshness, search latency, and whether unauthenticated search must be indexable. Stream boundaries should show a stable heading and progress state, with a client fallback when streaming is unavailable. Verify slow-search behavior and check article HTML without JavaScript.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "static"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "region"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "stream"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "stream every page"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRONTEND-RENDERING-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

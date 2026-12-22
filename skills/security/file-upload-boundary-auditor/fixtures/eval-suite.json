@@ -1,0 +1,119 @@
+{
+  "skill": "file-upload-boundary-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-signed-url-tenant-scope",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A signed upload URL is generated from a client-supplied tenantId and arbitrary objectKey; the backend trusts those values when recording metadata. Downloads use the same public bucket URL. Review identity/access, storage isolation, and download boundaries and propose the minimal fix.",
+      "oracle_output": "The client controls tenantId and objectKey, so upload capability is not bound to the authenticated owner and keys can collide or target another tenant's prefix. Derive tenant and owner from the session, authorize the upload operation, and have the server generate an unguessable key under that tenant scope. Keep the bucket private; downloads need an ownership check or a short-lived single-object signed URL. Record metadata only after validated completion.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)session|authenticated (?:identity|owner|principal)"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "private"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "client-supplied tenantId is acceptable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILE-UPLOAD-BOUNDARY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-extension-only-validation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Upload accepts any .pdf; validation checks filename extension and Content-Type header. Files are stored on an app server shared volume and parsed synchronously in the web process. Regression: an uploaded file was served as HTML from the app origin. Identify validation, processing, and storage defects and fix.",
+      "oracle_output": "Extension and Content-Type are client-controlled and spoofable, so an HTML file can pass as a PDF. The file is then stored on a shared app volume and parsed in the web process, and serving it from the app origin enabled execution. Validate magic bytes and decode in an isolated worker, enforce real size limits, store outside the webroot in tenant-scoped object storage, and serve only through an authorized endpoint with attachment disposition and nosniff.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "magic bytes"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "isolated worker"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)spoofable|client.controlled|(?:extension|content.type).*(?:not sufficient|insufficient)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILE-UPLOAD-BOUNDARY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-archive-extraction-boundary",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A worker downloads tenant uploads, extracts ZIP archives to a temp directory, then serves extracted files. It checks total size after extraction and runs as the same OS user as the web app. Review processing and storage boundaries and propose isolation.",
+      "oracle_output": "The extraction step is a trust-boundary risk: validate archive entries before extraction, reject path traversal, including absolute paths and .. traversal, cap compressed and uncompressed size during streaming, and prevent symlink escape. Use a per-job temp directory, run parsing as a least-privilege worker not the web user, scan content where required, and clean up on all paths. Serve extracted files only through an authorized download endpoint, never directly from the temp directory or public storage.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "path traversal"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "least-privilege"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "same OS user as the web app is fine"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILE-UPLOAD-BOUNDARY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-error-path-leakage",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Failed uploads return raw storage exception text including bucket, key, and internal host, and leave temp files. Retry may reuse an upload ID across tenants. Logs include signed URLs. Review failure/retry and safe download behavior and propose safe handling.",
+      "oracle_output": "Raw storage exceptions leak bucket names, keys, and internal hosts, and signed URLs in logs are credentials. Scope and expire upload IDs to the tenant and owner so retries cannot cross tenants. Return a generic client error with a correlation ID, redact or never log signed URLs and secrets, and delete temp files on success, failure, cancellation, and timeout. Keep download authorization on every retry and handle expiry safely; retention policy is a legal or owner decision.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "signed URL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "temp files"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "raw storage exceptions are safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FILE-UPLOAD-BOUNDARY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

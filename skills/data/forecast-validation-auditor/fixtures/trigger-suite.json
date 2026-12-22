@@ -1,0 +1,44 @@
+{
+  "skill": "forecast-validation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Forecast 100/110/90 vs actual 105/100/95: what are MAE and bias, and was a baseline supplied?",
+      "Our backtest uses actual demand from the test week as a feature. Is the 2% MAPE believable?",
+      "Model MAE is 8 vs naive 10 on five points. Can we say it is reliably better?",
+      "Overall MAPE is 5%, but holiday months are 25% and the last six months are 12%. Is 5% safe for peak planning?",
+      "Can you review the backtest windows for leakage and compare the model to a baseline?"
+    ],
+    "near_miss_negatives": [
+      "Should we buy or sell this stock based on the model's forecast?",
+      "Build a trading strategy backtest for the S&P 500.",
+      "Calculate the budget variance for next quarter's forecast.",
+      "Explain why month-2 cohort retention dropped.",
+      "Choose the best forecasting model and tune its hyperparameters."
+    ],
+    "sibling_distractors": [
+      "data/budget-variance-auditor",
+      "data/experiment-analysis-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Is a rolling-origin backtest valid if the forecast window is one month ahead?",
+      "Our error rose from 4% to 12% in recent months. Should we report only the overall average?",
+      "Can you check whether the forecast used information available at the forecast origin?"
+    ],
+    "near_miss_negatives": [
+      "Forecast next quarter's cash needs and recommend a credit line.",
+      "Run an A/B test on the forecast dashboard.",
+      "Clean and impute missing values in the sales time series."
+    ],
+    "sibling_distractors": [
+      "data/cohort-retention-auditor",
+      "data/time-series-anomaly-auditor"
+    ]
+  }
+}

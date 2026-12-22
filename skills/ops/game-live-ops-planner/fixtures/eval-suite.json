@@ -1,0 +1,139 @@
+{
+  "skill": "game-live-ops-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-economy-event-safety",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "We want a 48-hour event that doubles quest currency and sells a limited item; telemetry is thin and the team proposes enabling everything at once tomorrow.",
+      "oracle_output": "Do not enable everything at once. Define player value, such as a reasonable reward boost and a clear cosmetic goal, plus guardrails for faucet growth, price inflation, and new-player fairness. Stage the change to a small cohort first, cap or throttle the doubled reward, and set a rollback threshold with an owner. Keep the item available long enough and disclose terms without fake urgency. Define metrics and observation windows, and treat economy impact as unverified until measured.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "stage"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "guardrail|metric"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "artificial scarcity"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-LIVE-OPS-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-maintenance-rollback-gap",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The update changes inventory storage; the plan has a 30-minute maintenance window but no backup verification or rollback step, and communication goes out after downtime starts. Review the plan.",
+      "oracle_output": "Add a go/no-go review and announce the window before it starts so players can plan. Verify a restore or rollback checkpoint before touching player inventory, and define the rollback trigger and owner. If the storage change is not backward compatible, stage it behind a flag or split the deploy from the data change. Prepare status updates during downtime and a post-window verification checklist; without tested restore, treat rollback as unproven.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "restore"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "go/no-go|announce"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "announce after downtime"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-LIVE-OPS-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dupe-exploit-incident",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After release, players report a currency duplication exploit; the team wants to silently remove currency and ban accounts without notice.",
+      "oracle_output": "Treat this as a live incident: classify severity, stop the exploit first by having the authorized owner disable the affected path or feature flag, preserve logs and evidence, and inform players with a factual status update. Do not silently remove currency or ban accounts without a reviewable rule and appeal path. Assess economy impact, plan a fair and clearly communicated remedy, and set a fix-verification step before reopening. Follow with a no-blame postmortem and prevention measures.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "incident"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "disable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "appeal|communicat"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "no appeal"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-LIVE-OPS-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-event-measurement-feedback",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Our event plan only tracks daily active users and revenue, and feedback is a single Discord channel; the team wants to repeat it quarterly. Review the measurement and feedback plan.",
+      "oracle_output": "Define player value and guardrail measures before the run: participation, completion without grind, new-player fairness, economy faucet and sink health, retention after the event, and sentiment. Collect feedback through an in-game prompt plus community channels, and separate bug reports from design feedback. Pre-register success and stop conditions with an observation window, and review results before repeating quarterly. Daily active users and revenue alone cannot show whether players valued the event.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "player value"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "feedback"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "retention|sentiment|guardrail"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "daily active users are enough"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-LIVE-OPS-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

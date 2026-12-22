@@ -1,0 +1,139 @@
+{
+  "skill": "session-cookie-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cookie-flags-csrf",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Authorized review found this session cookie: Set-Cookie: sid=...; Path=/; Max-Age=86400, with no Secure, HttpOnly, or SameSite. The POST /transfer route has no CSRF token and GET /transfer?amount=100 also changes state. What should we report?",
+      "oracle_output": "Report missing session cookie protections: set Secure, HttpOnly, and SameSite=Lax or Strict as the use case allows, and prefer the __Host- prefix with Path=/ and no Domain if host-only. Remove state-changing GET support so transfers require POST. Add a CSRF defense on state-changing requests, such as a session-bound synchronizer token and Origin validation, in addition to SameSite. Verify the cookie over TLS, confirm old GET behavior is rejected, and test positive and negative transfer requests. Also confirm session rotation at login and logout invalidation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "HttpOnly"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "SameSite"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "GET"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "CSRF"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SESSION-COOKIE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-logout-server-session",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Logout clears the browser cookie and redirects to the login page, but an older session cookie still accesses /account for hours. Sessions expire after 12 hours idle. What is the defect and fix?",
+      "oracle_output": "This is a logout regression or gap: clearing the client cookie does not terminate the server-side session. Logout must invalidate the session record, reject the old session ID, and clear the cookie. On password change or suspected compromise, provide revoke-all-sessions behavior. Add an authorized staging test where logout is followed by an attempt to use the same session ID and expect denial. Confirm the 12-hour idle timeout does not mask the defect and review logs for logout events without server invalidation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "server"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "invalidate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "logout"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "denial"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SESSION-COOKIE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-login-fixation-rotation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An anonymous session ID is reused after login, and it is not changed when the user elevates from member to admin. Sessions last eight hours. What session fixation and rotation findings apply?",
+      "oracle_output": "Report session fixation risk: rotate the session ID at authentication and again at privilege elevation, invalidate the old ID, and bind the new session to the authenticated user. The eight-hour lifetime does not remove the risk. Add tests asserting the pre-login and post-login IDs differ, the old ID is rejected, and the elevated session differs from the pre-elevation session. Also rotate on password change and review whether the same defect exists on SSO callback and role change paths.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "fixation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rotate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "privilege"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "old ID"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SESSION-COOKIE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-samesite-lax-csrf",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The app sets SameSite=Lax and relies on it for CSRF protection. An expensive delete uses POST with a CSRF token, but the token is also accepted from a query string. What residual issues should we check?",
+      "oracle_output": "SameSite=Lax is useful but not a complete CSRF control: it does not cover all same-site subdomain or client behaviors and should be paired with token and Origin validation. Accepting the CSRF token in a query string risks leakage through logs, history, and referrers; require it in a header or request body. Verify the token is session-bound and checked on every state-changing route. Test cross-site POST and same-site subdomain cases according to policy, and reject state-changing operations that lack a valid header or body token.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "query"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Origin"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SameSite"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "subdomain"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SESSION-COOKIE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

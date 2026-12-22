@@ -1,0 +1,44 @@
+{
+  "skill": "model-monitoring-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review our deployed churn model's monitoring plan for drift detection and delayed labels.",
+      "Our dashboard reports accuracy before labels arrive; is that monitoring definition sound?",
+      "Check whether our alert thresholds and on-call response for model drift make sense.",
+      "What slices should be covered in a monitoring audit and how should low-volume groups be handled?",
+      "We track input PSI and prediction mean but not label drift; what gaps does that leave?"
+    ],
+    "near_miss_negatives": [
+      "Set up a CI pipeline to test model training data schema.",
+      "Design a versioned API schema for deploying a model.",
+      "Write a cost and latency budget for inference serving.",
+      "Plan a reviewer workflow for AI-generated marketing copy.",
+      "Calculate the model's accuracy on the golden test set."
+    ],
+    "sibling_distractors": [
+      "ops/llm-inference-budget-planner",
+      "code/model-serving-interface-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit whether our weekly monitoring summary mixes provisional and finalized labels.",
+      "Given labels arrive 30 days late, how should alarms be defined without false accuracy claims?",
+      "Review the monitoring spec for a fraud model with rare-event slices and state missing evidence."
+    ],
+    "near_miss_negatives": [
+      "Monitor Kubernetes pod CPU and memory alerts.",
+      "Audit whether the training data contains demographic bias.",
+      "Build feature transformation parity checks between training and serving."
+    ],
+    "sibling_distractors": [
+      "research/ai-output-review-planner",
+      "data/training-data-quality-auditor"
+    ]
+  }
+}

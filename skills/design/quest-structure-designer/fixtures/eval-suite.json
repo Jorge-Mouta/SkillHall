@@ -1,0 +1,139 @@
+{
+  "skill": "quest-structure-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cold-forge-quest",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design a 20-minute quest: the blacksmith's forge goes cold before dawn. Include a prerequisite, one optional branch, failure recovery, pacing, and reward links. The player can gather coal and repair bellows.",
+      "oracle_output": "Primary objective: relight the forge by finding coal before dawn. Prerequisite: talk to the blacksmith and inspect the cold forge. Main path: gather coal from the mine (10 min), clear the blockage, and return (5 min). Optional branch: help the apprentice repair the bellows; unlock by asking about the noise, grants faster relighting and no main-path penalty. Failure: a mine collapse blocks the coal; recovery is the apprentice's spare coal at the cost of the optional reward, so there is no dead end. Pacing: setup 3 min, mine 10, return 5, resolution 2. Reward: relighting unlocks a gear upgrade; the optional branch adds a cosmetic.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "relight the forge"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "optional branch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "recovery"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "soft[- ]?lock"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUEST-STRUCTURE-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-escort-recovery",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The escort quest design says that if the merchant dies, the quest fails and cannot be retried. Keep the failure consequence but revise the structure so players have recovery, and keep pacing within 18 minutes.",
+      "oracle_output": "Failure state: the merchant dies and the caravan contract is lost, so the reward drops. Recovery options: restart from the last checkpoint, or use an alternate approach—scout the ambush first and hire a decoy. If both fail, return to the quest giver after 4 minutes to accept a reduced escort route with no unique reward. The main path targets 12 minutes, optional scouting takes 3, and the recovery detour takes 4, keeping the worst case near 18. The prerequisite remains talking to the caravan master; rewards link risk to pay.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "alternate approach"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "restart from the last checkpoint"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "cannot be retried"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "soft[- ]?lock"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUEST-STRUCTURE-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-temple-ally-branch",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a three-stage temple quest for a 12-minute session. Include one optional ally branch unlocked by returning a stolen idol, failure if the bridge collapses, and rewards tied to risk.",
+      "oracle_output": "Stage 1: enter the temple and inspect the sealed door (2 min), unlocking it by placing the idol on the altar. Stage 2: cross the rope bridge; carrying the stolen idol opens an optional branch—return it to the guardian to gain an ally who lowers the bridge safely. Without the ally, the bridge collapses if the player sprints (3 min). Failure recovery: the player lands on a ledge, climbs back, and the bridge respawns after 2 minutes. Stage 3: sanctum trial (5 min). Rewards: completing stage 3 grants a relic; the risky sprint yields extra lore, while the ally branch grants a safe crossing and an ally token. Total about 12 minutes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Stage 1"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "optional branch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Failure recovery"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "dead end"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUEST-STRUCTURE-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-lighthouse-radio-branch",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Create a 15-minute lighthouse quest: the keeper has lost the signal lens, there is an optional branch to repair the radio, and failure means the supply boat passes by. Include prerequisites, pacing, and reward links.",
+      "oracle_output": "Prerequisite: speak with the keeper and inspect the empty lamp housing. Main objective: recover the lens from the wrecked dinghy and refit it before the boat arrives. Pacing: briefing 2 min, shore search 5, cliff path 4, refit 2, resolution 2. Optional branch: repair the radio, unlocked by finding a battery, to call the boat; this is useful if the refit fails and rewards an alternate success route. Failure: the boat passes if the lens is not fitted by the deadline; recovery allows resupply on the next tide via radio or lens, with reduced reward. Rewards: a timely refit unlocks lighthouse access; the radio branch yields a navigation chart.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Prerequisite"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Optional branch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "recovery"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "no recovery"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUEST-STRUCTURE-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

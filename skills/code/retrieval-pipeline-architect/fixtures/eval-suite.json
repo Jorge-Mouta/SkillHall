@@ -1,0 +1,139 @@
+{
+  "skill": "retrieval-pipeline-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-citation-contract-design",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design a RAG pipeline for internal HR policy pages where every claim must cite a source page and paragraph, stale pages must not be cited, and the answer must abstain when evidence is missing. Include chunk metadata and reranking.",
+      "oracle_output": "Give each chunk a stable chunk_id, source_id, canonical URL, version, effective date, and paragraph anchor; preserve them through retrieval and rerank. Pipeline: query rewrite, filtered retrieval, rerank, context assembly that maps each chunk to a citation label, then a grounding check that rejects unsupported claims and allows abstain. Reranking may reorder but must carry metadata. Invalidate citations when a page version changes, and render citations only from the returned chunk set, never from model memory.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "chunk_id"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "paragraph"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "abstain"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "grounding"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETRIEVAL-PIPELINE-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-rechunk-citation-drift",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "After rerunning chunking, citations in saved answers point to the wrong paragraphs and some source IDs disappeared. Audit the retrieval and citation contract and propose changes.",
+      "oracle_output": "Re-chunking broke stable anchors: paragraph offsets moved while saved citations still referenced old chunk IDs. Make citation targets stable independent of chunk boundaries, for example an immutable source version and stable paragraph anchor independent of the chunk ID, retaining a mapping from old chunk IDs to verified anchors. Keep source_id immutable, store the version and hash used when the answer was generated, and mark old citations stale rather than silently remapping. Re-index with deterministic chunking metadata and reject citations whose source version no longer matches.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "chunk id"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "source version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "stale"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "deterministic"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETRIEVAL-PIPELINE-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-tenant-source-visibility",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A multi-tenant assistant searches a shared vector store with tenant_id metadata. Design retrieval architecture so tenants never see each other's chunks in retrieval, rerank, context, or citations.",
+      "oracle_output": "Enforce tenant scope server-side from the authenticated session, not from model output. Filter at retrieval with a mandatory tenant_id predicate, apply the same scope before rerank and context assembly, and stamp every chunk and citation with its tenant. Deny by default; a missing tenant context should fail closed. Test with a cross-tenant request and verify no chunks, snippets, rerank candidates, or citations leak. Keep caches and logs tenant-partitioned, and re-check scope at the final context builder.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "tenant_id"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "fail closed"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rerank"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "citation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETRIEVAL-PIPELINE-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-invalidation-grounding",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Policy pages update daily. Design invalidation and grounding checks so answers never rely on superseded text and say when evidence is insufficient.",
+      "oracle_output": "Tie chunks to source version and effective date, invalidate or tombstone chunks when a page version changes, and expire cached retrievals and answers by source version. Before generation, reject chunks past their invalidation marker; after generation, run a grounding check that every claim maps to a cited chunk and abstain when support is weak. Queue reindex on publish and reconcile counts. Log the version of evidence used so stale answers can be traced and corrected.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "invalidate"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "grounding"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "abstain"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "version"
+        }
+      ],
+      "leakage_markers": [
+        "SH-RETRIEVAL-PIPELINE-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

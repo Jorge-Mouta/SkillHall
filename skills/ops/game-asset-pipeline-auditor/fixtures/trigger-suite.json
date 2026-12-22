@@ -1,0 +1,44 @@
+{
+  "skill": "game-asset-pipeline-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I verify imported game assets have original sources and rebuild commands?",
+      "Audit texture platform variants and memory budgets for mobile.",
+      "Which assets lack license records before distribution?",
+      "Check animation dependency references before deleting an asset.",
+      "Review our asset manifest for generated files with no provenance."
+    ],
+    "near_miss_negatives": [
+      "Generate a stylized sword icon set.",
+      "Create a rigged character animation.",
+      "Audit backend database migrations.",
+      "Plan a seasonal cosmetic bundle pricing.",
+      "Implement a UDP packet codec."
+    ],
+    "sibling_distractors": [
+      "ops/game-live-ops-planner",
+      "code/game-save-state-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Are our asset naming and folder conventions consistent?",
+      "Can we reproduce the built asset hashes from source?",
+      "Audit import settings for oversized textures and compression."
+    ],
+    "near_miss_negatives": [
+      "Write a shader for water rendering.",
+      "Review save corruption recovery.",
+      "Compose music for a boss fight."
+    ],
+    "sibling_distractors": [
+      "code/multiplayer-netcode-auditor",
+      "ops/game-asset-generator"
+    ]
+  }
+}

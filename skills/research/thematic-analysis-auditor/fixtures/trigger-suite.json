@@ -1,0 +1,44 @@
+{
+  "skill": "thematic-analysis-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit my codebook and theme memo for whether the themes are actually supported by the coded excerpts.",
+      "Check this qualitative analysis for overclaiming, missing counterexamples, and unclear code boundaries.",
+      "I have a table of coded quotes and five themes. Help me test internal homogeneity and trace each theme to its source IDs.",
+      "Review how we documented coder disagreement and reflexivity in our thematic analysis.",
+      "Does my theme 'burnout' just summarize a topic, or is it an analytic claim? Audit the structure and evidence."
+    ],
+    "near_miss_negatives": [
+      "Code these 12 interview transcripts and generate initial themes.",
+      "Write neutral interview questions and probes for a study of burnout.",
+      "Design a survey with Likert items about belonging.",
+      "Review my study protocol for sampling bias and confounding.",
+      "Write a literature review on thematic analysis rigor."
+    ],
+    "sibling_distractors": [
+      "research/study-design-reviewer",
+      "research/interview-guide-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My draft findings say 'most participants felt excluded' but the coded excerpt table has no counts; audit the claim and provenance.",
+      "Check this codebook for overlapping codes and whether negative cases were considered before I finalize the report.",
+      "We have themes from a focus-group study but no excerpt-level audit trail. What can you audit provisionally and what evidence must we restore?"
+    ],
+    "near_miss_negatives": [
+      "Make up illustrative participant quotes for my slide deck.",
+      "Run inter-coder reliability statistics in SPSS for my codes.",
+      "Summarize these themes into a patient-facing mental health pamphlet."
+    ],
+    "sibling_distractors": [
+      "research/survey-instrument-auditor",
+      "research/qualitative-coding-operator"
+    ]
+  }
+}

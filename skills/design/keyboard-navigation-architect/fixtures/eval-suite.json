@@ -1,0 +1,119 @@
+{
+  "skill": "keyboard-navigation-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tracker-tab-order",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design keyboard flow for a desktop issue tracker: left project tree, central virtualized issue grid with row actions, right detail pane. Need predictable tab order, roving focus, shortcuts for new issue (C), search (/), and dialogs. Include tests.",
+      "oracle_output": "Use one tab stop each for project tree, issue grid and toolbar; apply roving tabindex inside tree and grid. Tab order: global toolbar → project tree → grid → detail → status bar; Escape returns from detail to grid. Shortcuts: 'c' new issue, '/' search, 'g then i' inbox; ignore shortcuts while focus is in an input. Dialogs trap focus and restore it to the triggering row. Do not add a tab stop per grid cell. Keep the active row in the virtualized DOM; test keyboard-only, 1,000 rows and dialog cancel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "roving tabindex"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "restore it to the triggering row"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not add a tab stop per grid cell"
+        }
+      ],
+      "leakage_markers": [
+        "SH-KEYBOARD-NAVIGATION-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-dialog-focus-lost",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Dialog focus regression: after closing 'Edit issue' with Escape, focus jumps to the document body; Tab starts at browser chrome. Also Cmd/Ctrl+K opens the command palette even while typing a comment. Review.",
+      "oracle_output": "Save the trigger element before opening the dialog. On close, restore focus to it if connected; otherwise to the nearest row or grid, never document body. Escape closes only the topmost dialog before global shortcuts run. Scope command-palette shortcuts to ignore editable targets; document remapping if needed. Initial focus goes to the first field, with a trap inside the modal. Add keyboard-only regression tests for open and cancel, focus restoration and typing 'k' in a comment.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "restore focus"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "editable targets"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "never document body"
+        }
+      ],
+      "leakage_markers": [
+        "SH-KEYBOARD-NAVIGATION-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-splitter-roving-focus",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A custom three-pane splitter app has toolbar buttons that are individually focusable, arrow keys move panes instead of focus, and focus is lost after splitting. Design roving focus and shortcut rules.",
+      "oracle_output": "This is a composite-widget focus problem. The toolbar is one tab stop with roving tabindex and Left/Right arrows; panes are reached by Tab, and each splitter is focusable with Left/Right resize plus Enter to toggle. After splitting, move focus to the new pane header; after merge, restore focus to the surviving pane. Do not hijack arrow keys inside text fields. Scope resize shortcuts to workspace focus, not global. Test toolbar wrap, split/merge focus restoration and tab order after layout change.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "roving tabindex"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "splitter"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not hijack arrow keys inside text fields"
+        }
+      ],
+      "leakage_markers": [
+        "SH-KEYBOARD-NAVIGATION-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-calendar-shortcut-scopes",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A global shortcut scheme for a calendar app has many single-letter shortcuts that collide with typing in the quick-add field; the user wants a help overlay and remapping. Design a state-aware scheme, not a full WCAG audit.",
+      "oracle_output": "Define scopes: global when focus is not editable, calendar-grid navigation and selection, and dialog. Do not use global single-letter shortcuts while focus is editable; require a modifier or scope where needed. Reserve arrows and Enter for grid roving focus. Provide a '?' overlay generated from the same shortcut map, not a duplicate list. Remapping should detect conflicts before save, persist mappings and offer reset. Escape closes the topmost layer and restores focus. Test typing 'n' in quick-add, conflict detection and the help overlay.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shortcut map"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "conflict detection"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not use global single-letter shortcuts while focus is editable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-KEYBOARD-NAVIGATION-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

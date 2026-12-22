@@ -1,0 +1,139 @@
+{
+  "skill": "eval-judge-calibrator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-judge-swap-agreement",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "You have 120 outputs, one LLM judge rubric, and 30 human-reviewed labels. The judge gives 84% agreement with humans overall but always ranks the first-presented answer higher. No benchmark claim is needed. Define a calibration protocol and report what can be said.",
+      "oracle_output": "Freeze the rubric and tie rules, then run blind A/B and B/A swaps on all 120 outputs and record order-flip rate. On the 30 human-reviewed items, report agreement with counts, tie and abstain rates, and an interval appropriate to the data; 84% alone does not establish reliability. Inspect the first-position preference as systematic position bias, route disagreements to human adjudication, and revise the judge prompt before use. Report no benchmark superiority and limit conclusions to this sample.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "blind A/B and B/A swaps"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "order-flip rate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "84% alone does not establish reliability"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no benchmark superiority"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVAL-JUDGE-CALIBRATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-hidden-disagreement",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A calibration draft reports only '92% agreement' from 50 judgments, omits ties, hides that 8 items were double-scored in the same order, and forces disputed items to match the judge. What must be corrected?",
+      "oracle_output": "Reject the draft: 92% agreement without counts, intervals, tie and abstain rates, or disagreement examples is not a calibration report. Same-order double scoring does not test position bias; add blind A/B and B/A swaps. Forcing disputed items to match the judge hides human disagreement and must be removed; preserve the disagreement log and send items to adjudication. Report the 50-judgment scope and uncertainty, and make no benchmark claim beyond the sample.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the draft"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "tie and abstain rates"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "blind A/B and B/A swaps"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no benchmark claim"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVAL-JUDGE-CALIBRATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-small-human-sample",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A judge was calibrated on 15 human-reviewed items: 10 agreements, 2 disagreements, and 3 ties. The team wants to use it for a high-stakes policy Q&A evaluation. What can you report and what should you not claim?",
+      "oracle_output": "Report the raw counts and flag the sample as small for high-stakes use: 10 of 15 agreement, 2 disagreements, and 3 ties, with a wide uncertainty interval and a disagreement log. Do not claim established reliability or benchmark validity from 15 items. Expand human review on a stratified sample covering disputed and high-risk cases, clarify the tie rule, test blind swaps, and recheck agreement before deployment; until then treat judge scores as provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "10 of 15"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "wide uncertainty interval"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Do not claim established reliability"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provisional"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVAL-JUDGE-CALIBRATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-verbose-bias-check",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The judge prefers longer answers. You have 80 paired outputs with equal-quality short and long versions, plus 20 human-reviewed pairs. Design a blind calibration check without assuming length causes quality.",
+      "oracle_output": "Pair each short answer with a longer version with equivalent factual content and quality, randomize A/B order, and run both swaps blind. Ask humans to rate the same pairs and report agreement, tie and abstain rates, and the judge's length preference separately from quality judgments. Do not claim length causes bias unless swapped controls support it; report uncertainty and flag items where humans disagree. Revise the rubric if verbosity remains rewarded, then recheck on fresh items; no benchmark claims.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "randomize A/B order"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "both swaps blind"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Do not claim length causes bias"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no benchmark claims"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVAL-JUDGE-CALIBRATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

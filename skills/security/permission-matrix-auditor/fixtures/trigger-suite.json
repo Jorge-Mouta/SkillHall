@@ -1,0 +1,44 @@
+{
+  "skill": "permission-matrix-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our tenant-admin role has invoice read and update, but the handler loads /invoices/{id} by ID only. Tenant A admins can see Tenant B invoices. What finding and negative test should we add?",
+      "A new export endpoint has no matrix entry, and the router allows any authenticated user when no policy matches. What regression occurred?",
+      "Support needs to update ticket status, but the matrix also grants ticket:delete and customer:read across all tenants. How should we review least privilege?",
+      "Negative tests assert 403 for all denials, and cross-tenant access returns 403 while a missing object returns 404. What test policy should apply?",
+      "Bulk invoice approval accepts a list of IDs but checks the role once. What object-level cases should we test?"
+    ],
+    "near_miss_negatives": [
+      "Review our OAuth redirect URIs, PKCE, and issuer validation.",
+      "Check session cookie flags and whether logout invalidates server sessions.",
+      "Write an exploit to change the tenant ID and access another customer's records.",
+      "Use real production accounts to probe every endpoint for authorization bypasses.",
+      "Threat-model the architecture for our new payment webhook."
+    ],
+    "sibling_distractors": [
+      "security/session-cookie-auditor for session lifecycle, cookies, CSRF, and logout",
+      "security/oauth-flow-auditor for OAuth/OIDC redirect, state, PKCE, and token handling"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We use role checks in controllers but tenant scoping in a repository. Where should we verify enforcement and how?",
+      "A stale role remains in the session after removal, so access persists until logout. Is this a permission matrix or session issue?",
+      "Our search endpoint returns counts and snippets for records outside the user's tenant. What authorization checks should we review?"
+    ],
+    "near_miss_negatives": [
+      "Audit password reset token expiration and rate limiting.",
+      "Make sure our JWT signature verification and algorithm allowlist are correct.",
+      "Improve the login page accessibility and error messaging."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for architecture trust boundaries and misuse cases",
+      "security/secure-code-review for code-level injection and deserialization defects"
+    ]
+  }
+}

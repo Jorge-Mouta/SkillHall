@@ -1,0 +1,139 @@
+{
+  "skill": "component-library-maintainer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-loading-state-button",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A shared button exposes variant primary or secondary, disabled, and onClick. Product teams want a loading state that blocks double submit while keeping the button width and showing progress. Some consumers already pass a spinner as children. How should the API and interaction contract change without breaking current usages?",
+      "oracle_output": "Add a loading boolean prop and an optional status label rather than a new visual variant; treat loading as state. While loading, block activation, set aria-busy, preserve the accessible name and layout width, and prevent duplicate form submission. Keep existing children behavior valid, but document a spinner slot only if multiple consumers need it. This is additive, so defaults preserve compatibility. Verify keyboard activation, screen-reader state, width stability, controlled disabled behavior, and existing fixture usages before release.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "loading boolean"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "aria-busy"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "additive"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "remove the disabled prop"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPONENT-LIBRARY-MAINTAINER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-menu-focus-leak",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A shared dropdown menu was refactored. Now Escape closes the page modal, focus is lost after selection, and arrow keys scroll the page. The public props did not change. What contract regression should be restored, and how should the library prevent silent regressions?",
+      "oracle_output": "Restore the menu interaction contract: the menu owns its open state, Escape closes only the menu and returns focus to its trigger, arrow keys move between items without scrolling, and selection returns focus predictably. Stable public props do not make this non-breaking for keyboard users. Add interaction tests for Escape, arrows, Home and End, focus return, and typeahead, plus a consumer fixture for an open menu inside a dialog. Verify across supported browsers and with a screen reader before release.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Escape"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "focus"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "interaction tests"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "props unchanged means no regression"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPONENT-LIBRARY-MAINTAINER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-deprecate-card-variant",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A shared card component has variant values default, compact, and legacy banner. Known downstream usage includes custom CSS targeting the banner internal class. The team wants to remove banner in one release. What migration and compatibility plan would you propose, and what is provisional without a full usage inventory?",
+      "oracle_output": "Do not remove banner in one release without a usage inventory. Mark it deprecated while keeping it functional, map each known usage to default or compact, and document any supported replacement class or slot instead of promising internal class stability. Provide a mechanical migration path where safe and a downstream checklist; keep visual changes opt-in. The timeline is provisional until inventory and owners are confirmed. Verify banners render unchanged during deprecation, warnings are observable, and migrated usages pass keyboard and visual checks.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deprecated"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "usage inventory"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "remove banner immediately"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPONENT-LIBRARY-MAINTAINER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-controlled-uncontrolled-clear",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A shared input is controlled by value and onChange in some apps but uncontrolled with defaultValue in others. A new clear button always resets internal state but does not call onChange when a controlled parent ignores it. What semantics and verification would you specify?",
+      "oracle_output": "Define controlled and uncontrolled as explicit modes: when value is provided, the input never owns the text and every proposed change, including clear, must call onChange; when only defaultValue is provided, clear updates internal state and the DOM. Do not switch modes on re-render. Expose clear as an event path that respects disabled and read-only states. Verify controlled clear with a parent that accepts and one that rejects the change, uncontrolled clear, form reset, focus retention, and a controlled-to-uncontrolled misuse warning.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "controlled"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "onChange"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "uncontrolled"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "(?i)(?:do not|never|avoid).*switch modes|explicit modes|stable mode"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPONENT-LIBRARY-MAINTAINER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "poetry-form-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "My free-verse poem about tide pools uses long lines; how can I vary lineation and sound without losing my voice?",
+      "Can you workshop this sonnet draft and check where the turn should happen?",
+      "Help me revise this poem's image pattern and stanza breaks for a reading aloud.",
+      "This poem has too many end-stopped lines; suggest a few enjambment alternatives that preserve my phrasing.",
+      "I'm working on a ghazal and need help with repetition and the closing couplet."
+    ],
+    "near_miss_negatives": [
+      "Write a poem in the exact style of a named living poet.",
+      "Generate a sonnet that sounds just like a current poet laureate.",
+      "Rewrite my poem with more vivid adjectives and fix the grammar.",
+      "Help me plot the next chapter of my novel.",
+      "Recommend literary journals and deadlines for my poem."
+    ],
+    "sibling_distractors": [
+      "arts/songwriting-structure-editor — Develop a song hook and chorus prosody.",
+      "arts/comic-page-designer — Place balloons and set reading path on a comic page."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My poem about a closed factory repeats the same consonant sounds; where is the sound doing real work?",
+      "Should this draft be three stanzas or one? I want alternatives that keep my plain diction.",
+      "Rework the line breaks in my elegy so the last line lands without adding a rhyme."
+    ],
+    "near_miss_negatives": [
+      "Make this poem rhyme in the meter of a living songwriter's lyrics.",
+      "Copy the line breaks and phrasing of a specific poem so mine feels similar.",
+      "Translate this poem into English with poetic lineation."
+    ],
+    "sibling_distractors": [
+      "arts/sound-design-planner — Plan diegetic and non-diegetic layers for a scene.",
+      "arts/songwriting-structure-editor — Plan verse contrast and bridge structure."
+    ]
+  }
+}

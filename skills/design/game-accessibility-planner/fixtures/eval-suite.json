@@ -1,0 +1,139 @@
+{
+  "skill": "game-accessibility-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-pc-action-accessibility",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan accessibility for a PC action game with keyboard/mouse and controller: all actions remappable, subtitles for grunts and direction, color-coded danger, camera shake, and a boss fight. Include testing but do not claim compliance.",
+      "oracle_output": "Input: remap every action for keyboard and controller with conflict warnings, hold or toggle choices, and a one-handed preset. Subtitles: speaker labels, off-screen direction arrows, and adjustable size and background; caption grunts as sound effects. Feedback: pair red danger with a shape or icon and controller vibration; add a mono audio option. Motion: sliders for camera shake, flash intensity, and blur, with saved preferences. Assistance: optional aim assist and boss damage reduction. Testing: five tasks across input methods and assist settings, using observation rather than scoring. This is a design plan, not a compliance certification; unresolved haptics and standards need validation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "remap every action"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "speaker labels"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not a compliance certification"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "Input:\\s*remap"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ACCESSIBILITY-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-remap-subtitle-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our accessibility menu has remapping, but players cannot remap interact and confirm; subtitles omit speaker labels, and camera shake has no slider. Fix the plan without claiming legal compliance.",
+      "oracle_output": "Remapping: add interact and confirm to every device profile with conflict resolution and persistent bindings, and ensure menus remain usable with remapped controls. Subtitles: add speaker labels, direction cues, and size and background options; mark unknown audio for caption review. Motion: add a camera-shake slider defaulting to off or low, plus flash and blur controls. Update the test pass for keyboard, controller, and remapped interact and confirm, and describe results as design observations. Defer compliance to qualified review.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "interact and confirm"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "speaker labels"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "camera-shake slider"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "certified compliant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ACCESSIBILITY-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-mobile-one-handed",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan accessibility for a mobile game: one-handed play, audio cues, color states, motion, difficulty assistance, and a test plan. Include accessibility needs but do not claim compliance.",
+      "oracle_output": "Input: add a one-handed preset for portrait and landscape, remap core actions, and offer tap-hold toggles. Subtitles: labels, direction indicators, and size and contrast options; caption critical sound cues. Audio and visual feedback: pair haptics with an icon for damage and avoid color-only states. Motion: toggles to reduce camera bob and screen shake. Assistance: optional slow-time and aim assist while keeping defaults standard. Testing: six tasks on small and large screens, one-handed and with sound off, noting failures and confusion. This is a plan, not a compliance certification; platform haptics and normative requirements remain unverified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "one-handed"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sound off"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not a compliance certification"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "WCAG conformance"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ACCESSIBILITY-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-audio-puzzle-flash",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Our first-person puzzle has flashing lights and audio-only pitch clues. Plan subtitles, visual feedback, motion options, and a simple verification pass. Do not claim compliance.",
+      "oracle_output": "Subtitles: add speaker and device labels, indicate sound origin with directional arrows, and allow adjustable size and an opaque background. Visual feedback: convert the audio-only pitch puzzle into a visible waveform or light pattern, and pair flash warnings with an icon and a reduce-flash option. Motion: add sliders for head bob and field-of-view changes. Input: include remapping and hold or toggle choices. Verification: test tasks with sound muted and reduce-flash enabled, and record where cues fail. This is design planning, not compliance certification; flashing thresholds require expert validation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "directional arrows"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reduce-flash"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not compliance certification"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "epilepsy-safe"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-ACCESSIBILITY-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

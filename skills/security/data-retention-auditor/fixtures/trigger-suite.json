@@ -1,0 +1,44 @@
+{
+  "skill": "data-retention-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We have a retention schedule for customer support tickets but I am not sure deleted tickets disappear from analytics exports and nightly backups. Can you map what to check?",
+      "Review our HR data inventory against the stated 12-month retention rule and flag systems with no documented deletion path.",
+      "Compare backup snapshot retention settings to our written schedule and identify where restored data could outlive policy.",
+      "Our privacy team says account deletion should reach caches, search indexes and archives; help audit the evidence and gaps.",
+      "We need to check whether our marketing datasets have a documented purpose and retention rule, and where the schedule is ambiguous."
+    ],
+    "near_miss_negatives": [
+      "Write our legal retention policy for GDPR and CCPA.",
+      "Delete all data older than 30 days from production, backups and archives now.",
+      "Build a complete data catalog with lineage and ownership for every warehouse.",
+      "Summarize our access control review findings and MFA gaps.",
+      "Draft a data subject access request response or privacy notice."
+    ],
+    "sibling_distractors": [
+      "security/mobile-privacy-auditor",
+      "security/data-classification-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review this inventory: EU telemetry retains 90 days in primary and one year in backups; US telemetry 180 days in both; APAC says keep indefinitely. Identify retention and propagation gaps and what cannot be verified.",
+      "Our quarterly restore test brought 14-month-old support tickets into a staging reporting table while the schedule says 12 months maximum. What should we flag and request?",
+      "Map retention and purpose for our customer analytics stores and identify where an authoritative privacy owner must decide, not us."
+    ],
+    "near_miss_negatives": [
+      "Implement automated TTL policies across S3 and MongoDB.",
+      "Check backup encryption and restore RTO/RPO for our disaster recovery plan.",
+      "Audit employee offboarding access removal."
+    ],
+    "sibling_distractors": [
+      "devops-cloud-reliability/backup-restore-drill-planner",
+      "security/incident-response-planner"
+    ]
+  }
+}

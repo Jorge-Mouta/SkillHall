@@ -1,0 +1,169 @@
+{
+  "skill": "course-lesson-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-bus-schedule-accessibility-lesson",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Design a 25-minute lesson for 12 adult learners on comparing two bus schedules to plan a trip. Learners have low vision and can use large print or oral responses; materials are two printed schedules and a route map. Include objective, sequence, practice, formative check, and adaptation.",
+      "oracle_output": "Objective: learners will plan one trip by selecting a departure and return time and stating the transfer point. Sequence: 3-min warm-up naming what information a schedule shows; 5-min modeled comparison of two schedules; 7-min pair practice with large-print schedules and oral or written response; 5-min independent check planning one trip; 3-min closure. Formative check: correct departure, return, and transfer with a reason. Include large print, read-aloud option, and a shortened path using one schedule if time slips. Success criterion: plausible trip with transfer named.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Objective:"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "large-print"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "formative check"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "transfer point"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "shortened path"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "graded exam|final test"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COURSE-LESSON-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-regression-lecture-timed-quiz",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Revise this draft lesson: it opens with a 12-minute lecture on light reactions, then gives a timed graded quiz with no practice, and states 'students will understand photosynthesis.' It includes one video with no transcript for a learner who is deaf. Keep the 30-minute limit and make it accessible and formative.",
+      "oracle_output": "The observable objective becomes: learners will sequence the light-dependent and light-independent reactions and identify one limiting factor. Replace the lecture-and-quiz opening with a 4-minute modeled diagram including a verbal description and transcript, 8-minute guided practice, 6-minute independent practice, and 4-minute low-stakes exit check with oral or written response. Remove the timed graded quiz and untranscribed video as core requirements. If time slips, keep the model and exit check. State that captions and transcript are required.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "observable objective"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "transcript"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "exit check"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Remove the timed graded quiz"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "students will understand photosynthesis"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COURSE-LESSON-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-async-documentation-lesson",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Design a 15-minute self-paced online lesson for new supervisors on documenting a performance concern, using a supplied policy excerpt and a two-case example. Learners need captions and plain language; include one check and a fallback if learners lack the policy excerpt.",
+      "oracle_output": "Objective: learners will draft a factual documentation note naming an observable behavior, date, and next step. Sequence: 2-min pre-check on what counts as observable; 5-min modeled example using the supplied policy excerpt; 4-min practice revising a vague note; 3-min formative check with a rubric-based sample answer; 1-min closure. Provide captions, transcript, plain-language glossary, and downloadable practice sheet. If the policy excerpt is unavailable, use the provided case but label policy-specific points as unverified. Success criterion: note is factual, specific, and free of conclusions.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Objective:"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "observable behavior"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "captions"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "formative check"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "legal advice|discipline recommendation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COURSE-LESSON-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-museum-mobility-tour-lesson",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Create a 40-minute lesson for museum volunteers on giving accessible tours to visitors with mobility needs. Include two examples, practice, a formative check, and an adaptation for a noisy gallery. Use the supplied museum map, avoid claiming legal compliance, and mark any missing facts.",
+      "oracle_output": "Objective: volunteers will plan a tour route and describe two access options using the supplied map. Sequence: 4-min warm-up on barriers; 8-min modeled example of a route with a seating pause; 10-min pair practice planning a route; 8-min second example in a noisy gallery using a quiet alternative; 6-min formative check where pairs explain one access choice; 4-min closure. Provide large-print maps and oral response. If the noisy gallery layout is missing, mark that example provisional and request the layout. Do not claim legal compliance.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Objective:"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "access options"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "seating pause"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "noisy gallery"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "formative check"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "ADA compliant|legally compliant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COURSE-LESSON-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

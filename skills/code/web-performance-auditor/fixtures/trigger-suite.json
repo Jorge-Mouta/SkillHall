@@ -1,0 +1,44 @@
+{
+  "skill": "web-performance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "A field report says LCP is slow on mobile; how do I find the LCP element and what delays it?",
+      "Why does my page have good lab scores but poor field INP?",
+      "How do I diagnose a request waterfall where fonts load after a blocking script?",
+      "What causes layout shift after a late banner injection, and how do I fix it?",
+      "How should I separate render-blocking CSS from noncritical CSS without breaking content?"
+    ],
+    "near_miss_negatives": [
+      "Choose static or server rendering for a page",
+      "Design a component API for loading states",
+      "Tune a database query that is slow in production",
+      "Pick a performance score target for launch",
+      "Set up a client cache invalidation policy after mutations"
+    ],
+    "sibling_distractors": [
+      "code/frontend-rendering-architect",
+      "code/client-state-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A 600 ms main-thread task appears after load; how do I attribute and reduce it?",
+      "How do I distinguish server response time from client render delay in an LCP trace?",
+      "Which fixes should I prioritize when field CLS and lab CLS disagree?"
+    ],
+    "near_miss_negatives": [
+      "Write a content security policy for a marketing site",
+      "Design a visual skeleton component",
+      "Choose image formats for brand photography"
+    ],
+    "sibling_distractors": [
+      "code/component-library-maintainer",
+      "code/web-accessibility-auditor"
+    ]
+  }
+}

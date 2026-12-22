@@ -1,0 +1,139 @@
+{
+  "skill": "level-flow-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-clocktower-grapple",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Brief: flooded clocktower, 12-minute climb, player has short-range grapple and dodge; enemies are slow armored guards. Must include a rest beat and one optional path. Checkpoints after any three-minute hazard. Build an original flow with no copied level.",
+      "oracle_output": "Four zones: Flooded Undercroft teaches grapple on fixed rings; Gear Gallery tests it against two slow guards while a side bell rope opens an optional balcony route rejoining before the belfry; Belfry Rest is a safe beat with a checkpoint after the gallery; Spire Trial combines grapple and dodge. Checkpoints restore the last safe platform and defeated-guard state after each three-minute hazard. Landmark: the turning gear visible from every zone. Paper test: if the player misses the rope, the main path must still reach the belfry.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Flooded Undercroft"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "optional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "three-minute"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "rejoining"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LEVEL-FLOW-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-checkpoint-stranded",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "My draft level has a checkpoint halfway across a collapsing bridge. If the bridge breaks, a retry restores the player on the broken span and they fall repeatedly. Other beats: four zones, 20 minutes, one optional path. Revise only the checkpoint/recovery plan and preserve routes.",
+      "oracle_output": "Move the checkpoint to the solid landing before the bridge and have a retry restore the bridge to its intact state, the player to that landing, and enemies to their pre-bridge positions; the optional ledge survives as a route. Add a fallback that if the bridge cannot reset, restore at the prior zone entrance. This removes the repeated-fall loop without changing the four-zone route count or optional path.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "landing before the bridge"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "intact"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "prior zone entrance"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "optional ledge"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LEVEL-FLOW-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-market-rooftop",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design flow for an 8-minute market district with three stalls, one hidden rooftop shortcut, a chase beat, and a checkpoint before the chase. Player can climb awnings; no combat. Keep the shortcut optional and rejoining.",
+      "oracle_output": "Zones: Entry Cloth Yard (landmark: blue canopy), Noodle Row (teach awning climb), Rooftop Run (hidden shortcut entered from the green awning), Chase Gate (checkpoint just before, then a no-combat chase through stalls). The shortcut rejoins at Chase Gate so it cannot skip the checkpoint. The critical path uses the street; the optional route uses awnings and rejoins at the gate. Landmark: the blue canopy visible from each zone. Paper test: a player who never climbs still sees the chase setup.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "blue canopy"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Chase Gate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rejoins"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "checkpoint"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LEVEL-FLOW-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-sewer-loop",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A sewer level loops through four tunnels and players get lost after the second junction. Requirements: 12 minutes, one landmark, one optional valve path, checkpoint recovery, no new enemies. Suggest a spatial flow fix.",
+      "oracle_output": "Add a single landmark, a lit central drain, visible from all four tunnels via sightlines; split the loop into Inflow (teach), Junction (test), Overflow (rest), and Outflow (exit). The optional valve path branches from Junction and rejoins at Overflow. Put checkpoints at Tunnel 2 entrance and before Outflow; each restores the valve state. Landmark visibility plus a numbered pipe motif should reduce lostness; paper-test by tracing a player who skips the valve.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "central drain"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Inflow"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rejoins"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "restores the valve state"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LEVEL-FLOW-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

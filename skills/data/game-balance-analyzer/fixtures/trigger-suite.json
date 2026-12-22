@@ -1,0 +1,44 @@
+{
+  "skill": "game-balance-analyzer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We saw 180 wins in 300 rifle matches and 150 wins in 300 SMG matches; is the rifle overpowered?",
+      "Interpret this economy observation: 500 players, 120 bought three potions, 80 bought two, 300 bought none.",
+      "Our summary says average win rate is 55% across three modes without counts; what can we conclude?",
+      "Please review these PvP win rates and lag reports with denominators and confounders.",
+      "How should we analyze mean 140 versus median 80 gold spend without overclaiming?"
+    ],
+    "near_miss_negatives": [
+      "Invent plausible retention and win-rate numbers for our new weapon.",
+      "Design a monetization offer based on player spending.",
+      "Audit the quest structure for recovery paths.",
+      "Plan and recruit players for a playtest session.",
+      "Design accessibility settings for colorblind players."
+    ],
+    "sibling_distractors": [
+      "design/quest-structure-designer",
+      "design/game-accessibility-planner"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Can we compare two patches using supplied match counts and session lengths?",
+      "Explain what warnings apply to a 40-match-per-group comparison of 65% versus 60%.",
+      "Check whether our telemetry supports a balance claim, using the supplied conditions and segmentation."
+    ],
+    "near_miss_negatives": [
+      "Implement telemetry logging for match outcomes.",
+      "Write a narrative report claiming the rifle caused the win-rate gap.",
+      "Set the next balance target at a 5% win-rate reduction."
+    ],
+    "sibling_distractors": [
+      "ops/game-playtest-coordinator",
+      "data/game-telemetry-instrumentation-designer"
+    ]
+  }
+}

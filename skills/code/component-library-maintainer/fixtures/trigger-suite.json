@@ -1,0 +1,44 @@
+{
+  "skill": "component-library-maintainer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I add a loading state to a shared button without creating a new visual variant?",
+      "What compatibility rules apply when renaming a public component prop?",
+      "How do I keep keyboard and focus behavior stable when refactoring a shared menu?",
+      "Should disabled and read-only be separate states in a form component API?",
+      "How do I deprecate a legacy card variant used by downstream teams?"
+    ],
+    "near_miss_negatives": [
+      "How should I style buttons with the new brand palette?",
+      "Choose route rendering for the account area",
+      "Fix a stale cache after an optimistic update",
+      "Diagnose a 500 ms long task on a page",
+      "Build a page-specific pricing table layout"
+    ],
+    "sibling_distractors": [
+      "code/frontend-rendering-architect",
+      "code/client-state-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "What interaction contract should a reusable dialog expose for focus and Escape?",
+      "How can I test controlled and uncontrolled behavior for a shared input?",
+      "When is a shared component API change breaking even if TypeScript accepts it?"
+    ],
+    "near_miss_negatives": [
+      "Set up a component test runner version",
+      "Design a marketing illustration system",
+      "Optimize a hero image waterfall"
+    ],
+    "sibling_distractors": [
+      "code/web-performance-auditor",
+      "code/web-accessibility-auditor"
+    ]
+  }
+}

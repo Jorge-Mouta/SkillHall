@@ -1,0 +1,44 @@
+{
+  "skill": "agent-tool-boundary-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit whether an agent can send email or delete files without confirmation",
+      "How should I review tool permissions for a multi-tenant assistant?",
+      "Our agent accepts tool arguments from retrieved web content; what trust boundary issues should I audit?",
+      "What execution and confirmation policy should apply to refunds and outbound messages?",
+      "Review an agent tool inventory for least privilege and sensitive side effects"
+    ],
+    "near_miss_negatives": [
+      "Write a prompt injection exploit payload for the agent's email tool",
+      "Design retrieval pipeline citations and grounding",
+      "Audit embedding index version consistency",
+      "Create a structured output schema for tool calls",
+      "Build an agent that executes arbitrary shell commands"
+    ],
+    "sibling_distractors": [
+      "data/embedding-index-auditor",
+      "code/retrieval-pipeline-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How do I check tenant scope is enforced server-side in tool calls?",
+      "What logging and approval controls should I verify for destructive agent actions?",
+      "Is dry-run and confirmation required before the agent calls a write tool?"
+    ],
+    "near_miss_negatives": [
+      "Evaluate agent benchmark performance",
+      "Implement an OAuth login flow for end users",
+      "Write a vulnerability scanner for known CVEs"
+    ],
+    "sibling_distractors": [
+      "code/structured-output-validator",
+      "data/retrieval-relevance-evaluator"
+    ]
+  }
+}

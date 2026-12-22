@@ -1,0 +1,44 @@
+{
+  "skill": "level-flow-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Lay out a level for a flooded clocktower where the player learns a grapple before fighting armored guards.",
+      "How should checkpoints recover after a bridge collapse in a two-path cave level?",
+      "I need a route through a market district that hides an optional rooftop shortcut from the main road.",
+      "Plan encounter pacing for a 15-minute forest reliquary with two enemy types.",
+      "Sketch the spatial flow for a lighthouse climb with a rest beat between trials."
+    ],
+    "near_miss_negatives": [
+      "Write the movement controller code for wall-jumping in this level.",
+      "Make the player's punch feel heavier with hit-stop and screen shake.",
+      "Design a boss's attack patterns and punish windows.",
+      "Balance the damage formula for level-scaled weapons.",
+      "Write a story beat where the player finds the clocktower key."
+    ],
+    "sibling_distractors": [
+      "design/combat-feedback-designer",
+      "design/strategy-opponent-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Where should I place a landmark so players can reorient after looping through a sewer?",
+      "Design optional paths in a temple level without letting players skip the key puzzle.",
+      "Rework my linear canyon level so the midpoint has a clear recovery checkpoint."
+    ],
+    "near_miss_negatives": [
+      "Build a procedurally generated dungeon algorithm.",
+      "Create a checkpoint save-file format.",
+      "Paint the visual asset set for a sewer tile kit."
+    ],
+    "sibling_distractors": [
+      "design/simulation-model-designer",
+      "design/narrative-pacing-designer"
+    ]
+  }
+}

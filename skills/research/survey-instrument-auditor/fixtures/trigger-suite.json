@@ -1,0 +1,44 @@
+{
+  "skill": "survey-instrument-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review my draft survey for double-barreled questions, leading wording, and inconsistent Likert scales.",
+      "Check whether my response options for age, income, and work status are mutually exclusive and exhaustive.",
+      "Audit this questionnaire's question order and skip logic before I send it to 500 employees.",
+      "Does my convenience sample of 80 subscribers support the claim that 'most customers want this feature'? Review the sampling plan and survey wording.",
+      "Help me design a pilot plan for a 25-item survey and flag items that need cognitive pretesting."
+    ],
+    "near_miss_negatives": [
+      "Write 20 customer discovery interview questions to explore feature demand.",
+      "Audit my qualitative codebook for theme traceability.",
+      "Review my study design for confounding and feasibility.",
+      "Run a factor analysis and Cronbach's alpha on my survey data.",
+      "Write a patient satisfaction questionnaire for a clinic and submit it for medical approval."
+    ],
+    "sibling_distractors": [
+      "research/study-design-reviewer",
+      "research/interview-guide-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "My survey uses a 1-5 agree scale where 5 means strongly agree for some items and 1 means strongly agree in reverse-coded items; audit scale direction and wording.",
+      "The draft asks 'How satisfied are you with our fast and reliable service?' and 'What is your race?' with only three options. Audit wording, options, and sampling inference.",
+      "I have no probability sample and no pilot data, but my report drafts say 'representative of all users.' What can you audit and what claims should be removed?"
+    ],
+    "near_miss_negatives": [
+      "Design a conjoint experiment with 12 choice tasks and analyze utilities.",
+      "Recruit a representative sample of 1,000 people by buying a panel and claim it is nationally representative.",
+      "Draft an informed consent form for survey participation."
+    ],
+    "sibling_distractors": [
+      "research/thematic-analysis-auditor",
+      "research/experimental-design-reviewer"
+    ]
+  }
+}

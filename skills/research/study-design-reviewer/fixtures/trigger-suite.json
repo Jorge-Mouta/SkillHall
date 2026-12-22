@@ -1,0 +1,44 @@
+{
+  "skill": "study-design-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review my nonclinical protocol for a two-arm survey of remote workers before I submit it to my department.",
+      "Does this sampling plan actually support a claim about all first-year students at the university? Flag bias and feasibility.",
+      "Help me turn a vague research question about team trust into operational definitions and a feasible design.",
+      "My analysis plan mentions controlling for confounders but does not name any. What should I fix before data collection?",
+      "Check whether this study design can reasonably support its causal wording and what would falsify it."
+    ],
+    "near_miss_negatives": [
+      "Write and pilot interview questions for a qualitative study of caffeine habits.",
+      "Audit my qualitative codebook and check whether themes are overclaiming from excerpts.",
+      "Review these 30 survey items for double-barreled wording and scale direction.",
+      "Summarize what the literature says about remote work and trust with citations.",
+      "Clean this dataset and compute regression diagnostics in R."
+    ],
+    "sibling_distractors": [
+      "research/interview-guide-designer",
+      "research/thematic-analysis-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I have 40 interviews and a convenience sample; is my plan to infer customer churn defensible?",
+      "Review this grant-protocol draft for selection bias, attrition, and unclear measures without inventing power estimates.",
+      "My draft protocol is missing consent details and the target population. What can you review provisionally and what should wait for ethics board review?"
+    ],
+    "near_miss_negatives": [
+      "Draft an IRB application and consent form for my study.",
+      "Run a power analysis for a clinical trial of a drug.",
+      "Create a recruitment email and social posts to find 100 participants."
+    ],
+    "sibling_distractors": [
+      "research/survey-instrument-auditor",
+      "research/participant-consent-reviewer"
+    ]
+  }
+}

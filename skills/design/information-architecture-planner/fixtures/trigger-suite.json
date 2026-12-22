@@ -1,0 +1,44 @@
+{
+  "skill": "information-architecture-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I group help articles for a travel booking site so refunds, rescheduling, and baggage are easy to find?",
+      "I need a top-level navigation and URL scheme for a multi-tenant admin dashboard; what structure should I test?",
+      "How do I plan a tree test to compare category labels like Billing vs Payments?",
+      "Users cannot find pricing and security pages from the homepage; how should I reorganize the sitemap?",
+      "Plan a card sort to decide how product documentation should be grouped for new and advanced users."
+    ],
+    "near_miss_negatives": [
+      "Build an accessible dropdown navigation component in React with focus management.",
+      "Write the CSS and layout for a responsive mega-menu.",
+      "Design multi-step checkout form validation and recovery.",
+      "Create a usability test moderation guide for a checkout task.",
+      "Define spacing and color tokens for the design system."
+    ],
+    "sibling_distractors": [
+      "design/usability-test-planner",
+      "design/form-flow-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design search synonym groups and group labels for a documentation portal with overlapping feature names.",
+      "We are merging two sites; what deep-link and redirect risks should the new information architecture cover?",
+      "Map navigation for onboarding versus core app settings without hiding account controls."
+    ],
+    "near_miss_negatives": [
+      "Create the brand name, logo direction, and visual identity.",
+      "Audit checkout accessibility against WCAG.",
+      "Run a SQL query to count navigation click-throughs."
+    ],
+    "sibling_distractors": [
+      "design/design-system-governor",
+      "design/visual-identity-designer"
+    ]
+  }
+}

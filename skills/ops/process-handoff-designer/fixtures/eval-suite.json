@@ -1,0 +1,159 @@
+{
+  "skill": "process-handoff-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tier1-to-incident-handoff",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Handoff from Tier 1 support to incident response. Trigger: 3 similar outage reports in 15 min. Tier 1 owns until accepted; IR owns after. Need entry evidence, exit/acceptance, escalation if IR doesn't accept in 10 min, exception for security report. No team SLAs are supplied.",
+      "oracle_output": "Handoff contract: Entry—Tier 1 provides ticket IDs, timestamps, affected service and user counts, a symptom sample, and a triage note for three similar reports within 15 minutes. Tier 1 retains ownership until IR accepts. Exit/Acceptance—the IR incident commander acknowledges and confirms the incident record; ownership transfers on acknowledgment. Escalation—if no acknowledgment within 10 minutes, Tier 1 pages the IR manager. Exception—security-related reports bypass standard triage to security on-call and are logged. Test normal and exception paths; 10-minute acceptance is the supplied constraint.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Tier 1 retains ownership"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)IR (?:incident commander|lead|owner|manager)|incident.*owner"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "10 minutes"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "security on-call"
+        },
+        {
+          "id": "constraint-5",
+          "type": "regex",
+          "value": "(?i)10.minutes.*acceptance|10.minutes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROCESS-HANDOFF-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-testable-acceptance-not-done",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our support-to-billing handoff says 'billing handles it when support is done'. Finalize it.",
+      "oracle_output": "That wording is not testable because 'done' hides entry evidence and ownership. Define a contract: Support retains ownership until Billing accepts; entry requires ticket ID, customer or account, issue summary, amount or adjustment requested, and support evidence; Billing acceptance requires a named queue acknowledgment and a payment-case ID; if unaccepted within an agreed time, escalate to the Billing lead; missing evidence returns for rework. Exception: urgent service issues route to the Billing lead, not silently. Validate with one normal and one missing-evidence case.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "retains ownership"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ticket ID"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rework"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Billing lead"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "support is done"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROCESS-HANDOFF-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-warehouse-shift-exceptions",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Night shift to day shift for warehouse exceptions: damaged returns hold, short picks, and dock no-shows. Need a quick handoff; day lead accepts except damaged returns go to quality. No extra staff.",
+      "oracle_output": "Use a three-item handoff board. Entry evidence: exception ID, SKU or order, quantity, location, timestamp, photos for damage, and action taken. Night-shift lead owns until day lead or quality accepts. Exit: day lead acknowledges each short-pick or dock item and records the next action; quality accepts damaged returns by confirming the hold ID. Escalation: unresolved dock no-shows go to the operations manager; missing photos return to night shift. Exception: a safety issue bypasses to the site manager immediately. Test one damaged return and one short pick.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)hold ID|exception ID|quality.*accept"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)operations manager|site manager|escalate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)exception|escalat"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "acknowledges"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "automatically accepted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROCESS-HANDOFF-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-invoice-dispute-handoff",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Vendor manager to accounts payable for invoice disputes. Vendor manager says 'AP handles disputes once flagged'. Need a human handoff with acceptance, escalation, and exception for duplicate payment risk.",
+      "oracle_output": "Replace 'flagged' with a contract. The vendor manager opens the dispute with invoice ID, PO or contract reference, disputed lines and amount, evidence, and requested action; the vendor manager remains owner until AP accepts. AP acceptance requires a case ID and confirmation of vendor and account; AP owns the payment hold or release decision. Escalate to the finance manager if unresolved at the supplied deadline or if duplicate-payment risk appears. Exception: urgent fraud or duplicate-payment risk goes to the finance manager immediately and logs the case. Verify normal and urgent paths; AP does not approve legal or contract terms.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)case ID|invoice ID|dispute record"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "payment hold"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "duplicate-payment risk"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "(?i)finance manager|AP.*owner|escalat"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "AP approves contract terms"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROCESS-HANDOFF-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

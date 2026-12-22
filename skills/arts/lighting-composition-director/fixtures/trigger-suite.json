@@ -1,0 +1,44 @@
+{
+  "skill": "lighting-composition-director",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I light a night-market scene so the lanterns read as practicals and faces still separate from the background?",
+      "Can you group values and plan depth for a rainy alley photograph with one window practical?",
+      "What light direction and quality would make a ceramic still life feel quiet without flattening it?",
+      "How do I describe fixture placement and visual intent for a stage-like interior without giving electrical advice?",
+      "Plan a low-key portrait lighting setup using a single practical lamp and a bounce."
+    ],
+    "near_miss_negatives": [
+      "Plan a full photo shoot shot list and contact-sheet review.",
+      "Choose a five-color art palette with value hierarchy.",
+      "Design visual development for a fictional coastal town.",
+      "Give me the safe wire gauge and breaker size for these lamps.",
+      "What is the rule of thirds?"
+    ],
+    "sibling_distractors": [
+      "arts/photography-shot-planner",
+      "arts/color-palette-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I need a dusk exterior with both warm shop windows and cool sky; help me assign value groups and focal separation.",
+      "How do I preserve depth in a foggy forest scene while keeping the subject readable?",
+      "What questions should I answer before approving a practical-fixture layout for an unbuilt set?"
+    ],
+    "near_miss_negatives": [
+      "Write a product page brand identity.",
+      "Color grade this footage to match a reference.",
+      "Certify my lighting rig for fire safety."
+    ],
+    "sibling_distractors": [
+      "arts/visual-development-architect",
+      "arts/electrical-lighting-engineer"
+    ]
+  }
+}

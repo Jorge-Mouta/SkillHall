@@ -1,0 +1,44 @@
+{
+  "skill": "alert-routing-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our alert rules for actionable signals, owner labels, runbooks, and test-fire evidence.",
+      "A P1 disk alert test-fire reached the secondary on-call; is the routing acceptable?",
+      "Review whether a CPU alert at 20% for one minute is ready for on-call.",
+      "Check alert grouping and suppression so a database outage does not cause 180 pages.",
+      "Which ownership and escalation gaps should be fixed before approving new alert rules?"
+    ],
+    "near_miss_negatives": [
+      "Write an SLO target and error budget for the checkout payment journey.",
+      "Verify backup checksums and dependency restore results for the orders database.",
+      "Compare declared and observed production config for replica drift.",
+      "Silence all alerts for 24 hours during maintenance and delete obsolete rules.",
+      "Find the root cause of the database outage and write the timeline."
+    ],
+    "sibling_distractors": [
+      "Calculate remaining error budget for an API SLO over 30 days.",
+      "Verify that an orders database backup can restore with matching checksum and dependencies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We only have rule exports and a shared wiki runbook; what can you verify?",
+      "Audit a 24-hour silent rule used during database failovers.",
+      "Can you confirm alerts fired in production if I give you no test-fire logs?"
+    ],
+    "near_miss_negatives": [
+      "Page the primary on-call now and acknowledge the alert for me.",
+      "Deploy the corrected alert route to production.",
+      "Measure alert delivery latency with a new synthetic monitor."
+    ],
+    "sibling_distractors": [
+      "Audit production config drift for image tags and release revision.",
+      "Summarize a database outage root cause and timeline."
+    ]
+  }
+}

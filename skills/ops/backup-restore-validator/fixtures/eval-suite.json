@@ -1,0 +1,164 @@
+{
+  "skill": "backup-restore-validator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-restore-drill-gap-review",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review a restore drill for an orders platform: 12 databases inventoried, backups cover 11 and exclude an audit archive; orders DB restore checksum matches backup, measured 3h10m; dependency cache restore was skipped; RTO is 4h and RPO is 15m; observed data loss is 22m.",
+      "oracle_output": "Coverage is 11 of 12; audit archive is an unapproved or undocumented gap and must be resolved. The orders artifact is identity-verified by matching checksum. App dependency cache was not restored, so end-to-end recovery is not demonstrated despite the database restore time of 3h10m meeting the 4h RTO. The 22m data loss misses the 15m RPO by 7m. Verdict: partial drill with coverage, dependency, and RPO failures.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "11 of 12"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "matching checksum"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not restored"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "misses the 15m RPO by 7m"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "partial drill"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "\\ball 12\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BACKUP-RESTORE-VALIDATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-exit-code-not-evidence",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A backup job exited 0 for all 12 databases, so the team declares restore validation complete. No checksum comparison, no restore log, and the last drill was 13 months ago. Should we accept this as validated?",
+      "oracle_output": "No. A zero exit code proves only that the backup job ran, not that an artifact is restorable or matches the source. Require artifact identity or checksum evidence, an actual restore log, dependency restoration, and measured RTO/RPO. The 13-month-old drill is stale evidence and cannot validate current recovery. Mark all 12 as unverified pending a documented restore test; do not claim validation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "No."
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "zero exit code"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "13-month-old"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unverified"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "validation complete"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BACKUP-RESTORE-VALIDATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-wrong-revision-artifact",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Declared release revision is r482. Backup artifact metadata says r479, checksum matches its manifest, restore succeeded, dependencies restored, and RTO/RPO met. Is this sufficient evidence for r482 recovery?",
+      "oracle_output": "Not sufficient for r482. The artifact belongs to r479 because backup metadata reports that revision, even though checksum matches the r479 manifest. Confirm whether r482 data and schema are compatible or require a separate artifact; otherwise mark revision mismatch and recovery evidence incomplete. The successful restore, dependencies, and RTO/RPO results support r479 only.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Not sufficient for r482"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "r479"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "revision mismatch"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "support r479 only"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "r482 recovery is proven"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BACKUP-RESTORE-VALIDATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dependency-order-plan",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Draft a non-destructive restore test plan for a three-tier app: identity DB, orders DB, and file store. Production RTO is 4h. Restore order and evidence checks, no data deletion.",
+      "oracle_output": "Use isolated copies, never delete production data. Restore identity DB first, then orders DB, then file store; record checksum or manifest identity for each artifact. Verify schema revision, cross-database references, and file-store references after each step. Measure total elapsed time against the 4h RTO and record data-loss point for each tier. Capture logs and dependency results; obtain owner sign-off before any production cutover.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "isolated copies"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "never delete production data"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "identity DB first"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "4h RTO"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "owner sign-off"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BACKUP-RESTORE-VALIDATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

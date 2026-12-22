@@ -1,0 +1,179 @@
+{
+  "skill": "model-monitoring-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-loan-monitoring-plan-review",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Our loan model monitoring plan has: an accuracy alert if weekly accuracy drops 3 points; labels arrive 45 days after the decision; daily input PSI alert at 0.2; slices only for product type, not income band; no listed owner. Review the plan.",
+      "oracle_output": "The weekly accuracy alert is not actionable as specified because labels arrive 45 days after the decision; it should be replaced or clearly marked provisional until labels finalize. Daily input PSI at 0.2 is an input-drift signal, not evidence of accuracy loss, and needs a baseline window and minimum support. Missing income-band slices could hide disparate harm; add that slice with minimum support and missing-slice handling. Assign a named owner, severity, and response threshold before launch.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "45 days"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "income-band"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "named owner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "input-drift"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "PSI proves accuracy loss"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-MONITORING-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-prediction-derived-accuracy-claim",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Dashboard claims 92% accuracy from predictions alone; labels come later. A drift alarm fires if the prediction average moves 5%, and the team auto-retrains daily. Audit this.",
+      "oracle_output": "The 92% figure is unsupported because it is computed from predictions without labels; it is not accuracy. A 5% shift in average prediction is prediction drift, not a label-based quality drop. Auto-retraining daily on that signal risks a feedback loop. Require finalized-label triggers or an evaluated proxy, hysteresis, human review, and a shadow period before retraining. Document the label delay and stop presenting prediction-derived metrics as accuracy.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "not accuracy"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "prediction drift"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "feedback loop"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "finalized-label"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "label delay"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "(?i)(unsupported|not accuracy|without labels)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-MONITORING-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-delayed-labels-and-small-slices",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We have a 14-day label delay and monitor precision daily with an alarm threshold of 0.85. Only 20 labels arrive per day. We slice by region, and some regions have 2 labels per day. Audit the thresholds and slices.",
+      "oracle_output": "Precision for days without finalized labels is incomplete, so a daily 0.85 precision alarm mixes finalized and pending cohorts. Evaluate finalized cohorts only, or use a provisional proxy explicitly labeled non-accuracy. With 20 labels/day, threshold variance is high; set minimum support and trigger on a confidence band or longer window rather than a fixed 0.85. Region slices with 2 labels/day are too small for independent alarms; aggregate them or monitor over longer periods and show missing-support status.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "finalized cohorts"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "20 labels/day"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "minimum support"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2 labels/day"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "non-accuracy"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "(?i)(finalized|pending).{0,80}(cohort|label)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-MONITORING-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-chargeback-label-delay-audit",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Fraud model monitoring spec: hourly input drift PSI at 0.1, score drift, no label drift, an alert every hour, and no response runbook. Chargeback labels arrive 60-90 days later. Identify defects and missing evidence.",
+      "oracle_output": "Hourly input PSI at 0.1 lacks a stated reference window and minimum support, so alarm noise is unknown. Score drift is not label drift; with chargeback labels arriving 60-90 days later, outcome degradation stays invisible unless a provisional proxy is monitored and finalized labels are reviewed on a delayed cadence. Add label-drift tracking at 60-90 days. A runbook needs owner, severity, investigation steps, rollback or retrain criteria, and evidence of historical alert rates; none is supplied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "60-90 days"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "label drift"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "runbook"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "reference window"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "provisional proxy"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "score drift proves label drift"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-MONITORING-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

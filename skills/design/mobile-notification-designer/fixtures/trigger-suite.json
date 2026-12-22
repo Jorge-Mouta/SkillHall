@@ -1,0 +1,44 @@
+{
+  "skill": "mobile-notification-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should we design notification categories, consent, and frequency caps for a habit-tracking app?",
+      "How should we set quiet hours and per-category opt-out for mobile reminders?",
+      "How can we make our mobile notification plan accessible for screen-reader and hearing-impaired users?",
+      "Our app sends streak reminders; how do we keep them useful and avoid notification spam?",
+      "What priority and fallback behavior should we design when users deny mobile push permission?"
+    ],
+    "near_miss_negatives": [
+      "Send a push notification to all users at 9am to boost engagement.",
+      "Implement APNs and FCM delivery code and retry queues.",
+      "Write a re-engagement growth campaign with escalating reminder copy.",
+      "Prepare App Store screenshots, privacy declarations, and test tracks.",
+      "Audit a desktop updater manifest and rollback behavior."
+    ],
+    "sibling_distractors": [
+      "ops/mobile-store-release-planner",
+      "code/desktop-app-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How should a notification matrix separate transactional and optional consent?",
+      "How can a user pause event reminders during vacation without disabling all alerts?",
+      "How should we plan dedupe, cooldowns, and time-zone handling for event ticket notifications?"
+    ],
+    "near_miss_negatives": [
+      "Write marketing email templates for a weekly newsletter.",
+      "Configure the iOS notification permission dialog implementation.",
+      "Investigate a production push-delivery outage and fix the queue."
+    ],
+    "sibling_distractors": [
+      "marketing/lifecycle-campaign-strategist",
+      "engineering/mobile-push-integrator"
+    ]
+  }
+}

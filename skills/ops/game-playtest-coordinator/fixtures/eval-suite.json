@@ -1,0 +1,144 @@
+{
+  "skill": "game-playtest-coordinator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tutorial-remote-session",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan a 45-minute opt-in playtest of a new tutorial with eight players, remote, consent recorded, no budget. We want onboarding confusion observed. Include recruitment, scenario, debrief, and telemetry.",
+      "oracle_output": "Recruit eight opt-in adults via signup, prioritizing new players with varied input experience; screen for availability and accessibility needs, with no incentives budget. Session: consent, tech check, optional think-aloud, play the tutorial without hints, a break, and a 10-minute debrief. Scenarios: start a new game, complete the first three objectives, then free play. Observers note confusion, time to first action, assists used, and exact quotes; telemetry logs task completion and timestamps. Separate reported quotes from logs. Debrief asks what was clear, confusing, and one change. Use notes only if recording consent is missing; report as small exploratory observations.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "eight opt-in"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reported"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "telemetry"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "generalizable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-PLAYTEST-COORDINATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-leading-consent-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our playtest asks leading questions such as 'You liked the tutorial, right?' and records everyone without consent. Fix the plan for six participants; keep it 30 minutes, remote, and opt-in.",
+      "oracle_output": "Recruit six opt-in participants with signup and explicit consent before any recording; allow notes-only or opt-out without losing a spot. Timing: tech check 5 minutes, tutorial task 10, debrief 10. Use neutral prompts such as 'What was clear?', 'Where did you hesitate?', and 'What would you change?' rather than yes-or-no leading questions. The observation sheet logs pauses, errors, assists, and exact quotes; telemetry logs completion and time only if available. Report small-sample experiences, not outcomes, and store data per consent terms.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "explicit consent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "neutral prompts"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "opt-out"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "You liked the tutorial"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-PLAYTEST-COORDINATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-convention-coop-boss",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a playtest for a two-player co-op boss at a convention: 20-minute slots, 12 players, limited setup, family-friendly, opt-in. How should we run it?",
+      "oracle_output": "Recruit 12 players through opt-in booth signup and schedule six 20-minute slots for pairs with one facilitator. Flow: consent 2 minutes, controls brief 3, one co-op boss attempt 10, debrief 5. Encourage think-aloud only if players are comfortable. Observe role confusion, revive behavior, and whether players ask for help. Telemetry logs attempts, completion, and wipes where the build records them, separate from reported fun and clarity. Debrief asks what each player needed, what was confusing, and one change. Report these as convention observations, not generalizable outcomes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "six 20-minute slots"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "opt-in"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reported"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "statistically representative"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-PLAYTEST-COORDINATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-captions-skip-session",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a one-hour moderated remote playtest for five players on a puzzle game with audio cues. We need a captioning check and telemetry on skip usage. Participants are opt-in, but recording consent is not yet approved.",
+      "oracle_output": "Recruit five opt-in participants and note accessibility needs when scheduling the one-hour remote sessions. Without recording consent, use notes-only and no capture; confirm this at session start. Flow: consent and tech check 10 minutes, three puzzles 30, debrief 15, buffer 5. Ask players to enable captions and note whether audio cues are understandable; observe skips, hints, and caption reading. Separate skip telemetry, including counts and timestamps, from reported clarity. Neutral debrief asks 'What did the caption tell you?' and 'When did you skip?' Report small-sample themes, not outcomes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "notes-only"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "captions"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "skip telemetry"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "representative of all players"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-PLAYTEST-COORDINATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

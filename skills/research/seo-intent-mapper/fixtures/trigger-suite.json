@@ -1,0 +1,44 @@
+{
+  "skill": "seo-intent-mapper",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Which of our pages should own these search queries, and where are we competing with ourselves?",
+      "Group these customer questions by search intent and tell me which pages are missing.",
+      "We have search-console queries and two similar blog posts; map ownership and flag cannibalization.",
+      "Turn this list of queries into informational, commercial, and transactional clusters.",
+      "Find topic gaps between our page inventory and what people actually search for."
+    ],
+    "near_miss_negatives": [
+      "Run a technical SEO audit of canonical tags, redirects, and crawl errors.",
+      "Scrape competitor pages and collect contact emails for outreach.",
+      "Write a 2,000-word SEO article targeting 'best CRM for startups'.",
+      "Build a backlink outreach list from directories.",
+      "Plan next month's editorial calendar across blog, newsletter, and LinkedIn."
+    ],
+    "sibling_distractors": [
+      "Plan a six-week editorial calendar with owners and repurposing.",
+      "Plan a measurable acquisition experiment with budget caps and stop rules."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Should 'best invoicing software' point to a comparison page or our product page?",
+      "Map intent for these low-volume queries without pretending we have strong evidence.",
+      "Our blog and product page both seem to target the same query; what content should own it?"
+    ],
+    "near_miss_negatives": [
+      "Design a paid-search experiment to test a new landing page.",
+      "Implement schema markup and fix Core Web Vitals issues.",
+      "Draft a press kit fact sheet for our product launch."
+    ],
+    "sibling_distractors": [
+      "Run a technical SEO crawl and indexation audit.",
+      "Write a product-led landing page for a comparison keyword."
+    ]
+  }
+}

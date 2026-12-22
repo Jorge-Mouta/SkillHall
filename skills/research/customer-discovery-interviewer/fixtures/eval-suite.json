@@ -1,0 +1,139 @@
+{
+  "skill": "customer-discovery-interviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-neutral-guide-workaround",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "I'm planning 6 discovery interviews with clinic office managers about appointment scheduling. Our team sells scheduling software and keeps pitching in interviews. Give me a neutral guide with consent and probes, and a synthesis rule for negative evidence.",
+      "oracle_output": "Open with purpose and consent: voluntary, can skip, recording only if agreed. Ask about the last scheduling incident, not our product: 'Walk me through the last time a patient needed rescheduling.' Probes: who else was involved, what did you do, what did it cost, what did you try. Avoid naming our tool until after their workflow. Record verbatim notes. In synthesis, log disconfirming cases separately and do not count mentions as prevalence; tie each theme to a decision and confidence level. With six interviews, report provisional patterns.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "disconfirming cases"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional patterns"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "our product is better"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-DISCOVERY-INTERVIEWER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-leading-question-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this draft discovery question: 'Don't you agree our reporting dashboard saves you hours every week?' The team wants to keep it. Rewrite it and explain the defect; we have 4 interviews, one transcript only so far.",
+      "oracle_output": "The question is leading and assumes the claimed benefit. Replace it with: 'Walk me through the last time you needed a report. What did you do, who was involved, and how long did it take?' Ask about behavior before opinions. Keep consent explicit and do not record without agreement. With one transcript and four interviews planned, label any theme provisional and do not report prevalence; schedule the remaining interviews before committing to a roadmap decision.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "leading"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Walk me through the last time"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "Don't you agree"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-DISCOVERY-INTERVIEWER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-saturation-gap",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "After seven interviews with solo bookkeepers, five mention manual reconciliation and two say their accountant handles it. We need to decide whether to build an import feature. What can we claim and what interviews should we add?",
+      "oracle_output": "Treat the pattern as provisional: five of seven is a signal, not prevalence, and the two accountant-managed cases are negative evidence that should be logged. Do not generalize to all bookkeepers. Interview 2-3 bookkeepers who currently export transactions but do not use manual reconciliation, plus one accountant-managed practice, to test the boundary. Check whether the import job is frequent, costly, and owned by the interviewee. Recommend a bounded prototype decision only if the added interviews show the job is common among the target segment.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "negative evidence"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2-3"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-DISCOVERY-INTERVIEWER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-consent-recording",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "One participant verbally agreed to be recorded at the start, but our consent form says recording is optional and requires written permission. The recording is already running. What should the interviewer do and what goes in the notes?",
+      "oracle_output": "Stop the recording until written permission is obtained. Explain the optional recording, retention, and withdrawal terms; use the approved written consent form. If permission is declined, continue with notes only and ask permission before quoting. Do not store or transcribe the existing recording; delete it per the consent policy. In the evidence table, mark the session 'notes only' and avoid verbatim quotes unless the participant approved. Flag the consent deviation to the research lead for follow-up, but do not discard the interview if the participant consents to notes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Stop the recording"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "written permission"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "delete"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "record anyway"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-DISCOVERY-INTERVIEWER-4-ORACLE"
+      ]
+    }
+  ]
+}

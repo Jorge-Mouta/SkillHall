@@ -1,0 +1,139 @@
+{
+  "skill": "infrastructure-cost-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-march-export-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review this supplied March export: object storage 120 TB-month at $0.021/GB-month; data transfer 18 TB at $0.09/GB; three unused reserved instances at $900/month; shared observability $1,400 with no owner; total $6,440. Storage team owns 80% of stored capacity and analytics 20%. No live changes. What are the unit checks, allocation, and candidate savings?",
+      "oracle_output": "Recompute unit basis: 120,000 GB-month times $0.021 = $2,520; 18,000 GB times $0.09 = $1,620; reserved instances $900; observability $1,400; total $6,440 reconciles. Allocate storage $2,520 as $2,016 storage and $504 analytics; leave $1,400 observability unowned. Candidate savings: $900 from unused reserved instances, subject to commitment and termination confirmation, and up to $405 if transfer falls 25%, subject to traffic validation. Flag missing owner and request tagging. No live changes or regulated advice.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$2,520"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$2,016"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unowned"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "cancel the reserved instances now"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFRASTRUCTURE-COST-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-mixed-scope-compare",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Last month's review compared February and March as 'up 30%'. February included $1,200 in credits, March included none; February was USD and March's export was CAD, but the analyst summed both as USD. Traffic grew 8%. What review defect must be corrected?",
+      "oracle_output": "The comparison mixed scopes and currencies, so the 30% increase is not usable. Restate both periods in one currency using the supplied exchange basis, separate gross charges from credits, and compare like-for-like accounts and regions. Until that is done, no allocation or anomaly conclusion about a 30% rise is supported. Recompute after normalization, then assess the remaining variance against the 8% traffic growth and owner drivers. Flag the currency and credit mismatch as a review defect.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "currencies"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "credits"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "like-for-like"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "30% increase is confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFRASTRUCTURE-COST-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-spot-scenario-boundary",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Engineering asks: 'Can we cut infrastructure spend 25% by moving all workloads to spot?' Supplied data shows 60% of compute is batch and 40% is always-on checkout; no interruption tolerance is documented; current compute is $18,000/month. Give a defensible scenario answer without changing anything.",
+      "oracle_output": "Treat the 25% as unproven. Spot exposure is limited to the batch share unless checkout's interruption tolerance is documented; moving 60% gives a gross candidate pool of $10,800/month, but savings depend on actual spot discount and interruption or recovery cost, both missing. Model low, base, and high discount assumptions and show that 25% would require about $4,500/month, more than 40% of that pool. Recommend a batch-only pilot with validation, owner confirmation, and no live change; defer any commitment or accounting question.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$10,800"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$4,500"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unproven"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "will cut 25%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFRASTRUCTURE-COST-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-egress-region-spike",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "After a new region launch, data-transfer charges doubled from $800 to $1,600 in the supplied export. The region tag is missing on 35% of transfer lines; product traffic is up 12% and a new analytics job moves 5 TB nightly. What audit conclusion and follow-up are supportable?",
+      "oracle_output": "Support a provisional finding, not a final cause: charges rose $800, while traffic grew 12% and a new 5 TB nightly job is a plausible driver. Because 35% of transfer lines lack a region tag, any region-level attribution is incomplete. Split the increase by tagged line items, isolate the analytics job's path and rate, and request the missing tags or provider detail. Report the untagged share as an evidence gap. Do not attribute the full doubling to the launch or claim savings confirmed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional finding"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "35%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "evidence gap"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "full doubling is caused by"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFRASTRUCTURE-COST-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

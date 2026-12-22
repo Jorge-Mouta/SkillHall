@@ -1,0 +1,44 @@
+{
+  "skill": "editorial-calendar-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build a six-week editorial calendar for our blog, newsletter, and LinkedIn with owners.",
+      "We have three content pillars but no schedule; lay out weekly posts and approvals.",
+      "Plan content reuse so one research report feeds a blog post, newsletter, and social posts.",
+      "Our one reviewer is a bottleneck - how should we sequence a monthly content calendar?",
+      "Create a Q3 editorial calendar with dates, dependencies, and a metric per channel."
+    ],
+    "near_miss_negatives": [
+      "Write the full go-to-market strategy for our new product launch.",
+      "Plan a paid LinkedIn campaign with budget caps and stop rules.",
+      "Draft a press kit and FAQ for journalists.",
+      "Map search queries to pages and flag cannibalization.",
+      "Write next week's blog post on expense tracking."
+    ],
+    "sibling_distractors": [
+      "Plan a measurable acquisition experiment for our newsletter sponsor test.",
+      "Map search intent and page ownership for these blog topics."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We only have two writers and two channels; make a realistic four-week content plan.",
+      "Map which content items depend on the product launch date and who approves them.",
+      "Turn our topic list into a multi-channel calendar with statuses and repurposing."
+    ],
+    "near_miss_negatives": [
+      "Design the pricing and packaging for a new tier.",
+      "Set up automated social-media scheduling and post the content.",
+      "Build a media list and pitch reporters."
+    ],
+    "sibling_distractors": [
+      "Draft a press kit with boilerplate and fact sheet.",
+      "Create a full product launch plan with pricing, sales, and PR."
+    ]
+  }
+}

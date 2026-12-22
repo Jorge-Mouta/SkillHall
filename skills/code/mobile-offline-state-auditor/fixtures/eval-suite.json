@@ -1,0 +1,119 @@
+{
+  "skill": "mobile-offline-state-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-draft-save-lifecycle",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Review this offline note flow: editor auto-saves every 2s to local store; if app is backgrounded during a save, completion callback may not run; list reloads cache after relaunch. Retry queue posts notes without an idempotency key; expiry TTL is 24h but UI never checks age. Provide findings and recovery UX, not a new architecture.",
+      "oracle_output": "Findings: editor auto-save runs every 2s but background transition can cancel completion without writing a pending marker; on relaunch the cache renders as saved. [P1] Persist draft and mark sync-pending before lifecycle pause. [P1] Retry queue lacks an idempotency key, so replay can duplicate; add per-item key and dedupe. [P2] TTL is checked only on fetch, not render, so show 'Offline copy' for expired cache. Recovery UX: 'Saved offline' plus one retry action. No new architecture is needed; fix this flow. Verify kill-at-write, expired cache and duplicate-retry tests.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "idempotency key"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Offline copy"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "No new architecture"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-OFFLINE-STATE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-duplicate-retry-timeout",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Regression: after a POST times out at 30s, the app retries twice immediately; both requests eventually succeed and the user sees a duplicate item. The offline queue stores items in memory only. Review and specify the fix plus a regression test.",
+      "oracle_output": "Root cause: immediate retries have no idempotency key, and the queue is memory-only. [P1] Generate one client key per queued item and dedupe acknowledgements by key. [P1] Replace immediate retries with bounded exponential backoff plus jitter and a max attempt count. [P1] Persist the queue before send and mark sent only after ack. Do not clear local data on retry. Recovery UX shows 'Pending sync' and a single 'Retry now' action. Regression test: force timeout, kill app, relaunch, then assert one server item and one visible row.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "bounded exponential backoff"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Pending sync"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not clear local data"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-OFFLINE-STATE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-expired-profile-conflict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Offline launch after 24h: profile cache TTL is 24h; the app fetches in the background but renders cache immediately even when expired. User edits name while offline, then sync conflicts with a server change. Review expiry and conflict UX.",
+      "oracle_output": "Expiry is enforced only after a successful background fetch, so a 24-hour-old profile renders as current. Find: record fetched-at and show 'Offline copy, updated 2 days ago' before render; if expired and offline, use a read-only stale banner with Retry, not a blank screen. Apply local name edit as a pending change with base version. On sync, detect conflict and offer 'Keep mine', 'Use server' or 'Merge'; do not silently overwrite either side. Verify with clock advance, offline edit and concurrent server update.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "fetched-at"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Keep mine"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "do not silently overwrite"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-OFFLINE-STATE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-paused-upload-resume",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An upload is interrupted at 80% when the app is killed; on relaunch the user sees a spinner forever. The queue has a resumable flag but the UI ignores it. Background upload is allowed only on Wi-Fi. Review and give recovery states.",
+      "oracle_output": "Resumable flag is persisted but launch code never reads it, leaving an unbounded spinner. On relaunch, query the queue and show 'Upload paused at 80%' with Resume and Discard; when off Wi-Fi show 'Waiting for Wi-Fi' and retain pending state. Mark complete only after server ack, and reconcile partial remote file before resume to avoid duplicates. Add a watchdog that converts a stalled transfer into an error with Retry. Do not show an unbounded spinner. Verify kill at 80%, offline relaunch and Wi-Fi return.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Upload paused at 80%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Waiting for Wi-Fi"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "Do not show an unbounded spinner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOBILE-OFFLINE-STATE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

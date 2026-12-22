@@ -1,0 +1,139 @@
+{
+  "skill": "game-balance-analyzer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-rifle-smg-denominators",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We observed 600 matches: 300 rifle matches with 180 wins and 300 SMG matches with 150 wins. Conditions are the same mode, skill bracket, patch 1.2, and a 4-week window. Interpret the data and do not invent metrics.",
+      "oracle_output": "Rifle: 180/300 = 60.0% wins; SMG: 150/300 = 50.0% wins; the raw difference is 10 percentage points. The denominator is matches, not unique players, and the rates are unadjusted. The conditions are the same mode, skill bracket, patch, and window, but loadout selection and team composition remain confounders. Check the distribution of matches per player and segment quantiles; small segments may be unstable. Treat this as an association, not proof of weapon causation. Next: compare matched skill and team scenarios and log loadout at match start; do not set a fabricated target.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "180/300"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "150/300"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "confounders"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "proves the rifle is overpowered"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-BALANCE-ANALYZER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-missing-denominators",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A summary says average win rate is 55% across three modes with 10, 40, and 100 matches and no denominators. Fix the analysis and do not invent data.",
+      "oracle_output": "A pooled rate cannot be recomputed because mode-level numerators and denominators are missing. If 55% is an average of three percentages, it is unweighted and is not a match-level rate. Request wins and matches for each mode; with 10, 40, and 100 matches, the smallest mode is too unstable for comparison. Flag mode as both a segment and a likely confounder. Avoid claiming overall balance until the denominators arrive, and present a data-gaps table with the counts required.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "missing"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "denominators"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unweighted"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "weighted average is 55"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-BALANCE-ANALYZER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-potion-sink-distribution",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Observed 500 players: 120 bought a health potion three times in session 1, 80 bought it twice, and 300 bought none. Average gold spent per player is 140, median 80, and the top 5% spent 600. Interpret this sink with conditions and confounders.",
+      "oracle_output": "Potion purchase counts: 120 heavy buyers at three, 80 medium at two, and 300 at zero; total purchases are 520 across 500 players, or 1.04 per player. Mean spend of 140 versus median 80 indicates right skew; the top 5% at 600 pulls the mean, so report both and avoid mean-only claims. Confirm whether session 1 means per account and whether free potions are included. Confounders include progression, class, and price changes. Next: segment by progression and verify stock tracking; make no monetization inference.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1.04 per player"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "median 80"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "right skew"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "average is representative"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-BALANCE-ANALYZER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-pvp-small-sample-lag",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A PvP mode has 40 matches per group with 65% versus 60% win rates; players report lag. Conditions are the same week and mid-skill bracket. Can we conclude a balance issue?",
+      "oracle_output": "Counts are 26/40 = 65% and 24/40 = 60%, a two-match difference with 40 per group. That is fragile; provide uncertainty intervals and avoid a confident claim. Lag reports are unmeasured here and could bias outcomes, so request disconnect and packet-loss logs and state whether lagged matches are included. Matchmaking, map, and loadout are possible confounders. Treat this as an exploratory association, not proof of imbalance. Next: collect a larger matched sample with pre-specified conditions and separate lagged matches.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "26/40"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "24/40"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unmeasured"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "statistically significant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GAME-BALANCE-ANALYZER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "skill": "simulation-model-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-village-grain",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Model a 20-turn village grain sim. Actors: farmers, millers, bakers; player sets tax and granary reserve. State should include grain, flour, bread, and trust. One winter shock at turn 12. Need stocks/flows, bounded actor rules, invariants, and one paper trace. No engine code or real forecasts.",
+      "oracle_output": "State: grain (sacks), flour, bread, trust (0-100), all visible. Flows: farmers add 10 grain/turn unless levied; millers convert 5 grain to 4 flour; bakers convert 4 flour to 8 bread; villagers eat 6 bread/turn. Player tax removes grain; reserve stores it. Actors use local stocks only: mill if grain>=5, bake if flour>=4, else idle. Invariant: no negative stock; bread at 0 drops trust by 10 and flags invalid. Shock: grain inflow halves at turn 12. Trace with tax 2 and reserve 10: flour shortfall at turn 14, trust 80.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "grain"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "no negative stock"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "turn 12"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "trust 80"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SIMULATION-MODEL-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-runaway-factory",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "My factory sim has an ore stock, smelters, and a fuel stock. Smelters always consume fuel at max rate, so fuel goes negative during a shortage and the sim crashes on turn 8. Player can set smelter priority and buy fuel. 30-turn horizon. Fix the model's actor rule and invariants; keep the stocks and horizon.",
+      "oracle_output": "Replace the max-rate rule with a bounded local rule: each smelter runs only while fuel >= 2, consuming 2 fuel and 3 ore per active turn; if fuel < 2 it idles and records a shortfall. Add invariants: fuel and ore never go negative, idle count is tracked, and a negative result flags the trace. Add player levers: priority order and a fuel buy of up to 10 per turn. Keep the 30-turn horizon. Paper trace during a shortage shows smelters idling instead of crashing; a buy on turn 8 resumes two smelters.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "fuel >= 2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "never go negative"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "turn 8"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "idling"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SIMULATION-MODEL-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-space-station-oxygen",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a sandbox sim for a small space station over 24 turns. State: oxygen, power, crew morale. Actors: engineers and medics. Player can ration power or run the scrubber. Need stocks/flows, local actor rules, one invariant failure test, and a short trace with a solar flare at turn 10. No real-world engineering claims.",
+      "oracle_output": "State: oxygen (units), power (units), morale (0-100), all visible. Flows: scrubber converts 3 power to 5 oxygen/turn; crew consumes 4 oxygen/turn; rationing halves consumption but drops morale 3/turn; medics restore 2 morale if oxygen>=10. Engineers repair power at 2/turn only if oxygen>=10. Solar flare at turn 10 cuts power inflow for two turns. Invariant: no negative resource; if oxygen hits 0, the trace is an invalid failure case, not a balance result. Trace: run scrubber, ration on turn 10, oxygen survives at 6; morale ends at 70.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "scrubber"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "turn 10"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "oxygen hits 0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "morale ends at 70"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SIMULATION-MODEL-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-merchant-supply",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "My trade sim has merchants who always buy at the cheapest visible market and sell at the dearest, causing one market to empty by turn 4. State includes goods, coin, and route capacity. 16 turns. I need bounded actor behavior, an anti-loop failure criterion, and a playtest failure list, not market forecasts.",
+      "oracle_output": "Bound merchants by route capacity and local memory: each merchant buys up to 3 goods, sells only in a market it has visited, and ignores markets with empty stock; if no route is profitable, it idles for one turn. Add a congestion rule: max two merchants per route. Failure criteria: a market's goods hit 0 for three consecutive turns, or merchants idle forever, invalidates the playtest. Invariants: goods and coin non-negative, route queue bounded. Paper trace with two merchants and capacity one shows one merchant idling while the other trades, avoiding the turn-4 empty market. Tune capacity and memory length, and watch for loops.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "up to 3 goods"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "three consecutive turns"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "two merchants per route"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "idle forever"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SIMULATION-MODEL-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

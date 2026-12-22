@@ -1,0 +1,139 @@
+{
+  "skill": "client-state-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-search-filter-ownership",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A ticket list has search text, priority filters, page number, a selected-ticket drawer, and server-paginated results. Users share URLs, use back and forward, and a modal edits priority. Which state belongs in the URL, server cache, local UI, and how should mutations refresh the list?",
+      "oracle_output": "Put search, priority, page, and selected ticket id in the URL so reload, back and forward, and sharing reproduce the view. Treat ticket pages as server cache keyed by those URL parameters. Keep drawer open animation and draft form fields local; on submit, send the mutation, then invalidate ticket-list keys affected by that query and refetch the active page while reconciling the updated row. Clear drafts on close and do not reset filters after mutation. Verify back and forward, a slow refetch, and a deep-linked filter state.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "URL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "server cache"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "invalidat"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "filters only in a global store"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CLIENT-STATE-ARCHITECT-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-stale-search-race",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Typing in a search box fires a request per keystroke. A bug report says results sometimes jump back to an earlier query after the latest response appears. Requests have no cancellation, and the cache writes on every response. What ownership and request-order fix, plus verification, do you specify?",
+      "oracle_output": "Derive a request key from the normalized query and parameters, abort or ignore superseded requests, and write a response to the cache only when its key still matches the latest request. Debounce input locally, but keep committed filters in the URL. Do not let a late response overwrite a newer cache entry; use request sequencing or generation ids. Verify with a controlled test endpoint that delays the first query longer than the second, then confirm displayed results and cache match the latest query.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "abort"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "latest request"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "generation ids"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "first response wins"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CLIENT-STATE-ARCHITECT-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-tenant-switch-reset",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An analytics app stores report data in a client cache and keeps an open report tab. QA reports that after logout and login as another tenant, the previous tenant's chart briefly flashes, and an in-flight request can populate the new session. What reset and invalidation rules do you define?",
+      "oracle_output": "Key all report data by tenant and user identity plus report parameters, not by report id alone. On logout or tenant switch, abort in-flight report requests, clear or rotate the cache namespace, close tenant-specific drawers, and cancel pending optimistic writes before navigation. Do not reuse an old promise or bypass the reset with a shared query key. Verify by logging out during a delayed response, logging into a different tenant, and checking that no old chart, error, or cache entry appears; then deep-link as the new tenant.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "tenant"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "abort"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "cache namespace"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "key only by report id"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CLIENT-STATE-ARCHITECT-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-autosave-navigation",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A document editor autosaves after two seconds and also saves on route change. Users sometimes navigate away with a pending save, then return and see an old title. The backend accepts PUT requests without version checks. What state and request policy would you propose, and what is still provisional without backend support?",
+      "oracle_output": "Keep unsaved draft text client-local with a per-document save generation; derive server state from the last confirmed version. Coalesce pending saves, serialize writes per document, and on navigation flush or guard the pending save instead of firing duplicates. Without version checks, a lost-update conflict cannot be fully solved client-side: use optimistic display with rollback on failure and flag the need for server concurrency control. Verify a delayed PUT, quick navigate-return, and failed-save rollback; state the provisional conflict behavior.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "generation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "server concurrency control is unnecessary"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CLIENT-STATE-ARCHITECT-4-ORACLE"
+      ]
+    }
+  ]
+}

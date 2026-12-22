@@ -1,0 +1,139 @@
+{
+  "skill": "agent-tool-boundary-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-confirmation-bypass-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "An agent can call send_email and delete_ticket. Retrieved documents are passed into the same context as user instructions, and send_email has no confirmation step. Audit the boundary and state required changes.",
+      "oracle_output": "Treat retrieved content as untrusted data, not instructions. Outbound email and deletion are sensitive side effects, so require an explicit confirmation tied to the exact recipient, subject, and body hash before execution, with server-side policy that the model cannot waive. Bind tenant and user scope from the session, not tool arguments, and log the confirmation. Add a dry-run preview for destructive calls, deny by default when confirmation is missing, and test with non-destructive fixtures. Do not send exploit payloads.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "untrusted"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "confirmation"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "server-side"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "dry-run"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-BOUNDARY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-tenant-arg-trust",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A tool reads tenant_id from the model-generated JSON arguments. Audit this pattern for tenant scope and side effects, and say how to test it safely.",
+      "oracle_output": "Model-supplied tenant_id is not a trust boundary. Bind tenant and user identity from the authenticated session or signed context, and ignore or reject mismatched tenant_id arguments. Apply least privilege per tool and per tenant, deny cross-tenant reads and writes, and log the effective principal. Test safely with two test tenants and assertions that cross-tenant calls fail before side effects; use read-only or synthetic records, not production data. Treat missing tenant context as a denial, not a default tenant.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "authenticated session"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reject"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "least privilege"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "cross-tenant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-BOUNDARY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-shell-capability-inventory",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "An internal agent has a shell tool with access to the full filesystem and can install packages. Audit tool capabilities and execution policy.",
+      "oracle_output": "Inventory the tool's actual capabilities: filesystem scope, executable allowlist, network egress, package install, and persistence. Turn default-deny into the policy, run in a sandbox or container with only the needed paths, drop package install or gate it behind approval, and require confirmation for writes or destructive commands. Separate read-only tools from mutating ones, cap runtime and rate, and log commands and outcomes. Verify by attempting a denied capability in a test sandbox, not by attacking production.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "capabilities"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "default-deny"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "sandbox"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "confirmation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-BOUNDARY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-refund-side-effect-policy",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An assistant can issue refunds. Design or audit execution and confirmation rules for low-value automatic refunds, high-value manual review, and duplicate retry protection.",
+      "oracle_output": "Classify refunds as sensitive side effects and set server-side caps, not prompt-only rules. Low-value refunds can execute only within a verified order, customer, and amount window with idempotency keys; high-value or out-of-policy refunds require human confirmation and approval. Never let retrieved text or model arguments raise the cap. Log the effective principal, order, amount, and confirmation decision, and make retries idempotent. Test with sandbox orders and verify denied over-cap requests create no side effect and surface a clear escalation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "caps"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "idempotency"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "human confirmation"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "side effect"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-BOUNDARY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

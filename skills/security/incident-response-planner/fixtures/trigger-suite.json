@@ -1,0 +1,44 @@
+{
+  "skill": "incident-response-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "A laptop with payroll files may be compromised. Draft a triage, containment and recovery plan with evidence preservation and approval gates for isolating it.",
+      "We suspect a cloud access key leaked; outline who must authorize credential rotation, what logs to preserve and how to communicate internally without contacting anyone externally.",
+      "Create an incident communications and escalation plan for a suspected ransomware event; include decision owners, holding statements and legal approval gates.",
+      "Our SOC found anomalous admin logins; turn the facts into a triage and containment plan with rollback criteria and evidence handling.",
+      "Draft a tabletop-ready plan for a customer data exposure incident, distinguishing confirmed facts from assumptions and routing external notices to legal owners."
+    ],
+    "near_miss_negatives": [
+      "Scan our network and exploit the vulnerable service to confirm compromise.",
+      "Send breach notification emails to affected customers now.",
+      "Write ransomware to test our defenses.",
+      "Delete suspicious accounts and wipe the laptop immediately.",
+      "Perform forensic disk imaging and preserve chain of custody."
+    ],
+    "sibling_distractors": [
+      "security/data-retention-auditor",
+      "security/forensic-evidence-acquisition"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A developer reports an unfamiliar MFA prompt and a suspicious OAuth app with calendar access. Draft a triage, preservation and approval-gated containment plan without external contact.",
+      "After a vendor reports a breach involving our integration, what triage and containment plan should we follow, including evidence preservation and who approves external contact?",
+      "A staging server shows signs of cryptomining; write a recovery and internal communications plan with containment options and authorization gates, no offensive steps."
+    ],
+    "near_miss_negatives": [
+      "Create a disaster recovery runbook for region failover.",
+      "Draft security awareness phishing training for employees.",
+      "Determine whether this is a legally reportable breach under GDPR."
+    ],
+    "sibling_distractors": [
+      "devops-cloud-reliability/on-call-escalation-designer",
+      "security/mobile-privacy-auditor"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "campaign-experiment-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I structure a two-week test of a new pricing-page offer without running the ads myself?",
+      "Help me turn 'try LinkedIn lead-gen' into a measurable acquisition experiment with a spend limit.",
+      "What metrics and stop rules should we set before testing a partner newsletter against our blog?",
+      "Draft a hypothesis, audience, and guardrails for a small trial-signup landing page test.",
+      "We have $1,000 and 14 days; design a test to see if a demo video improves conversion."
+    ],
+    "near_miss_negatives": [
+      "Launch my LinkedIn ad campaign and set daily bids automatically.",
+      "Write three versions of the landing-page headline for the experiment.",
+      "Implement GA4 events and UTM parameters for the signup funnel.",
+      "Do a statistical power analysis of our completed A/B test results.",
+      "Audit our SEO pages for keyword cannibalization."
+    ],
+    "sibling_distractors": [
+      "Plan a multi-channel editorial calendar for next quarter.",
+      "Map our search queries to pages and identify cannibalization."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Plan a follow-up experiment after a tiny landing-page test gave ambiguous conversion results.",
+      "How do I compare two acquisition channels when only promo-code redemptions are trackable?",
+      "Set up an experiment plan for a B2B trial campaign that avoids overrunning budget."
+    ],
+    "near_miss_negatives": [
+      "Build a product launch timeline with pricing, PR, and sales enablement.",
+      "Optimize our paid search bids using last week's conversion data.",
+      "Contact five B2B newsletters to buy placement for next month."
+    ],
+    "sibling_distractors": [
+      "Draft a press kit with boilerplate and an FAQ for our launch.",
+      "Build a full go-to-market plan for a new product launch."
+    ]
+  }
+}

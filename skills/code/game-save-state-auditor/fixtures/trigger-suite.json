@@ -1,0 +1,44 @@
+{
+  "skill": "game-save-state-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do we make game save writes atomic across a crash?",
+      "Review our save migration from version 3 to 5 for data loss.",
+      "Autosave overwrote the only slot and it was corrupt; what recovery is needed?",
+      "Does loading a future save version corrupt the existing file?",
+      "Check save/load roundtrip and checksum validation."
+    ],
+    "near_miss_negatives": [
+      "Audit backend PostgreSQL migration for player accounts.",
+      "Design MMO persistence sharding.",
+      "Review netcode reconciliation.",
+      "Audit asset import license manifest.",
+      "Write a save editor cheat tool."
+    ],
+    "sibling_distractors": [
+      "code/multiplayer-netcode-auditor",
+      "ops/game-asset-pipeline-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit version header handling in player save files.",
+      "Design migration tests for renamed inventory fields.",
+      "Review backup rotation for local save slots."
+    ],
+    "near_miss_negatives": [
+      "Optimize cloud sync upload bandwidth.",
+      "Plan a live event reward.",
+      "Generate placeholder audio assets."
+    ],
+    "sibling_distractors": [
+      "ops/backend-db-migration-auditor",
+      "ops/game-live-ops-planner"
+    ]
+  }
+}

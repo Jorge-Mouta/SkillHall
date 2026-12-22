@@ -1,0 +1,44 @@
+{
+  "skill": "inventory-workflow-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Reconcile SKU-104 at warehouse B: cycle count says 18, system on-hand says 24, and I have picks, returns, and adjustments.",
+      "Trace a reservation that persists after order cancellation and show where the audit trail breaks.",
+      "Audit why 12 returned units were added back as available despite a damaged-goods hold.",
+      "Walk through inventory movements for a transfer between two locations and find missing receipts.",
+      "Find the first unlogged adjustment in these inventory events and draft discrepancy-closure steps for the warehouse lead."
+    ],
+    "near_miss_negatives": [
+      "Book the correcting inventory adjustment and update the general ledger.",
+      "Set the accounting policy for inventory valuation and obsolescence reserves.",
+      "Execute a stock transfer in the warehouse management system.",
+      "Approve the write-off for damaged goods.",
+      "Calculate cost of goods sold for the quarter."
+    ],
+    "sibling_distractors": [
+      "finance/inventory-costing-review",
+      "ops/warehouse-transfer-execution"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our audit trail has a double-posted receipt and a later write-off; reconstruct the stock movement without changing any records.",
+      "Check whether reservations, picks, and returns for one SKU can be replayed from the event export and flag unexplained quantity.",
+      "Investigate a negative on-hand value using these transfer and adjustment logs; propose evidence needed to close it."
+    ],
+    "near_miss_negatives": [
+      "Design a new warehouse layout.",
+      "Forecast demand for next season.",
+      "Audit the vendor's financial controls."
+    ],
+    "sibling_distractors": [
+      "finance/cycle-count-policy-advisor",
+      "ops/returns-workflow-designer"
+    ]
+  }
+}

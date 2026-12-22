@@ -1,0 +1,149 @@
+{
+  "skill": "color-palette-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-harbor-cover-palette",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Create an expressive original palette for an illustrated book cover: dusk harbor, one lantern-lit ferry as focal, storm clouds and water. Need value hierarchy, warm/cool balance, saturation steps, focal roles and proofing under daylight and warm lamp. No UI tokens.",
+      "oracle_output": "Value hierarchy: storm clouds in light cool grays, water in low blue-greens, ferry in warm midtone, lantern as the highest-contrast small focal. Roles: lantern is focal; ferry hull is secondary warm anchor; sky and water are cool support; mooring posts are desaturated neutral. Keep only lantern and ferry window at maximum saturation; hold clouds low-saturation and water slightly higher. Warm/cool tension sits between lantern/hull and blue-green water. Proof under daylight and warm lamp; if lamp flattens cool separation, lower water saturation and lift cloud value. This is an art palette, not a UI token set.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "value hierarchy"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "focal"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "warm/cool"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "warm lamp"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "WCAG"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COLOR-PALETTE-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-dashboard-tokens",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "I'm building a SaaS dashboard and need an accessible color token set with WCAG AA contrast for buttons, charts and dark mode. Give hex tokens, pass/fail checks and token names.",
+      "oracle_output": "This is a UI accessibility token system, outside expressive art palette work; I can't certify WCAG AA or supply product tokens here. Route it to a design-system accessibility specialist and test against current WCAG guidance. I can instead create an illustration palette for dashboard empty-state art: focal, support and neutral roles, value hierarchy, warm/cool tension and proof under screen and print. Tell me the subject, emotional target and viewing conditions.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "outside"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "WCAG"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "design-system accessibility specialist"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "illustration palette"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "button tokens"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COLOR-PALETTE-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-riso-poster-palette",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a limited art palette for a three-ink risograph poster plus paper: neighborhood night broadcast tower as focal, rooftops and sky. Need value hierarchy, warm/cool, saturation roles and proofing for paper and warm lamp.",
+      "oracle_output": "Assign three inks by role: near-black violet for dark anchors and rooftops, warm orange-red for the tower beacon and focal accents, pale blue-green for sky support and mid lights; paper is the lightest neutral. Value hierarchy: beacon brightest warm focal, tower silhouette dark, rooftops mid-dark, sky pale. Keep orange-red at maximum saturation only at the beacon; violet supports depth; blue-green stays low saturation. Proof on actual paper under daylight and warm lamp; if warm lamp merges violet and blue-green, increase paper gaps and reduce blue-green coverage. Avoid ink overlap where registration may drift.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "three inks"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "focal"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "paper"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "warm lamp"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COLOR-PALETTE-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-mural-palette",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan an original mural palette for a public stairwell: daylight and warm evening lamps, focal figure carrying a lamp, cool concrete walls. Need value hierarchy, warm/cool, saturation and proofing; no accessibility tokens.",
+      "oracle_output": "Set the central figure and carried lamp as focal with highest contrast; use warm high-value lamp and a dark warm figure edge against cool concrete. Value hierarchy: lamp lightest, figure midtone, concrete low-mid cool, deep stair recesses darkest. Warm/cool tension: warm figure and lamp against blue-gray walls; keep wall saturation low so the lamp stays dominant. Use one saturated warm accent only at the lamp, a secondary muted green at the stair rail, neutrals elsewhere. Proof paint patches on site under daylight and warm evening lamps; if lamps yellow the concrete too much, shift walls cooler and lower figure warmth. No accessibility token claim.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "focal"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "warm/cool"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "paint patches"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "No accessibility"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COLOR-PALETTE-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

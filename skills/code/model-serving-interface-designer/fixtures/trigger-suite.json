@@ -1,0 +1,44 @@
+{
+  "skill": "model-serving-interface-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a versioned API contract for a text classification model with preprocessing and batching.",
+      "How should I structure request and response fields when changing a model serving endpoint without breaking clients?",
+      "Specify timeout layers and retry behavior for a batched inference endpoint.",
+      "What error codes and response format should a model inference API return for partial batch failures?",
+      "Can you propose a migration plan from v1 to v2 model-serving schema with compatibility checks?"
+    ],
+    "near_miss_negatives": [
+      "Audit whether feature preprocessing in training matches serving exactly.",
+      "Build a cost budget for LLM inference with caching and fallbacks.",
+      "Review drift alarms for a deployed recommendation model.",
+      "Design a human review workflow for AI-generated artifacts.",
+      "Choose the best model architecture for our classification task."
+    ],
+    "sibling_distractors": [
+      "ops/llm-inference-budget-planner",
+      "data/model-monitoring-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our current clients send unbatched requests with a single 'text' field; design an additive batching contract.",
+      "Write the serving contract for a model that requires normalization before inference and returns per-item scores.",
+      "Define idempotent retry and timeout semantics for a synchronous prediction API."
+    ],
+    "near_miss_negatives": [
+      "Set up load testing to measure p99 latency for our endpoint.",
+      "Write a model card documenting intended use and fairness.",
+      "Create a database schema for storing training labels."
+    ],
+    "sibling_distractors": [
+      "research/ai-output-review-planner",
+      "code/inference-parity-auditor"
+    ]
+  }
+}

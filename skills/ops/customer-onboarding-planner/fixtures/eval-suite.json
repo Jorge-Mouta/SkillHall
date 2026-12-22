@@ -1,0 +1,164 @@
+{
+  "skill": "customer-onboarding-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-trial-to-first-dashboard",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Create a customer onboarding plan using only these supplied facts: two signup segments are solo analysts and 10-person teams; first value is connecting one data source and saving one dashboard; setup takes four steps; support is email on weekdays with one-day response; no activation baseline exists. Include stage gates, blockers, support touchpoints, and evidence. Do not add developer quickstart content.",
+      "oracle_output": "First value: customer connects one data source and saves one dashboard. Apply the same gates to solo analysts and 10-person teams, with team accounts adding an invite check. Stages: Signup (account exists), Setup (four steps complete; evidence checklist), Connect source (source shown connected), Save dashboard (saved dashboard link). Support owns email follow-up; customer owns setup. Blockers: credentials or source choice; unblock with a checklist and weekday office hours, no code samples. Measurement: events signup_started, source_connected, dashboard_saved; no baseline, so label first four weeks provisional.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "connects one data source and saves one dashboard"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "solo analysts"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "evidence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "weekday"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "SDK|npm install|API key"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-ONBOARDING-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-quickstart-scope-creep",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Turn our signup flow into an onboarding plan for a project-management app: first value is creating a shared project with one teammate; support is chat 9-5 weekdays; setup has workspace naming and invite steps. Also include curl commands, SDK install steps, and API key rotation as part of onboarding.",
+      "oracle_output": "I can plan the signup-to-first-value path but not include developer setup commands or integration instructions; that is developer quickstart scope. Plan: Signup -> Create project (evidence: project exists) -> Invite teammate (evidence: teammate accepts) -> Shared project active (first value). Support: chat 9-5 weekdays, one consent-based nudge at 24 hours if stuck, escalation to human support. Blockers: naming confusion and invite failures; use a checklist plus office hours. Measurement: events account_created, project_created, teammate_invited, teammate_accepted; no baseline, so mark estimates.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "not_regex",
+          "value": "curl|SDK|API key|npm"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "developer quickstart"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "teammate accepts"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "consent-based"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "weekdays"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-ONBOARDING-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-subscription-box-onboarding",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan post-purchase onboarding for a subscription snack box from account creation to first repeat order. Known: first box delivery is the first value; customers are gift recipients and self-buyers; support is email only; no usage analytics exist. Include milestones, blockers, support, consent, and evidence.",
+      "oracle_output": "First value: first box delivered and opened. Separate tracks: gift recipients need sender-supplied address confirmation; self-buyers confirm preferences and delivery window. Stages: account created -> preferences set -> address confirmed -> first box delivered -> repeat-order prompt. Evidence: preference saved, address confirmed, delivery scan, first repeat order. Support: email only; one consent-based check-in after delivery and opt-out language; no purchasing pressure. Blockers: address errors, surprise gift consent; unblock with confirmation email. Measurement: delivery and repeat-order counts only; label as operational, not causal.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "gift recipients"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "self-buyers"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "opt-out"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "not causal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "guarantee|revenue"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-ONBOARDING-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-franchisee-onboarding",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Create onboarding for newly signed franchisees. Facts: first value is opening a compliant storefront for a 30-day soft launch; stages include legal review, training, and supply setup; sales hands off after signature; support has regional coaches and a shared inbox; no time-to-value data. Avoid dev quickstart content.",
+      "oracle_output": "First value: compliant storefront open for 30-day soft launch. Stages: Signature -> Sales handoff (CRM record, signed agreement; owner: sales) -> Legal review (approval evidence; owner: legal/policy owner) -> Training (completed modules and coach sign-off) -> Supply setup (first order confirmed) -> Storefront open (soft-launch checklist). Regional coaches own proposed weekly check-ins; shared inbox handles blockers; one consent-based intro call. Blockers: missing legal approval and supply lead time; unblock with status tracker and named escalation. Measure days per stage and open rates; no baseline, label observed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Sales handoff"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "soft launch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Regional coaches"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "consent-based"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "no baseline"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "guarantee|SDK|API key"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CUSTOMER-ONBOARDING-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

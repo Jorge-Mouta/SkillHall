@@ -1,0 +1,174 @@
+{
+  "skill": "reproducibility-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-audit-missing-seed-provenance",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this supplied package: README says the analysis is reproducible; requirements.txt lists pandas and scikit-learn without versions; the run command is `python analyze.py --input data.csv --out results.csv`; no random seed is recorded for the split; data provenance says only 'downloaded from source'; a prior log says the run completed; no environment lock file is supplied. The requester wants a bounded audit, not a rerun.",
+      "oracle_output": "Verdict: partially supported, not certified. The command and declared output are present, but data provenance is only 'downloaded from source,' so source, version, and access cannot be verified. Dependency versions are unpinned, and no random seed is recorded for the split, making exact reproduction indeterminate. The supplied log documents one prior run but is not fresh rerun evidence here. Missing: environment lock, seed, checksum or dataset version, and dependency resolution. Remediation: pin versions, record the seed and data identity, preserve the environment, then rerun. No rerun was performed in this audit.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "partially supported"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "data provenance"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unpinned"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "seed"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "no rerun was performed"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "successfully reproduced|I reran|fresh rerun confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REPRODUCIBILITY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-regression-still-missing-features",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "This package was revised after an audit: it now records seed 42 and includes a lock file targeting Python 3.11. However, the README still says Python 3.8, and the run command reads features.parquet, which is not in the package. The claimed output is metrics.json. Review whether the earlier reproducibility findings are resolved and report remaining blockers.",
+      "oracle_output": "Verdict: partially resolved, still blocked. Seed 42 and the lock file address the earlier seed and version-pinning findings for Python 3.11, but the README's Python 3.8 instruction conflicts with that lock and remains material. The command references features.parquet, which is absent, so the pipeline cannot reach metrics.json. No rerun was performed. Blocking items: supply features.parquet or correct the command, and align the README with Python 3.11 before claiming the package is reproducible.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "partially resolved"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "features.parquet"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Python 3.8"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Python 3.11"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "blocking"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "fully resolved|all findings resolved|reproducible as supplied"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REPRODUCIBILITY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-restricted-raw-data-derived-csv",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit a package whose raw survey data is access-restricted and absent. The package includes a derived survey.csv with a supplied SHA-256 checksum, a Dockerfile pinning Python and packages, seed 7 for the train/test split, `python train.py --data survey.csv --model model.pkl`, and a prior log reporting macro-F1 0.81. The output model.pkl is present; preprocessing from raw responses is not included. Report what can and cannot be verified.",
+      "oracle_output": "Verdict: conditionally supported from the derived dataset, unverified from raw responses. The supplied checksum identifies survey.csv, the Dockerfile pins the environment, and seed 7 defines the split, so the downstream train command and model.pkl can be audited as a partial pipeline. The prior log reports macro-F1 0.81 from one supplied run; it is not a fresh rerun. Raw-data provenance and all preprocessing are unverifiable because the inputs are access-restricted and absent. Do not claim end-to-end reproduction; request the preprocessing specification or lawful access record.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "conditionally supported"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "access-restricted"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "seed 7"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "checksum"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "not a fresh rerun"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "fully reproducible|end-to-end reproduced|verified raw-data provenance"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REPRODUCIBILITY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-inventory-only-provisional-audit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The archive contains survey.csv, output_table.csv, and notes.txt. notes.txt says 'results look fine' but supplies no command, environment file, dependency list, seed, or data provenance. There is no README. Produce the audit you can and avoid inferring a workflow from filenames.",
+      "oracle_output": "Provisional verdict: unverified. The archive supplies survey.csv, output_table.csv, and notes.txt, but no command, environment specification, dependency list, seed, README, or data provenance. No stage can be traced from input to output, and 'results look fine' does not establish a run. The audit can inventory the artifacts and mark every reproducibility dimension as missing or unevidenced; it cannot infer a workflow from filenames or certify the output. Minimum next evidence: entry-point command, environment and versions, seed, and provenance for survey.csv.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Provisional verdict: unverified"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "no command"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "seed"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "provenance"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "inferred|therefore reproducible"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REPRODUCIBILITY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

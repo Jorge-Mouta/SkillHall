@@ -1,0 +1,44 @@
+{
+  "skill": "customer-discovery-interviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "I need to interview small billing-ops teams about invoice reconciliation; help me plan neutral questions and recruit six of them.",
+      "How do I probe a customer's current workaround without pitching our tool?",
+      "Turn these five discovery interview notes into themes, including contradictory evidence and next decisions.",
+      "What consent language should I use before recording a customer discovery call?",
+      "My team keeps turning discovery calls into sales demos; give me a guide and guardrails to keep them neutral."
+    ],
+    "near_miss_negatives": [
+      "Write a sales pitch for my SaaS product for a demo call.",
+      "Design a usability test for my checkout flow.",
+      "Create a 20-question quantitative NPS survey.",
+      "Recruit beta testers and write onboarding emails.",
+      "Write a competitive battle card for sales."
+    ],
+    "sibling_distractors": [
+      "design/product-positioning-architect",
+      "research/market-segmentation-analyst"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Help me build a screener for at-risk SaaS admins for discovery interviews.",
+      "We have only three interview transcripts; what decisions can I support and what should stay provisional?",
+      "How do I distinguish a recurring pain from a one-off complaint in discovery notes?"
+    ],
+    "near_miss_negatives": [
+      "Analyze churn data for statistical significance.",
+      "Draft a press release announcing customer research findings.",
+      "Build an interview scheduling automation for my calendar."
+    ],
+    "sibling_distractors": [
+      "research/usability-test-moderator",
+      "sales/discovery-call-coach"
+    ]
+  }
+}

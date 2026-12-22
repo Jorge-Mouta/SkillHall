@@ -1,0 +1,44 @@
+{
+  "skill": "inference-budget-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How do I estimate monthly LLM inference cost from my prompt and output token counts and the rates my provider gave me?",
+      "I have cache pricing and batch discounts; which option reduces cost without breaking my p95 latency target?",
+      "Can you build a latency and cost budget for a support assistant with peak concurrency?",
+      "What hit rate would make prompt caching cheaper than uncached calls under these prices?",
+      "My quality team forbids switching models; where can I still save inference cost?"
+    ],
+    "near_miss_negatives": [
+      "Audit whether our model monitoring drift alarm thresholds are set correctly.",
+      "Design a versioned request and response schema for a model inference API.",
+      "Set up a human review workflow for AI-generated research summaries.",
+      "Benchmark which foundation model has the best quality on our task.",
+      "Investigate why production inference latency spiked in the last hour."
+    ],
+    "sibling_distractors": [
+      "code/model-serving-interface-designer",
+      "data/model-monitoring-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Given these per-token prices and an 80% cache-hit assumption, show a sensitivity table for cost per thousand requests.",
+      "We need a fallback plan if the primary model times out, but we have no quality comparison; what can we decide now?",
+      "Estimate peak-hour batching cost and latency tradeoff from the supplied batch window and timeout."
+    ],
+    "near_miss_negatives": [
+      "Recommend the cheapest LLM provider for our startup.",
+      "Create a training data token budget for fine-tuning.",
+      "Write a governance policy for AI vendor procurement."
+    ],
+    "sibling_distractors": [
+      "research/ai-output-review-planner",
+      "ops/inference-incident-triage"
+    ]
+  }
+}

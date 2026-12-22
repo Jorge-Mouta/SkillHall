@@ -1,0 +1,44 @@
+{
+  "skill": "market-segmentation-analyst",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Segment our 1,200 trial accounts by usage and plan fit; here is a CSV summary.",
+      "Help me turn customer survey responses into 3 actionable segments with sample limits.",
+      "Our data has 40 enterprise and 900 SMB customers; is the enterprise segment meaningful?",
+      "Which segmentation basis should we use for a team deciding where to focus onboarding?",
+      "Review these segment percentages and tell me whether the base sizes support the claim."
+    ],
+    "near_miss_negatives": [
+      "Estimate the TAM for our product in Europe.",
+      "Build a financial forecast by segment for the next 3 years.",
+      "Write a buyer persona with demographic details.",
+      "Design a statistically representative survey for our market.",
+      "Calculate statistical significance for these two segments."
+    ],
+    "sibling_distractors": [
+      "research/customer-discovery-interviewer",
+      "design/product-positioning-architect"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Turn usage data into decision rules for which segments get a new feature first.",
+      "How do I report a small segment without overstating the market opportunity?",
+      "We only have 60 responses; what segmentation can we still support?"
+    ],
+    "near_miss_negatives": [
+      "Find competitors and their revenue in this market.",
+      "Cluster this customer dataset using k-means code.",
+      "Create a go-to-market plan for the enterprise segment."
+    ],
+    "sibling_distractors": [
+      "design/pricing-packaging-strategist",
+      "research/quantitative-survey-analyst"
+    ]
+  }
+}

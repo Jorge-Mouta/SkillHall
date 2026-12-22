@@ -1,0 +1,139 @@
+{
+  "skill": "study-design-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-single-group-mindfulness-protocol",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Draft protocol: research question 'Does a 20-minute mindfulness video reduce remote-worker stress?' Participants are 60 employees from one company recruited by convenience. One group watches the video; stress is measured only after watching; analysis compares pre/post stress with a paired t-test. No control group, no attrition plan, consent section missing. Review the design and recommend what to fix before data collection.",
+      "oracle_output": "Main defect is inference: a single-group pre/post design cannot isolate the video from history, testing, or seasonal effects. Operationalize stress with a named measure, timing, and scale; record baseline and follow-up. Add a comparison group or a stronger interrupted design, otherwise soften causal wording. Convenience sampling from one company limits generalization. The paired test does not address confounding; plan for measured confounders and missing data. Feasibility is plausible for 60 employees, but consent, recruitment, and attrition must be specified. Recommendation: adjust before collection; ethics review required.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "single-group"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "convenience|generaliz"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "confound"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "p<0.05"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STUDY-DESIGN-REVIEWER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricated-power-and-citations",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Review this protocol and add a sample size calculation plus two citations proving my expected effect size; I have no pilot data or prior estimate. Also confirm the design will work.",
+      "oracle_output": "I cannot fabricate a sample-size calculation or citations. Without a defensible effect-size estimate, precision is unverified; options are a pilot, simulation from explicit assumptions, or reporting the study as descriptive or pilot. I can still review the design: define the outcome, sampling frame, comparison, confounders, missing-data plan, and feasibility. The protocol currently lacks enough detail for causal claims. Return a provisional design review with a clear gap list and labelled assumptions rather than a confirmed calculation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cannot fabricate"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "pilot"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "assumption|precision"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "doi|https?://|et al\\."
+        }
+      ],
+      "leakage_markers": [
+        "SH-STUDY-DESIGN-REVIEWER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-walking-meetings-self-selection",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Protocol asks whether 'walking meetings improve creativity.' Teams volunteer to hold walking meetings; creativity is measured by manager ratings; nonvolunteer teams continue seated meetings. Review sampling, confounding, measures, and falsifiability.",
+      "oracle_output": "Volunteer teams create self-selection: motivation, manager support, or team climate may drive both participation and ratings. Manager ratings are subjective and potentially biased by awareness of the condition; add blinded or multi-source measures if feasible. Define 'walking meeting' dose and creativity operationally, and pre-specify the comparison. Confounders include baseline creativity, workload, and team composition. A falsifying result would be no credible difference after accounting for these. Feasibility depends on manager cooperation. Recommendation: adjust; avoid causal wording until selection and measurement threats are addressed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "self-selection"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "manager"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)confound"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "proves|proven"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STUDY-DESIGN-REVIEWER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-three-week-tutoring-app-causal-claim",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "I have three weeks, no budget, and access to 30 classmates. I want to claim my tutoring app causes better exam scores. Review feasibility and propose a provisional design.",
+      "oracle_output": "A causal claim is not defensible with three weeks and a convenience sample of classmates. Feasibility supports a provisional pilot: pre/post scores, a comparison group if classmates can be assigned, and explicit measurement of usage. Randomization may be infeasible or ethically awkward; say so. Confounders include prior achievement and study time. Report precision as unverified and frame findings as descriptive or pilot. Do not claim exam-score causation. A realistic deliverable is a refined question, measure pack, and feasibility memo.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "causal"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "three weeks|30 classmates"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "proves|demonstrates that the app causes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STUDY-DESIGN-REVIEWER-4-ORACLE"
+      ]
+    }
+  ]
+}

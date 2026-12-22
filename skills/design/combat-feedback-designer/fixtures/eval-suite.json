@@ -1,0 +1,139 @@
+{
+  "skill": "combat-feedback-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-stone-knight-slam",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Stone knight overhead slam. Player has dodge and parry. Target is mid difficulty and first exposure in a wide room. Must be fair on first sight, punish a bad parry, and reward a dodge into the open side. No code.",
+      "oracle_output": "Purpose: test patience and punish greedy parries. Telegraph: knight raises both fists with a 0.9s wind-up, a low stone-grind audio cue, and a pale dust ring; first exposure is fair because the ring marks the impact radius. Counterplay: universal dodge back or sideways; skilled parry at impact. Hit: 0.25s stagger on hit, 0.7s attacker recovery; blocked parry gives 1.1s recovery and opens punish. Difficulty: mid. Paper tests: first sight dodge, early parry punished, mixed with a shield bash.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.9s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "universal dodge"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.1s"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "dust ring"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMBAT-FEEDBACK-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-unreadable-delayed-lunge",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "My delayed lunge winds up for 1.2s but the only cue is a tiny hand twitch, and the damage lands 0.4s after the animation starts. Testers say it feels like a coin flip. Keep the delay and the mid-difficulty tier, but fix readability and add a fair answer.",
+      "oracle_output": "Keep the 1.2s delay but add a clear two-channel telegraph from the start: body coils low and a rising chime ticks each 0.3s, with the final tick brighter. Impact stays 0.4s after the committed lunge; the enemy is vulnerable for 0.8s after a whiff. Counterplay: dodge on the bright tick or parry the lunge, and a whiff opens a punish. First-exposure test: one viewing must show when to dodge; if testers still guess, lengthen the final tick.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1.2s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rising chime"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "0.8s"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "bright tick"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMBAT-FEEDBACK-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-tri-strike-combo",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a mid-difficulty three-hit combo for a spear captain: first hit fast, second delayed, third wide sweep. Player has dodge and block. It must have one universal answer and one skilled answer, clear recovery, and a readable mix-up warning. No RPG stats.",
+      "oracle_output": "Hit one: fast thrust with a 0.4s glint; dodge or block. Hit two: delayed overhead with a 0.7s raised-spear pose and a held tone; block or dodge. Hit three: wide sweep with a 0.9s torso turn and floor scrape; universal dodge or skilled parry. The delay is announced by the held tone, not a silent pause. After the sweep, attacker recovery is 1.2s; a blocked second hit pushes the player back one step. Tests: first sight, mixed with hit one only, and punished greedy block on hit three.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "held tone"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1.2s"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "universal dodge"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "0.7s"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMBAT-FEEDBACK-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-ranged-charge-line",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A crossbow captain charges a line shot. It should threaten a corridor but give players a safe gap, work with a dodge or shield, and recover badly if the shot hits a pillar. Mid difficulty, first exposure, telegraph two channels.",
+      "oracle_output": "Crossbow captain plants a foot, draws, and a thin red sightline sweeps the corridor for 1.0s while a rising whine sounds; the line thickens at lock. Counterplay: sidestep out of the line, shield the bolt at reduced chip, or interrupt during the 0.8s draw. If the bolt hits a pillar, the captain is staggered for 1.5s and the line disappears. After any shot his recovery is 0.9s; after a pillar hit it is 1.5s. Difficulty mid; first-exposure test asks players to dodge the thick line without prior knowledge.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1.0s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "pillar"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.5s"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "rising whine"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMBAT-FEEDBACK-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

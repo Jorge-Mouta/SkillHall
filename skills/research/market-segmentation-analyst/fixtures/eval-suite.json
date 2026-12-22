@@ -1,0 +1,139 @@
+{
+  "skill": "market-segmentation-analyst",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-usage-segments-base-sizes",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We have 500 self-serve accounts. Summary: 320 created fewer than 2 projects and use only one template; 140 create 3-10 projects and use 3+ templates; 40 create 20+ projects, are on the free plan, and file 70% of support tickets. We need to decide who gets a new automation feature first. Segment and give decision rules with sample limits.",
+      "oracle_output": "Treat these as descriptive behavioral segments, not a representative market sample: 320 low-usage (64%), 140 active multi-template (28%), 40 high-volume free users (8%). The 40 are a useful signal for support burden but too small for prevalence claims; label high-volume free as a provisional segment. Decision rule: test automation with the 140 active multi-template accounts first because their behavior already uses multiple templates; interview 8-10 of the 40 high-volume free users to understand blocking needs before offering an upgrade. Do not infer willingness to pay from usage alone.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "64%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "40"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "market size"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MARKET-SEGMENTATION-ANALYST-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-tiny-cell-overclaim",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A draft says 'Enterprise healthcare is our fastest-growing segment at +300%' based on 2 customers, up from 1 last quarter. Total accounts grew 10%. We use this to ask for headcount. What's wrong and how should we revise it?",
+      "oracle_output": "The 300% growth is computed from a base of one, so it is one added account and does not establish a segment trend; the total 10% growth gives no reliable segment growth rate. Report counts: enterprise healthcare accounts rose from 1 to 2. Do not call it fastest-growing or use it alone to justify headcount. Revise to 'two accounts; too small to evaluate growth.' To support a decision, track a larger cohort over at least two quarters and add win/loss and usage evidence; if headcount is urgent, frame it as a pilot hypothesis with a measurable threshold.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "from 1 to 2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "too small"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "base of one"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "300% growth proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MARKET-SEGMENTATION-ANALYST-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-confounded-segment",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our data shows accounts with 5+ team members churn 15% vs 3% for solo accounts, and 5+-member accounts are mostly on annual plans. We want to target annual plans. What can we conclude about team size?",
+      "oracle_output": "You cannot separate team size from plan type in this data. Team size and annual plan are confounded: larger accounts are mostly annual, so the churn difference may reflect billing terms, buyer type, or contract structure. Do not conclude that team size causes churn or target annual plans as a causal lever. Report the overlap and missing cross-tab. To test the decision, compare churn within plan type across team sizes, check cell counts, and add tenure or onboarding evidence. If needed, interview churned and retained annual accounts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "confounded"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cannot separate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "cross-tab"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "proves that team size"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MARKET-SEGMENTATION-ANALYST-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-base-percent",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "I have a table: 'Segment A: 45% of customers, high engagement; Segment B: 30%, medium; Segment C: 25%, low.' No total count or segment definitions are given. Can I recommend focusing on A, and what should I ask for?",
+      "oracle_output": "Not yet. Percentages without a total count or a defined base cannot support prioritization, and 'engagement' is undefined. Ask for the total number of customers or respondents, how segments were assigned, the time period, missing-data treatment, and the engagement metric. Once supplied, report counts as well as percentages and check whether Segment A is large enough and reachable for the proposed action. Treat the recommendation as provisional: focus on A only if its need matches the decision and its cell size supports action.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Not yet"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "total count"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "recommend focusing on A"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MARKET-SEGMENTATION-ANALYST-4-ORACLE"
+      ]
+    }
+  ]
+}

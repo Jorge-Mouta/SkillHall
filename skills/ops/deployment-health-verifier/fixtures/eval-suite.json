@@ -1,0 +1,139 @@
+{
+  "skill": "deployment-health-verifier",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-canary-auth-drop",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Checkout release rev pay-2026-11-03-b went to prod at 14:10. Deployment says 3/3 ready, but only two targets report that revision; the third still reports pay-2026-11-02-a. Canary got 5% traffic. Error rate rose from 0.2% to 4.8%, p95 from 620 ms to 1.9 s, and payment authorization completions fell 9% versus the 14:00 baseline. The team's stated rollback trigger is authorization decline over 3% for 5 minutes. Is it healthy?",
+      "oracle_output": "Not healthy. Ready status is insufficient because the third target is still on rev pay-2026-11-02-a, so traffic is revision-skewed. The critical journey is already failing: authorizations down 9% and error rate 4.8% versus 0.2%, with p95 at 1.9 s. The stated trigger is authorization decline over 3% for five minutes; confirm duration, then roll back or hold all suspect traffic and verify recovery. Do not call this healthy from 3/3 ready. Record the third target gap and post-rollback journey check.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "pay-2026-11-02-a"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "critical journey"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "roll back"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "3/3 ready proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPLOYMENT-HEALTH-VERIFIER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-green-dashboard-skew",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A previous rollout review marked release billing-118 healthy because all pods were ready and the HTTP 200 rate was 99.9%. Users then could not submit expense reports for 40 minutes. Later evidence showed the new revision served only one of five instances, and the synthetic check only fetched the home page. What defect should the review have caught, and how should the check be corrected?",
+      "oracle_output": "The review trusted readiness and a shallow 200 signal while ignoring revision skew across five instances and the critical submit journey. A 99.9% HTTP 200 rate can coexist with a broken write path. Correct the check by confirming billing-118 on every target, exercising sign-in-to-submit end to end, watching submit errors and latency against baseline, and treating one-of-five revision coverage as a rollout failure. Define a rollback trigger for submit failure; if evidence is missing, mark the review unverified rather than healthy.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "revision skew"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "submit journey"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "one-of-five"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "HTTP 200 proves health"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPLOYMENT-HEALTH-VERIFIER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-baseline-rollout",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A release has been at 100% for 20 minutes. There is no pre-release baseline, only current metrics: 1.2% errors, p95 850 ms, and no critical-journey probe. Two other regions on the prior release show 1.1% errors and p95 830 ms. The service has a 99.5% availability target. Can we declare the deployment healthy? Give a provisional plan.",
+      "oracle_output": "Cannot declare healthy from current data. Use the two prior-release regions as an imperfect comparison; the candidate is only slightly worse on errors and latency, but the critical journey is unprobed and no baseline exists. Mark the rollout provisional, run an end-to-end probe for the highest-value write path, compare release-wide and regional signals for at least a stated observation window, and set a temporary trigger such as journey failure or error rate clearly above peer regions. Do not call deployment verified until those checks exist.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "critical journey"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "prior-release regions"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "99\\.5% availability target proves health"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPLOYMENT-HEALTH-VERIFIER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rollback-traffic-check",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After rolling back checkout to rev pay-2026-11-02-a, the deployment controller says 4/4 ready. 5% of requests still hit the suspect revision via a lingering target group, and authorization completion is recovering to 97% of baseline. What final verification proves rollback is complete, and what remains open?",
+      "oracle_output": "Rollback is not complete while 5% of requests still reach the suspect revision. Verify every target group, load-balancer registration, and draining connection reports only pay-2026-11-02-a, then re-run the authorization journey and confirm error rate and p95 return to the pre-release baseline. Treat 97% completion as recovering, not recovered. Check for in-flight jobs and cached responses from the suspect build; if traffic removal or journey recovery cannot be shown, keep the incident open and the rollback trigger active.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "5% of requests"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "not complete"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "in-flight jobs"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "4/4 ready proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPLOYMENT-HEALTH-VERIFIER-4-ORACLE"
+      ]
+    }
+  ]
+}

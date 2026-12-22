@@ -1,0 +1,44 @@
+{
+  "skill": "animation-acting-director",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan acting beats and anticipation for a 2-second shot at 24 fps where a character hides disappointment.",
+      "How should a character sit down heavily with a hiking pack in a 4-second 30 fps shot?",
+      "Direct a silent silhouette shot of someone deciding whether to knock.",
+      "Map timing and spacing for a character who notices a dropped key and glances offscreen.",
+      "Plan weight, follow-through and expression for an exhausted character sitting on a rock."
+    ],
+    "near_miss_negatives": [
+      "Write animation rigging code and keyframe the shot.",
+      "Plan production design props and costume continuity for the live-action scene.",
+      "Review edit pacing and alternate timings for the supplied storyboard.",
+      "Design kinetic typography timing and easing for the title card.",
+      "Model and texture the character in 3D software."
+    ],
+    "sibling_distractors": [
+      "Who should plan set dressing, hero props and continuity for the live-action scene?",
+      "Who should review pacing and edit timings in a supplied storyboard sequence?"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "How do I stage hesitation and resolve in a 72-frame silhouette shot with hidden face?",
+      "Direct a background extra's single readable emotional beat in a 1-second shot.",
+      "Plan frame ranges for anticipation, action and settle in a 48-frame character beat."
+    ],
+    "near_miss_negatives": [
+      "Write the character's dialogue and voice direction for the scene.",
+      "Generate a shot-by-shot storyboard with camera placement.",
+      "Create a motion graphics transition with reduced-motion fallback."
+    ],
+    "sibling_distractors": [
+      "Who should design kinetic type timing and motion easing for the title card?",
+      "Who should rig and keyframe the character in animation software?"
+    ]
+  }
+}

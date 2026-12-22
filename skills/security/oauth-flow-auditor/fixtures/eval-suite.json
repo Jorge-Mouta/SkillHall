@@ -1,0 +1,139 @@
+{
+  "skill": "oauth-flow-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-spa-redirect-pkce",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Authorized review of a public SPA using authorization code. Registered redirects are https://app.example/callback and https://app.example/*. The captured request has state and nonce but no code_challenge. ID token iss matches the configured issuer, but aud is our API identifier. Tokens are stored in localStorage. What are the findings?",
+      "oracle_output": "Findings: the wildcard redirect is too broad; require exact HTTPS redirect matches including host, port, and path. Because this is a public client using authorization code, require PKCE with S256 and reject missing or plain challenges. State and nonce appear present, but nonce must be checked against the ID token when used. The ID token aud should identify this client, not the API; verify separate access token audience. Browser localStorage exposes tokens to script injection, so prefer a server-side BFF or tightly constrained short-lived storage and review refresh rotation and revocation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "wildcard"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PKCE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "S256"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "aud"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "localStorage"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OAUTH-FLOW-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-state-check-regressed",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A prior review fixed callback state validation. The current build accepts authorization callbacks with missing state and still logs the user in. Nonce is still checked, redirect URIs are exact, and PKCE S256 is enforced. Identify the regression and immediate containment.",
+      "oracle_output": "This is a regression in OAuth CSRF protection: state must be generated per authorization attempt, bound to the browser session, and required on callback before code exchange. Restore rejection of missing or mismatched state, log the rejection, and verify the fix with both positive and negative callback tests. Nonce protects ID token replay and does not compensate for state. Exact redirects and PKCE do not prevent login CSRF, so treat the issue independently and document it as a regression.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "regression"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "state"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CSRF"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "nonce"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OAUTH-FLOW-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-consent-overbroad-scopes",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The client requests openid, profile, email, and admin:write on first login, although normal use only reads the user's profile. The consent screen lists all scopes together with no explanation. How should we assess the consent and scope design?",
+      "oracle_output": "Assess least privilege and consent quality. admin:write should not be bundled with basic sign-in unless a documented business need exists; split it into a separate request, use incremental consent or step-up when the user reaches the administrative task, and explain each scope in plain language. Verify requested versus actually granted scopes at the callback and API, plan re-consent for existing grants, and audit existing grants. The main risk is over-authorization rather than a protocol break, so prioritize with the product owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "least privilege"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "admin:write"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "re-consent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OAUTH-FLOW-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-localstorage-refresh-token",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A confidential web app keeps both access and refresh tokens in browser localStorage while also maintaining a server-side session. Refresh tokens last 30 days and are not rotated on use. What OAuth token-handling issues should the review report?",
+      "oracle_output": "Report that browser localStorage exposes access and refresh tokens to cross-site scripting and extension compromise. Prefer a server-side BFF or session so tokens never enter browser storage; otherwise use short-lived access tokens in memory with strict CSP and no long-lived refresh token in script-accessible storage. The 30-day non-rotating refresh token increases theft impact: rotate on use, detect reuse, bind to the client, revoke on logout or password change, and shorten lifetime. Verify whether the server session can remove browser token storage entirely.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "localStorage"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "BFF"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rotat"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "revoke"
+        }
+      ],
+      "leakage_markers": [
+        "SH-OAUTH-FLOW-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

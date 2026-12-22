@@ -1,0 +1,44 @@
+{
+  "skill": "eval-judge-calibrator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our LLM judge scores open-ended summaries; how do I calibrate it with blind A/B swaps and agreement statistics?",
+      "What tie policy and uncertainty reporting should a judged evaluation include?",
+      "Compare two judge prompts on 60 outputs using human-reviewed samples and order-swapped pairs.",
+      "We see the judge always prefers the first answer; design a calibration check and report the bias.",
+      "How many repeated judgments and human reviews are needed before trusting a subjective rubric enough to use it?"
+    ],
+    "near_miss_negatives": [
+      "Design baselines and held-out splits for our model evaluation.",
+      "Write 100 prompt eval examples with expected answers.",
+      "Audit the human annotation file for class definitions, provenance, and label drift.",
+      "Tell me whether model A beats model B on the public leaderboard.",
+      "Run these 1,000 judge calls and return average scores."
+    ],
+    "sibling_distractors": [
+      "Route to data/prompt-eval-dataset-designer: create the representative items and expected truth that the judge will score.",
+      "Route to data/dataset-label-auditor: audit source labels for ambiguity, provenance, and annotator drift."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our judge agrees with humans on easy items but not on disputed policy answers; how should I report agreement and route disagreements?",
+      "Check whether verbosity bias explains the judge's scores using swapped outputs and blind review.",
+      "Two judges disagree on tie cases; what calibration and escalation protocol should I define?"
+    ],
+    "near_miss_negatives": [
+      "Relabel these disputed annotations to make agreement 100%.",
+      "Compute an exact p-value from this judge report without showing raw pairs.",
+      "Build a red-team dataset and run attacks on the judge."
+    ],
+    "sibling_distractors": [
+      "Keep here: calibrate judge agreement, blind swaps, tie policy, and human-reviewed disagreements.",
+      "Keep here: quantify judge position bias and uncertainty on a held-out review sample."
+    ]
+  }
+}

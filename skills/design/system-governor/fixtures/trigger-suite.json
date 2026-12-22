@@ -1,0 +1,44 @@
+{
+  "skill": "system-governor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should we manage deprecating an old button component while teams still use it?",
+      "Define token lifecycle states and entry criteria for our design system.",
+      "Our card component has five one-off variants; how do I govern which variants are supported?",
+      "What documentation should every design system component include before it becomes stable?",
+      "Plan a migration check for teams replacing hard-coded spacing values with tokens."
+    ],
+    "near_miss_negatives": [
+      "Create a new brand identity, logo, and color palette.",
+      "Implement the button component in CSS and JavaScript.",
+      "Design a multi-step signup form flow.",
+      "Plan a usability test for the design system documentation site.",
+      "Write the React props and state logic for a combobox."
+    ],
+    "sibling_distractors": [
+      "design/information-architecture-planner",
+      "design/form-flow-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Who owns design system changes and how should proposals and breaking changes be reviewed?",
+      "When is a token beta versus stable, and what exit criteria remove it?",
+      "A team needs an urgent exception to ship a component variant; what governance should apply?"
+    ],
+    "near_miss_negatives": [
+      "Choose illustration style for marketing pages.",
+      "Audit a checkout page against WCAG.",
+      "Define information architecture for help center navigation."
+    ],
+    "sibling_distractors": [
+      "design/usability-test-planner",
+      "design/brand-identity-designer"
+    ]
+  }
+}

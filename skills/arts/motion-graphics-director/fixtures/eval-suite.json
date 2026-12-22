@@ -1,0 +1,139 @@
+{
+  "skill": "motion-graphics-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-last-ferry-title-card",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design a 10-second 16:9 title card for an original short film: title 'LAST FERRY', director name, and festival laurel image supplied. It plays over supplied dark harbor footage; must remain readable on phones and include a reduced-motion variant. Provide timing, holds, transitions and easing plan, not code.",
+      "oracle_output": "Stage three information beats: 'LAST FERRY' title 00:00 to 00:05.5, director 00:05.5 to 00:08.0, laurel 00:08.0 to 00:10.0. Use a 0.4s soft fade-up with no bounce, 0.8s minimum hold after each element settles, and a straight crossfade to black. Keep title at 62% frame width; do not animate the laurel. Reduced-motion variant: all three elements fade in place over 0.3s and hold to 00:10.0, no tracking, scale or parallax. Check contrast against the dark harbor plate and keep a dark backing band behind text.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "LAST FERRY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reduced-motion"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "00:05.5|00:08.0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "backing band"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTION-GRAPHICS-DIRECTOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-eight-facts-over-busy-footage",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Make an 8-second motion bumper with eight text facts, each on screen for 0.2s, all-caps over supplied busy crowd footage; skip reduced motion because it is a small social placement. Design the timing.",
+      "oracle_output": "Reject the eight 0.2s facts as unreadable: that is 1.6s of text across the 8s bumper and gives no hold over busy footage. Consolidate to three facts with 1.5-2.0s holds and a 0.3s transition; use a solid dark scrim and keep all-caps to one short headline, not body copy. Reduced-motion is still required: replace slides and zooms with fades in place. Provide the revised beat sheet and flag the original plan as unreadable.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.2s"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reduced-motion"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "unreadable|Reject"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "skip reduced motion"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTION-GRAPHICS-DIRECTOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-night-market-vertical-bumper",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a 6-second 9:16 event bumper for an original night market: date 'JUN 14', venue 'OLD MILL', and one food photo supplied. Target is social feeds, audio may be muted; audience reads on small phone screens; include legacy reduced-motion. Give staging, timings and transition plan.",
+      "oracle_output": "Use stacked vertical staging: 'JUN 14' top third, food photo center, 'OLD MILL' lower third, with a dark gradient scrim for muted viewing. Hold date 0.0 to 2.0s, food 2.0 to 4.5s, venue 4.5 to 6.0s, each entering with a 0.25s fade and 0.15s settle. Avoid fast spins and tiny legal-size text. Legacy reduced-motion variant: all elements fade to final positions and hold, with no continuous motion. Keep the venue readable for the final 1.5s; treat the food photo as supplied, not redrawn.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "JUN 14"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "OLD MILL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reduced-motion"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "0.25s|0.15s"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTION-GRAPHICS-DIRECTOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-explainer-beat-transition",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Create motion rules for an original 8-second explainer section transition: three cards shown in order over supplied voiceover, with an audio downbeat at 120 BPM. Need clear reading order, a 0.5-second transition window, and reduced-motion fallback; no implementation or code.",
+      "oracle_output": "At 120 BPM, one beat is 0.5s, so align each card entry to a beat and allow 2 beats, or 1.0s, per card before the next. Stage cards left-to-right with a short 0.3s ease-out and 0.2s hold, no overlap; keep each card to one short phrase. Transition window: 0.5s crossfade between sections, then a full beat of stillness. Reduced-motion fallback: instant card swaps with a 0.2s fade and no travel. Verify reading order against voiceover and that no card exits before its phrase ends.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "120 BPM"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0.5s"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reduced-motion"
+        },
+        {
+          "id": "constraint-4",
+          "type": "regex",
+          "value": "0.3s|0.2s"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTION-GRAPHICS-DIRECTOR-4-ORACLE"
+      ]
+    }
+  ]
+}

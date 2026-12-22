@@ -1,0 +1,44 @@
+{
+  "skill": "film-editing-critic",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Review pacing and continuity in this supplied 8-shot storyboard with 75s total timing.",
+      "Give edit timing alternatives for a supplied shot list where the reveal arrives late.",
+      "Assess audience information and repeated coverage in a supplied storyboard sequence.",
+      "What can I trim from a 90s silent storyboard to approach a 60s teaser?",
+      "Review this supplied timecoded shot list and transcript for scene-boundary pacing."
+    ],
+    "near_miss_negatives": [
+      "Create a full trailer edit in Premiere and export it.",
+      "Design kinetic type timing and a reduced-motion variant for the title card.",
+      "Plan production design props and continuity for the scene.",
+      "Direct character acting poses and weight for the 2-second animated shot.",
+      "Write a script coverage report on theme and dialogue quality."
+    ],
+    "sibling_distractors": [
+      "Who should plan production design props, materials and continuity for a new scene?",
+      "Who should design kinetic type beats and easing for a title sequence?"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Critique the pacing of my rough cut when only a shot list and three stills are supplied.",
+      "Where does continuity break in this storyboard sequence, and what cannot be verified without footage?",
+      "Propose alternate timings for a supplied 12-shot sequence with a bankruptcy reveal at 00:42."
+    ],
+    "near_miss_negatives": [
+      "Color grade supplied footage and fix audio levels.",
+      "Shoot additional pickups to fix the continuity gap.",
+      "Storyboard a new sequence from the script."
+    ],
+    "sibling_distractors": [
+      "Who should plan acting beats, anticipation and silhouette for an animated character?",
+      "Who should cut or encode the final video file from my project?"
+    ]
+  }
+}

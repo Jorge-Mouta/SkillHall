@@ -1,0 +1,139 @@
+{
+  "skill": "embedding-index-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-dimension-mismatch-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "We switched the embedding model from a 1536-d model to a 1024-d model but kept the old 1536-d index. Audit what breaks and the safe change plan.",
+      "oracle_output": "The 1024-d model cannot query the existing 1536-d index safely; dimension and model version must be pinned together. Create a new collection with the 1024-d vector field and matching distance metric, backfill from source, verify counts, deleted IDs, and sample nearest neighbors, then cut over through an alias. Keep the old index read-only for rollback and record normalization behavior so the new index is reproducible.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1024-d"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1536-d"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "pinned"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "alias"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EMBEDDING-INDEX-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-delete-tombstone-leak",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A tenant deleted 40 documents yesterday. The index marks rows deleted=true, but one query path omits the deleted filter and another still returns old chunks. Audit the delete/update path and what must change.",
+      "oracle_output": "Deletion is only consistent if every read path enforces the same filter or rows are physically removed. Audit the query builder for the deleted filter, then move deletes to physical removal or tombstones with a mandatory server-side filter, not caller-supplied filtering. Reconcile the 40 deleted IDs against index and source, backfill deletions, and add a regression check that queries as that tenant cannot return the deleted IDs. Also confirm updates rewrite vectors and metadata atomically.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deleted filter"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "40"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "reconcile"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "regression"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EMBEDDING-INDEX-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-metric-mismatch-cosine-l2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Stored vectors are unit-normalized and built with cosine, but the query service passes raw unnormalized vectors and reads L2 distance. Does this matter and what should the audit verify?",
+      "oracle_output": "Audit both sides: the index metric is cosine, but the query path uses L2 on unnormalized query vectors. For unit-normalized vectors cosine similarity and L2 ranking are related only when both vectors are normalized; raw query vectors break that equivalence. Verify the query embedder normalizes with the same code and model version, check the index metric and score interpretation, and do not flip the live metric without reindexing. If scores are compared across tenants or thresholds, recompute them under one metric.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cosine"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unnormalized"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "normalize"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "reindex"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EMBEDDING-INDEX-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rebuild-shadow-validation",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We need to rebuild the embedding index while serving traffic. Propose an audit and validation plan that keeps search available and proves the new index is consistent before cutover.",
+      "oracle_output": "Use a shadow index: dual-write new documents and updates, backfill the new collection, and run the same query suite against old and new. Compare document counts, deleted-ID absence, metadata filter results, and top-k overlap on a labeled sample, then cut over by alias and keep the old index warm for rollback. Record model version, dimension, distance metric, and normalization in both manifests. Do not call it consistent until delete/update parity and filter behavior are checked.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shadow"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "alias"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "delete"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EMBEDDING-INDEX-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

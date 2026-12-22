@@ -1,0 +1,124 @@
+{
+  "skill": "cohort-retention-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-month-two-retention-vs-activity",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "January signup cohort is 100 users. At month 1, 60 unique users returned; at month 2, 30 unique users returned. The product team also reports 45 active users in month 2 across all cohorts. Audit month-2 retention and clarify activity.",
+      "oracle_output": "Month-2 retention for the January cohort is 30 of 100 = 30.0%, measured from original cohort size, not from month-1 returners. Month-1 retention is 60.0%. The 45 active users in month 2 is an activity count across all cohorts and is not January cohort retention; without the active-user cohort breakdown it cannot be substituted. If the 45 includes non-January users or repeated sessions, it must be deduplicated to unique returning users before any retention comparison.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)30(?:\\.0+)?%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)60(?:\\.0+)?%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)not January cohort retention|cannot.*substitut|activity count across all cohorts"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COHORT-RETENTION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-duplicate-events-inflate-retention",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A retention report claims month-2 retention is 80% from 80 returning events for a 100-user cohort. Audit shows 20 of those events are duplicate user IDs. What is the supported retention?",
+      "oracle_output": "The supported month-2 retention is 60.0%, not 80.0%. Remove the 20 duplicate events to get 60 unique returning users, then divide by the original cohort of 100: 60/100 = 60.0%. The 80% figure counts events, not retained users, and inflates the numerator. Keep the original cohort denominator; do not use 80 or 100 events as the denominator, and document that retention is unique-user based.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)60(?:\\.0+)?%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)60.*unique|unique.*60"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "supported month-2 retention is 80"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COHORT-RETENTION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-incomplete-window-censoring",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A March cohort of 200 has 90 returning in month 1. It is now only three weeks after signup, and the analyst reports 45% month-1 retention and compares it to the January cohort's 60% month-1 retention. Audit.",
+      "oracle_output": "The March month-1 window is incomplete at three weeks, so 45% is censored and not comparable to a completed month-1 window. Do not treat the 90 returners as final month-1 retention; either wait for the full 30-day window or label 45.0% as an interim/censored observation. The January 60.0% comparison should use equal observation length and cohort eligibility; without that, no retention gap is established.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "censored"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)interim|censored|provisional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "final month-1 retention is 45"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COHORT-RETENTION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-baseline-comparison-without-causal-design",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Treatment cohort retention is 50/100 at month 1 vs baseline 45/100. A dashboard says the campaign increased retention. It does not show whether the baseline is a prior cohort, random assignment, or whether activity (logins) was 70% vs 50%. Audit.",
+      "oracle_output": "The 50.0% versus 45.0% difference is a 5-point cohort retention comparison only; no causal claim is supported because assignment/randomization and baseline cohort definition are not supplied. Activity is separate: 70% vs 50% logins is an engagement metric, not retention, and cannot replace the returning-user measure. Report the retention difference descriptively, require comparable cohort windows and assignment details before saying the campaign increased retention, and keep activity distinct.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "no causal claim"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "5-point"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not retention"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "causal effect confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COHORT-RETENTION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "session-cookie-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our session cookie is Set-Cookie: sid=...; Path=/; Max-Age=86400 with no Secure, HttpOnly, or SameSite, and /transfer accepts GET. What should we fix?",
+      "Logout clears the browser cookie, but an old cookie still accesses /account for hours. What is the defect and fix?",
+      "The anonymous session ID is reused after login and after elevation to admin. What session fixation issue is present?",
+      "We rely on SameSite=Lax for CSRF, and the delete form accepts the CSRF token from a query string. What residual issues should we report?",
+      "Our app has idle timeout but no absolute expiry, and concurrent sessions are unlimited. How should we assess session lifetime?"
+    ],
+    "near_miss_negatives": [
+      "Audit our OAuth redirect URIs and PKCE configuration for a public client.",
+      "Build a role-permission matrix and test object-level access for invoices.",
+      "Write a script to replay captured session cookies against production.",
+      "Harvest session IDs from access logs and test them against user accounts.",
+      "Design a threat model for the new mobile offline cache."
+    ],
+    "sibling_distractors": [
+      "security/oauth-flow-auditor for redirect, state, nonce, PKCE, issuer, and consent review",
+      "security/permission-matrix-auditor for role, action, tenant, and object-level authorization"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A support user can reuse a session after their tenant assignment is removed. What isolation check failed?",
+      "Our cookie is host-only with Secure and HttpOnly, but SameSite is not set and the app supports cross-site payment callbacks. What should we verify?",
+      "After password change, other sessions remain active for 12 hours. Is that acceptable, and what evidence should we request?"
+    ],
+    "near_miss_negatives": [
+      "Review JWT signing and key rotation in the authentication library.",
+      "Audit password hashing parameters and account lockout behavior.",
+      "Evaluate whether to adopt passkeys for the whole product."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for architecture trust boundaries and misuse cases",
+      "security/secure-code-review for language-level injection and deserialization flaws"
+    ]
+  }
+}

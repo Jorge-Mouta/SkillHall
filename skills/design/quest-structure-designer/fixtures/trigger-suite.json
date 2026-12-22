@@ -1,0 +1,44 @@
+{
+  "skill": "quest-structure-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I structure a 25-minute side quest where the blacksmith's forge goes cold?",
+      "I need an optional branch for a courier quest that does not dead-end if the player refuses.",
+      "Map the failure recovery for a stealth quest where an alarm can trigger.",
+      "Design prerequisites and pacing beats for a three-stage temple quest.",
+      "Where should rewards sit in a quest with a high-risk optional vault?"
+    ],
+    "near_miss_negatives": [
+      "Audit this dialogue graph for unreachable conversation nodes.",
+      "Write the full backstory arc for the kingdom's civil war.",
+      "Write final dialogue lines for the blacksmith character.",
+      "Tune quest gold rewards against our live economy metrics.",
+      "Plan a playtest for the quest with eight players."
+    ],
+    "sibling_distractors": [
+      "design/game-accessibility-planner",
+      "data/game-balance-analyzer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Turn this premise into quest objectives and branches: a lighthouse keeper has lost the signal lens.",
+      "Our escort quest can soft-lock if the merchant dies; propose a recovery structure.",
+      "Plan quest pacing for a 12-minute intro with one optional ally branch."
+    ],
+    "near_miss_negatives": [
+      "Add input remapping and subtitles to the quest interface.",
+      "Implement the quest state machine in game code.",
+      "Certify the quest content for accessibility compliance."
+    ],
+    "sibling_distractors": [
+      "ops/game-playtest-coordinator",
+      "design/dialogue-graph-auditor"
+    ]
+  }
+}

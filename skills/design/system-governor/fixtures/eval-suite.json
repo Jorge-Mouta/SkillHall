@@ -1,0 +1,159 @@
+{
+  "skill": "system-governor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-token-deprecation-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A spacing token named space-sm (8px) is being replaced by space-2. Twelve product areas use it, two teams hard-coded 8px, and docs still show space-sm. Define the lifecycle, migration, and removal checks.",
+      "oracle_output": "Mark space-sm as deprecated with space-2 as the replacement, set an owner and a dated removal window, and update docs first. Inventory the twelve consumers and flag the two hard-coded 8px cases for replacement. Migration checks should search for space-sm and hard-coded 8px in spacing contexts, then verify affected screens visually and with accessibility review for spacing-dependent targets. Do not remove space-sm until the consumer search is clean or each remaining use has an approved exception with an expiry date.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deprecated"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "space-2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "exception"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "hard-coded 8px"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "remove immediately"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYSTEM-GOVERNOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-breaking-button-change",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A team proposes changing the primary button's default height and removing the 'small' variant because only two screens use it. The component is stable and used across the product. What must governance require before this ships?",
+      "oracle_output": "Treat the height change and variant removal as a breaking change to a stable component. Require an impact review listing all consumers, including the two small-variant screens, and a migration path for them. Document the new default and either retire 'small' with a deprecation window or preserve it until migrations finish. Add visual and accessibility checks for button targets and spacing, update documentation and changelog, and do not allow silent removal based on a two-screen sample.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "breaking change"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "migration path"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "deprecation window"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "accessibility"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "two screens proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYSTEM-GOVERNOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-variant-governance",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A card component has variants for elevation, border, padding, media position, and two bespoke layouts. How should we define supported variants and handle the bespoke layouts?",
+      "oracle_output": "Define a small set of supported axes—emphasis (flat, raised), media position, and density—with explicit allowed combinations. Reject arbitrary padding values and treat bespoke layouts as separate compositions or one-off patterns, not hidden card variants. Assign an owner and require documentation for each supported combination, including states and accessibility behavior. If a bespoke layout has repeated demand, run a proposal for a named variant with evidence; otherwise allow an exception with expiry rather than expanding the matrix by default.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "axes"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "bespoke"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "exception with expiry"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "documentation"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "any combination"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYSTEM-GOVERNOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-component-proposal-docs",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A new date-range picker is proposed for the design system. What lifecycle state and documentation should it start with, and what is needed to become stable?",
+      "oracle_output": "Start the date-range picker in beta with a named owner, defined consumers, and a limited support commitment. Require docs covering purpose, anatomy, props and states, keyboard and screen-reader behavior, validation and error states, do/don't guidance, and changelog. To become stable, record successful use in at least the planned consumer set, resolve accessibility and edge-case findings, and confirm migration or naming consistency with existing date controls. Keep it out of stable status while those checks are unverified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "beta"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "keyboard"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "owner"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "stable"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "stable immediately"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYSTEM-GOVERNOR-4-ORACLE"
+      ]
+    }
+  ]
+}

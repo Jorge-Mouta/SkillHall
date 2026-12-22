@@ -1,0 +1,139 @@
+{
+  "skill": "permission-matrix-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tenant-object-auth",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Authorized review: the matrix grants tenant-admin invoice:read and invoice:update within its own tenant. The handler checks the tenant-admin role and then loads /invoices/{id} by invoice ID only. A Tenant A admin receives a Tenant B invoice. What finding and negative test are needed?",
+      "oracle_output": "Report a missing object-level authorization and tenant-scoping defect. The handler must derive tenant or ownership from the authenticated session and query the invoice by both invoice ID and tenant ID, denying when no matching record exists. Do not trust a client-supplied tenant ID. Add a negative test with synthetic tenants where Tenant A requests a Tenant B invoice and expect denial with no invoice data, using the application's consistent not-found or forbidden policy. Extend the test to nested resources and bulk actions.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "object-level"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "tenant"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "negative test"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "session"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERMISSION-MATRIX-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-default-allow-endpoint",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A new POST /reports/export endpoint was added without a matrix entry. The router historically defaulted to deny, but now allows any authenticated user when no policy matches. What regression and remediation should be reported?",
+      "oracle_output": "Report a default-policy regression: the router must fail closed and deny when no explicit policy matches. Add an explicit export permission, wire it to the matrix, and document which roles may export. Add tests for unknown roles and unlisted actions expecting denial, audit requests that trigger fallback behavior, and inventory all routes to find other unlisted endpoints. The prior default-deny behavior should be restored and verified in deployment configuration, not only in code comments.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "default"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "deny"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "export"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "regression"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERMISSION-MATRIX-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-support-role-delete",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The support role needs to update ticket status. The current matrix also grants ticket:delete and customer:read across all tenants because it is convenient for the owner. How should we review this under least privilege?",
+      "oracle_output": "Recommend separating ticket status updates from ticket deletion and limiting customer reads to assigned tenants or cases. The delete capability should have a separate role or time-bound elevation with approval and audit. Ask the owner to justify each permission, then define negative tests for support users attempting delete and cross-tenant reads. Prioritize the highest-impact excess, but treat the exact role split as a product and risk decision. Record accepted residual risk and review triggers. This is a least privilege role split.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "delete"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "least privilege"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tenant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "elevation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERMISSION-MATRIX-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-negative-test-existence",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our negative tests assert 403 for all denials. Cross-tenant GET returns 403, while a missing object returns 404, revealing that the object exists. What test policy should we adopt?",
+      "oracle_output": "Adopt a consistent anti-enumeration policy. For cross-tenant access, return the same response as for a missing object, commonly 404, so existence is not disclosed; use 401 for unauthenticated requests and 403 only for known resources the caller is forbidden to access within its own scope. Test both status and response body for data leakage, and log denials server-side. Update every object-level test case to match the policy and audit existing handlers for mixed behavior.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "404"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "403"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "existence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "anti-enumeration"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERMISSION-MATRIX-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

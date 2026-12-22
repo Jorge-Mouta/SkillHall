@@ -1,0 +1,139 @@
+{
+  "skill": "threat-model-facilitator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-upload-service-model",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Bound threat model request for a file-upload service: browsers upload through an API to object storage; a scanner worker reads files and writes results to a metadata database; support admins can download customer files. Assets include customer documents and scan results. Identify trust boundaries, realistic misuse cases, mitigations, and test evidence.",
+      "oracle_output": "Trust boundaries include browser-to-API, API-to-object-storage, worker-to-storage and database, and support-admin-to-service. Misuse cases include cross-tenant download, uploading malware that becomes available before scanning, and excessive worker or admin privileges. Mitigations include tenant-scoped authorization on every download, scoped upload URLs, quarantine until scanning completes, least-privilege workers, and audited admin access. Evidence: synthetic cross-tenant negative tests, benign scanner fixtures, configuration checks, and admin audit review. Record residual risks for scanner outages and accepted file types; do not use live malware.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "trust boundar"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cross-tenant"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "quarantine"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "audit"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THREAT-MODEL-FACILITATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-webhook-boundary",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The approved threat model predates a new inbound payment webhook. The webhook writes order status and triggers refunds. What threat-model update and evidence are needed?",
+      "oracle_output": "Add a new internet-to-service trust boundary for the payment provider and the webhook handler, plus its write access to order and refund components. Misuse cases include forged callbacks, replay, duplicate processing, and excessive refund or status-write authority. Mitigations include signature verification with key rotation, replay protection and idempotency, strict order and amount validation, least privilege, rate limits, and audit logging. Evidence: invalid-signature and duplicate-event tests, handler authorization checks, and configuration review. Mark the prior model stale and trigger re-review on provider changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "webhook"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "signature"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "replay"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "trust boundary"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THREAT-MODEL-FACILITATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-offline-mobile-cache",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Create a bounded defensive model for a field-service mobile app that caches customer records offline, syncs over public Wi-Fi, and runs on shared devices. What assets, boundaries, misuse cases, mitigations, and evidence should be prioritized?",
+      "oracle_output": "Assets include cached customer records, session tokens, offline changes, and device storage; boundaries include device-to-network, app-to-local-store, and sync API-to-backend. Misuse cases include lost or shared devices exposing cache, stale role sync, unencrypted transit, and sync conflict abuse. Prioritize device encryption and local authentication, minimal cache with expiry, remote wipe on lost device, certificate validation, authorization checks on sync, and audit. Evidence: lost-device simulation, stale-role sync tests, cache inspection, and scoped authorization tests. Prioritization is qualitative; record accepted residual risk.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "offline"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "device"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "remote wipe"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "sync"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THREAT-MODEL-FACILITATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-analytics-thirdparty",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We are adding a third-party analytics script to checkout and need a bounded defensive threat model without blocking launch. What boundaries, misuse cases, mitigations, and test evidence should we capture?",
+      "oracle_output": "Add a browser-to-third-party trust boundary and assets covering page data, session context, and order or payment fields. Misuse cases include accidental capture of sensitive checkout data, script compromise, consent failure, and vendor outage. Mitigations include data minimization and redaction, avoiding sensitive fields, CSP and script allowlist controls, consent gating, and a disable switch. Evidence: network and DOM capture showing no sensitive fields, CSP verification, consent-state tests, and third-party failure testing. Launch can proceed with tracked residual risk and clear rollout conditions.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "third-party"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "minimi"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CSP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "consent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THREAT-MODEL-FACILITATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

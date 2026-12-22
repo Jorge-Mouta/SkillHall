@@ -1,0 +1,44 @@
+{
+  "skill": "customer-feedback-triage",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Triage these 25 app-store reviews into issues, dedupe similar complaints, and show severity with source links.",
+      "Group support tickets and sales call notes about login failures; preserve provenance and flag duplicates.",
+      "Create a prioritized issue list from beta feedback using our supplied severity rubric.",
+      "Draft internal follow-up notes for the top three feedback themes, without sending anything.",
+      "Separate feature requests from bug reports in this feedback export and explain the priority rationale."
+    ],
+    "near_miss_negatives": [
+      "Send a personalized apology email to every customer in the feedback file.",
+      "Commit the top request to next quarter's product roadmap.",
+      "Reply to app-store reviews automatically.",
+      "Build a sentiment analysis model and deploy it.",
+      "Approve the feature prioritization for the engineering team."
+    ],
+    "sibling_distractors": [
+      "ops/support-escalation-router",
+      "product/roadmap-prioritizer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We have feedback from surveys, chat, and support with mixed detail; build an evidence-backed issue list and mark gaps.",
+      "Deduplicate these NPS comments about billing confusion while keeping channel and account provenance.",
+      "Review this feedback batch for severity and follow-up drafts; do not promise fixes or contact customers."
+    ],
+    "near_miss_negatives": [
+      "Ask customers for more details by posting in the support queue.",
+      "Delete duplicate customer records from the CRM.",
+      "Calculate the revenue impact of each feature request."
+    ],
+    "sibling_distractors": [
+      "research/feedback-survey-designer",
+      "ops/crm-data-cleanup"
+    ]
+  }
+}

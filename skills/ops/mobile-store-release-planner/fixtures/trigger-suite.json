@@ -1,0 +1,44 @@
+{
+  "skill": "mobile-store-release-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should we plan a staged app-store release for a new iOS and Android notes app with test tracks and privacy declarations?",
+      "What store assets, signed build checks, and privacy inputs are needed before submitting our mobile app?",
+      "What should a release readiness checklist cover from closed test track to a 10% production rollout?",
+      "How should we prepare privacy disclosure inputs and a test-track plan for a photo-sharing app?",
+      "How should we verify current App Store and Play requirements before a mobile release?"
+    ],
+    "near_miss_negatives": [
+      "Submit our app to App Store Connect and Google Play Console now.",
+      "Generate signing keys and commit them so the team can build releases.",
+      "Design desktop updater rollback and interrupted-update retry.",
+      "Design mobile notification quiet hours and per-category opt-out.",
+      "Plan desktop process boundaries and filesystem isolation."
+    ],
+    "sibling_distractors": [
+      "code/desktop-update-auditor",
+      "design/mobile-notification-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our app collects analytics and location; how should we plan store privacy declarations and privacy reconciliation?",
+      "What phased rollout, halt criteria, and authorization gate should we plan before submission?",
+      "How should we check signed build identity, versioning, and localized store asset readiness?"
+    ],
+    "near_miss_negatives": [
+      "Write an App Store optimization keyword and growth campaign.",
+      "Fix a production mobile crash reported by users.",
+      "Give a legal opinion on whether our privacy policy complies with GDPR."
+    ],
+    "sibling_distractors": [
+      "legal/privacy-counsel",
+      "marketing/app-store-optimization-strategist"
+    ]
+  }
+}

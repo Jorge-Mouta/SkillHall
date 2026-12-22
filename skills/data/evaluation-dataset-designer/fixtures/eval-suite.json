@@ -1,0 +1,139 @@
+{
+  "skill": "evaluation-dataset-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-ticket-intent-eval-set",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Create an eval dataset plan for classifying 500 support tickets into 8 intents. You have 1,200 historical tickets with source IDs and a 400-ticket test set already used in prior reporting. Budget: 150 new labeled cases. No model runs.",
+      "oracle_output": "Define the task contract and sample 150 cases across all 8 intents, including rare intents, ambiguous tickets, and out-of-scope requests. Exclude or deduplicate against the 400-ticket prior test set to prevent leakage, and record source IDs plus a labeling rubric. Expected truth should be intent labels with an ambiguous/unknown bucket and rationale; do not force disputes into one class. Split into dev, calibration, and held-out groups with a coverage matrix. Return dataset records and a note that no model performance was measured.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "150 cases"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "400-ticket prior test set"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "ambiguous/unknown"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no model performance"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVALUATION-DATASET-DESIGNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-leaked-eval-cases",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A draft eval set contains prompts copied from the public test split, no source column, 10 duplicate rows, and all ambiguous cases silently assigned a single answer. What defects must be rejected and what should change?",
+      "oracle_output": "Reject the draft: copied public test items contaminate the evaluation and must be removed or replaced; missing source provenance makes rights and traceability unverifiable; duplicate rows inflate coverage; and silently resolving ambiguity hides label uncertainty. Replace contaminated cases with fresh items, add provenance and source IDs, run a dedup pass, and move ambiguous cases to a tagged bucket with rubric notes or exclude them transparently. Keep the set unexecuted and report the changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the draft"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "contaminate"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provenance"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "tagged bucket"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVALUATION-DATASET-DESIGNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-multilingual-coverage-gap",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "You have 80 English and 20 Spanish prompts for a bilingual helpdesk eval; intended population is 60% English and 40% Spanish. Add 50 cases without inventing real customer data and document limitations.",
+      "oracle_output": "Allocate 10 additional English and 40 Spanish cases to reach 90 English and 60 Spanish, matching the 60/40 target, but do not claim representativeness from quota matching alone. Use synthetic or consented seed-based cases marked as such, record provenance and task-type strata, and tag ambiguous items. Document that synthetic cases need separate analysis and that language-quality review is pending. No model performance is measured.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "90 English and 60 Spanish"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "synthetic"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provenance"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "No model performance"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVALUATION-DATASET-DESIGNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-policy-answer-rubric",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Draft expected truth for 30 policy Q&A eval prompts: some questions have a clear rule, some depend on missing jurisdiction, and some have two plausible answers. How should the dataset represent them?",
+      "oracle_output": "Represent expected truth in three buckets: determinate cases with a cited rule and concise answer; underspecified cases tagged needs jurisdiction/date with the missing fields instead of a fabricated answer; and disputed cases with two acceptable answers plus rationale and rubric. Add provenance and a split plan, and keep the dataset unexecuted. Ambiguity tags should remain visible to scorers rather than being collapsed into one gold label.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "three buckets"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "needs jurisdiction/date"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "two acceptable answers"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "unexecuted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVALUATION-DATASET-DESIGNER-4-ORACLE"
+      ]
+    }
+  ]
+}

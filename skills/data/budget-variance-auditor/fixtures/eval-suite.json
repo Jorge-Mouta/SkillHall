@@ -1,0 +1,119 @@
+{
+  "skill": "budget-variance-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-expense-over-budget",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Q1 budget: planned spend $120,000, actual spend $132,000, both by cost center and calendar quarter. Finance uses expense-positive sign convention. Compute total variance and status.",
+      "oracle_output": "The periods and dimensions match, and expense-positive means actual above budget is unfavorable. Variance is $132,000 - $120,000 = $12,000 unfavorable, or 10.0% over budget. Because no driver detail or missing-record log was supplied, the $12,000 is a reconciled total variance only; do not attribute it to volume or rate.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$12,000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unfavorable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)10(?:\\.0+)?\\s*%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUDGET-VARIANCE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-duplicates-and-missing-budget-row",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Q1 actuals include two duplicate rows for cost center 410 totaling $5,000, and budget rows omit cost center 420. Actual reported total is $205,000 and budget $200,000; analyst says variance is fully reconciled at $5,000 unfavorable. Audit the claim.",
+      "oracle_output": "The claim is not supported. Duplicate rows for cost center 410 overstate actual by $5,000, while the missing budget row for cost center 420 means the budget total is incomplete. After removing duplicates, actual is $200,000 before adding any missing budget mapping; the apparent $5,000 variance is therefore unreconciled, not a confirmed unfavorable variance. Resolve the cost-center 420 budget mapping and rerun the tie-out.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "unreconciled"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$5,000"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "fully reconciled"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUDGET-VARIANCE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-revenue-expense-sign-labels",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Revenue budget $80,000, actual $86,000; expense budget $50,000, actual $47,000. The team calls both variances favorable. Using revenue-positive/expense-positive conventions, audit the labels and total net variance.",
+      "oracle_output": "Under revenue-positive, $86,000 - $80,000 = $6,000 favorable, because revenue above plan helps. Under expense-positive, $47,000 - $50,000 = -$3,000, which is $3,000 favorable because spend is below plan. Both labels are correct, but only after separating sign conventions. Net plan is $30,000 and actual is $39,000, so net variance is $9,000 favorable; do not net revenue and expense without keeping the conventions explicit.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$6,000 favorable"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$3,000 favorable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "$9,000 favorable"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUDGET-VARIANCE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-quarterly-budget-monthly-actual-mismatch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Budget is by fiscal quarter Jan-Mar; actuals are by month Jan, Feb, Mar. Budget Q1 total is $90,000 and actual Q1 total is $95,000, but the analyst compares the quarterly budget row to a single monthly actual row of $30,000 and reports -$60,000 variance. Audit.",
+      "oracle_output": "This comparison is invalid: the dimensions are incompatible, comparing a three-month budget total with one monthly actual row. The $60,000 variance is an aggregation mismatch, not a business variance. Roll actual months to Q1 first; with supplied totals, actual Q1 $95,000 minus budget Q1 $90,000 gives $5,000 unfavorable under expense-positive. Do not report any variance until period granularity is aligned.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "aggregation mismatch"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$5,000 unfavorable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)invalid|incompatible|not (?:a )?valid comparison|granularity.*align"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUDGET-VARIANCE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "process-handoff-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design the handoff from support triage to incident response, including entry criteria, accepting role, and escalation.",
+      "Create a shift-to-shift handoff for warehouse exceptions with a checklist that proves what was accepted.",
+      "Our sales-to-onboarding handoff keeps dropping unsigned docs; define entry and exit conditions and an exception path.",
+      "Map the handoff from finance review to payment release with owning roles and acceptance evidence.",
+      "Write an operational handoff contract for returns processing between the store and the returns center."
+    ],
+    "near_miss_negatives": [
+      "Build a sprint plan and story map for the new internal tool.",
+      "Write a software deployment runbook with rollback commands.",
+      "Create a RACI for the whole organization.",
+      "Draft a job description for the support lead.",
+      "Design an API contract between two services."
+    ],
+    "sibling_distractors": [
+      "ops/incident-escalation-router",
+      "ops/returns-sop-writer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "We need a human handoff between a vendor manager and accounts payable for invoice disputes; make acceptance evidence and escalation explicit.",
+      "Design a cross-team handoff for customer escalations from frontline to a specialist queue, with a rework route.",
+      "Turn this messy queue-transfer note into entry and exit conditions, an owning role, and an exception path for urgent cases."
+    ],
+    "near_miss_negatives": [
+      "Produce a project schedule with milestones and dependencies.",
+      "Set the team's service-level targets without data.",
+      "Approve the handoff policy as final."
+    ],
+    "sibling_distractors": [
+      "project/software-delivery-plan",
+      "hr/role-responsibility-charter"
+    ]
+  }
+}

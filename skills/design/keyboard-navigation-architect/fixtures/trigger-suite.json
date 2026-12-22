@@ -1,0 +1,44 @@
+{
+  "skill": "keyboard-navigation-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design tab order and roving focus for a desktop app with a project tree, virtualized grid and detail pane.",
+      "Our issue dialog returns focus to the page body after Escape; how should focus be restored?",
+      "Create a keyboard shortcut scheme that does not fire while the user types in a comment field.",
+      "Specify roving tabindex and arrow-key behavior for a custom toolbar and splitter.",
+      "How should focus move when a pane is split or merged, and what test matrix covers it?"
+    ],
+    "near_miss_negatives": [
+      "Run a full WCAG 2.2 AA compliance audit of our app.",
+      "Test our mobile touch gestures and swipe navigation.",
+      "Design a mobile onboarding flow with permission prompts.",
+      "Review offline state recovery and retry behavior for mobile drafts.",
+      "Implement screen reader announcements and ARIA live region testing."
+    ],
+    "sibling_distractors": [
+      "code/mobile-offline-state-auditor",
+      "design/mobile-onboarding-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design keyboard navigation for an existing desktop calendar with grid selection and a help overlay.",
+      "Plan shortcut scoping, remapping and conflict handling for a desktop-heavy app.",
+      "Review dialog focus trap and tab sequence for a multi-pane editor; not a full accessibility audit."
+    ],
+    "near_miss_negatives": [
+      "Choose a global font and color palette for accessibility.",
+      "Audit cross-platform storage paths for our desktop app.",
+      "Write the browser extension keyboard shortcut manifest entries."
+    ],
+    "sibling_distractors": [
+      "design/wcag-conformance-auditor",
+      "design/mobile-touch-gesture-designer"
+    ]
+  }
+}

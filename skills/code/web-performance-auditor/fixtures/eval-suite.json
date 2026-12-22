@@ -1,0 +1,139 @@
+{
+  "skill": "web-performance-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-lcp-hero-waterfall",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Field p75 mobile LCP is 3.9s for a landing page. The hero is a CSS background image in a stylesheet loaded through a render-blocking link; the same stylesheet contains all footer styles. A third-party tag manager loads before the hero request. The LCP element is the hero image. What diagnosis and fix sequence do you propose, using only these facts and a trace to confirm?",
+      "oracle_output": "First confirm with a trace that the LCP element is the hero and identify whether delay is TTFB, resource load, or render delay. If the hero is late, move it to a discoverable image element with responsive sources and prioritized fetch, split or inline critical CSS so footer rules do not block discovery, and defer the tag manager until after critical render. Do not claim a target score or exact savings without measuring before and after. Verify field LCP and the resource waterfall, and check that footer styling and consent behavior still work.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "trace"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "discoverable"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "defer"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "Lighthouse score"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WEB-PERFORMANCE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-late-banner-cls",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Field CLS p75 rose to 0.19 after a promotional banner was injected below the header. The banner reserves no space, and a web font swaps to a narrower face. Which sources should be separated, and what fixes reduce shift without hiding the banner?",
+      "oracle_output": "Separate the two sources in a trace: an injected banner with no reserved box pushes content, while a font swap changes line widths. Reserve the banner's height in the server-rendered or pre-hydration layout and define acceptable font fallback metrics or preload the font; keep the banner visible and dismissible. Avoid transform-only tricks that hide the shift from users. Verify with field CLS segmented by banner exposure and a lab trace with slow font and late injection.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "banner"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "reserve"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "font"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "hide the banner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WEB-PERFORMANCE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-inp-long-task",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A field report shows INP p75 at 420 ms on a product list after a release. Lab traces show a 700 ms main-thread task during initial hydration and another 350 ms when tapping Add to cart. Analytics is bundled with the list logic. What attribution and experiments do you propose?",
+      "oracle_output": "Split the two interactions and attribute tasks in traces: hydration work delays input readiness, while the add-to-cart task likely includes analytics serialization and state work. Profile both, then test smaller independent changes: defer noncritical analytics, reduce synchronous work in the tap handler and hydrating subtree, and render pending feedback immediately. Do not claim INP will meet a threshold without re-measuring field data. Verify with interaction traces and field INP segmented by device and page.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "INP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "defer"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "field"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "guarantee INP"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WEB-PERFORMANCE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-field-lab-gap",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Your team has lab traces showing good CLS and LCP, but field p75 is poor on low-end Android. RUM lacks element attribution, and an A/B test is active. How would you plan diagnosis and prioritization without inventing numbers or stopping the experiment?",
+      "oracle_output": "Treat lab and field as different populations; state that the gap may come from device class, network, cache state, or the experiment variant. Add lightweight attribution for LCP element, CLS sources, and INP interactions, segmented by experiment arm and device, while keeping the experiment running. Prioritize fixes that explain the largest measured contribution, with provisional ranking until attribution arrives. Verify the instrumentation itself and compare like-for-like cohorts; do not report a score or causal effect from missing data.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "field"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "segmented"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "field data equals lab data"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WEB-PERFORMANCE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

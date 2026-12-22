@@ -1,0 +1,44 @@
+{
+  "skill": "form-flow-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should I split a long grant application into steps without losing user input?",
+      "Design validation and error recovery for a multi-step profile form.",
+      "When should a multi-step form save a draft and how should resuming work?",
+      "Write accessible labels and error associations for a form with conditional fields.",
+      "How do I design review and submission states for a request form?"
+    ],
+    "near_miss_negatives": [
+      "Audit a checkout page for payment and tax compliance.",
+      "Build the form's backend validation API and database schema.",
+      "Design the information architecture and navigation for a support site.",
+      "Run a usability test with participants for a signup form.",
+      "Define design system token deprecation and component variants."
+    ],
+    "sibling_distractors": [
+      "design/information-architecture-planner",
+      "design/usability-test-planner"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Users abandon a long intake form at step three; how should save/resume and progress work?",
+      "How do I prevent duplicate submissions and handle a failed submit on a multi-step form?",
+      "Plan keyboard and screen-reader behavior for validation errors in a form flow."
+    ],
+    "near_miss_negatives": [
+      "Create brand identity and visual style for a form.",
+      "Write CSS for a floating label input.",
+      "Optimize checkout conversion with a multivariate test."
+    ],
+    "sibling_distractors": [
+      "design/design-system-governor",
+      "design/accessibility-audit"
+    ]
+  }
+}

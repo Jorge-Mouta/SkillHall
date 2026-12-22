@@ -1,0 +1,44 @@
+{
+  "skill": "offline-sync-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "How should a mobile notes app upload offline edits without creating duplicates after a timeout?",
+      "Two devices edit the same field offline. What conflict rule should we define?",
+      "How do offline deletes work without a stale device resurrecting the record?",
+      "Our upload queue retries after a crash. How do we make each edit idempotent?",
+      "What should the UI show for queued, syncing, conflicted, and failed operations?"
+    ],
+    "near_miss_negatives": [
+      "How do we precache static assets in a service worker?",
+      "Audit Redis cache invalidation for stale prices.",
+      "Review race conditions in our async background queue.",
+      "Audit file upload tenant isolation and content scanning.",
+      "Which CDN TTL should we set for uploaded images?"
+    ],
+    "sibling_distractors": [
+      "Audit cache consistency and invalidation for synced tenant metadata.",
+      "Review cancellation and shared-state races in the sync worker."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "A field-service app lets technicians edit job notes while a dispatcher reassigns the job. Design sync and conflict semantics.",
+      "Our sync sends batches and stores one cursor after the whole batch. How do we resume after a mid-batch crash?",
+      "Should deletions use tombstones or a deleted flag, and how long should tombstones be retained?"
+    ],
+    "near_miss_negatives": [
+      "Optimize IndexedDB read performance for a large local history.",
+      "How do we implement background fetch for push notifications?",
+      "Review database transaction isolation for concurrent updates."
+    ],
+    "sibling_distractors": [
+      "Review authorized upload storage isolation and download security.",
+      "Design a PWA service-worker precache and versioning strategy."
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "desktop-app-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We're building a local-first desktop notes app with a renderer UI and native file access; how should we split processes and IPC?",
+      "Should our desktop renderer open user files directly, or does it need a filesystem broker?",
+      "How should we map trust zones and native-renderer messaging for a desktop app that opens local projects?",
+      "How do we keep a compromised UI from reading arbitrary files in a desktop app?",
+      "What architecture decisions matter for a desktop app that needs offline use, native menus, and tray integration?"
+    ],
+    "near_miss_negatives": [
+      "Plan microservices and an API gateway for a cloud web dashboard.",
+      "Review desktop updater manifest signatures and rollback behavior.",
+      "Design consented mobile notifications and quiet hours.",
+      "Prepare App Store screenshots, test tracks, and privacy declarations.",
+      "Choose a CSS framework and color palette for a desktop renderer."
+    ],
+    "sibling_distractors": [
+      "code/desktop-update-auditor",
+      "design/mobile-notification-designer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "For a Tauri-style shell, how do we decide which backend commands the webview may invoke?",
+      "What distribution and offline constraints should shape a Windows/macOS desktop architecture?",
+      "How should we design an IPC allowlist and path-escape tests for a two-process desktop editor?"
+    ],
+    "near_miss_negatives": [
+      "Set up a CI/CD pipeline that publishes desktop installers automatically.",
+      "Audit a single path-traversal bug in our existing file-opener function.",
+      "Create a cloud data-retention policy for a sync backend."
+    ],
+    "sibling_distractors": [
+      "ops/mobile-store-release-planner",
+      "security/desktop-threat-modeler"
+    ]
+  }
+}

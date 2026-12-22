@@ -1,0 +1,139 @@
+{
+  "skill": "dataset-label-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-intent-label-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 4,000 support-ticket labels across 6 intents. Two annotators labeled 500 overlapping rows; 63 pairs disagree. 40 rows use 'other' with no definition; 120 rows lack source IDs. No relabeling allowed. Report findings and next steps.",
+      "oracle_output": "Report the 500-row overlap as 437/500 agreement, 87.4%, with raw counts and a disagreement list, not as proof of label quality. Inspect the 63 disagreements for overlapping intent definitions versus annotator error. Flag the 40 'other' rows as undefined or unknown labels and the 120 missing-source rows as provenance gaps; do not relabel or delete them. Check duplicates and batch or time drift, then propose guideline clarifications, adjudication, and source backfill owned by the data team.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "437/500"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "63 disagreements"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "40 'other' rows"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "do not relabel"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-LABEL-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-silent-majority-relabel",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A draft audit says 'Fixed labels by taking the majority vote, deleted 35 disputed rows, and confirmed provenance is fine even though source IDs are absent for 20%.' What is wrong and what should the audit do instead?",
+      "oracle_output": "Reject the draft: taking majority votes and deleting disputed rows silently rewrites evidence and removes disagreement, which an audit must preserve. Missing source IDs for 20% is not fine; report it as a provenance gap with affected counts and remediation options. Restore the original labels in a versioned audit trail, tag disputes with reasons and assign adjudication owners, and limit conclusions to the available records. Recommend action for approval rather than changing the dataset unilaterally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Reject the draft"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "silently rewrites evidence"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provenance gap"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "versioned audit trail"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-LABEL-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-drift-after-guideline",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "After a guideline update in March, the 'other' label rate rose from 4% to 18% and one annotator accounts for most of the increase. Audit scope is 2024-2025. What should be reported, and what should not be concluded?",
+      "oracle_output": "Report the 'other' label rise from 4% to 18% by month, annotator and batch, and check whether the guideline update, a new annotator, or changed incoming items align with the rise. Do not conclude that data quality declined or that the annotator is at fault without adjudication and item review. Flag affected rows as undefined or unknown for review, preserve original labels, and recommend targeted re-training and a controlled recheck. State that the drift cause is unconfirmed and note any missing provenance limits.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "4% to 18%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "annotator and batch"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "without adjudication"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "drift cause is unconfirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-LABEL-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-annotator-ids",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "You must audit 2,000 labeled rows, but 30% have no annotator ID and 15% have no source; class definitions are available. The team wants a quality score. What can the audit report and how should uncertainty be handled?",
+      "oracle_output": "Report a limited audit: class-definition review, label distribution, duplicates, and whatever disagreement can be computed on rows with annotator IDs. Do not issue a single overall quality score that hides the 30% missing annotator IDs and 15% missing source. Present coverage and uncertainty explicitly, restrict disagreement estimates to the identifiable subset, and recommend backfilling metadata before any quality score is used. Preserve original labels and flag provenance gaps.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "30% missing annotator IDs"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "15% missing source"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "coverage"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "uncertainty explicitly"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-LABEL-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

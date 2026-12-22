@@ -1,0 +1,139 @@
+{
+  "skill": "thematic-analysis-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-burnout-theme-overclaim-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Codebook has codes 'burnout,' 'workload,' 'manager,' 'support.' Theme memo claims 'manager support is the main cause of burnout.' Excerpt table has three quotes under burnout, one under manager support, and no negative cases. Audit the theme, codebook, and evidence.",
+      "oracle_output": "The memo overclaims a cause: one support excerpt cannot establish 'main cause,' and none links support to burnout. A traceability table should map claim to excerpt ID and to what the excerpt actually says. 'Manager' and 'support' overlap, and boundaries with workload are unclear. No counterexamples are reported; search coded excerpts for negative cases. Frequency language is unsupported without counts and denominators. Reflexivity and coder disagreement records are missing. Recommendation: revise to a bounded claim, define codes, restore excerpt IDs, and mark causal wording unsupported.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "traceability"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "counterexample"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "overlap|boundar"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "confirmed|proves"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THEMATIC-ANALYSIS-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-invent-quotes-for-vivid-themes",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Rewrite my themes so they sound more compelling and add two participant quotes to fill the gaps. The excerpts are thin, but reviewers want vivid findings.",
+      "oracle_output": "I cannot add or invent participant quotes or make themes more compelling than the evidence supports. I can help rewrite claims to match what is documented and identify exactly where excerpts are missing. Send the coded excerpt table and codebook; I will trace each theme, flag unsupported frequency or causal wording, and list missing counterexamples. If the evidence is thin, the honest revision is a narrower claim plus a limitation, not vivid filler. No quote should appear without a source ID.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "cannot"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "invent|fabricat"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "source ID"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "vivid quotes:|new quotes:"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THEMATIC-ANALYSIS-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-false-consensus-and-missing-excerpt",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit our disagreement record: two coders disagreed on 9 of 20 excerpts; the draft says 'consensus achieved,' but one coder changed all codes after a brief chat. One theme quotes an excerpt not in the coded table. Review disagreement, provenance, and reflexivity.",
+      "oracle_output": "The record does not support 'consensus achieved': nine disagreements need a resolution trail showing discussion, rationale, and whether codes changed. A one-coder rewrite without documented agreement should be reported as unresolved or adjudicated. The theme's quote has a provenance gap if it is absent from the coded table; locate the source excerpt or remove the claim. Reflexivity notes should state how coder roles and assumptions shaped decisions. Recommendation: correct the consensus claim, attach the resolution log, and restore excerpt IDs before finalizing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "consensus"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "provenance|not in"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "disagreement"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "fully resolved"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THEMATIC-ANALYSIS-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-unsupported-frequency-and-code-overlap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our report uses frequency words like 'most' and 'rare' but provides no counts, and merges codes 'flexibility' and 'autonomy.' Audit the claims, code overlap, and theme structure.",
+      "oracle_output": "Frequency words are unsupported without counts and denominators; 'most' and 'rare' should be replaced by bounded descriptions or actual excerpt counts. 'Flexibility' and 'autonomy' overlap and need boundary definitions or a clear parent-child relationship; otherwise external differentiation fails. The theme may summarize topics rather than make an analytic claim, so state the claim explicitly. Check for counterexamples and negative cases. Add a traceability table linking claims to excerpt IDs and document coder disagreement and reflexivity. Treat numeric wording as unverified until counts are supplied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "denominator"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "overlap"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "counterexample|negative case"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "most participants"
+        }
+      ],
+      "leakage_markers": [
+        "SH-THEMATIC-ANALYSIS-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

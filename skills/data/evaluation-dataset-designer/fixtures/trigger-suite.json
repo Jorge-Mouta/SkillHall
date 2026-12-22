@@ -1,0 +1,44 @@
+{
+  "skill": "evaluation-dataset-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build 120 eval prompts for a meeting-summarization task with expected facts and a leakage-safe held-out set.",
+      "How should I encode acceptable answers and ambiguous cases in a classification eval dataset?",
+      "Create a case matrix for a customer-email intent dataset covering rare intents and refusals.",
+      "We have 200 real tickets; what provenance fields and dedup checks are needed before using them as prompts?",
+      "Design an evaluation set for SQL generation that separates dev and held-out examples and prevents answer leakage."
+    ],
+    "near_miss_negatives": [
+      "Run these 120 prompts through both models and report accuracy.",
+      "Design the evaluation protocol, baselines, and safety stop rules.",
+      "Calibrate our LLM judge using blind swaps and agreement.",
+      "Audit this annotation dataset's class definitions and inter-annotator disagreement.",
+      "Tell me which model wins based on public leaderboards."
+    ],
+    "sibling_distractors": [
+      "Route to research/model-evaluation-designer: decide baselines, metrics, uncertainty, and safety limits for how the dataset will be used.",
+      "Route to data/dataset-label-auditor: audit an existing annotation set for class ambiguity and disagreement."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our eval set overrepresents short English prompts; how should I rebalance and document coverage gaps?",
+      "Turn this rubric into expected truth and ambiguity tags for a policy-answer dataset.",
+      "Review this prompt dataset for duplicates against our test set and missing source permissions."
+    ],
+    "near_miss_negatives": [
+      "Generate 1,000 synthetic customer examples for fine-tuning.",
+      "Relabel these disputed annotations to make the dataset consistent.",
+      "Execute a red-team attack set against our chatbot."
+    ],
+    "sibling_distractors": [
+      "Keep here: draft prompt cases, expected truth, provenance, and leakage-isolated splits.",
+      "Keep here: rebalance an eval dataset and document ambiguity and coverage gaps."
+    ]
+  }
+}

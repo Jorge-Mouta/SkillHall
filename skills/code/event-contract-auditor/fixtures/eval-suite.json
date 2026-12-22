@@ -1,0 +1,139 @@
+{
+  "skill": "event-contract-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-additive-required-breaking",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "OrderCreated v1 has optional coupon. The team proposes adding required currency to v1 and production consumers assume absence of unknown required fields. Inventory compatibility and rollout. Events are retained 30 days. No schema registry is supplied.",
+      "oracle_output": "Adding a required field is a breaking change for old consumers and for new consumers reading retained v1 events without the field. Do not mutate v1 in place. Publish v2 with currency required and keep v1 readable, or add currency as optional in v1 and enforce presence at the application boundary after consumers are ready. Dual-publish v1 and v2 during migration, make consumers accept both, and test old v1 fixtures plus new v2 events. Without a registry, document the compatibility rule and verify each consumer pair.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "v2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)required.*breaking|breaking.*required"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "optional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "(?i)add required field to v1 is backward compatible"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVENT-CONTRACT-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-event-time-ordering",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A producer timestamps events using the local wall clock; two partitions process by user id. The consumer uses the event timestamp to discard older updates. A clock skew of 5 minutes causes newer state to be dropped. Audit ordering and timestamp semantics and specify a fix.",
+      "oracle_output": "Wall-clock event timestamps cannot safely order updates across producers or partitions under clock skew. Prefer a per-entity monotonic sequence or version emitted by the producer, or order by partition offset within the ordering key and treat event time as data, not order. If timestamps are required, define clock source and tolerance and never discard on timestamp alone without a version check. Keep the ordering key stable for the entity, tolerate out-of-order arrivals, and verify with skewed-clock and redelivery fixtures.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)monotonic|sequence|version|offset"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)sequence|version|offset"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "clock"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "(?i)event timestamp alone is sufficient"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVENT-CONTRACT-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partition-key-change",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An existing stream partitions by customer_id so all customer events are ordered. The team wants to partition by order_id to spread load. Two consumers rely on per-customer ordering and have no idempotency key. Audit compatibility, ordering, replay and migration.",
+      "oracle_output": "Changing the partition key breaks per-customer ordering guarantees because different orders for one customer may land on different partitions. Either keep customer_id for ordering or introduce a new stream or version with explicit ordering semantics and migrate consumers; do not silently change the key. Add a stable event id and consumer dedupe key before replay, and define a dual-publish or cutover window. Verify with a customer having multiple orders interleaved and a replay containing duplicates. Load spreading cannot be traded for ordering without consumer changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "partition key"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)per-customer ordering|ordering guarantee"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)dedupe|dedup"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "(?i)changing the key is safe without consumer changes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVENT-CONTRACT-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-replay-old-schema-dedupe",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A consumer offset is reset to replay 30 days after a bug. Events include schema v1 and v2; side effects are non-idempotent; retention is 30 days. Audit replay semantics and required safeguards before reset. No external lookup by event id is available.",
+      "oracle_output": "A reset replays both v1 and v2 events, so the consumer must handle both schemas and suppress effects already applied. Use a durable consumer ledger keyed by stable event id plus handler version, and make side effects transactional with that ledger or use an outbox. Backfill the ledger from known successful effects before replay if possible; without external lookup, require reconciliation or a dry-run diff to identify already-applied events. Replay in a bounded batch, monitor duplicate suppression, and test v1 and v2 fixtures plus repeated deliveries.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "(?i)ledger|dedup(?:e|lication) (?:store|table)|effect table"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)event id.*dedup|stable event id|event identifier"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "v1"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "(?i)reset offset is safe because replay is idempotent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EVENT-CONTRACT-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

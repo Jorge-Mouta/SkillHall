@@ -1,0 +1,119 @@
+{
+  "skill": "cache-consistency-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tenant-key-collision",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "The cache key is order:{orderId}; order IDs are generated per tenant and can repeat, so tenant A order 42 and tenant B order 42 both exist. The DB row is tenant-scoped. The read path fetches the cache before checking the session tenant, and writes commit the DB update then delete the key. Identify the consistency and access defects and the minimal fix.",
+      "oracle_output": "The key has a tenant collision: orderId repeats per tenant, so tenant A order 42 can hit tenant B's cached order 42. Authorize first and use a tenant-scoped key such as tenant:{tenantId}:order:{orderId}. Also, deleting only after commit can leave stale data if DEL fails or a concurrent read repopulates before invalidation; record invalidation failure for retry or use versioned writes, and bound staleness with TTL.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "collision"
+        },
+        {
+          "id": "constraint-2",
+          "type": "regex",
+          "value": "(?i)tenant.scoped key|key.*tenant|tenant.*cache key"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)DEL (?:fails|failure)|invalidation failure|failed (?:delete|invalidation)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CACHE-CONSISTENCY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-stale-after-delete-failure",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The write path commits the DB update and then deletes the cache key; a failed delete is logged while the request returns success. TTL is 24 hours. Duplicate queue delivery can replay an older write, and the only mitigation is retrying the delete once. Users reported stale prices for hours after an admin price change. Identify the failure modes and propose a versioned fix.",
+      "oracle_output": "The 24-hour TTL makes a failed DEL a long stale window. Worse, a read can repopulate from the old row between database commit and deletion, and replayed queue events can apply an older write after a newer one. Retrying DEL once does not close these races. Use versioned writes or compare-and-set with the database version, invalidate or fail the request when deletion cannot be confirmed, and retry via outbox with bounded backoff; keep TTL as a bound, not the guarantee.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "repopulate"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "versioned writes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)TTL.*(?:bound|insufficient|not.*guarantee)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CACHE-CONSISTENCY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-negative-cache-creation",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Coupon lookup caches misses for 30 minutes to reduce DB load. New coupons can be created and become valid immediately; support needs lookups to reflect new coupons within five minutes. There is no invalidation for not-found entries. What should change? State assumptions and avoid unmeasured performance claims.",
+      "oracle_output": "Negative caching conflicts with the create-later requirement: a cached miss can hide a new coupon for 30 minutes, violating the five-minute freshness target. Make the creation path invalidate the negative key, and cap negative TTL at five minutes or less. If the creation path cannot be confirmed, use a provisional policy without negative caching until it can. This is a consistency decision; do not claim DB load savings without measurement.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "negative"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "five minutes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)provisional|assumption|without negative caching|disable negative caching"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CACHE-CONSISTENCY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-outbox-cache-ordering",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "The order service commits order status and then separately inserts an outbox event. A worker deletes cache keys after publishing. A separate read path can repopulate the cache from a lagging replica. Cache TTL is 10 minutes. Review stale/version and concurrency behavior and propose a bounded design.",
+      "oracle_output": "Two races matter: a read can repopulate the cache from a lagging replica after invalidation, and a concurrent read can write an older value after a delete. Version the cached value and keys by order version; only store a value whose version is at least the existing cached version, and either read from the primary after writes or use a bounded invalidation delay. The outbox event must carry the version. The 10-minute TTL bounds but does not guarantee freshness. Persist the outbox event with the mutation in the same transaction; an insert after commit has a failure gap.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "regex",
+          "value": "lagging replica"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "version"
+        },
+        {
+          "id": "constraint-3",
+          "type": "regex",
+          "value": "(?i)(?:TTL.*(?:bound|not guarantee)|stale.*version)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CACHE-CONSISTENCY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "game-accessibility-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan accessibility for a PC action game with remapping, subtitles, color-coded danger, and camera shake.",
+      "How should we design an accessibility settings menu for a mobile game with one-handed play?",
+      "We need subtitles that identify speakers and off-screen sounds; what should the plan include?",
+      "Create an accessibility test pass for a first-person puzzle with audio-only clues.",
+      "How can we add assistance options to a boss fight without removing challenge by default?"
+    ],
+    "near_miss_negatives": [
+      "Certify this game as compliant with accessibility regulations.",
+      "Tune the boss fight's damage numbers for balance.",
+      "Plan a playtest session for eight players to observe onboarding.",
+      "Design quest objectives and rewards for the tutorial.",
+      "Write the final subtitle script and dialogue for the game."
+    ],
+    "sibling_distractors": [
+      "design/quest-structure-designer",
+      "data/game-balance-analyzer"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design redundant visual and audio feedback for a game that uses red danger indicators.",
+      "Our remapping menu excludes interact and confirm; what should the corrected plan cover?",
+      "Plan motion and subtitle options for a family-friendly co-op game, without claiming compliance."
+    ],
+    "near_miss_negatives": [
+      "Implement the accessibility settings menu in code.",
+      "Review our telemetry for colorblind mode usage and report rates.",
+      "Choose a legal accessibility standard for our studio and sign off on it."
+    ],
+    "sibling_distractors": [
+      "ops/game-playtest-coordinator",
+      "design/game-ui-flow-designer"
+    ]
+  }
+}

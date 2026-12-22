@@ -1,0 +1,144 @@
+{
+  "skill": "dependency-provenance-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-npm-publisher-repository-change",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "npm package billing-utils at version 4.2.0 was added. The lockfile has an integrity hash, package.json uses a caret range for 4.2.0, and registry metadata shows the publisher changed from org-billing to user-jdoe and the repository moved from an acme organization URL to a jdoe URL between 4.1.5 and 4.2.0. No vulnerability question. Review provenance and gaps.",
+      "oracle_output": "Flag a material provenance change: the publisher identity and repository moved between versions, unexplained by supplied evidence. The lockfile pins a hash for 4.2.0, but package.json uses a caret range that permits future versions; verify the pinned hash against an independently obtained registry attestation or signed release. Request release notes, maintainer ownership proof, provenance attestation and build diff. Treat the ownership change as unverified risk and escalate to the security incident owner if not confirmed; do not label the package malicious.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "publisher identity"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "repository moved"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "lockfile"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "is malicious"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPENDENCY-PROVENANCE-REVIEWER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-health-only-review-missed-signer",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our earlier dependency review only checked CVEs and outdated versions, so it approved a release whose signing key changed and whose source repository moved. Revise the provenance review steps and what evidence would have caught it.",
+      "oracle_output": "The prior review measured health, not origin integrity. Add a provenance gate that compares publisher and signing identity, source repository, release attestation and expected lockfile digest against the prior baseline for every version change, and requires the build to enforce the pinned digest. For this release, the changed signing key and moved repository should have caused a hold pending maintainer confirmation and signed release evidence. Preserve package metadata and escalate unresolved ownership changes; no vulnerability or licensing conclusion.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "signing"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "repository"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "lockfile"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "CVEs"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPENDENCY-PROVENANCE-REVIEWER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-crate-maintainer-handoff",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Rust crate fast-parse at version 1.8.0: the publisher changed after a maintainer handoff, releases are now unsigned, the repository URL is unchanged, and the lockfile checksum is present. Review what changed, confidence and evidence needed.",
+      "oracle_output": "Confirm the maintainer handoff through supplied release notes and registry metadata. A publisher identity change plus loss of release signing are provenance changes requiring verification; an unchanged repository and present lockfile checksum reduce but do not remove concern. Because releases are unsigned, the checksum may bind the downloaded artifact without tying it to a trusted publisher. Obtain prior signing setup, handoff proof and attestation. Mark the handoff unconfirmed until evidence; escalate if transfer cannot be verified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "maintainer handoff"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "unsigned"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "checksum"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "safe to install"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPENDENCY-PROVENANCE-REVIEWER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vendor-tarball-integrity-mismatch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A vendor sent a tarball claiming to be npm package ledger-sync at version 2.0.0. Supplied are tarball.sha256, registry metadata for the same version with a different integrity value, and a lockfile expecting a different sha512. No network is available. Review before use.",
+      "oracle_output": "Do not approve use: the supplied registry metadata shows a different integrity value for ledger-sync at 2.0.0, and the lockfile expects a different sha512 than the vendor tarball's sha256 can establish. This is an unresolved integrity mismatch, not proof of tampering. Request the exact registry artifact and resolved integrity, provenance or signature evidence, and a hash comparison performed in an authorized environment. Preserve all supplied artifacts and escalate to the supply-chain security owner before installation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "mismatch"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sha256"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "sha512"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "supply-chain security owner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "safe to install"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DEPENDENCY-PROVENANCE-REVIEWER-4-ORACLE"
+      ]
+    }
+  ]
+}

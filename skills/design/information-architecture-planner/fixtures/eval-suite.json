@@ -1,0 +1,159 @@
+{
+  "skill": "information-architecture-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-help-center-taxonomy",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "A travel booking help center has 120 articles spread across 14 ad hoc categories. Refunds, rescheduling, and baggage are top tasks; support links directly to 30 articles. Propose a candidate taxonomy and navigation approach that preserves deep links, and describe how you would validate grouping and labels. No usage analytics are available.",
+      "oracle_output": "I would map each article to a primary intent, starting with refunds, rescheduling, and baggage, then group remaining content under booking, account, and travel disruption. Draft six to eight top-level labels with two levels where needed, and keep all 30 support-linked URLs as stable deep links or add redirects. Because analytics are missing, treat clusters as provisional. Validate with a closed card sort on group labels and a tree test for the three top tasks, using first-click path and target success criteria.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "primary intent"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "redirects"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "provisional"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "card sort"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "tree test"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "measured success rate"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFORMATION-ARCHITECTURE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-flattened-nav-deep-links",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A docs site is flattening a three-level 'Guides > Integrations > Payments' section into 'Payments' under top-level Guides. Existing URLs include /guides/integrations/payments/api-keys and are linked from partner portals. What must the IA plan include before launch?",
+      "oracle_output": "Before launch, the plan must inventory every URL under that section and map each to the new location, including /guides/integrations/payments/api-keys. Preserve old URLs with redirects or stable aliases, and update navigation, cross-links, and search synonyms so 'Integrations' still routes users to the right content. Because partner portals link directly, treat those inbound links as a preservation requirement. Add a tree test or link check confirming the three key payment pages remain reachable, and flag any URL whose new home is undecided rather than dropping it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "/guides/integrations/payments/api-keys"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "redirects"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "partner portals"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "tree test"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "delete all old URLs"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFORMATION-ARCHITECTURE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-card-sort-label-choice",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We are deciding between top-level labels 'Billing', 'Payments', and 'Account & money' for a SaaS admin area. Plan a card sort that distinguishes grouping from naming and says how you will use the result without overclaiming.",
+      "oracle_output": "Use a closed card sort first to see whether invoices, plans, payment methods, and tax documents cohere under one label. Include a small open-sort follow-up for naming if participants consistently create a separate money-related pile. Ask participants to sort concrete task cards, not the candidate labels. Report agreement by card cluster and note small-sample limits; do not claim the label is proven. Choose the label that best matches the dominant cluster and flag conflicting cards for a tree test.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "closed card sort"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "open-sort"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "do not claim"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "small-sample limits"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "proven by"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFORMATION-ARCHITECTURE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-tree-test-onboarding-nav",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a tree test for a navigation that must serve both new users setting up a workspace and existing users changing billing settings. Name two tasks, success paths, and one risk of mixing audiences.",
+      "oracle_output": "Task one: 'You are new and want to invite your team to the workspace' with the path Home > Set up workspace > Invite team. Task two: 'You need to update the card on file' with the path Account > Billing > Payment methods. Define success as reaching the target node without backtracking to the root, and record first-click and directness as evidence. Mixing audiences risks new users being distracted by account controls and inflating failure; recruit or segment both groups if possible.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Invite team"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Payment methods"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "first-click"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "segment"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INFORMATION-ARCHITECTURE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

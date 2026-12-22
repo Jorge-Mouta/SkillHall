@@ -1,0 +1,44 @@
+{
+  "skill": "technical-tutorial-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write a tutorial that shows a new user how to export a report to CSV from the supplied CLI, including prerequisites, expected output, and a recovery step.",
+      "Turn these setup notes into a step-by-step tutorial with version constraints and a verification after each major step.",
+      "I need a procedural guide for migrating a local database, starting from the normal admin entry point with a backup check and rollback.",
+      "Create a tutorial for enabling a feature flag in the supplied web console, with exact menu steps and expected confirmation text.",
+      "Write reproducible steps for connecting the desktop client to the local server, including the known certificate error and safe recovery."
+    ],
+    "near_miss_negatives": [
+      "Write marketing copy for our new product launch page.",
+      "Create API reference documentation for every endpoint parameter.",
+      "Draft release notes summarizing the version 4.0 changes.",
+      "Design a lesson plan for a workshop on data literacy.",
+      "Audit this reproducibility package for missing seeds and environment files."
+    ],
+    "sibling_distractors": [
+      "writing/course-lesson-designer",
+      "research/reproducibility-auditor"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Draft a tutorial from these supplied facts: Python 3.11, virtual environment activation, install command, expected output, and import error.",
+      "Please turn this rough list of commands into a reader-ready tutorial that does not hide prerequisites or invent flags.",
+      "Author a short onboarding tutorial for running the supplied report generator, with version limits and troubleshooting for missing output."
+    ],
+    "near_miss_negatives": [
+      "Edit this fiction scene for subtext and point of view.",
+      "Explain the theory behind database indexing in a blog post.",
+      "Make a troubleshooting decision tree without any procedure for completing a task."
+    ],
+    "sibling_distractors": [
+      "writing/api-reference-writer",
+      "writing/fiction-scene-editor"
+    ]
+  }
+}

@@ -66,7 +66,7 @@ issue URL) and corresponding fields for Path B (`gh issue create`):
 | `failure_trace` | Yes | Concrete observed baseline failure or gap reference |
 | `use_when` | Yes | Positive trigger boundary phrasing |
 | `do_not_use` | Yes | Explicit negative boundary phrasing |
-| `package_notes` | Yes | Planned references/scripts, fixtures, and 2x2 matrix notes |
+| `package_notes` | No | Optional planned references/scripts, fixtures, and 2x2 matrix notes |
 
 ### Path A: Pre-Filled Issue URL (Default)
 

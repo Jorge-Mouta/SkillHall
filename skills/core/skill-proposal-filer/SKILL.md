@@ -3,7 +3,7 @@ name: skill-proposal-filer
 description: Deduplicate, validate, and file structured skill proposals as pre-filled issue URLs or confirmed issue-creation commands. Use when proposing a new portable skill after an observed failure trace or checking whether a requested capability already exists in the catalog or backlog. Do not use for authoring a full SKILL.md package, auto-merging untrusted proposals, or filing mechanical script requests.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   spec: "agentskills.io/v1"
   category: "core"
   tags: "proposal,intake,deduplication,governance,issues"
@@ -14,9 +14,6 @@ metadata:
 
 Deduplicate, validate, and package new portable skill proposals for maintainer
 intake without embedding credentials or auto-merging untrusted submissions.
-
-Status: `[UNVALIDATED-DRAFT]` until a no-skill baseline shows positive lift and
-the Gate 7 matrix passes.
 
 ## Inputs Expected
 
@@ -41,11 +38,11 @@ Degraded fallback: if catalog or backlog files are inaccessible, mark duplicate 
 1. Load `references/proposal-rubric.md` via `read_target`, then inspect `api/v1/index.json`, `api/v1/curated.json`, and `spec/backlog.json` via `read_target` and `search_corpus` to check existing skills, matching `job_id`s, or planned backlog items before drafting.
 2. Validate the proposed canonical ID against `spec/domains.json`: `<domain>/<subject>-<role>`, 2-5 lowercase hyphenated words starting with a letter, approved domain, no numeric/filler prefixes, and no vendor, model, or harness tokens.
 3. Run the deterministic-substitute test from `references/proposal-rubric.md`: if the task is purely mechanical (formatting, regex or BOM cleanup, schema parsing, hashing, or arithmetic), reject a prose skill proposal and recommend a standalone script instead.
-4. Require an observed failure trace, explicit `Use when` and `Do not use for` boundaries, and proposed fixtures plus 2x2 matrix notes.
+4. Require an observed failure trace, explicit `Use when` and `Do not use for` boundaries. Optional package notes can propose fixtures, references, verifiers and empirical matrix scenarios.
 5. Generate both credential-free filing paths (never embed credentials, store personal access tokens, or auto-merge):
    - **Path A (Default — Pre-filled Issue URL):** URL-encoded `https://github.com/<owner>/<repo>/issues/new?template=skill-proposal.yml&labels=skill-proposal&...` from catalog `site.repo` metadata (or `<owner>/<repo>` if absent) for sandboxed, web, or unauthenticated agents.
    - **Path B (Authenticated CLI Command):** `gh issue create --repo <owner>/<repo> --label skill-proposal ...` with `--dry-run` preview option and explicit user confirmation required before live submission.
-6. Record the governance quarantine notice: every filed proposal stays under `skill-proposal` for human maintainer review and Gate 7 verification before entering the catalog.
+6. Record the governance quarantine notice: every filed proposal stays under `skill-proposal` for human maintainer review and passing static contract checks before publication. Extended multi-harness promotion is optional.
 
 ## STOP and Escalation Rules
 
@@ -79,7 +76,7 @@ Degraded fallback: if catalog or backlog files are inaccessible, mark duplicate 
 - **Path B (Authenticated CLI — confirm before running):** `gh issue create --repo <owner>/<repo> --label skill-proposal ...` (preview with `--dry-run` first)
 
 ### Governance note
-- Quarantined under `skill-proposal` for human maintainer review and Gate 7 verification. No credentials embedded; no auto-merge.
+- Quarantined under `skill-proposal` for human maintainer review and static contract checks before publication. Extended multi-harness promotion is optional and separate. No credentials embedded; no auto-merge.
 
 ### Escalations
 - `[ESCALATE]` payload(s), or `none`
@@ -100,14 +97,16 @@ Degraded fallback: if catalog or backlog files are inaccessible, mark duplicate 
 - **Table rendering drift on compact tiers:** Emit plain tagged lines:
   `CHECK: <source> | KEY: <id-or-job> | STATUS: <clear|duplicate|unverified> | DETAIL: <note>`
 
-## Promotion Gate
+## Publication and empirical promotion
 
-`[UNVALIDATED-DRAFT]` may not be removed until all of the following hold:
+Publication requires human maintainer review and passing static contract checks; proposals remain quarantined until that review. Extended multi-harness promotion (`VERIFIED_2X2`) is optional. Do not claim empirical verification without an actual receipt.
+
+Publication criteria:
 
 - static lint passes with 0 blockers and 0 warnings
-- trigger suite meets Gate 2 cardinality and 0.90 validation thresholds
-- at least 3 repeat runs pass on deterministic graders
-- at least 2 held-out fixtures and 1 regression fixture pass
+- trigger suite meets Gate 2 cardinality, split isolation and declared precision/recall thresholds
+- eval fixtures include capability, regression and held-out examples with passing oracle assertions
+- applicable deterministic verifier fixture checks pass
 - zero `[BLOCKER-STATIC]`, `[BLOCKER-PORTABILITY]`, `[BLOCKER-SECURITY]`, or
   `[BLOCKER-DRIFT]` findings
 

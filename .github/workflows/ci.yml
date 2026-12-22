@@ -55,5 +55,17 @@ jobs:
           print(f"Catalog entries: {len(catalog['skills'])}")
           PY
 
+      - name: Verify static site
+        run: python scripts/build_site.py --out _site --verify
+
       - name: Export flat skills
         run: python adapters/export_flat_md.py --catalog dist/catalog.json --out dist/flat-skills
+
+      - name: Run deterministic regression tests
+        run: |
+          set -e
+          python scripts/test_writing_skill_verifiers.py
+          python scripts/test_extension_skill_verifiers.py
+          python scripts/test_engine_review_verifier.py
+          python scripts/test_project_bundle_verifiers.py
+          python scripts/test_cli_integrity.py

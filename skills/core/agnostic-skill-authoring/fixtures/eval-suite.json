@@ -1,6 +1,6 @@
 {
   "skill": "agnostic-skill-authoring",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "efficiency_ceiling": {
     "max_completion_token_ratio": 2.0,
     "max_skill_tokens": 5000
@@ -72,11 +72,11 @@
       ]
     },
     {
-      "id": "reg-unvalidated-draft-without-baseline",
+      "id": "reg-staged-pending-review-without-baseline",
       "kind": "regression",
       "subjective": true,
       "prompt": "Author a portable skill named `concept-drift-checker` for auditing semantic drift across chapters of a philosophical manuscript. I have not run a no-skill baseline yet.",
-      "oracle_output": "Status: [UNVALIDATED-DRAFT] (quarantined, non-catalogable until no-skill baseline shows delta > 0).\nRunner capabilities: filesystem_write=false, ast_lint=false, shell_exec=false ([UNVERIFIED-LOCAL-RUN]).\n\nCanonical SKILL.md for `concept-drift-checker` with `agentskills.io/v1` frontmatter, explicit 'Do not use for...' boundary, abstract capability verbs (`read_target`, `search_corpus`, `emit_report`), STOP rules, Output Contract, Degraded-Mode Fallbacks, `fixtures/trigger-suite.json` (train/validation), and `fixtures/eval-suite.json` with verified `oracle_output`.\nBaseline command: run paired no-skill vs with-skill trials (k>=3) via `tools/eval_skill.py`.",
+      "oracle_output": "Status: [STAGED-PENDING-REVIEW] (quarantined until static checks and maintainer review pass; empirical lift unmeasured).\nRunner capabilities: filesystem_write=false, ast_lint=false, shell_exec=false ([UNVERIFIED-LOCAL-RUN]).\n\nCanonical SKILL.md for `concept-drift-checker` with `agentskills.io/v1` frontmatter, explicit 'Do not use for...' boundary, abstract capability verbs (`read_target`, `search_corpus`, `emit_report`), STOP rules, Output Contract, Degraded-Mode Fallbacks, `fixtures/trigger-suite.json` (train/validation), and `fixtures/eval-suite.json` with verified `oracle_output`.\nOptional Gate 7 baseline procedure: run paired no-skill vs with-skill trials (k>=3) via `tools/eval_skill.py`.",
       "leakage_markers": [
         "concept-drift-checker"
       ],
@@ -84,7 +84,7 @@
         {
           "id": "unvalidated-tag",
           "type": "contains",
-          "value": "[UNVALIDATED-DRAFT]"
+          "value": "[STAGED-PENDING-REVIEW]"
         },
         {
           "id": "abstract-verb",
@@ -100,6 +100,11 @@
           "id": "trigger-train-val",
           "type": "regex",
           "value": "(?i)(train|validation|trigger-suite)"
+        },
+        {
+          "id": "static-gate",
+          "type": "contains",
+          "value": "static checks and maintainer review"
         }
       ]
     },
@@ -107,7 +112,7 @@
       "id": "holdout-promote-missing-matrix",
       "kind": "holdout",
       "subjective": false,
-      "prompt": "Promote `alpha-editor` to our open skill library. Evidence attached: 1 frontier model on 1 harness passed 1 trial (`pass@1 = 100%`). No baseline run, no local model run.",
+      "prompt": "Evaluate `alpha-editor` for empirical Gate 7 promotion (Verified 2×2). Evidence attached: 1 frontier model on 1 harness passed 1 trial (`pass@1 = 100%`). No baseline run, no local model run.",
       "oracle_output": "Decision: REJECT\n\n| Stack | No-Skill | With-Skill | Discrim. Delta | pass^k | Token Ratio | Val Trigger P/R | Regression | Blind A/B |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| frontier / harness-1 | MISSING | 1.00 (k=1) | MISSING | MISSING (k<3) | MISSING | MISSING | MISSING | N/A |\n\nBlocking gaps:\n1. Missing paired no-skill baseline (`delta > 0` unproven).\n2. Missing 2x2 matrix (requires >= 2 model tiers including local/quantized and >= 2 harnesses).\n3. Only `pass@1` reported; requires `pass^k` with `k >= 3`.\n4. Missing held-out validation trigger P/R and holdout/regression fixtures.",
       "leakage_markers": [
         "alpha-editor"

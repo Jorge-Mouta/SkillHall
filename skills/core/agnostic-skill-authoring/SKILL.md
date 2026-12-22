@@ -3,14 +3,14 @@ name: agnostic-skill-authoring
 description: Use this skill to author, audit, and empirically promote harness- and model-agnostic agent skills as tested contracts. Trigger when turning observed agent failures into reusable skills, auditing a SKILL.md for portability, naming, or security risks, building train/validation trigger suites or oracle-verified eval fixtures, or evaluating promotion receipts for an open skill library. Do not use for one-off prompts, ad-hoc prose editing, or single-vendor runtime configs.
 license: MIT
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   spec: "agentskills.io/v1"
   status: "VERIFIED"
 ---
 
 # agnostic-skill-authoring
 
-Build, audit, and empirically gate-check portable agent skills as falsifiable contracts. Every gate closes a measured failure mode: attention dilution, trigger overfitting, naming collisions, harness lock-in, model-tier collapse, doc-script drift, unsolvable graders, and context poisoning.
+Build, audit, and empirically gate-check portable agent skills as falsifiable contracts. Static publication requires Gates 0–6 checks and maintainer approval; Gate 7 is the separate empirical promotion to Verified 2×2. Every gate closes a measured failure mode: attention dilution, trigger overfitting, naming collisions, harness lock-in, model-tier collapse, doc-script drift, unsolvable graders, and context poisoning.
 
 ## Operating Modes
 
@@ -29,14 +29,14 @@ Emit `[ESCALATE]` and halt instead of guessing or papering over defects when:
 1. **Deterministic substitute or context-only state**: If the job is purely mechanical (formatting, regex validation, hashing, arithmetic, schema checking), attempts to solve deterministic state/hash/math checks via prose alone, or omits post-compaction re-anchoring on stateful/multi-step workflows, reject a prose-only skill and require a standalone verifier script and external ground truth.
 2. **Security blocker detected (`AUDIT` / `PROMOTE`)**: Hidden directives, secret/env harvesting, dynamic code eval, or unpinned remote execution in `SKILL.md`, `references/`, or `scripts/` triggers `[BLOCKER-SECURITY]` and halts promotion. Never silently patch malicious content.
 3. **Unsolvable eval or leakage detected**: If a fixture's `oracle_output` fails its own grader, or the skill hardcodes fixture-specific answers instead of general procedure, halt and fix the eval before trusting any score.
-4. **Missing baseline trace (`AUTHOR`)**: Proceed without stalling, but tag the package `[UNVALIDATED-DRAFT]`, quarantine it as non-catalogable, and emit the exact baseline command required before promotion.
+4. **Missing baseline trace (`AUTHOR`)**: Proceed without stalling, but tag the package `[STAGED-PENDING-REVIEW]`, quarantine it until static checks and maintainer review pass. Mark empirical lift unmeasured and provide the baseline procedure required for optional Gate 7 promotion.
 
 ## Execution Protocol
 
 ### Gate 0: Preflight, Baseline, and Line-Deletion Test
 
 - Record runner capabilities (`filesystem_write`, `ast_lint`, `shell_exec`). If a verifier cannot execute, mark static checks `[UNVERIFIED-LOCAL-RUN]`.
-- Ground every rule in observed no-skill baseline failures; speculative skills without failure traces underperform baselines and inflate token cost.
+- Ground rules in observed failures or a documented recurring workflow gap. Without comparative trials, record empirical lift as unknown.
 - Apply the deletion test to every sentence: "Would removing this line cause a fixture failure?" Cut filler and rules the base model already obeys.
 
 ### Gate 1: Spec, Naming Methodology, and Capability Isolation
@@ -47,8 +47,8 @@ Emit `[ESCALATE]` and halt instead of guessing or papering over defects when:
 
 ### Gate 2: Trigger Engineering (Train / Validation Split)
 
-- Write `description` (max 1,024 chars, ~100 tokens) focused on concrete user intent and explicit negative boundaries ("Do not use for..."). Optimize phrasing empirically via trigger validation scores rather than style dogma.
-- Pair every skill with `fixtures/trigger-suite.json` split into `train` and `validation` sets (total >= 8 positives, >= 8 near-miss negatives, >= 4 sibling distractors, with held-out queries in `validation`). Revise wording using `train` misses only; gate strictly on `validation` precision and recall >= 0.90.
+- Write `description` (max 1,024 chars, ~100 tokens) focused on concrete user intent and explicit negative boundaries ("Do not use for..."). Use explicit positive and negative boundaries; when empirical evaluation is authorized, optimize phrasing via trigger validation scores.
+- Pair every skill with `fixtures/trigger-suite.json` split into `train` and `validation` sets (total >= 8 positives, >= 8 near-miss negatives, >= 4 sibling distractors, with held-out queries in `validation`). For static publication, check suite cardinality, split isolation, and thresholds. For Gate 7, revise wording using `train` misses only and require measured `validation` precision and recall >= 0.90.
 
 ### Gate 3: Progressive Disclosure and Freedom Calibration
 
@@ -88,6 +88,8 @@ Load `references/eval-methodology.md` and `references/promotion-gate.md` before 
 4. Repeatability reported as `pass^k` (`k >= 3`), plus blind randomized A/B judging for subjective domains.
 5. Transcript autopsy completed on failed or slow runs; completion token overhead within declared ceiling; dual-hash integrity verified (`archive_sha256` and installed `SKILL.md` hash).
 
+Static publication approval requires clean static lint and any applicable deterministic verifier fixture checks, plus maintainer review. Never report empirical promotion without a matching valid receipt.
+
 ## Degraded-Mode Fallbacks
 
 - **No local script execution (`run_verifier` unavailable):** Perform Gates 0-6 manually across `SKILL.md`, `references/`, and `scripts/`, print the exact `python scripts/lint_skill.py <skill-dir> --format json` command, and tag static verification `[UNVERIFIED-LOCAL-RUN]`.
@@ -98,7 +100,7 @@ Load `references/eval-methodology.md` and `references/promotion-gate.md` before 
 
 ### `AUTHOR` Output
 
-1. Status tag (`[VALIDATED-INPUT]` or `[UNVALIDATED-DRAFT]`) and runner capability summary.
+1. Status tag (`[VALIDATED-INPUT]` or `[STAGED-PENDING-REVIEW]`) and runner capability summary.
 2. Canonical `SKILL.md` plus directory manifest (`references/`, `scripts/`, `fixtures/`).
 3. `fixtures/trigger-suite.json` (`train` + `validation`), `fixtures/eval-suite.json` (with `oracle_output`), and seeded negative fixtures with `expected.json`.
 

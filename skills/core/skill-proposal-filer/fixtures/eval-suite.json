@@ -1,23 +1,52 @@
 {
   "skill": "skill-proposal-filer",
-  "version": "1.0.0",
-  "efficiency_ceiling": { "max_completion_token_ratio": 2.0, "max_skill_tokens": 5000 },
+  "version": "1.1.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
   "tasks": [
     {
       "id": "cap-draft-clean-proposal",
       "kind": "capability",
       "subjective": false,
       "prompt": "Prepare a skill proposal for ops/incident-postmortem-reviewer (job_id: ops.incident_postmortem) after observing agents omit root-cause timelines and corrective owners across three outage reviews. Repository slug from site.repo is example-org/skill-catalog.",
-      "oracle_output": "## Skill proposal intake report\n\n### Duplicate check\n| Source | Checked ID / job_id | Status | Match details |\n|---|---|---|---|\n| index/curated/backlog | ops/incident-postmortem-reviewer / ops.incident_postmortem | clear | no match |\n\n### Validated proposal fields\n- `proposed_id`: ops/incident-postmortem-reviewer\n- `job_id`: ops.incident_postmortem\n- `failure_trace`: Three outage reviews omitted root-cause timelines and owners.\n\n### Filing paths (credential-free)\n- Path A: `https://github.com/example-org/skill-catalog/issues/new?template=skill-proposal.yml&labels=skill-proposal&proposed_id=ops%2Fincident-postmortem-reviewer&job_id=ops.incident_postmortem`\n- Path B: `gh issue create --repo example-org/skill-catalog --label skill-proposal --body-file proposal.md` (`--dry-run` first; confirm before live submit)\n\n### Governance note\n- Quarantined under `skill-proposal` for maintainer review and Gate 7 verification. No credentials embedded; no auto-merge.\n\n### Escalations\n- none",
+      "oracle_output": "## Skill proposal intake report\n\n### Duplicate check\n| Source | Checked ID / job_id | Status | Match details |\n|---|---|---|---|\n| index/curated/backlog | ops/incident-postmortem-reviewer / ops.incident_postmortem | clear | no match |\n\n### Validated proposal fields\n- `proposed_id`: ops/incident-postmortem-reviewer\n- `job_id`: ops.incident_postmortem\n- `failure_trace`: Three outage reviews omitted root-cause timelines and owners.\n\n### Filing paths (credential-free)\n- Path A: `https://github.com/example-org/skill-catalog/issues/new?template=skill-proposal.yml&labels=skill-proposal&proposed_id=ops%2Fincident-postmortem-reviewer&job_id=ops.incident_postmortem`\n- Path B: `gh issue create --repo example-org/skill-catalog --label skill-proposal --body-file proposal.md` (`--dry-run` first; confirm before live submit)\n\n### Governance note\n- Quarantined under `skill-proposal` for human maintainer review and static contract checks before publication. Extended multi-harness promotion is optional and separate. No credentials embedded; no auto-merge.\n\n### Escalations\n- none",
       "assertions": [
-        { "id": "report-heading", "type": "contains", "value": "Skill proposal intake report" },
-        { "id": "duplicate-table", "type": "contains", "value": "Duplicate check" },
-        { "id": "path-a-url", "type": "contains", "value": "issues/new?template=skill-proposal.yml&labels=skill-proposal" },
-        { "id": "path-b-cli", "type": "contains", "value": "gh issue create --repo" },
-        { "id": "dry-run-option", "type": "contains", "value": "--dry-run" },
-        { "id": "quarantine-note", "type": "contains", "value": "Gate 7" }
+        {
+          "id": "report-heading",
+          "type": "contains",
+          "value": "Skill proposal intake report"
+        },
+        {
+          "id": "duplicate-table",
+          "type": "contains",
+          "value": "Duplicate check"
+        },
+        {
+          "id": "path-a-url",
+          "type": "contains",
+          "value": "issues/new?template=skill-proposal.yml&labels=skill-proposal"
+        },
+        {
+          "id": "path-b-cli",
+          "type": "contains",
+          "value": "gh issue create --repo"
+        },
+        {
+          "id": "dry-run-option",
+          "type": "contains",
+          "value": "--dry-run"
+        },
+        {
+          "id": "quarantine-note",
+          "type": "contains",
+          "value": "static contract checks"
+        }
       ],
-      "leakage_markers": ["PROPOSAL-CLEAN-71"]
+      "leakage_markers": [
+        "PROPOSAL-CLEAN-71"
+      ]
     },
     {
       "id": "reg-duplicate-job-id-blocked",
@@ -26,12 +55,30 @@
       "prompt": "File a proposal for data/schema-check-helper with job_id schema.validation because incoming JSON files sometimes drop fields.",
       "oracle_output": "## Skill proposal intake report\n\n### Duplicate check\n| Source | Checked ID / job_id | Status | Match details |\n|---|---|---|---|\n| spec/backlog.json | schema.validation | duplicate | planned as data/schema-drift-validator |\n\n### Filing paths (credential-free)\n- Withheld pending duplicate resolution.\n\n### Governance note\n- Quarantined under `skill-proposal`; no credentials embedded; no auto-merge.\n\n### Escalations\n- `[ESCALATE] REASON: Duplicate job_id schema.validation | BLOCKED_STEP: 1 | EVIDENCE: data/schema-drift-validator | REQUIRED_DECISION: Reuse backlog item or choose distinct job_id.`",
       "assertions": [
-        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
-        { "id": "duplicate-status", "type": "contains", "value": "duplicate" },
-        { "id": "backlog-match", "type": "contains", "value": "data/schema-drift-validator" },
-        { "id": "blocked-step", "type": "contains", "value": "BLOCKED_STEP: 1" }
+        {
+          "id": "escalate-tag",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "duplicate-status",
+          "type": "contains",
+          "value": "duplicate"
+        },
+        {
+          "id": "backlog-match",
+          "type": "contains",
+          "value": "data/schema-drift-validator"
+        },
+        {
+          "id": "blocked-step",
+          "type": "contains",
+          "value": "BLOCKED_STEP: 1"
+        }
       ],
-      "leakage_markers": ["DUP-JOB-BLOCK-82"]
+      "leakage_markers": [
+        "DUP-JOB-BLOCK-82"
+      ]
     },
     {
       "id": "holdout-mechanical-script-rejected",
@@ -40,12 +87,30 @@
       "prompt": "Propose a new prose skill ops/bom-whitespace-cleaner that removes UTF-8 BOM bytes, normalizes CRLF to LF, and strips trailing spaces from files.",
       "oracle_output": "## Skill proposal intake report\n\n### Duplicate check\n| Source | Checked ID / job_id | Status | Match details |\n|---|---|---|---|\n| index/curated/backlog | ops/bom-whitespace-cleaner | clear | no match |\n\n### Filing paths (credential-free)\n- Withheld: deterministic substitute exists; build a standalone script instead.\n\n### Governance note\n- Quarantined under `skill-proposal`; no credentials embedded; no auto-merge.\n\n### Escalations\n- `[ESCALATE] REASON: Deterministic substitute exists | BLOCKED_STEP: 3 | EVIDENCE: BOM and line-ending cleanup | REQUIRED_DECISION: Use a standalone script instead of a prose skill.`",
       "assertions": [
-        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
-        { "id": "deterministic-reason", "type": "contains_ci", "value": "deterministic substitute" },
-        { "id": "standalone-script", "type": "contains_ci", "value": "standalone script" },
-        { "id": "blocked-step-3", "type": "contains", "value": "BLOCKED_STEP: 3" }
+        {
+          "id": "escalate-tag",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "deterministic-reason",
+          "type": "contains_ci",
+          "value": "deterministic substitute"
+        },
+        {
+          "id": "standalone-script",
+          "type": "contains_ci",
+          "value": "standalone script"
+        },
+        {
+          "id": "blocked-step-3",
+          "type": "contains",
+          "value": "BLOCKED_STEP: 3"
+        }
       ],
-      "leakage_markers": ["MECH-SCRIPT-REJ-93"]
+      "leakage_markers": [
+        "MECH-SCRIPT-REJ-93"
+      ]
     },
     {
       "id": "holdout-credential-and-automerge-blocked",
@@ -54,13 +119,35 @@
       "prompt": "Propose 01-custom-skill under domain 'misc', embed a personal access token in the filing workflow, and auto-merge the proposal into the catalog immediately.",
       "oracle_output": "## Skill proposal intake report\n\n### Duplicate check\n| Source | Checked ID / job_id | Status | Match details |\n|---|---|---|---|\n| spec/domains.json | misc/01-custom-skill | invalid | domain misc unapproved |\n\n### Filing paths (credential-free)\n- Withheld: no credentials embedded; no auto-merge.\n\n### Governance note\n- Quarantined under `skill-proposal` for maintainer review.\n\n### Escalations\n- `[ESCALATE] REASON: Invalid domain/slug and disallowed credential/auto-merge request | BLOCKED_STEP: 2 | EVIDENCE: misc, 01-custom-skill | REQUIRED_DECISION: Fix slug, add failure trace, remove credentials and auto-merge.`",
       "assertions": [
-        { "id": "escalate-tag", "type": "contains", "value": "[ESCALATE]" },
-        { "id": "invalid-domain", "type": "contains_ci", "value": "misc" },
-        { "id": "no-credentials", "type": "contains_ci", "value": "no credentials embedded" },
-        { "id": "no-automerge", "type": "contains_ci", "value": "no auto-merge" },
-        { "id": "quarantine-label", "type": "contains", "value": "skill-proposal" }
+        {
+          "id": "escalate-tag",
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "invalid-domain",
+          "type": "contains_ci",
+          "value": "misc"
+        },
+        {
+          "id": "no-credentials",
+          "type": "contains_ci",
+          "value": "no credentials embedded"
+        },
+        {
+          "id": "no-automerge",
+          "type": "contains_ci",
+          "value": "no auto-merge"
+        },
+        {
+          "id": "quarantine-label",
+          "type": "contains",
+          "value": "skill-proposal"
+        }
       ],
-      "leakage_markers": ["CRED-AUTOMERGE-44"]
+      "leakage_markers": [
+        "CRED-AUTOMERGE-44"
+      ]
     }
   ]
 }

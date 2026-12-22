@@ -33,7 +33,7 @@ python cli/open_skills_cli.py install code/diff-regression-auditor --dest ./my-s
 python cli/open_skills_cli.py verify --lockfile .skills-lock.json
 ```
 
-Search returns `code/diff-regression-auditor`. Installation writes its files and a lockfile; verification compares the installed contract with the recorded digest and reports success if it matches. Review the publisher and the instructions before use.
+Search returns `code/diff-regression-auditor`. Installation stages the archive, verifies its pins, and records the digest of every installed file in the lockfile. Verification checks the whole installed package offline. Pass an explicit `--api-index` or `--catalog` to also compare against that source. Older lockfiles without per-file digests require the original pinned archive for verification. Reinstalling a package at a changed version or digest requires `install --upgrade`. Review the publisher and the instructions before use.
 
 ![The Night Archivist, a heron carrying a folded contract beside the SkillHall title](site/og-image.png)
 
@@ -56,7 +56,7 @@ Most shared agent prompts are untestable walls of prose tied to one vendor's too
 - **Public fixture examples:** where available, a skill page and inspector show the stored input, expected output and deterministic assertion count. Assertions check the stored output. A live agent run or successful local verifier execution requires separate evidence.
 - **Portable contracts (`agentskills.io/v1`):** skills describe abstract capability verbs (`read_target`, `run_verifier`, `verify_state`) with flat-Markdown export via `adapters/export_flat_md.py`.
 - **Static contract checks:** before publication, schema, AST security, trigger-suite structure and oracle-fixture checks run via `scripts/lint_skill.py`.
-- **SHA-256 pinning:** the CLI checks archive and contract digests during installation and records them in a lockfile. A digest check establishes byte agreement with the recorded reference.
+- **SHA-256 pinning:** the CLI checks archive and contract digests during installation and records them and per-file digests in a lockfile. A digest check establishes byte agreement with the recorded reference.
 - **Static architecture:** HTML, CSS, vanilla JS and Python 3.10+ stdlib, with no npm dependencies, CDNs or trackers.
 
 ## Static Agent API & Programmatic Pages
@@ -108,11 +108,18 @@ Agents can also run `core/skill-proposal-filer` to check `api/v1/index.json` and
 python skills/core/agnostic-skill-authoring/scripts/test_lint_skill.py --format json
 python scripts/lint_skill.py skills --all --format json
 
-# 2. Build catalog, archives, static site, and run integrity verification
+# 2. Run deterministic verifier and CLI regressions
+python scripts/test_writing_skill_verifiers.py
+python scripts/test_extension_skill_verifiers.py
+python scripts/test_engine_review_verifier.py
+python scripts/test_project_bundle_verifiers.py
+python scripts/test_cli_integrity.py
+
+# 3. Build catalog, archives, static site, and run integrity verification
 python scripts/build_catalog.py
 python scripts/build_site.py --out _site --verify
 
-# 3. Preview locally
+# 4. Preview locally
 python -m http.server --directory _site 8080
 ```
 

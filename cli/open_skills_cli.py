@@ -15,13 +15,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+from contextlib import contextmanager, ExitStack
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Dict, List, Optional, Tuple
 
 
-USER_AGENT = "open-skills-cli/1.0"
+USER_AGENT = "open-skills-cli/1.1"
 HTTP_TIMEOUT_SECONDS = 30
 
 
@@ -310,26 +311,103 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def safe_extract(zip_path: Path, dest: Path) -> None:
+def _safe_path_part(part: str) -> bool:
+    # Packages must remain unambiguous on POSIX and Windows.
+    reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+    return (
+        bool(part) and part not in (".", "..") and not part.endswith((".", " "))
+        and not any(ord(ch) < 32 or ch in '<>:"/\\|?*' for ch in part)
+        and part.split(".", 1)[0].upper() not in reserved
+    )
+
+
+def safe_extract(zip_path: Path, dest: Path, expected_root: Optional[str] = None) -> Dict[str, str]:
     dest_resolved = dest.resolve()
-    dest_resolved.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as zf:
+        parsed: List[Tuple[zipfile.ZipInfo, List[str], bool]] = []
+        seen_paths: set[str] = set()
+        top_roots: set[str] = set()
         for member in zf.infolist():
-            member_name = member.filename.replace("\\", "/")
-            if member_name.startswith("/") or os.path.isabs(member.filename):
-                raise ValueError(f"Unsafe absolute archive member path: {member.filename}")
-            drive, _ = os.path.splitdrive(member.filename)
+            raw_name = member.filename
+            if not raw_name or '\x00' in raw_name or '\\' in raw_name:
+                raise ValueError(f'Unsafe archive member path: {member.filename!r}')
+            if raw_name.startswith('/') or os.path.isabs(raw_name):
+                raise ValueError(f'Unsafe absolute archive member path: {member.filename}')
+            drive, _ = os.path.splitdrive(raw_name)
             if drive:
-                raise ValueError(f"Unsafe drive-qualified archive member path: {member.filename}")
-            if ".." in PurePosixPath(member_name).parts:
-                raise ValueError(f"Unsafe archive member path traversal: {member.filename}")
+                raise ValueError(f'Unsafe drive-qualified archive member path: {member.filename}')
+            is_dir = raw_name.endswith('/')
+            trimmed = raw_name[:-1] if is_dir else raw_name
+            if not trimmed:
+                raise ValueError(f'Unsafe archive member path: {member.filename}')
+            raw_parts = trimmed.split('/')
+            if any(not _safe_path_part(part) for part in raw_parts):
+                raise ValueError(f'Unsafe archive member path: {member.filename}')
+            if PurePosixPath(trimmed).is_absolute():
+                raise ValueError(f'Unsafe absolute archive member path: {member.filename}')
             mode = (member.external_attr >> 16) & 0o170000
             if mode == stat.S_IFLNK:
-                raise ValueError(f"Unsafe symlink archive member: {member.filename}")
-            target = (dest_resolved / member_name).resolve()
-            if not target.is_relative_to(dest_resolved):
-                raise ValueError(f"Unsafe archive member path: {member.filename}")
-        zf.extractall(dest_resolved)
+                raise ValueError(f'Unsafe symlink archive member: {member.filename}')
+            if mode and mode not in (stat.S_IFREG, stat.S_IFDIR):
+                raise ValueError(f'Unsafe special archive member: {member.filename}')
+            if mode == stat.S_IFDIR and not is_dir:
+                raise ValueError(f'Archive directory member missing trailing slash: {member.filename}')
+            if mode == stat.S_IFREG and is_dir:
+                raise ValueError(f'Archive file member has trailing slash: {member.filename}')
+            if expected_root is not None and raw_parts[0] != expected_root:
+                raise ValueError(f'Archive member outside expected skill folder {expected_root!r}: {member.filename}')
+            if expected_root is None:
+                top_roots.add(raw_parts[0])
+            if len(raw_parts) == 1 and not is_dir:
+                raise ValueError(f'Archive file outside a top-level skill folder: {member.filename}')
+            path_key = '/'.join(raw_parts).casefold()
+            if path_key in seen_paths:
+                raise ValueError(f'Duplicate archive member path: {member.filename}')
+            seen_paths.add(path_key)
+            parsed.append((member, raw_parts, is_dir))
+        if expected_root is None:
+            if len(top_roots) != 1:
+                raise ValueError('Archive must contain exactly one top-level skill folder')
+            expected_root = next(iter(top_roots))
+        canonical_paths: Dict[str, str] = {}
+        for _, parts, _ in parsed:
+            for index in range(1, len(parts) + 1):
+                prefix = "/".join(parts[:index])
+                previous = canonical_paths.setdefault(prefix.casefold(), prefix)
+                if previous != prefix:
+                    raise ValueError(f"Archive path case collision: {previous} and {prefix}")
+        file_paths = {'/'.join(parts).casefold() for _, parts, is_dir in parsed if not is_dir}
+        for _, parts, _ in parsed:
+            member_path = '/'.join(parts)
+            for index in range(1, len(parts)):
+                ancestor = '/'.join(parts[:index])
+                if ancestor.casefold() in file_paths:
+                    raise ValueError(f'Archive path collision under file {ancestor}: {member_path}')
+        dest_resolved.mkdir(parents=True, exist_ok=True)
+        root_dir = dest_resolved / expected_root
+        if root_dir.is_symlink() or (root_dir.exists() and not root_dir.is_dir()):
+            raise ValueError(f'Unsafe existing archive extraction root: {root_dir}')
+        root_dir.mkdir(parents=True, exist_ok=True)
+        inventory: Dict[str, str] = {}
+        for member, parts, is_dir in parsed:
+            target = dest_resolved.joinpath(*parts)
+            if not target.resolve(strict=False).is_relative_to(dest_resolved):
+                raise ValueError(f'Unsafe archive member path: {member.filename}')
+            if is_dir:
+                if target.is_symlink():
+                    raise ValueError(f'Unsafe symlink directory target: {target}')
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target_name = '/'.join(parts)
+            if target.exists() or target.is_symlink():
+                raise ValueError(f'Archive member collides with existing path: {target_name}')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = zf.read(member)
+            with target.open('wb') as fh:
+                fh.write(data)
+            relative = '/'.join(parts[1:])
+            inventory[relative] = hashlib.sha256(data).hexdigest()
+        return inventory
 
 
 def _source_from_args(args: argparse.Namespace) -> Tuple[Optional[IndexSource], bool]:
@@ -376,11 +454,8 @@ def _load_lockfile(lockfile_path: Path) -> Dict[str, Any]:
 
 
 def _save_lockfile(lockfile_path: Path, lock: Dict[str, Any]) -> None:
-    lockfile_path.parent.mkdir(parents=True, exist_ok=True)
-    lockfile_path.write_text(
-        json.dumps(lock, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    text = json.dumps(lock, indent=2, ensure_ascii=False) + '\n'
+    _write_bytes_atomic(lockfile_path, text.encode('utf-8'))
 
 
 def cmd_search(args: argparse.Namespace) -> int:
@@ -458,94 +533,334 @@ def cmd_info(args: argparse.Namespace) -> int:
     return 0
 
 
+def _write_bytes_atomic(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f'.{path.name}.',
+        suffix='.tmp',
+        dir=str(path.parent),
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, 'wb') as fh:
+            fh.write(data)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            tmp_path.unlink()
+        except OSError:
+            pass
+        raise
+
+def _restore_lockfile_bytes(lockfile_path: Path, data: Optional[bytes]) -> None:
+    if data is None:
+        try:
+            lockfile_path.unlink()
+        except FileNotFoundError:
+            pass
+        return
+    _write_bytes_atomic(lockfile_path, data)
+
+def _scan_skill_tree(skill_dir: Path) -> Dict[str, str]:
+    if skill_dir.is_symlink():
+        raise ValueError(f'Installed skill path is a symlink: {skill_dir}')
+    if not skill_dir.is_dir():
+        raise FileNotFoundError(f'Installed skill directory missing: {skill_dir}')
+    inventory: Dict[str, str] = {}
+    stack: List[Tuple[Path, str]] = [(skill_dir, '')]
+    while stack:
+        directory, prefix = stack.pop()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                relative = prefix + entry.name
+                st = entry.stat(follow_symlinks=False)
+                if stat.S_ISLNK(st.st_mode):
+                    raise ValueError(f'Installed skill contains symlink: {relative}')
+                if stat.S_ISDIR(st.st_mode):
+                    stack.append((Path(entry.path), relative + '/'))
+                elif stat.S_ISREG(st.st_mode):
+                    inventory[relative] = sha256_file(Path(entry.path))
+                else:
+                    raise ValueError(f'Installed skill contains unsupported file type: {relative}')
+    return inventory
+
+def _validated_file_inventory(raw: Any, label: str) -> Dict[str, str]:
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError(f'{label} must be a non-empty object')
+    result: Dict[str, str] = {}
+    for relative, digest in raw.items():
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise ValueError(f'{label} entries must map strings to strings')
+        if not relative or relative.startswith('/') or '\\' in relative or '\x00' in relative:
+            raise ValueError(f'Unsafe path in {label}: {relative!r}')
+        parts = relative.split('/')
+        if any(not _safe_path_part(part) for part in parts):
+            raise ValueError(f'Unsafe path in {label}: {relative!r}')
+        digest_value = digest.strip().lower()
+        if len(digest_value) != 64:
+            raise ValueError(f'Invalid SHA-256 in {label} for {relative}')
+        try:
+            int(digest_value, 16)
+        except ValueError as exc:
+            raise ValueError(f'Invalid SHA-256 in {label} for {relative}') from exc
+        result[relative] = digest_value
+    if 'SKILL.md' not in result:
+        raise ValueError(f'{label} missing SKILL.md')
+    return result
+
+def _compare_file_inventories(expected: Dict[str, str], actual: Dict[str, str]) -> Optional[str]:
+    expected_keys = set(expected)
+    actual_keys = set(actual)
+    missing = sorted(expected_keys - actual_keys)
+    extra = sorted(actual_keys - expected_keys)
+    modified = sorted(key for key in expected_keys & actual_keys if expected[key] != actual[key])
+    if not missing and not extra and not modified:
+        return None
+    details: List[str] = []
+    if missing:
+        details.append('missing: ' + ', '.join(missing))
+    if extra:
+        details.append('extra: ' + ', '.join(extra))
+    if modified:
+        details.append('modified: ' + ', '.join(modified))
+    return '; '.join(details)
+
+
 def _install_one(
     skill: Dict[str, Any],
     source_info: IndexSource,
     dest: Path,
     cache_dir: Optional[Path],
-) -> Dict[str, Any]:
+    existing_entry: Optional[Dict[str, Any]] = None,
+    upgrade: bool = False,
+) -> Tuple[Dict[str, Any], Path, Path]:
     sid = skill_id_for(skill)
-    name = str(skill.get("name", "")).strip()
-    if not name or "/" in name or "\\" in name or name in (".", ".."):
-        raise ValueError(f"Unsafe or missing skill name for {sid}: {name!r}")
-
-    expected_archive_sha = str(skill.get("archive_sha256") or skill.get("sha256") or "").strip()
+    name = str(skill.get('name', '')).strip()
+    if not _safe_path_part(name):
+        raise ValueError(f'Unsafe or missing skill name for {sid}: {name!r}')
+    dest.mkdir(parents=True, exist_ok=True)
+    skill_dir = dest / name
+    if skill_dir.is_symlink() or (skill_dir.exists() and not skill_dir.is_dir()):
+        raise ValueError(f'Destination path collision: {skill_dir}')
+    expected_archive_sha = str(skill.get('archive_sha256') or skill.get('sha256') or '').strip()
     if not expected_archive_sha:
-        raise ValueError(f"Skill entry missing archive_sha256/sha256: {sid}")
-
+        raise ValueError(f'Skill entry missing archive_sha256/sha256: {sid}')
+    expected_skill_md_sha = str(skill.get('skill_md_sha256') or '').strip()
+    old_archive_sha = str((existing_entry or {}).get('archive_sha256') or '').strip()
+    old_skill_md_sha = str(
+        (existing_entry or {}).get('skill_md_sha256')
+        or (existing_entry or {}).get('skill_sha256')
+        or ''
+    ).strip()
+    if existing_entry is not None:
+        old_version = existing_entry.get("version")
+        if old_version is not None and skill.get("version") != old_version and not upgrade:
+            raise ValueError(f"Version pin for {sid} would change; use --upgrade to allow pin changes")
+        if old_archive_sha and old_archive_sha != expected_archive_sha and not upgrade:
+            raise ValueError(
+                f'Archive pin for {sid} would change from {old_archive_sha} '
+                f'to {expected_archive_sha}; use --upgrade to allow pin changes'
+            )
+        if old_skill_md_sha and expected_skill_md_sha and old_skill_md_sha != expected_skill_md_sha and not upgrade:
+            raise ValueError(
+                f'SKILL.md pin for {sid} would change from {old_skill_md_sha} '
+                f'to {expected_skill_md_sha}; use --upgrade to allow pin changes'
+            )
     archive_path, tmp_dir = resolve_archive(skill, source_info, cache_dir=cache_dir)
+    work_root: Optional[Path] = None
     try:
         actual_archive_sha = sha256_file(archive_path)
         if actual_archive_sha != expected_archive_sha:
             raise ValueError(
-                f"Archive SHA-256 mismatch for {sid}: "
-                f"expected {expected_archive_sha}, got {actual_archive_sha}"
+                f'Archive SHA-256 mismatch for {sid}: '
+                f'expected {expected_archive_sha}, got {actual_archive_sha}'
             )
-        safe_extract(archive_path, dest)
+        work_root = Path(tempfile.mkdtemp(prefix=f'.{name}.work-', dir=str(dest)))
+        stage_parent = work_root / 'stage'
+        inventory = safe_extract(archive_path, stage_parent, name)
+        staged_skill_dir = stage_parent / name
+        skill_md = staged_skill_dir / 'SKILL.md'
+        if not skill_md.is_file() or skill_md.is_symlink():
+            raise FileNotFoundError(f'Extracted archive for {sid} missing SKILL.md at {skill_md}')
+        actual_skill_md_sha = inventory.get('SKILL.md', '')
+        if not actual_skill_md_sha:
+            raise FileNotFoundError(f'Extracted archive for {sid} missing SKILL.md inventory')
+        if expected_skill_md_sha and actual_skill_md_sha != expected_skill_md_sha:
+            raise ValueError(
+                f'SKILL.md SHA-256 mismatch for {sid}: '
+                f'expected {expected_skill_md_sha}, got {actual_skill_md_sha}'
+            )
+        if old_skill_md_sha and actual_skill_md_sha != old_skill_md_sha and not upgrade:
+            raise ValueError(
+                f'Installed SKILL.md pin for {sid} would change from {old_skill_md_sha} '
+                f'to {actual_skill_md_sha}; use --upgrade to allow pin changes'
+            )
+        entry: Dict[str, Any] = {
+            'id': sid,
+            'name': name,
+            'version': skill.get('version'),
+            'domain': skill.get('domain'),
+            'path': str(skill_dir),
+            'archive_sha256': expected_archive_sha,
+            'skill_md_sha256': actual_skill_md_sha,
+            'skill_sha256': actual_skill_md_sha,
+            'files': dict(sorted(inventory.items())),
+            'archive_url': skill.get('archive_url'),
+            'source': source_info.raw,
+            'installed_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+        }
+        if source_info.kind == 'api_index':
+            entry['api_index'] = source_info.raw
+        else:
+            entry['catalog'] = source_info.raw
+        return entry, staged_skill_dir, work_root
+    except BaseException:
+        if work_root is not None:
+            shutil.rmtree(work_root, ignore_errors=True)
+        raise
     finally:
         if tmp_dir is not None:
             shutil.rmtree(tmp_dir, ignore_errors=True)
-
-    skill_dir = dest / name
-    skill_md = skill_dir / "SKILL.md"
-    if not skill_md.is_file():
-        shutil.rmtree(skill_dir, ignore_errors=True)
-        raise FileNotFoundError(f"Extracted archive for {sid} missing SKILL.md at {skill_md}")
-
-    actual_skill_md_sha = sha256_file(skill_md)
-    expected_skill_md_sha = str(skill.get("skill_md_sha256") or "").strip()
-    if expected_skill_md_sha and actual_skill_md_sha != expected_skill_md_sha:
-        shutil.rmtree(skill_dir, ignore_errors=True)
-        raise ValueError(
-            f"SKILL.md SHA-256 mismatch for {sid}: "
-            f"expected {expected_skill_md_sha}, got {actual_skill_md_sha}"
-        )
-
-    entry: Dict[str, Any] = {
-        "id": sid,
-        "name": name,
-        "version": skill.get("version"),
-        "domain": skill.get("domain"),
-        "path": str(skill_dir),
-        "archive_sha256": expected_archive_sha,
-        "skill_md_sha256": actual_skill_md_sha,
-        "skill_sha256": actual_skill_md_sha,
-        "archive_url": skill.get("archive_url"),
-        "source": source_info.raw,
-        "installed_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-    }
-    if source_info.kind == "api_index":
-        entry["api_index"] = source_info.raw
-    else:
-        entry["catalog"] = source_info.raw
-    return entry
 
 
 def cmd_install(args: argparse.Namespace) -> int:
     source_info = _required_source_from_args(args)
     cache_dir = _cache_dir_from_args(args)
     skills = load_skills_from_source(source_info, cache_dir=cache_dir)
-
-    # Resolve all requested skills before mutating dest or lockfile.
     selected: List[Dict[str, Any]] = [find_skill(skills, selector) for selector in args.skills]
-
-    dest = Path(args.dest).expanduser()
+    dest = Path(args.dest).expanduser().resolve()
     dest.mkdir(parents=True, exist_ok=True)
-    lockfile_path = Path(args.lockfile).expanduser() if args.lockfile else None
+    lockfile_path = Path(args.lockfile).expanduser().absolute() if args.lockfile else None
+    if lockfile_path is not None and lockfile_path.is_symlink():
+        raise ValueError(f"Lockfile must not be a symlink: {lockfile_path}")
+    with ExitStack() as locks:
+        if lockfile_path is not None:
+            locks.enter_context(_install_guard(lockfile_path.with_name(lockfile_path.name + ".installing")))
+        locks.enter_context(_install_guard(dest / ".skillhall-installing"))
+        return _install_selected(args, source_info, cache_dir, selected, dest, lockfile_path)
+
+
+@contextmanager
+def _install_guard(path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as exc:
+        raise ValueError(f"Another install is active or interrupted ({path}); inspect it before removing the guard.") from exc
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(str(os.getpid()))
+        yield
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def _install_selected(args, source_info, cache_dir, selected, dest, lockfile_path):
     lock: Optional[Dict[str, Any]] = None
     if lockfile_path is not None:
         lock = _load_lockfile(lockfile_path)
-
+    upgrade = bool(getattr(args, 'upgrade', False))
+    planned_names: set[str] = set()
     for skill in selected:
-        entry = _install_one(skill, source_info, dest, cache_dir)
-        sid = entry["id"]
-        if lock is not None and lockfile_path is not None:
-            lock["skills"][sid] = entry
-            _save_lockfile(lockfile_path, lock)
-        print(f"Installed {sid} v{entry.get('version')} to {entry['path']}")
-
+        sid = skill_id_for(skill)
+        name = str(skill.get('name', '')).strip()
+        if not _safe_path_part(name):
+            raise ValueError(f'Unsafe or missing skill name for {sid}: {name!r}')
+        if name.casefold() in planned_names:
+            raise ValueError(f'Multiple selected skills target the same destination: {dest / name}')
+        planned_names.add(name.casefold())
+        planned_dir = dest / name
+        if planned_dir.is_symlink() or (planned_dir.exists() and not planned_dir.is_dir()):
+            raise ValueError(f'Destination path collision: {planned_dir}')
+        existing = lock["skills"].get(sid) if lock is not None else None
+        if existing is not None and not isinstance(existing, dict):
+            raise ValueError(f"Invalid lockfile entry for {sid}")
+        if planned_dir.exists():
+            if existing is None or not existing.get("path") or Path(existing["path"]).resolve() != planned_dir.resolve():
+                raise ValueError(f"Refusing to overwrite an unmanaged skill directory: {planned_dir}")
+        if lock is not None:
+            for other_id, other in lock["skills"].items():
+                if other_id != sid and isinstance(other, dict) and other.get("path") and Path(other["path"]).resolve() == planned_dir.resolve():
+                    raise ValueError(f"Destination is owned by {other_id}: {planned_dir}")
+        if lockfile_path is not None:
+            lock_resolved = lockfile_path.resolve(strict=False)
+            dir_resolved = planned_dir.resolve(strict=False)
+            if lock_resolved == dir_resolved or lock_resolved.is_relative_to(dir_resolved):
+                raise ValueError(f'Lockfile path collides with skill destination: {lockfile_path}')
+    for skill in selected:
+        sid = skill_id_for(skill)
+        existing_entry = lock['skills'].get(sid) if lock is not None else None
+        entry, staged_dir, work_root = _install_one(
+            skill,
+            source_info,
+            dest,
+            cache_dir,
+            existing_entry=existing_entry,
+            upgrade=upgrade,
+        )
+        skill_dir = Path(entry['path'])
+        backup_dir = work_root / 'backup'
+        old_lock_bytes: Optional[bytes] = None
+        lock_snapshot_taken = False
+        moved_old = False
+        new_installed = False
+        try:
+            if skill_dir.is_symlink() or (skill_dir.exists() and not skill_dir.is_dir()):
+                raise ValueError(f'Destination path collision: {skill_dir}')
+            if lock is not None and lockfile_path is not None:
+                old_lock_bytes = lockfile_path.read_bytes() if lockfile_path.is_file() else None
+                lock_snapshot_taken = True
+                lock['skills'][sid] = entry
+            if skill_dir.exists():
+                os.replace(skill_dir, backup_dir)
+                moved_old = True
+            if skill_dir.exists() or skill_dir.is_symlink():
+                raise ValueError(f'Destination path collision during install: {skill_dir}')
+            os.replace(staged_dir, skill_dir)
+            new_installed = True
+            if lock is not None and lockfile_path is not None:
+                _save_lockfile(lockfile_path, lock)
+        except BaseException as exc:
+            rollback_errors: List[str] = []
+            if new_installed:
+                try:
+                    if skill_dir.is_symlink():
+                        raise OSError(f'Unexpected symlink after install: {skill_dir}')
+                    if skill_dir.exists():
+                        os.replace(skill_dir, staged_dir)
+                except Exception as rollback_exc:
+                    rollback_errors.append(f'remove new install: {rollback_exc}')
+            if moved_old:
+                try:
+                    os.replace(backup_dir, skill_dir)
+                except Exception as rollback_exc:
+                    rollback_errors.append(f'restore backup: {rollback_exc}')
+            if lock_snapshot_taken and lockfile_path is not None:
+                try:
+                    current_lock = lockfile_path.read_bytes() if lockfile_path.is_file() else None
+                    if current_lock != old_lock_bytes:
+                        _restore_lockfile_bytes(lockfile_path, old_lock_bytes)
+                except Exception as rollback_exc:
+                    rollback_errors.append(f'restore lockfile: {rollback_exc}')
+            if rollback_errors:
+                raise OSError(
+                    f'Install failed for {sid} and rollback was incomplete. Recovery files: {work_root}. '
+                    + '; '.join(rollback_errors)
+                ) from exc
+            shutil.rmtree(work_root, ignore_errors=True)
+            raise
+        else:
+            shutil.rmtree(work_root, ignore_errors=True)
+        installed_version = entry.get('version')
+        installed_path = entry['path']
+        print(f'Installed {sid} v{installed_version} to {installed_path}')
     if lockfile_path is not None:
-        print(f"Lockfile updated: {lockfile_path}")
+        print(f'Lockfile updated: {lockfile_path}')
     return 0
 
 
@@ -600,106 +915,143 @@ def _find_skill_for_lock_entry(
 def cmd_verify(args: argparse.Namespace) -> int:
     lockfile_path = Path(args.lockfile).expanduser()
     if not lockfile_path.is_file():
-        raise FileNotFoundError(f"Lockfile not found: {lockfile_path}")
-    lock = json.loads(lockfile_path.read_text(encoding="utf-8"))
+        raise FileNotFoundError(f'Lockfile not found: {lockfile_path}')
+    lock = json.loads(lockfile_path.read_text(encoding='utf-8'))
     if not isinstance(lock, dict):
-        raise ValueError("Lockfile must be a JSON object.")
-    entries = lock.get("skills", lock)
+        raise ValueError('Lockfile must be a JSON object.')
+    entries = lock.get('skills', lock)
     if not isinstance(entries, dict):
-        raise ValueError("Lockfile must contain a 'skills' object.")
-
+        raise ValueError('Lockfile must contain a skills object.')
     explicit_source, explicit_provided = _source_from_args(args)
     cache_dir = _cache_dir_from_args(args)
     index_cache: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
-
     def get_index_skills(source_info: IndexSource) -> List[Dict[str, Any]]:
         cache_key = (source_info.kind, source_info.raw)
         if cache_key not in index_cache:
             index_cache[cache_key] = load_skills_from_source(source_info, cache_dir=cache_dir)
         return index_cache[cache_key]
-
     ok = True
     for key, entry in entries.items():
         if not isinstance(entry, dict):
-            print(f"{key}: FAIL (invalid lockfile entry)")
+            print(f'{key}: FAIL (invalid lockfile entry)')
             ok = False
             continue
-
-        path = Path(str(entry.get("path", "")))
-        skill_md = path / "SKILL.md"
+        if not isinstance(entry.get('path'), str) or not entry['path'].strip():
+            print(f'{key}: FAIL (missing installed path)')
+            ok = False
+            continue
+        path = Path(entry['path']).expanduser()
         expected_skill_md_sha = str(
-            entry.get("skill_md_sha256") or entry.get("skill_sha256") or ""
+            entry.get('skill_md_sha256') or entry.get('skill_sha256') or ''
         ).strip()
-        expected_archive_sha = str(entry.get("archive_sha256") or "").strip()
-
-        status = "PASS"
-        if not path.is_dir():
-            status = "FAIL (missing directory)"
+        expected_archive_sha = str(entry.get('archive_sha256') or '').strip()
+        inventory_raw = entry.get('files')
+        status = 'PASS'
+        try:
+            actual_inventory = _scan_skill_tree(path)
+        except FileNotFoundError as exc:
+            status = f'FAIL (missing directory: {exc})'
             ok = False
-        elif not skill_md.is_file():
-            status = "FAIL (missing SKILL.md)"
-            ok = False
-        elif not expected_skill_md_sha:
-            status = "FAIL (missing skill_md_sha256 in lockfile)"
+        except (ValueError, OSError) as exc:
+            status = f'FAIL (installed tree check failed: {exc})'
             ok = False
         else:
-            actual_skill_md_sha = sha256_file(skill_md)
-            if actual_skill_md_sha != expected_skill_md_sha:
-                status = (
-                    f"FAIL (SKILL.md SHA-256 mismatch: "
-                    f"expected {expected_skill_md_sha}, got {actual_skill_md_sha})"
-                )
+            if not expected_skill_md_sha:
+                status = 'FAIL (missing skill_md_sha256 in lockfile)'
                 ok = False
-
-        if status == "PASS" and expected_archive_sha:
-            source_info = explicit_source if explicit_provided else _recorded_source_for_entry(entry)
-            if source_info is not None:
+            else:
+                actual_skill_md_sha = actual_inventory.get('SKILL.md')
+                if actual_skill_md_sha is None:
+                    status = 'FAIL (missing SKILL.md)'
+                    ok = False
+                elif actual_skill_md_sha != expected_skill_md_sha:
+                    status = (
+                        f'FAIL (SKILL.md SHA-256 mismatch: '
+                        f'expected {expected_skill_md_sha}, got {actual_skill_md_sha})'
+                    )
+                    ok = False
+            if status == 'PASS' and inventory_raw is not None:
                 try:
-                    skills = get_index_skills(source_info)
-                    skill = _find_skill_for_lock_entry(skills, key, entry)
-
-                    index_skill_md_sha = str(skill.get("skill_md_sha256") or "").strip()
-                    if index_skill_md_sha and index_skill_md_sha != expected_skill_md_sha:
-                        status = (
-                            f"FAIL (index skill_md_sha256 mismatch: "
-                            f"index {index_skill_md_sha}, lockfile {expected_skill_md_sha})"
-                        )
+                    expected_inventory = _validated_file_inventory(inventory_raw, 'lockfile files inventory')
+                except ValueError as exc:
+                    status = f'FAIL (invalid file inventory: {exc})'
+                    ok = False
+                else:
+                    difference = _compare_file_inventories(expected_inventory, actual_inventory)
+                    if difference is not None:
+                        status = f'FAIL (installed files differ from lockfile inventory: {difference})'
                         ok = False
-
-                    index_archive_sha = str(
-                        skill.get("archive_sha256") or skill.get("sha256") or ""
-                    ).strip()
-                    if status == "PASS" and index_archive_sha and index_archive_sha != expected_archive_sha:
-                        status = (
-                            f"FAIL (index archive_sha256 mismatch: "
-                            f"index {index_archive_sha}, lockfile {expected_archive_sha})"
-                        )
-                        ok = False
-
-                    if status == "PASS":
-                        archive_path, tmp_dir = resolve_archive(skill, source_info, cache_dir=cache_dir)
-                        try:
-                            actual_archive_sha = sha256_file(archive_path)
-                        finally:
-                            if tmp_dir is not None:
-                                shutil.rmtree(tmp_dir, ignore_errors=True)
-                        if actual_archive_sha != expected_archive_sha:
-                            status = (
-                                f"FAIL (archive SHA-256 mismatch: "
-                                f"expected {expected_archive_sha}, got {actual_archive_sha})"
-                            )
-                            ok = False
-                except urllib.error.URLError as exc:
-                    if explicit_provided:
-                        status = f"FAIL (archive source unreachable: {exc})"
+            if status == 'PASS' and (inventory_raw is None or explicit_provided):
+                if not expected_archive_sha:
+                    status = 'FAIL (insufficient evidence: lockfile lacks file inventory and archive_sha256)'
+                    ok = False
+                else:
+                    source_info = explicit_source if explicit_provided else _recorded_source_for_entry(entry)
+                    if source_info is None:
+                        status = 'FAIL (insufficient evidence: lockfile lacks file inventory and archive source)'
                         ok = False
                     else:
-                        status = f"PASS (WARN: offline archive check skipped: {exc})"
-                except (FileNotFoundError, KeyError, ValueError, json.JSONDecodeError, OSError) as exc:
-                    status = f"FAIL (archive verification error: {exc})"
-                    ok = False
-
-        print(f"{key}: {status} ({path})")
+                        try:
+                            skills = get_index_skills(source_info)
+                            skill = _find_skill_for_lock_entry(skills, key, entry)
+                            index_skill_md_sha = str(skill.get('skill_md_sha256') or '').strip()
+                            if index_skill_md_sha and index_skill_md_sha != expected_skill_md_sha:
+                                raise ValueError(
+                                    f'index skill_md_sha256 mismatch: '
+                                    f'index {index_skill_md_sha}, lockfile {expected_skill_md_sha}'
+                                )
+                            index_archive_sha = str(
+                                skill.get('archive_sha256') or skill.get('sha256') or ''
+                            ).strip()
+                            if index_archive_sha and index_archive_sha != expected_archive_sha:
+                                raise ValueError(
+                                    f'index archive_sha256 mismatch: '
+                                    f'index {index_archive_sha}, lockfile {expected_archive_sha}'
+                                )
+                            skill_name = str(skill.get('name') or entry.get('name') or '').strip()
+                            if not _safe_path_part(skill_name):
+                                raise ValueError(f'Unsafe or missing skill name for legacy verification: {skill_name!r}')
+                            archive_path, tmp_dir = resolve_archive(skill, source_info, cache_dir=cache_dir)
+                            try:
+                                actual_archive_sha = sha256_file(archive_path)
+                                if actual_archive_sha != expected_archive_sha:
+                                    raise ValueError(
+                                        f'archive SHA-256 mismatch: '
+                                        f'expected {expected_archive_sha}, got {actual_archive_sha}'
+                                    )
+                                stage_dir = Path(tempfile.mkdtemp(prefix='skill-verify-'))
+                                try:
+                                    archive_inventory = safe_extract(archive_path, stage_dir, skill_name)
+                                finally:
+                                    shutil.rmtree(stage_dir, ignore_errors=True)
+                            finally:
+                                if tmp_dir is not None:
+                                    shutil.rmtree(tmp_dir, ignore_errors=True)
+                            archive_skill_md_sha = archive_inventory.get('SKILL.md')
+                            if archive_skill_md_sha != expected_skill_md_sha:
+                                raise ValueError(
+                                    f'archive SKILL.md SHA-256 mismatch: '
+                                    f'expected {expected_skill_md_sha}, got {archive_skill_md_sha}'
+                                )
+                            difference = _compare_file_inventories(archive_inventory, actual_inventory)
+                            if difference is not None:
+                                raise ValueError(f'installed files differ from pinned archive: {difference}')
+                        except FileNotFoundError as exc:
+                            status = f'FAIL (insufficient evidence: archive source unavailable: {exc})'
+                            ok = False
+                        except urllib.error.URLError as exc:
+                            status = f'FAIL (insufficient evidence: archive source unreachable: {exc})'
+                            ok = False
+                        except (
+                            KeyError,
+                            ValueError,
+                            json.JSONDecodeError,
+                            OSError,
+                            zipfile.BadZipFile,
+                        ) as exc:
+                            status = f'FAIL (legacy archive verification error: {exc})'
+                            ok = False
+        print(f'{key}: {status} ({path})')
     return 0 if ok else 1
 
 
@@ -743,6 +1095,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_install.add_argument("skills", nargs="+", help="Skill ID(s) (<domain>/<name> or <name>)")
     p_install.add_argument("--dest", default=".skills", help="Destination directory")
     p_install.add_argument("--lockfile", default=".skills-lock.json", help="Lockfile path")
+    p_install.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="Allow changing existing lockfile pins when reinstalling",
+    )
     p_install.set_defaults(func=cmd_install)
 
     p_verify = sub.add_parser("verify", help="Verify installed skills")

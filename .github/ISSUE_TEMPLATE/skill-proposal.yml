@@ -1,5 +1,5 @@
 name: Skill Proposal
-description: Propose a new portable, contract-tested skill for SkillHall (quarantined for maintainer review and Gate 7 verification).
+description: Propose a new portable, contract-tested skill for SkillHall (quarantined for maintainer review and static contract checks before publication; extended multi-harness promotion is optional).
 title: "[Skill Proposal]: "
 labels: ["skill-proposal"]
 body:
@@ -10,7 +10,7 @@ body:
 
         Before submitting, check for existing skills and planned work in `api/v1/index.json`, `spec/curated.json`, and `spec/backlog.json` to avoid duplicates.
 
-        All proposals are **quarantined under the `skill-proposal` label** for maintainer review, contract design, and **Gate 7 empirical verification** before entering the catalog. Do not paste secrets, tokens, API keys, or private data into this issue.
+        All proposals are **quarantined under the `skill-proposal` label** for human maintainer review and **static contract checks** before publication. **Extended multi-harness verification** is optional promotion. Do not paste secrets, tokens, API keys, or private data into this issue.
 
   - type: input
     id: proposed_id

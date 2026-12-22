@@ -148,7 +148,8 @@
     "arts.character_visual": "Design original visually recognizable characters for comics, games, animation, illustration and mascots using narrative function, silhouette, shape language, gesture, costume and consistency sheets.",
     "arts.narrative_structure": "Develop or diagnose original fiction, screenplay, comic, game narrative or audio drama through character desire, conflict, causally connected choices, stakes, reversals, viewpoint, payoff and emotional pacing.",
     "arts.storyboard_sequence": "Translate original scene, script or visual story into a storyboard or animatic plan with shots, visual beats, staging, camera perspective, continuity, timing, action, sound and purposeful transitions.",
-    "arts.musical_arrangement": "Develop an original musical arrangement or compositional sketch from a supplied motif, melody, chord progression or creative brief, specifying form, meter, phrase development, harmonic and rhythmic choices, instrumentation, register, texture and transitions."
+    "arts.musical_arrangement": "Develop an original musical arrangement or compositional sketch from a supplied motif, melody, chord progression or creative brief, specifying form, meter, phrase development, harmonic and rhythmic choices, instrumentation, register, texture and transitions.",
+    "ops.rapid_project_delivery": "Plan and complete multi-component projects against an explicit finish line through dependency-aware slices, critical-path sequencing, integration and observed completion evidence."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1421,6 +1422,15 @@
       "complements": [
         "arts/creative-concept-ideator",
         "arts/storyboard-sequence-director"
+      ]
+    },
+    "ops/rapid-project-delivery": {
+      "job_id": "ops.rapid_project_delivery",
+      "replaces": [],
+      "complements": [
+        "ops/worker-task-delegator",
+        "code/programming-best-practices",
+        "ops/release-rollback-planner"
       ]
     }
   },

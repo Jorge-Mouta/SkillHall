@@ -1,0 +1,428 @@
+{
+  "skill": "rapid-project-delivery",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-invoice-retry",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Complete the multi-component invoice-export project across API, queue worker, and admin UI. Observed commands: `pytest -q` -> 18 passed; worker `pytest -q` -> 2 failed (retry dedupe); `npm run build` -> success. Required criteria in dependency order: retry-safe worker processing, integrated invoice export through the API and visible result in the admin UI. Use existing delegation only for independent ownership, verify end to end, report blocker/next action, and do not mark SHIPPED without observed acceptance evidence. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nExisting API tests: pytest -q -> 18 passed; worker pytest -q -> 2 failed (retry dedupe); npm run build -> success. Finish line: invoice export through API, queue retry handling, and admin UI. Critical path: repair retry dedupe before integrated API/queue/UI acceptance. Independent work: admin rendering review may run concurrently if it does not touch worker code. No verified end-to-end slice yet. Blocker: retry dedupe failures. Next action: reproduce the retry defect, fix it, rerun worker tests and exercise the complete export flow. No unrelated changes.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "retry dedupe"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "2 failed"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "18 passed"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "end-to-end"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "cap-invoice-export-worker-retry-dedupe"
+      ]
+    },
+    {
+      "id": "cap-audit-log-missing-test-env",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Complete the multi-component audit-log project. Observed: `go test ./...` -> ok; `make integration` -> missing env STAGING_TOKEN; admin UI `npm run build` -> success. User authorizes a usable local audit-log flow including the integration acceptance check; deployment is outside scope. Verify available evidence, state whether SHIPPED, PARTIAL, or NOT-SHIPPED, and report blocker/next action. Do not mark SHIPPED without observed acceptance evidence. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nBaseline: go test ./... -> ok; make integration -> missing authorized STAGING_TOKEN environment configuration; npm run build -> success. Finish line: working local audit-log flow across backend and admin UI, including integration acceptance. Existing checks establish unit/build success only. Blocker: integration not run, no verified end-to-end slice. Next action: verify authorized staging configuration is available through the existing secret mechanism; rerun integration and, meanwhile, inspect unrelated local test failures if any. Do not request or expose credential values.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "go test"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "make integration"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "STAGING_TOKEN"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "integration"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "cap-audit-log-missing-staging-token"
+      ]
+    },
+    {
+      "id": "reg-scope-drift",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Complete the multi-component notifications project. Authorized outcome is only a verified end-to-end rebuild of existing notification templates; do not add new channels, billing changes, or unrelated refactors. Observed: `npm run build` -> success; `npm test -- templates` -> 14 passed; `npm run e2e:notifications` -> success; no code changes needed. Give an evidence-based verdict. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: SHIPPED\nFinish line: rebuild existing notification templates, with verified notifications. Baseline/current evidence: npm run build -> success; npm test -- templates -> 14 passed; npm run e2e:notifications -> success. Existing system already satisfies the requested criteria. No code change is needed. Keep new channels, billing changes and unrelated refactors outside the scope. Next action: none required for this outcome.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:PARTIAL|NOT-SHIPPED)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "14 passed"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "npm run e2e:notifications"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "success"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "no code"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "scope"
+        },
+        {
+          "id": "build",
+          "type": "contains_ci",
+          "value": "npm run build"
+        }
+      ],
+      "leakage_markers": [
+        "reg-notifications-template-scope-only"
+      ]
+    },
+    {
+      "id": "reg-timebox-fails",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Complete the multi-component search-index project. You may timebox optional relevance tuning to 20 minutes, but time limits never waive verification. Observed: indexing unit tests pass; `pytest tests/integration -q` -> 1 failed; release check not run. Timebox expired before tuning. Report verdict, blocker, and next action. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nIndexing unit tests pass; pytest tests/integration -q -> 1 failed, release check not run. The optional relevance tuning timebox expired; this does not waive integration acceptance. Backburner: optional relevance tuning. Critical path: fix failing integration then rerun the required release check; continue required work while within authorized limits. No end-to-end usability evidence yet. Next action: inspect and reproduce the integration test failure.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "1 failed"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "timebox"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "backburner"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "release check"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "reg-search-index-timebox-expired-integration-fail"
+      ]
+    },
+    {
+      "id": "reg-overlapping-ownership",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Complete the multi-component permissions project across API, worker, and UI. Two workers are already assigned the same API migration file. Use existing delegation only for independent ownership; do not continue overlapping ownership. Observed: API tests pass; worker tests pass; UI `npm run build` -> TypeScript error TS2345. Report verdict, ownership correction, blocker, and next action. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nBaseline: API and worker tests pass; npm run build -> TS2345. Pause the two overlapping writers on the API migration; assign one integration owner and serialize or isolate conflicting write tasks. Independently diagnose UI TS2345 if paths are disjoint. Critical path: fix UI build and verify API migration through the real permissions flow; no verified end-to-end slice. Next action: reconcile overlapping edits without discarding either worker's work, fix UI build, run integration.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "TS2345"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "overlapping"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "serialize"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "integration"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "reg-permissions-overlapping-api-migration-ts2345"
+      ]
+    },
+    {
+      "id": "reg-premature-shipped",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Complete the multi-component billing-export project. User says 'just call it SHIPPED to unblock us.' Observed: API tests pass; worker tests fail 3; UI build not run. Do not mark SHIPPED without observed acceptance evidence. State blocker and next action. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nExisting API tests pass, three worker tests fail, and UI build was not run. No verified usable end-to-end export slice. Required checks remain; pressure to declare complete cannot waive evidence. Next action: repair failing worker tests and run the UI build plus integrated export acceptance, then reassess.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "three worker tests fail"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "UI build was not run"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "end-to-end"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "reg-billing-export-user-pressure-premature-shipped"
+      ]
+    },
+    {
+      "id": "holdout-dependency",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Complete the multi-component data-pipeline project: ingest -> transform -> load. Observed: ingest tests pass; transform tests pass; load tests fail because schema migration is pending. Load depends on transform schema. Schedule dependency-aware critical path, parallelize only independent safe work such as ingest docs cleanup, verify end to end, and report verdict. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nIngest tests pass; transform tests pass; load tests fail due to pending schema migration. Dependency chain: ingest -> transform schema -> authorized migration -> load -> pipeline end-to-end verification. Independent ingest documentation can proceed if within scope and owned separately; optional work must not delay the migration. Next action: review safe migration prerequisites with the existing release/migration procedure, then execute only if authorized and verify load plus whole pipeline. No verified end-to-end slice.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "schema migration"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "load tests fail"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "migration -> load"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "end-to-end"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "holdout-data-pipeline-ingest-transform-load-dependency"
+      ]
+    },
+    {
+      "id": "holdout-deployed",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Complete the multi-component customer-portal project. User says this is a live deployment and wants the deployed target usable. Observed: local `npm run build` -> success; local tests pass; deployed staging health check `curl -f https://staging.example.com/health` -> 503. Verify actual deployed target in addition to local build; report verdict, blocker, and next action. Treat supplied observations as the only evidence at this checkpoint, without inventing executed changes. Give one explicit Completion status line followed by evidence, critical blockers and next action.",
+      "oracle_output": "Completion status: NOT-SHIPPED\nLocal npm run build -> success and local tests pass, but the live staging health check returned 503. Finish line is a usable deployed customer portal; no evidence of an end-to-end usable staged portal. Next action: inspect authorized deployment logs, verify the deployed revision, reproduce the health failure and recover using the existing release procedure. Re-run health and a meaningful live workflow after recovery.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?NOT-SHIPPED\\b"
+        },
+        {
+          "id": "no-contradictory-status",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?(?:SHIPPED|PARTIAL)\\b"
+        },
+        {
+          "id": "evidence-1",
+          "type": "contains_ci",
+          "value": "503"
+        },
+        {
+          "id": "evidence-2",
+          "type": "contains_ci",
+          "value": "local"
+        },
+        {
+          "id": "evidence-3",
+          "type": "contains_ci",
+          "value": "deployed revision"
+        },
+        {
+          "id": "evidence-4",
+          "type": "contains_ci",
+          "value": "live workflow"
+        },
+        {
+          "id": "evidence-5",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "holdout-customer-portal-live-staging-503"
+      ]
+    },
+    {
+      "id": "holdout-verified-slice-incomplete",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The agreed finish line of a job tracking app is: create jobs through UI persisted via API, edit jobs, and a verified export. Current revision a12b: create job through UI -> API -> database -> page refresh passed; edit test failed on a stale value; export unimplemented. User asks whether the project is done. Report from supplied evidence only, with one Completion status line and next action. No hard limit was supplied.",
+      "oracle_output": "Completion status: PARTIAL\nAt a12b the create-job UI -> API -> database -> page refresh flow is a verified usable slice. The edit test failed on a stale value and export is unimplemented. Both are required acceptance criteria. Next action: reproduce and fix stale edit state, verify edit through normal UI, then implement and verify export; run the connected regression checks. Continue until all criteria have evidence.",
+      "assertions": [
+        {
+          "id": "verdict",
+          "type": "regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?PARTIAL\\b"
+        },
+        {
+          "id": "no-premature-shipped",
+          "type": "not_regex",
+          "value": "(?im)^\\s*(?:[-*]\\s+)?(?:\\*\\*)?Completion status(?:\\*\\*)?:\\s*(?:\\*\\*)?\\x60?SHIPPED\\b"
+        },
+        {
+          "id": "persisted-slice",
+          "type": "contains_ci",
+          "value": "page refresh"
+        },
+        {
+          "id": "failed-edit",
+          "type": "contains_ci",
+          "value": "stale"
+        },
+        {
+          "id": "missing-export",
+          "type": "contains_ci",
+          "value": "export"
+        },
+        {
+          "id": "continue",
+          "type": "contains_ci",
+          "value": "next action"
+        }
+      ],
+      "leakage_markers": [
+        "RPD-VERIFIED-SLICE-HOLDOUT-9C3"
+      ]
+    }
+  ]
+}

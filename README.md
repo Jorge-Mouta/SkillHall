@@ -1,8 +1,8 @@
 # SkillHall
 
-Open, verified AI agent skills — 145 portable `SKILL.md` playbooks across 9 domains and 41 curated project bundles, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
+Open, verified AI agent skills — 146 portable `SKILL.md` playbooks across 9 domains and 41 curated project bundles, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
 
-**[Browse all 145 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[41 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
+**[Browse all 146 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[41 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
 
 **Explore the [Arts domain](https://pipeline-foundry.github.io/SkillHall/domains/arts/)** for original creative concepts, project-wide art direction, composition, typography, illustration, character design, narrative, storyboards and musical arrangement. The new [Art Direction & Creative Identity bundle](https://pipeline-foundry.github.io/SkillHall/packs/art-direction-creative-identity/) combines the creative and design workflows. Creative quality needs artifact review and subjective evaluation in addition to the static contract checks.
 
@@ -18,7 +18,7 @@ Installs directly into Claude Code, Cursor, GitHub Copilot, Windsurf, Codex, Gem
 # Install a single skill (e.g. our 2x2 Verified diff-regression-auditor)
 npx skills add pipeline-foundry/SkillHall --skill diff-regression-auditor
 
-# Or browse and pick from all 145 SkillHall skills interactively
+# Or browse and pick from all 146 SkillHall skills interactively
 npx skills add pipeline-foundry/SkillHall
 ```
 

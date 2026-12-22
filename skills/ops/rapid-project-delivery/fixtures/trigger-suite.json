@@ -1,0 +1,46 @@
+{
+  "skill": "rapid-project-delivery",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Finish the billing migration across API, worker and admin UI; worker queue retry is failing and the app needs to work as a whole.",
+      "Complete the checkout project across the order service, payment adapter and storefront; delegate independent pieces if that gets us there faster.",
+      "Get the reporting pipeline, aggregation service and dashboard working all the way through production.",
+      "Take over customer export across three components; get a working path first, then finish the rest of the agreed criteria.",
+      "The onboarding backend, frontend and help docs are all half done. Work through the remaining tasks until someone can actually onboard."
+    ],
+    "near_miss_negatives": [
+      "Fix this one failing unit test in utils/date.ts.",
+      "Write a plan for migrating our billing API; no implementation or verification needed.",
+      "Summarize the attached project notes and list risks.",
+      "Delegate these three Jira tickets to workers; I don't need integration or a completion verdict.",
+      "Run the existing CI pipeline and tell me the current status."
+    ],
+    "sibling_distractors": [
+      "Write disjoint ownership briefs for five independent tasks, then hand the work back to the project coordinator.",
+      "Check the CI workflow YAML and fix the failing lint job; do not run full project delivery."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Finish warehouse sync across connector, transformer and console. A credential prerequisite is blocking the connector, but other parts can progress.",
+      "Make the audit-log feature usable on staging. It touches storage, the API and the admin UI; check the deployed service.",
+      "Complete this three-module migration. Move the unrelated UI cleanup to the backlog and get the actual requirements working.",
+      "The package builder works in isolation but the installer and CLI are not connected. Finish the project rather than stopping at the first green test."
+    ],
+    "near_miss_negatives": [
+      "Debug why the staging container OOMs after deploy.",
+      "Create a backlog of tasks for the mobile app rewrite; no execution.",
+      "Review this pull request for naming consistency.",
+      "Set a 30-minute timebox and implement only the settings toggle; it's a small one-file change."
+    ],
+    "sibling_distractors": [
+      "Rework the release checklist and rollback steps for production deploy; focus on release safety only.",
+      "Reduce the quota consumption of a large agent session, without changing its delivery scope."
+    ]
+  }
+}

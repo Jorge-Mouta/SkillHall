@@ -1,8 +1,8 @@
 # SkillHall
 
-Open, verified AI agent skills — 131 portable `SKILL.md` playbooks across 8 domains and 31 curated project bundles, each with explicit `Use when` / `Do not use for` scope, worked examples, offline stdlib verifiers, and dual SHA-256 pins.
+Open, verified AI agent skills — 136 portable `SKILL.md` playbooks across 8 domains and 37 curated project bundles, each with explicit `Use when` / `Do not use for` scope, worked examples, offline stdlib verifiers, and dual SHA-256 pins.
 
-**[Browse all 131 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[31 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
+**[Browse all 136 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[37 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
 
 **Start with a worked example:** [Review a billing code change (`code/diff-regression-auditor`, `2×2 Verified`)](https://pipeline-foundry.github.io/SkillHall/skills/code/diff-regression-auditor/). Inspect its stored input, expected output, 4-cell empirical `promotion-receipt.json`, and deterministic assertions before installing.
 
@@ -16,7 +16,7 @@ Installs directly into Claude Code, Cursor, GitHub Copilot, Windsurf, Codex, Gem
 # Install a single skill (e.g. our 2x2 Verified diff-regression-auditor)
 npx skills add pipeline-foundry/SkillHall --skill diff-regression-auditor
 
-# Or browse and pick from all 131 SkillHall skills interactively
+# Or browse and pick from all 136 SkillHall skills interactively
 npx skills add pipeline-foundry/SkillHall
 ```
 

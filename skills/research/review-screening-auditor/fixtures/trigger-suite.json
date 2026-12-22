@@ -1,0 +1,45 @@
+{
+  "skill": "review-screening-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "grounding": "Adjacent jobs: eligibility screening, PRISMA flow construction, reporting checklists, search design, evidence synthesis.",
+  "train": {
+    "positives": [
+      "Audit this single-source new-review screening ledger and reconcile records identified, records after duplicates, reports sought/assessed/excluded/included, and studies included.",
+      "Check whether two included reports belong to the same study and whether the supplied studies_included total was set to the report count.",
+      "Validate duplicate links and exclusion reasons in a supplied screening ledger without deciding eligibility.",
+      "Flag an unresolved screening disagreement and a missing full-text report while keeping both unknown in the flow counts.",
+      "Compare supplied PRISMA 2020 flow stage totals against record and report IDs in the attached ledger."
+    ],
+    "near_miss_negatives": [
+      "Decide whether this study meets the review eligibility criteria and make a clinical recommendation.",
+      "Resolve the two reviewers disagreement by choosing include or exclude.",
+      "Build a PRISMA 2020 flow diagram for a network meta-analysis with multiple sources and unpublished variants.",
+      "Write the PRISMA 2020 reporting checklist for our manuscript.",
+      "Extract effect sizes and assess risk of bias for the included studies."
+    ],
+    "sibling_distractors": [
+      "Design a database search strategy and deduplicate search exports.",
+      "Perform meta-analysis and GRADE certainty assessment."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Reconcile this supplied screening ledger for a single-source new review where multiple reports share one study ID.",
+      "Check that every excluded report has a supplied reason and that reported stage totals match the ledger.",
+      "Audit unresolved disagreement and unretrieved full text in the flow ledger without making eligibility decisions."
+    ],
+    "near_miss_negatives": [
+      "Choose final study eligibility for unresolved records.",
+      "Adapt PRISMA 2020 flow counting for a living systematic review with multiple variants.",
+      "Draft the PRISMA 2020 abstract reporting statement."
+    ],
+    "sibling_distractors": [
+      "Search MEDLINE and Embase and manage deduplication.",
+      "Conduct trial sequential analysis and certainty grading."
+    ]
+  }
+}

@@ -134,7 +134,12 @@
     "new.code.dynamic_host_dom_adapter": "Structural selectors and idempotent injection on rebuilt SPA hosts",
     "new.ops.extension_store_publishing": "Extension store submission and package preparation",
     "new.security.personal_data_scrubbing": "Publication-boundary personal identifier and consent audit",
-    "new.ops.engine_correctness_review": "Review end-to-end stateful decision engine correctness across replay, numerical models, solver receipts, fallback, native boundaries and persistence."
+    "new.ops.engine_correctness_review": "Review end-to-end stateful decision engine correctness across replay, numerical models, solver receipts, fallback, native boundaries and persistence.",
+    "ops.package_artifact_integrity": "Verify built npm and Python package archives, manifest metadata, entrypoint targets and required files without extracting or installing.",
+    "data.training_serving_parity": "Compare fitted training and serving feature contracts and paired transformation evidence.",
+    "research.review_screening_integrity": "Reconcile protocol-bound systematic review screening decisions, record/report/study identities and selection counts.",
+    "writing.assessment_alignment": "Audit explicit learning objective, practice, assessment and rubric traceability.",
+    "data.chart_report_binding": "Verify dashboard bindings from approved metric and query outputs to displayed fields, units, grain, filters and transforms."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1291,6 +1296,44 @@
         "code/systematic-bug-debugger",
         "code/modular-architecture-designer"
       ]
+    },
+    "ops/package-artifact-auditor": {
+      "job_id": "ops.package_artifact_integrity",
+      "replaces": [],
+      "complements": [
+        "code/cli-ergonomics-designer",
+        "security/skill-supply-auditor"
+      ]
+    },
+    "data/training-serving-parity-auditor": {
+      "job_id": "data.training_serving_parity",
+      "replaces": [],
+      "complements": [
+        "data/ml-dataset-hygiene-auditor",
+        "data/schema-drift-auditor"
+      ]
+    },
+    "research/review-screening-auditor": {
+      "job_id": "research.review_screening_integrity",
+      "replaces": [],
+      "complements": [
+        "writing/claim-evidence-linker"
+      ]
+    },
+    "writing/assessment-alignment-auditor": {
+      "job_id": "writing.assessment_alignment",
+      "replaces": [],
+      "complements": [
+        "writing/study-deck-auditor"
+      ]
+    },
+    "data/chart-report-binding-auditor": {
+      "job_id": "data.chart_report_binding",
+      "replaces": [],
+      "complements": [
+        "data/metric-definition-auditor",
+        "data/sql-query-optimizer"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -1370,6 +1413,62 @@
         "code/modular-architecture-designer"
       ],
       "reason": "Review of implemented engine behavior differs from design of module structure."
+    },
+    {
+      "skills": [
+        "ops/package-artifact-auditor",
+        "code/cli-ergonomics-designer"
+      ],
+      "reason": "CLI interface quality is distinct from built artifact integrity."
+    },
+    {
+      "skills": [
+        "data/training-serving-parity-auditor",
+        "data/ml-dataset-hygiene-auditor"
+      ],
+      "reason": "Dataset split hygiene and leakage differ from training-to-serving transformation parity."
+    },
+    {
+      "skills": [
+        "research/review-screening-auditor",
+        "writing/claim-evidence-linker"
+      ],
+      "reason": "Claim evidence mapping does not reconcile study selection records or flow counts."
+    },
+    {
+      "skills": [
+        "writing/assessment-alignment-auditor",
+        "writing/study-deck-auditor"
+      ],
+      "reason": "Individual study-card integrity differs from course-level objective and assessment alignment."
+    },
+    {
+      "skills": [
+        "data/chart-report-binding-auditor",
+        "data/metric-definition-auditor"
+      ],
+      "reason": "Metric formula and definition checks differ from downstream display bindings."
+    },
+    {
+      "skills": [
+        "ops/package-artifact-auditor",
+        "security/skill-supply-auditor"
+      ],
+      "reason": "General skill-package supply-chain review differs from npm and wheel distribution contents and declared entrypoints."
+    },
+    {
+      "skills": [
+        "data/training-serving-parity-auditor",
+        "data/schema-drift-auditor"
+      ],
+      "reason": "Training and serving feature transformation parity adds paired output checks beyond schema drift."
+    },
+    {
+      "skills": [
+        "data/chart-report-binding-auditor",
+        "data/sql-query-optimizer"
+      ],
+      "reason": "SQL query shape and optimization are distinct from chart mapping after query execution."
     }
   ],
   "packs": [
@@ -1799,6 +1898,91 @@
         "writing/cross-reference-integrity",
         "writing/claim-redundancy-deduper",
         "writing/release-readiness-assembler"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cli-package-release",
+      "title": "CLI & Package Release",
+      "description": "Prepare and inspect developer command-line packages for correct CLI behavior, dependency risks, built archive integrity, release notes and rollback.",
+      "skills": [
+        "code/cli-ergonomics-designer",
+        "code/dependency-risk-reviewer",
+        "ops/package-artifact-auditor",
+        "security/secret-leak-scanner",
+        "writing/docs-code-drift-auditor",
+        "writing/changelog-release-notes",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ml-training-serving",
+      "title": "ML Training & Serving",
+      "description": "Review dataset hygiene, training-to-serving feature parity, schema consistency, evaluation fixtures, and sensitive-data boundaries.",
+      "skills": [
+        "data/tabular-dataset-profiler",
+        "data/ml-dataset-hygiene-auditor",
+        "data/training-serving-parity-auditor",
+        "data/schema-drift-auditor",
+        "code/eval-harness-designer",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "systematic-literature-review",
+      "title": "Systematic Literature Review",
+      "description": "Plan evidence-grounded research and review supplied screening decisions, flow counts, citation scope and claim evidence.",
+      "skills": [
+        "research/deep-research-protocol",
+        "research/review-screening-auditor",
+        "research/source-contradiction-checker",
+        "research/citation-scope-verifier",
+        "writing/claim-evidence-linker",
+        "writing/technical-document-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "education-course-assessment",
+      "title": "Education & Course Assessment",
+      "description": "Review course objectives, learning practice, assessment and rubric alignment, study decks, slides and instructional accessibility.",
+      "skills": [
+        "writing/assessment-alignment-auditor",
+        "writing/study-deck-auditor",
+        "writing/technical-document-architect",
+        "design/slide-deck-auditor",
+        "writing/subtitle-transcript-auditor",
+        "design/wcag-a11y-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "sql-analytics-reporting",
+      "title": "SQL Analytics & Reporting",
+      "description": "Check SQL and metric definitions, dataset/schema quality and bindings from query outputs to charts and reports.",
+      "skills": [
+        "data/sql-query-optimizer",
+        "data/metric-definition-auditor",
+        "data/chart-report-binding-auditor",
+        "data/schema-drift-auditor",
+        "data/tabular-dataset-profiler",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cross-browser-extension-release",
+      "title": "Cross-Browser Extension Release",
+      "description": "Adapt browser manifests and injected DOM behavior, audit MV3 packages where applicable, protect publication data, and prepare authorized store release packages.",
+      "skills": [
+        "code/browser-manifest-adapter",
+        "code/dynamic-host-dom-adapter",
+        "code/browser-extension-auditor",
+        "security/secret-leak-scanner",
+        "security/personal-data-scrubber",
+        "ops/extension-store-publisher"
       ],
       "status": "active"
     }

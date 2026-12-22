@@ -1,0 +1,44 @@
+{
+  "skill": "chart-report-binding-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this exported sales dashboard binding against approved metric mtr.sales.net and query qry.sales.monthly; compare its schema, dimensions, units, time grain, filters, and transforms.",
+      "Trace the finance report export to its approved metric and query IDs, then flag any unknown output field, unit change, or aggregation drift.",
+      "Check whether this chart binding still matches the signed contract for mtr.ops.headcount, including dimensions, filters, and time grain.",
+      "Compare the normalized contract and exported binding for the margin report; report changed units, aggregation, filters, or transforms as JSON findings.",
+      "Verify the dashboard export metric ID, query ID, actual output schema, and encoded field types against the approved contract."
+    ],
+    "near_miss_negatives": [
+      "Rewrite the SQL behind the net revenue metric to reduce query cost.",
+      "Choose a more accessible color palette and rewrite the chart axis labels.",
+      "Recalculate the gross margin formula and update the semantic layer metric definition.",
+      "Execute the approved monthly revenue query now and attach the result set.",
+      "Design a new executive dashboard layout and select the best chart types."
+    ],
+    "sibling_distractors": [
+      "Review the metric formula expression for quarterly retention against the semantic layer definition.",
+      "Review the SQL query diff for join correctness and warehouse performance."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Inspect the exported finance report binding for mtr.finance.opex and flag any field, unit, or time-grain mismatch against the approved contract.",
+      "Audit the chart export query ID, output schema, dimensions, and filter set against the approved binding contract.",
+      "Does this dashboard export still point to the approved metric and query IDs with the same aggregation, units, grain, filters, and transforms?"
+    ],
+    "near_miss_negatives": [
+      "Tune the dashboard chart axis scale, legend placement, and tooltip wording for readability.",
+      "Validate the SQL logic and metric formula for quarterly active users.",
+      "Run the live approved query and save its output as a CSV file."
+    ],
+    "sibling_distractors": [
+      "Chart accessibility reviewer: audit alternate text, contrast, and keyboard navigation.",
+      "Metric formula auditor: compare a semantic layer formula expression with its approved definition."
+    ]
+  }
+}

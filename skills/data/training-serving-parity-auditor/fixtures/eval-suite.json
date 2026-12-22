@@ -1,0 +1,139 @@
+{
+  "skill": "training-serving-parity-auditor",
+  "version": "1.0.0",
+  "verification_status": "[UNVERIFIED-LOCAL-RUN] No verifier, script, model, network call, or empirical test was executed while authoring these tasks; expected decisions follow the declared rule contract only.",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-contract-transform-parity",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Do not execute transforms or models; apply the parity rules to this supplied JSON only. training_contract has one feature amount (float64, default 0.0, category_map null, transform_params {scale:1.0, offset:0.0}); serving_contract is identical except transform_params {scale:2.0, offset:0.0}. training_only_labels is [churned]. numeric_tolerance is 1e-6. One pair fx-1 has training caller batch-trainer with feature_vector [10.0] and labels {churned:1}, and serving caller online-scorer with feature_vector [10.0]. Return the expected verdict, findings, and exit code.",
+      "oracle_output": "status=FAIL; exit_code=1; findings=[kind=contract_transform_params_mismatch, feature=amount, training={scale=1.0,offset=0.0}, serving={scale=2.0,offset=0.0}]; paired_feature_vector=fx-1 matches at 10.0; labels=training_only_label churned declared and kept separate; scope=contract and supplied fixture only.",
+      "leakage_markers": [
+        "contract_transform_params_mismatch@cap-7f1a"
+      ],
+      "assertions": [
+        {
+          "id": "cap-status",
+          "type": "contains",
+          "value": "status=FAIL"
+        },
+        {
+          "id": "cap-kind",
+          "type": "contains",
+          "value": "contract_transform_params_mismatch"
+        },
+        {
+          "id": "cap-feature",
+          "type": "regex",
+          "value": "feature=amount"
+        },
+        {
+          "id": "cap-exit",
+          "type": "contains",
+          "value": "exit_code=1"
+        }
+      ]
+    },
+    {
+      "id": "reg-training-only-label-valid",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Do not execute transforms or models; apply the rules to this supplied JSON. Both contracts have one feature purchase_eligible (bool, default false, category_map null, transform_params {}). training_only_labels is [purchase_label]. numeric_tolerance is 0.0. Pair fx-reg: training caller batch-trainer, feature_vector [true], labels {purchase_label:0}; serving caller online-scorer, feature_vector [true], no labels. Return the expected verdict and exit code.",
+      "oracle_output": "status=PASS; exit_code=0; findings=[]; training_only_label=purchase_label is declared, appears only in training labels, and is excluded from both feature_vectors; feature purchase_eligible matches exactly as bool true; paired evidence present with distinct caller IDs.",
+      "leakage_markers": [
+        "status=PASS@reg-9c2f"
+      ],
+      "assertions": [
+        {
+          "id": "reg-status",
+          "type": "contains",
+          "value": "status=PASS"
+        },
+        {
+          "id": "reg-exit",
+          "type": "contains",
+          "value": "exit_code=0"
+        },
+        {
+          "id": "reg-label",
+          "type": "contains",
+          "value": "training_only_label=purchase_label"
+        },
+        {
+          "id": "reg-findings",
+          "type": "contains",
+          "value": "findings=[]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-tolerance-violation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Do not execute transforms or models; apply the rules to this supplied JSON. Both contracts have one feature score (float64, default 0.0, category_map null, transform_params {scale:1.0}). training_only_labels is []. numeric_tolerance is 0.001. Pair fx-h1: training caller batch-trainer feature_vector [1.000]; serving caller online-scorer feature_vector [1.002]. Return the expected verdict, finding, and exit code.",
+      "oracle_output": "status=FAIL; exit_code=1; findings=[kind=tolerance_violation, feature=score, training_value=1.0, serving_value=1.002, tolerance=0.001, absolute_difference~0.002 > tolerance]; contracts otherwise match; scope=numeric declared fixture only.",
+      "leakage_markers": [
+        "tolerance_violation@holdout-4d7a"
+      ],
+      "assertions": [
+        {
+          "id": "holdout-tol-status",
+          "type": "contains",
+          "value": "status=FAIL"
+        },
+        {
+          "id": "holdout-tol-kind",
+          "type": "contains",
+          "value": "tolerance_violation"
+        },
+        {
+          "id": "holdout-tol-diff",
+          "type": "regex",
+          "value": "absolute_difference.*> tolerance"
+        },
+        {
+          "id": "holdout-tol-exit",
+          "type": "contains",
+          "value": "exit_code=1"
+        }
+      ]
+    },
+    {
+      "id": "holdout-unknown-paired-evidence",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Do not execute transforms or models; apply the rules to this supplied JSON. Both contracts have one feature is_active (bool, default false, category_map null, transform_params {}). training_only_labels is []. numeric_tolerance is 0.0. paired_fixtures is an empty array. Return the expected verdict, finding, and exit code, and state whether parity is known.",
+      "oracle_output": "status=WARN; exit_code=0; findings=[kind=paired_evidence_missing, reason=no_paired_fixtures]; parity=unknown because no paired training/serving caller fixture evidence was supplied; no feature mismatch is asserted; scope=insufficient evidence only.",
+      "leakage_markers": [
+        "paired_evidence_missing@holdout-2e6b"
+      ],
+      "assertions": [
+        {
+          "id": "holdout-unknown-status",
+          "type": "contains",
+          "value": "status=WARN"
+        },
+        {
+          "id": "holdout-unknown-exit",
+          "type": "contains",
+          "value": "exit_code=0"
+        },
+        {
+          "id": "holdout-unknown-kind",
+          "type": "contains",
+          "value": "paired_evidence_missing"
+        },
+        {
+          "id": "holdout-unknown-parity",
+          "type": "contains",
+          "value": "parity=unknown"
+        }
+      ]
+    }
+  ]
+}

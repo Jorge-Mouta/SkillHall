@@ -1,0 +1,44 @@
+{
+  "skill": "assessment-alignment-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this course map for objective-to-practice and objective-to-assessment traceability and report orphan links.",
+      "Check whether every non-exempt learning objective is linked to practice and assessment in the provided JSON.",
+      "Verify rubric point totals and item point sums per assessment using exact decimal arithmetic.",
+      "Find duplicate IDs and duplicate alignment links in my assessment plan.",
+      "Review non-graded assessment exemptions and missing rationale in this alignment artifact."
+    ],
+    "near_miss_negatives": [
+      "Grade these student essays against the rubric and assign final scores.",
+      "Write five new learning objectives for an introductory statistics module.",
+      "Prepare an accreditation self-study narrative about program outcomes.",
+      "Analyze learner LMS activity logs to identify at-risk students.",
+      "Design a new rubric from scratch for a group project."
+    ],
+    "sibling_distractors": [
+      "Copyedit the syllabus for grammar and consistent tense.",
+      "Generate ten multiple-choice quiz items on cell division."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Run a read-only traceability audit of declared objectives, practices, assessments, and links; flag coverage gaps.",
+      "Check this non-graded assessment map for duplicate links and missing practice coverage.",
+      "Verify exact rubric arithmetic and exemption rationale in the provided alignment JSON."
+    ],
+    "near_miss_negatives": [
+      "Calculate final course grades from weighted assignments.",
+      "Draft program-level accreditation claims from outcome data.",
+      "Summarize learner survey responses for a teaching report."
+    ],
+    "sibling_distractors": [
+      "Rewrite module descriptions for the course catalog.",
+      "Create a peer-review worksheet for a lab report."
+    ]
+  }
+}

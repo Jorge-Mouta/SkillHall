@@ -1,0 +1,568 @@
+[
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 1.0
+            }
+          },
+          {
+            "name": "is_new",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 1.0
+            }
+          },
+          {
+            "name": "is_new",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [
+        "churned"
+      ],
+      "numeric_tolerance": 1e-06,
+      "paired_fixtures": [
+        {
+          "id": "fx-pass-1",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              12.5,
+              true
+            ],
+            "labels": {
+              "churned": 1
+            }
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              12.5,
+              true
+            ]
+          }
+        }
+      ]
+    },
+    "status": "PASS",
+    "kind": null
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          },
+          {
+            "name": "score",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          },
+          {
+            "name": "score",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 1e-06,
+      "paired_fixtures": [
+        {
+          "id": "fx-reorder",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              10.0,
+              2.0
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              2.0,
+              10.0
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "reordered_vector"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 1.0,
+              "offset": 0.0
+            }
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 2.0,
+              "offset": 0.0
+            }
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 1e-06,
+      "paired_fixtures": [
+        {
+          "id": "fx-transform",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              10.0
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              10.0
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "contract_transform_params_mismatch"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "tier",
+            "dtype": "category",
+            "default": null,
+            "category_map": {
+              "gold": "g",
+              "silver": "s"
+            },
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "tier",
+            "dtype": "category",
+            "default": null,
+            "category_map": {
+              "gold": "g",
+              "silver": "s"
+            },
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.0,
+      "paired_fixtures": [
+        {
+          "id": "fx-category",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              "g"
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              "s"
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "category_value_mismatch"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "score",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "score",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.001,
+      "paired_fixtures": [
+        {
+          "id": "fx-tolerance",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              1.0
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              1.002
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "tolerance_violation"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "flag",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "flag",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.0,
+      "paired_fixtures": []
+    },
+    "status": "WARN",
+    "kind": "paired_evidence_missing"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "amount",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": "0.001",
+      "paired_fixtures": []
+    },
+    "status": "ERROR",
+    "kind": "malformed_input"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "eligible",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "eligible",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.0,
+      "paired_fixtures": [
+        {
+          "id": "fx-bool-type",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              true
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "value_type_mismatch"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "churned",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "churned",
+            "dtype": "bool",
+            "default": false,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [
+        "churned"
+      ],
+      "numeric_tolerance": 0.0,
+      "paired_fixtures": [
+        {
+          "id": "fx-label-contract",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              true
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              true
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "training_only_label_in_feature_contract"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "region",
+            "dtype": "category",
+            "default": null,
+            "category_map": {
+              "north": "n",
+              "south": "s"
+            },
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "region",
+            "dtype": "category",
+            "default": null,
+            "category_map": {
+              "north": "n",
+              "east": "e"
+            },
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.0,
+      "paired_fixtures": [
+        {
+          "id": "fx-category-map",
+          "training": {
+            "caller": "batch-trainer",
+            "feature_vector": [
+              "n"
+            ]
+          },
+          "serving": {
+            "caller": "online-scorer",
+            "feature_vector": [
+              "n"
+            ]
+          }
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "contract_category_map_mismatch"
+  },
+  {
+    "input": {
+      "training_contract": {
+        "features": [
+          {
+            "name": "a",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          },
+          {
+            "name": "b",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "serving_contract": {
+        "features": [
+          {
+            "name": "a",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          },
+          {
+            "name": "b",
+            "dtype": "float64",
+            "default": 0.0,
+            "category_map": null,
+            "transform_params": {}
+          }
+        ]
+      },
+      "training_only_labels": [],
+      "numeric_tolerance": 0.2,
+      "paired_fixtures": [
+        {
+          "id": "near-tie",
+          "training": {
+            "caller": "train",
+            "feature_vector": [
+              1.0,
+              1.1
+            ]
+          },
+          "serving": {
+            "caller": "serve",
+            "feature_vector": [
+              1.1,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    "status": "PASS",
+    "kind": null
+  }
+]

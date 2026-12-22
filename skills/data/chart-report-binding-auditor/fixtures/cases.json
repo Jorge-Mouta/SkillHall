@@ -1,0 +1,893 @@
+[
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "PASS",
+    "kind": null
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.gross_revenue",
+        "query_id": "qry.finance.monthly_gross_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "identity-mismatch"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          },
+          {
+            "name": "gross_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "unknown-field"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "mean"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "mean"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "aggregation-mismatch"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "week"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "week",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "week"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "grain-mismatch"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "EUR",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "EUR"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "unit-mismatch"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "FAIL",
+    "kind": "filter-mismatch"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "schema_available": false,
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      }
+    },
+    "status": "WARN",
+    "kind": "schema-unavailable"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": [],
+        "encoding": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "timeUnit": "month"
+          },
+          "y": {
+            "field": "net_revenue",
+            "type": "quantitative",
+            "aggregation": "sum"
+          }
+        }
+      }
+    },
+    "status": "WARN",
+    "kind": "missing-evidence"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": {
+          "month": "temporal"
+        }
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue"
+      }
+    },
+    "status": "ERROR",
+    "kind": "input-malformed"
+  },
+  {
+    "input": {
+      "contract": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      },
+      "binding": {
+        "metric_id": "mtr.finance.net_revenue",
+        "query_id": "qry.finance.monthly_net_revenue",
+        "output_schema": [
+          {
+            "name": "month",
+            "type": "temporal",
+            "unit": "month",
+            "time_grain": "month"
+          },
+          {
+            "name": "net_revenue",
+            "type": "quantitative",
+            "unit": "USD",
+            "aggregation": "sum"
+          }
+        ],
+        "dimensions": [
+          "month"
+        ],
+        "units": {
+          "month": "month",
+          "net_revenue": "USD"
+        },
+        "time_grain": "month",
+        "filters": [
+          {
+            "field": "region",
+            "op": "in",
+            "value": [
+              "US",
+              "CA"
+            ]
+          }
+        ],
+        "transforms": []
+      }
+    },
+    "status": "WARN",
+    "kind": "missing-evidence"
+  }
+]

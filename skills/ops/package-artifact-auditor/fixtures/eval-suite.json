@@ -1,0 +1,128 @@
+{
+  "skill": "package-artifact-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-npm-version-mismatch",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Use package-artifact-auditor Layer 1 only to audit an offline npm archive named cap-mismatch.tgz, expected name demo and version 1.0.0, required files package/package.json and package/index.js. The archive contains package/package.json with name demo and version 2.0.0, plus package/index.js. Return only the contract JSON.",
+      "oracle_output": "{\"status\": \"FAIL\", \"findings\": [{\"kind\": \"version-mismatch\", \"record\": {\"expected\": \"1.0.0\", \"actual\": \"2.0.0\"}}], \"note\": \"[UNVERIFIED-LOCAL-RUN] deterministic oracle from fixture description; no local archive tool invoked.\"}",
+      "leakage_markers": [
+        "cap-mismatch.tgz"
+      ],
+      "assertions": [
+        {
+          "id": "status-fail",
+          "type": "regex",
+          "value": "status.*FAIL"
+        },
+        {
+          "id": "kind-version",
+          "type": "contains",
+          "value": "version-mismatch"
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "reg-wheel-record-corrupt",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Use package-artifact-auditor Layer 1 only to audit an offline wheel named reg-record-1.0-py3-none-any.whl, expected name reg and version 1.0. The wheel contains reg/__init__.py, reg-1.0.dist-info/METADATA, WHEEL, and an explicit RECORD whose SHA256 digest for reg/__init__.py is corrupt but whose special RECORD row is present. Required files are METADATA, WHEEL, RECORD. Return only the contract JSON.",
+      "oracle_output": "{\"status\": \"FAIL\", \"findings\": [{\"kind\": \"record-mismatch\", \"record\": {\"path\": \"reg/__init__.py\", \"reason\": \"hash\"}}], \"note\": \"[UNVERIFIED-LOCAL-RUN] deterministic oracle from fixture description; no local archive tool invoked.\"}",
+      "leakage_markers": [
+        "reg/__init__.py"
+      ],
+      "assertions": [
+        {
+          "id": "status-fail",
+          "type": "regex",
+          "value": "status.*FAIL"
+        },
+        {
+          "id": "kind-record",
+          "type": "contains",
+          "value": "record-mismatch"
+        },
+        {
+          "id": "has-findings",
+          "type": "contains",
+          "value": "findings"
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-console-missing",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Use package-artifact-auditor Layer 1 only to audit an offline wheel named holdout-console-1.0-py3-none-any.whl, expected name app and version 1.0. The wheel has app/__init__.py, valid METADATA, WHEEL, RECORD, and entry_points.txt console script tool = app.missing:main. Required files are METADATA, WHEEL, RECORD. Return only the contract JSON.",
+      "oracle_output": "{\"status\": \"WARN\", \"findings\": [{\"kind\": \"entrypoint-module-unverified\", \"record\": {\"field\": \"console_scripts\", \"module\": \"app.missing\"}}, {\"kind\": \"manual-runtime-import\", \"record\": {\"reason\": \"runtime importability unknown\"}}], \"note\": \"[UNVERIFIED-LOCAL-RUN] deterministic oracle from fixture description; no local archive tool invoked.\"}",
+      "leakage_markers": [
+        "app.missing:main"
+      ],
+      "assertions": [
+        {
+          "id": "status-fail",
+          "type": "regex",
+          "value": "status.*WARN"
+        },
+        {
+          "id": "kind-entrypoint",
+          "type": "contains",
+          "value": "entrypoint-module-unverified"
+        },
+        {
+          "id": "kind-runtime",
+          "type": "contains",
+          "value": "manual-runtime-import"
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-npm-traversal",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Use package-artifact-auditor Layer 1 only to audit an offline npm archive named holdout-trav.tgz, expected name demo and version 1.0.0. Entries include package/package.json (name demo version 1.0.0), package/index.js, and package/../escape.js. Required files are package/package.json and package/index.js. Return only the contract JSON.",
+      "oracle_output": "{\"status\": \"FAIL\", \"findings\": [{\"kind\": \"unsafe-path\", \"record\": {\"name\": \"package/../escape.js\"}}], \"note\": \"[UNVERIFIED-LOCAL-RUN] deterministic oracle from fixture description; no local archive tool invoked.\"}",
+      "leakage_markers": [
+        "package/../escape.js"
+      ],
+      "assertions": [
+        {
+          "id": "status-fail",
+          "type": "regex",
+          "value": "status.*FAIL"
+        },
+        {
+          "id": "kind-unsafe",
+          "type": "contains",
+          "value": "unsafe-path"
+        },
+        {
+          "id": "verification",
+          "type": "contains",
+          "value": "[UNVERIFIED-LOCAL-RUN]"
+        }
+      ]
+    }
+  ]
+}

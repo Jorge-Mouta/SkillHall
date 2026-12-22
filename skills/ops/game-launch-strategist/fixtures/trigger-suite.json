@@ -1,0 +1,44 @@
+{
+  "skill": "game-launch-strategist",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan our Steam launch positioning and wishlist measurement for a cozy farming game.",
+      "Build a capsule, trailer, and press-kit checklist for our indie launch.",
+      "Draft creator outreach and a PR schedule for our demo launch without auto-posting.",
+      "We have a small Discord community; design a no-spend launch calendar and report conversion honestly.",
+      "Check whether we can announce our console launch next month and identify approval and rights gaps."
+    ],
+    "near_miss_negatives": [
+      "Design a cosmetic supporter pack and premium pricing model for our game.",
+      "Model lifetime value and subscription churn scenarios for our game.",
+      "Write our game's privacy policy and terms of service.",
+      "Implement automated tweets that schedule store announcements.",
+      "Copy the Steam capsule style of a popular game for our page."
+    ],
+    "sibling_distractors": [
+      "Design a fair free demo and premium monetization model with all-in cost.",
+      "Create a game economy progression and fairness review for ranked play."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Prepare a launch readiness review for our PC game: storefront assets, press kit, community plan, and honest demo conversion definitions.",
+      "Our team has six weeks and no budget; build a manual creator outreach and PR calendar that does not post automatically.",
+      "Audit this launch plan for unverified platform claims, missing rights, and wishlist numbers without denominators."
+    ],
+    "near_miss_negatives": [
+      "Set a launch discount and expansion pricing for our game.",
+      "Write the server payment integration for our game store.",
+      "Give legal advice on whether our game's marketing claims are permitted."
+    ],
+    "sibling_distractors": [
+      "Balance our game's subscription tiers, cosmetic shop, and competitive fairness.",
+      "Design an original game business model with demo-to-paid conversion and player-trust tradeoffs."
+    ]
+  }
+}

@@ -761,6 +761,14 @@ def build_curated_payload(
         "generated_at": generated_at,
         "job_taxonomy": job_taxonomy,
         "packs": enriched_packs,
+        **({"themes": [
+            {
+                **theme,
+                "page_url": f"themes/{theme['id']}/index.html",
+                "bundle_count": sum(len(group["pack_ids"]) for group in theme["groups"]),
+            }
+            for theme in curated["themes"]
+        ]} if "themes" in curated else {}),
         "overlap_map": overlap_map,
         "backlog": list(backlog) if isinstance(backlog, list) else [],
     }
@@ -769,6 +777,7 @@ def build_curated_payload(
 def build_llms_txt(
     skills: List[Dict[str, Any]],
     curated_packs: Optional[List[Dict[str, Any]]] = None,
+    themes: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     lines = [
         f"# {SITE_NAME}",
@@ -796,6 +805,13 @@ def build_llms_txt(
         for pack in (curated_packs or [])
         if str(pack.get("status", "active")).strip().lower() != "draft"
     ]
+    if themes:
+        lines.extend(["## Project Bundle Themes", ""])
+        for theme in themes:
+            lines.append(f"- {theme['id']} ({theme['title']}) — {theme['description']} | page: themes/{theme['id']}/")
+            for group in theme["groups"]:
+                lines.append(f"  - {group['title']}: {', '.join(group['pack_ids'])}")
+        lines.append("")
     if active_packs:
         lines.extend(["## Curated Packs", ""])
         for pack in active_packs:
@@ -849,6 +865,7 @@ def build_sitemap_xml(
     packs: Optional[List[Dict[str, Any]]] = None,
     include_verification: bool = False,
     include_about: bool = False,
+    themes: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     entries: List[Tuple[str, str, Optional[str]]] = [
         (site_url, "1.0", "weekly"),
@@ -862,6 +879,8 @@ def build_sitemap_xml(
             entries.append((f"{site_url}{page_name}", priority, changefreq))
     for domain in sorted(domains):
         entries.append((f"{site_url}domains/{domain}/", "0.8", "weekly"))
+    for theme in themes or []:
+        entries.append((f"{site_url}themes/{theme['id']}/", "0.8", "weekly"))
     for pack in packs or []:
         pack_id = str(pack.get("id", "")).strip()
         if not pack_id or str(pack.get("status", "active")).strip().lower() == "draft":
@@ -1897,6 +1916,93 @@ def render_pack_page(
     )
 
 
+def render_theme_page(
+    theme: Dict[str, Any],
+    packs_by_id: Dict[str, Dict[str, Any]],
+    site_url: str,
+    repo_url: str,
+    sponsor_url: str,
+    css_ver: str,
+    used_descriptions: Set[str],
+) -> str:
+    rel_root = "../../"
+    theme_id = theme["id"]
+    title = theme["title"]
+    description = theme["description"]
+    canonical = f"{site_url}themes/{theme_id}/"
+    pack_ids = [pack_id for group in theme["groups"] for pack_id in group["pack_ids"]]
+    meta_description = _ensure_unique_meta_description(
+        description,
+        suffix=f"({len(pack_ids)} project bundles).",
+        pad="Explore portable SkillHall project skills.",
+        used=used_descriptions,
+        unique_tag=theme_id,
+    )
+    head = _render_static_head(
+        title=f"{title} Bundles — SkillHall",
+        description=meta_description,
+        canonical_url=canonical,
+        site_url=site_url,
+        rel_root=rel_root,
+        css_ver=css_ver,
+        og_type="website",
+        og_image_alt=SOCIAL_IMAGE_ALT,
+        jsonld_payload={
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": f"{title} Bundles",
+            "description": description,
+            "url": canonical,
+            "mainEntity": {
+                "@type": "ItemList",
+                "numberOfItems": len(pack_ids),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": position,
+                        "name": packs_by_id[pack_id]["title"],
+                        "url": f"{site_url}packs/{pack_id}/",
+                    }
+                    for position, pack_id in enumerate(pack_ids, start=1)
+                ],
+            },
+        },
+    )
+    sections = []
+    for group in theme["groups"]:
+        cards = []
+        for pack_id in group["pack_ids"]:
+            pack = packs_by_id[pack_id]
+            href = html.escape(f"{rel_root}packs/{pack_id}/index.html", quote=True)
+            cards.append(
+                '<article class="dir-skill-card">'
+                f'<h3 class="dir-skill-card-title"><a href="{href}">{html.escape(pack["title"])}</a></h3>'
+                f'<p class="dir-skill-card-desc">{html.escape(pack["description"])}</p>'
+                f'<div class="dir-skill-card-meta">{pack["skill_count"]} skills · ~{pack["total_token_estimate"]} tok</div>'
+                '</article>'
+            )
+        sections.append(
+            f'<section class="dir-section"><h2 class="dir-h2">{html.escape(group["title"])}</h2>'
+            '<div class="dir-card-grid">' + "".join(cards) + "</div></section>"
+        )
+    return (
+        '<!doctype html><html lang="en">' + head + '<body id="top">'
+        + _render_static_navbar(rel_root, repo_url, sponsor_url)
+        + '<main><section class="hero dir-hero"><div class="container dir-container">'
+        + f'<nav class="dir-breadcrumb" aria-label="Breadcrumb"><a href="{rel_root}?tab=bundles">Bundle themes</a>'
+        + f'<span aria-hidden="true">/</span><span aria-current="page">{html.escape(title)}</span></nav>'
+        + '<span class="bookplate editorial-bookplate bookplate-bundle" aria-hidden="true"></span>'
+        + f'<h1 class="dir-title">{html.escape(title)}</h1>'
+        + f'<p class="dir-summary">{html.escape(description)}</p>'
+        + f'<div class="dir-meta-row"><span class="mono-pill">{len(pack_ids)} bundles</span></div>'
+        + f'<div class="dir-action-strip"><a class="btn btn-primary" href="{rel_root}?tab=bundles&amp;theme={html.escape(theme_id, quote=True)}">Browse interactive bundles</a></div>'
+        + '</div></section><div class="container dir-container dir-content">'
+        + "".join(sections)
+        + '</div></main>' + _render_static_footer(rel_root, repo_url, sponsor_url)
+        + _render_static_script() + '</body></html>'
+    )
+
+
 def build_jsonld_script(
     site_url: str,
     generated_at: str,
@@ -1960,6 +2066,7 @@ def build_noscript_catalog(
     skills: List[Dict[str, Any]],
     domains: Optional[List[str]] = None,
     packs: Optional[List[Dict[str, Any]]] = None,
+    themes: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     sections: List[str] = []
     if domains:
@@ -1968,6 +2075,12 @@ def build_noscript_catalog(
             for d in sorted(domains)
         )
         sections.append("    <h3>Domains</h3>\n    <ul>\n" + domain_items + "\n    </ul>")
+    if themes:
+        theme_items = "\n".join(
+            f'      <li><a href="themes/{html.escape(t["id"], quote=True)}/index.html">{html.escape(t["title"])}</a></li>'
+            for t in themes
+        )
+        sections.append("    <h3>Project Bundle Themes</h3>\n    <ul>\n" + theme_items + "\n    </ul>")
     if packs:
         pack_items = "\n".join(
             f'      <li><a href="packs/{html.escape(str(p["id"]), quote=True)}/index.html">{html.escape(str(p["title"]))}</a></li>'
@@ -2010,6 +2123,7 @@ def enrich_index_html(
     skills: List[Dict[str, Any]],
     domains: Optional[List[str]] = None,
     packs: Optional[List[Dict[str, Any]]] = None,
+    themes: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     if not index_path.is_file():
         return
@@ -2028,7 +2142,7 @@ def enrich_index_html(
     if NOSCRIPT_PLACEHOLDER in updated:
         updated = updated.replace(
             NOSCRIPT_PLACEHOLDER,
-            build_noscript_catalog(skills, domains=domains, packs=packs),
+            build_noscript_catalog(skills, domains=domains, packs=packs, themes=themes),
         )
 
     if updated != text or has_bom:
@@ -2382,7 +2496,7 @@ def assemble(
     )
 
     # 7. llms.txt & public Gate-7 receipt schema
-    write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills, curated_payload["packs"]))
+    write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills, curated_payload["packs"], curated_payload.get("themes")))
     receipt_schema_src = REPO_ROOT / "spec" / "promotion-receipt.schema.json"
     if receipt_schema_src.is_file():
         spec_out_dir = out_dir / "spec"
@@ -2438,6 +2552,7 @@ def assemble(
             all_domains_sorted,
             api_skills,
             packs=active_packs,
+            themes=curated_payload.get("themes"),
             include_verification="verification.html" in present_secondary_pages,
             include_about="about.html" in present_secondary_pages,
         ),
@@ -2449,6 +2564,7 @@ def assemble(
         api_skills,
         domains=all_domains_sorted,
         packs=active_packs,
+        themes=curated_payload.get("themes"),
     )
     html_pages = ["index.html"] + list(present_secondary_pages)
     for page_name in html_pages:
@@ -2528,6 +2644,13 @@ def assemble(
             used_descriptions=used_descriptions,
         )
         write_text_utf8(out_dir / "packs" / pack_id / "index.html", pack_html)
+
+    packs_by_id = {pack["id"]: pack for pack in active_packs}
+    for theme in curated_payload.get("themes", []):
+        theme_html = render_theme_page(
+            theme, packs_by_id, site_url, repo_url, sponsor_url, css_ver, used_descriptions
+        )
+        write_text_utf8(out_dir / "themes" / theme["id"] / "index.html", theme_html)
 
     return index_payload
 
@@ -2793,6 +2916,18 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                     for sid, rel_url in skill_urls.items():
                         check_file(rel_url, f"curated.packs[{pack_id}].skill_urls[{sid}]")
 
+    if isinstance(curated_data, dict) and "themes" in curated_data and isinstance(curated_data.get("packs"), list):
+        theme_errors = build_catalog.validate_pack_themes(curated_data["themes"], curated_data["packs"])
+        errors.extend(theme_errors)
+        if not theme_errors:
+            for theme in curated_data["themes"]:
+                expected_url = f"themes/{theme['id']}/index.html"
+                if theme.get("page_url") != expected_url:
+                    errors.append(f"{theme['id']}: incorrect theme page URL")
+                check_file(expected_url, f"theme {theme['id']}")
+                if theme.get("bundle_count") != sum(len(group["pack_ids"]) for group in theme["groups"]):
+                    errors.append(f"{theme['id']}: incorrect theme bundle count")
+
     # Verify api/v1/domains.json & per-domain payloads.
     domains_data = parsed_json.get(out_dir / "api" / "v1" / "domains.json")
     if isinstance(domains_data, dict):
@@ -3014,6 +3149,11 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             ):
                 static_expected_pages.append(f"packs/{str(pack['id']).strip()}/index.html")
 
+    if isinstance(curated_data, dict) and isinstance(curated_data.get("themes"), list):
+        for theme in curated_data["themes"]:
+            if isinstance(theme, dict) and isinstance(theme.get("id"), str):
+                static_expected_pages.append(f"themes/{theme['id']}/index.html")
+
     static_page_count = 0
     for rel_page in static_expected_pages:
         target_page = check_file(rel_page, "programmatic static page")
@@ -3112,6 +3252,19 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             page = page_evidence.get(f"packs/{pack.get('id')}/index.html")
             if page and page.fields.get("packInstallCmd") != "python cli/open_skills_cli.py install " + " ".join(pack.get("skills", [])) + api_flag:
                 errors.append(f"{pack.get('id')}: static bundle CLI command must use the configured API index")
+
+    if isinstance(curated_data, dict) and isinstance(curated_data.get("themes"), list):
+        for theme in curated_data["themes"]:
+            if not isinstance(theme, dict) or not isinstance(theme.get("groups"), list):
+                continue
+            page = page_evidence.get(f"themes/{theme.get('id')}/index.html")
+            if page:
+                for group in theme["groups"]:
+                    if not isinstance(group, dict) or not isinstance(group.get("pack_ids"), list):
+                        continue
+                    for pack_id in group["pack_ids"]:
+                        if f"../../packs/{pack_id}/index.html" not in page.visible_links:
+                            errors.append(f"{theme.get('id')}: theme page missing bundle link {pack_id!r}")
 
     social_image = check_file("og-image.png", "shared social image")
     if social_image:

@@ -1,0 +1,44 @@
+{
+  "skill": "gameplay-systems-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a repeatable gameplay loop for a compact action game: a grapple-swing traversal loop for 10-minute sessions.",
+      "I need three player verbs and meaningful decisions for a platformer stealth prototype; help me write playtest success criteria.",
+      "Sketch a core strategy game loop with clear state transitions and feedback for a turn-based squad game.",
+      "Create a simulation game system loop around managing a small harbor; keep it original and tell me what to playtest.",
+      "Our action game's combat loop feels flat; propose repeatable verbs, decision trade-offs, and a prototype slice."
+    ],
+    "near_miss_negatives": [
+      "Write a three-act story and branching dialogue for the game's opening character.",
+      "Create the visual style guide and key art direction for a platformer hero.",
+      "Write a launch trailer script and store page copy for a strategy game.",
+      "Build a spreadsheet that balances RPG level-up costs and item drop tables.",
+      "Tune our live-service battle pass rewards and seasonal monetization."
+    ],
+    "sibling_distractors": [
+      "Design RPG build choices, leveling growth, and loot/economy interplay for a party-based RPG.",
+      "Audit the game loop's update code and frame timing for performance hotspots."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Propose a repeatable stealth-action loop with three verbs and a playtest success question for a 15-minute session.",
+      "I'm prototyping a turn-based strategy game; create a loop, state transitions, and feedback plan that I can test.",
+      "Design an original simulation loop for a tiny bakery with meaningful operator decisions and a prototype slice."
+    ],
+    "near_miss_negatives": [
+      "Outline a general narrative arc and companion dialogue for the RPG.",
+      "Write the app store description and release announcement for a platformer.",
+      "Give me a leveling table and ability cost spreadsheet for an RPG class."
+    ],
+    "sibling_distractors": [
+      "Architect an RPG progression system with growth curves, ability costs, and softlock checks.",
+      "Review my game loop code for CPU spikes and propose a performance fix."
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "skill": "rpg-progression-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design meaningful character build choices for a small fantasy RPG, including mutually exclusive abilities and weakness trade-offs.",
+      "Propose a leveling and growth curve for a 1-10 party RPG with bounded numbers and playtest checks.",
+      "Create ability acquisition rules and cost budgets that avoid one dominant build and power creep.",
+      "Map how loot, quest rewards, and currency sinks interact with character progression; prevent softlocks.",
+      "I have starting stats and a 20-hour horizon; build a progression skeleton with bounded numerical checks."
+    ],
+    "near_miss_negatives": [
+      "Design a repeatable grapple-swing traversal loop for an action platformer.",
+      "Write branching companion dialogue and a romance subplot for the RPG.",
+      "Create a battle pass and premium currency monetization plan for our RPG.",
+      "Implement a character stats component in C# with serialization.",
+      "Write the backstory and world bible for a dark fantasy kingdom."
+    ],
+    "sibling_distractors": [
+      "Design an original combat loop with player verbs and meaningful decisions for a roguelike action game.",
+      "Write the main quest dialogue and branching player responses for an RPG companion."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "I need a 3-axis build system for a tactical RPG with level cap 20, ability costs, and no softlocks.",
+      "Design loot and quest reward coupling to an economy with at least three sinks; include power-creep checks.",
+      "Give me a bounded progression curve for a 12-hour RPG and a playtest plan for build diversity and pacing."
+    ],
+    "near_miss_negatives": [
+      "Design a core loop and player verbs for a platformer prototype.",
+      "Write the opening cutscene dialogue and voice-over script for the RPG.",
+      "Plan a seasonal monetization store with bundles and premium currency."
+    ],
+    "sibling_distractors": [
+      "Create a turn-based strategy gameplay loop with state transitions and playtest success signals.",
+      "Write a branching dialogue tree for the RPG's main quest companion."
+    ]
+  }
+}

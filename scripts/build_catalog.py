@@ -130,6 +130,81 @@ def resolve_curated_path(skills_root: Path, curated_path: Optional[Path] = None)
     return skills_root.resolve().parent / "spec" / "curated.json"
 
 
+def validate_pack_themes(themes: Any, packs: List[Dict[str, Any]]) -> List[str]:
+    """Validate the themed navigation against the published bundle inventory."""
+    errors: List[str] = []
+    if not isinstance(themes, list):
+        return ["curated.themes: expected a list"]
+    active_ids: Set[str] = set()
+    pack_ids: Set[str] = set()
+    for pack in packs:
+        if not isinstance(pack, dict):
+            continue
+        pack_id = pack.get("id")
+        if not isinstance(pack_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", pack_id):
+            errors.append(f"curated.packs: invalid bundle ID {pack_id!r}")
+            continue
+        if pack_id in pack_ids:
+            errors.append(f"curated.packs: duplicate bundle ID {pack_id!r}")
+        pack_ids.add(pack_id)
+        if str(pack.get("status", "active")).strip().lower() != "draft":
+            active_ids.add(pack_id)
+    theme_ids: Set[str] = set()
+    covered_ids: Set[str] = set()
+    for index, theme in enumerate(themes):
+        label = f"curated.themes[{index}]"
+        if not isinstance(theme, dict):
+            errors.append(f"{label}: expected an object")
+            continue
+        theme_id = theme.get("id")
+        if not isinstance(theme_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", theme_id) or theme_id == "all":
+            errors.append(f"{label}: invalid or reserved theme ID {theme_id!r}")
+            continue
+        if theme_id in theme_ids:
+            errors.append(f"{label}: duplicate theme ID {theme_id!r}")
+        theme_ids.add(theme_id)
+        label = f"curated.themes[{theme_id}]"
+        for field in ("title", "description"):
+            if not isinstance(theme.get(field), str) or not theme[field].strip():
+                errors.append(f"{label}.{field}: expected non-empty text")
+        groups = theme.get("groups")
+        if not isinstance(groups, list) or not groups:
+            errors.append(f"{label}.groups: expected a non-empty list")
+            continue
+        group_titles: Set[str] = set()
+        theme_pack_ids: Set[str] = set()
+        for group_index, group in enumerate(groups):
+            group_label = f"{label}.groups[{group_index}]"
+            if not isinstance(group, dict):
+                errors.append(f"{group_label}: expected an object")
+                continue
+            title = group.get("title")
+            if not isinstance(title, str) or not title.strip():
+                errors.append(f"{group_label}.title: expected non-empty text")
+            elif title.strip().casefold() in group_titles:
+                errors.append(f"{group_label}: duplicate group title {title!r}")
+            else:
+                group_titles.add(title.strip().casefold())
+            ids = group.get("pack_ids")
+            if not isinstance(ids, list) or not ids:
+                errors.append(f"{group_label}.pack_ids: expected at least one active bundle")
+                continue
+            for pack_id in ids:
+                if not isinstance(pack_id, str) or not pack_id or pack_id != pack_id.strip():
+                    errors.append(f"{group_label}: invalid bundle ID {pack_id!r}")
+                    continue
+                if pack_id not in active_ids:
+                    errors.append(f"{group_label}: unknown or draft bundle {pack_id!r}")
+                if pack_id in theme_pack_ids:
+                    errors.append(f"{label}: duplicate bundle {pack_id!r} within theme")
+                theme_pack_ids.add(pack_id)
+                covered_ids.add(pack_id)
+    missing = active_ids - covered_ids
+    if missing:
+        errors.append(f"curated.themes: published bundles without a theme: {sorted(missing)!r}")
+    return errors
+
+
 def validate_curation_and_dedup(
     skills_root: Path,
     scanned_skills: List[Tuple[Path, Path, dict, str]],
@@ -242,6 +317,9 @@ def validate_curation_and_dedup(
                 for sid in pack_skills:
                     if sid not in known_ids:
                         blockers.append(f"Active pack '{pack_id}' references missing skill '{sid}'")
+
+        if "themes" in curated:
+            blockers.extend(validate_pack_themes(curated["themes"], packs))
 
         # Check A: allowed_overlaps existence.
         allowed_pairs, overlap_ids = _extract_allowed_overlaps(curated, blockers)

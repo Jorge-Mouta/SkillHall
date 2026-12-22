@@ -20,7 +20,7 @@ Offline read-only audit of an actual npm .tgz or Python .whl: archive safety, ve
 ## Inputs
 `--input` points to JSON:
 `{"archive":"name.tgz","kind":"npm|wheel","expected_version":"1.2.3","required_files":["package/package.json"],"expected_name":"optional"}`
-`archive` is a safe relative filename beside the input JSON. `required_files` are exact archive member paths. Fixture-only `archive_entries` and `auto_record` are described in references/contract.md and fixtures/cases.json.
+`archive` is a safe relative filename beside the input JSON. `required_files` are exact archive member paths. Fixture-only `archive_entries` and `auto_record` are described in references/contract.md and `fixtures/cases.json`.
 
 ## Operations
 - `read_target`: parse and validate input JSON; reject unsafe archive paths or bad kind.
@@ -44,7 +44,7 @@ Stop and report instead of guessing when: the archive is missing, malformed, enc
 ## Output contract
 Exactly one JSON object:
 `{"status":"PASS|FAIL|WARN|ERROR","findings":[{"kind":"distinct-rule","record":{...}}]}`
-Status precedence: ERROR > FAIL > WARN > PASS. Exit: PASS 0, WARN 0, FAIL 1, ERROR 2. Full rules and finding kinds are in references/contract.md.
+Status precedence: ERROR > FAIL > WARN > PASS. Exit: PASS 0, WARN 0, FAIL 1, ERROR 2. Full rules and finding kinds are in `references/contract.md`.
 
 ## Degraded-mode fallback
 If the archive cannot be read, return ERROR `inaccessible-data` or `malformed-archive`; do not extract, install, fetch, or inspect adjacent environments. If a check requires runtime or network knowledge, keep the archive result and add the documented WARN/manual finding. Never downgrade a hard failure to PASS. If the script cannot run, stop and escalate rather than replacing archive verification with assumptions.

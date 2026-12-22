@@ -13,7 +13,7 @@ const ADVANCED_UI_STORAGE_KEY = "skillhall-advanced-ui";
 const CARD_TAG_LIMIT = 3;
 const BUNDLE_SKILL_LIMIT = 4;
 
-const APPROVED_DOMAINS = ["code", "core", "data", "design", "ops", "research", "security", "writing"];
+const APPROVED_DOMAINS = ["arts", "code", "core", "data", "design", "ops", "research", "security", "writing"];
 const DEFAULT_REPO_META = {
   owner: "pipeline-foundry",
   name: "SkillHall",
@@ -134,6 +134,10 @@ const SVG_SPECS = {
 };
 
 const DOMAIN_ICONS = {
+  arts: [
+    ["path", { d: "M5 18C6 14 8 13 11 14L18 4L20 6L13 16C13 20 8 22 5 18Z" }],
+    ["path", { d: "M11 14L13 16" }],
+  ],
   code: [
     ["path", { d: "M8 8L3.5 12L8 16" }],
     ["path", { d: "M16 8L20.5 12L16 16" }],

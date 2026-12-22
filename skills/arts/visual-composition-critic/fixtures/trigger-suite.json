@@ -1,0 +1,44 @@
+{
+  "skill": "visual-composition-critic",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Critique the composition of this portrait",
+      "Make this poster focal point clearer",
+      "Plan the framing of a still life",
+      "The illustration looks flat; assess depth and visual balance",
+      "Recompose my photographic cover image"
+    ],
+    "near_miss_negatives": [
+      "Define a brand voice system",
+      "Measure WCAG contrast",
+      "Calculate a crop's exact pixel scale",
+      "Write the story behind a painting",
+      "Compress a photograph"
+    ],
+    "sibling_distractors": [
+      "Direct the art for a whole publication",
+      "Design an editorial illustration from the story"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Improve the value grouping in this painting",
+      "Compare two thumbnail compositions for a book cover",
+      "Revise the empty space and eye path in a film still"
+    ],
+    "near_miss_negatives": [
+      "Build the gallery DOM",
+      "License an image",
+      "Compose a melody"
+    ],
+    "sibling_distractors": [
+      "Plan typography across a magazine",
+      "Build an animated sequence of shots"
+    ]
+  }
+}

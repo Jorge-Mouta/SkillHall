@@ -254,6 +254,13 @@
    Disciplined Per-Domain Color Accents (Dark + Light, WCAG AA Text)
    ===================================================================== */
 [data-domain] { --bookplate-image: url("./art/sheet.svg"); }
+[data-domain="arts"] {
+  --bookplate-image: url("./art/arts.svg");
+  --domain-accent: #fdba74;
+  --domain-text: #fdba74;
+  --domain-soft: rgba(253, 186, 116, 0.12);
+  --domain-border: rgba(253, 186, 116, 0.30);
+}
 [data-domain="code"] {
   --bookplate-image: url("./art/code.svg");
   --domain-accent: #38bdf8;
@@ -311,6 +318,12 @@
   --domain-border: rgba(34, 211, 238, 0.30);
 }
 
+:root[data-theme="light"] [data-domain="arts"] {
+  --domain-accent: #9a3412;
+  --domain-text: #9a3412;
+  --domain-soft: rgba(154, 52, 18, 0.09);
+  --domain-border: rgba(154, 52, 18, 0.26);
+}
 :root[data-theme="light"] [data-domain="code"] {
   --domain-accent: #0369a1;
   --domain-text: #03578a;
@@ -6191,7 +6204,8 @@ button.overlap-target-chip:hover {
 }
 @media (min-width: 1200px) {
   .registry .domain-tabs { gap: 1px; }
-  .registry .domain-tab { padding-inline: 3px; }
+  .registry .domain-tab { gap: 3px; padding-inline: 2px; }
+  .registry .domain-tab .domain-icon { width: 11px; height: 11px; }
 }
 @media (max-width: 1160px) {
   .registry .hero-inner { grid-template-columns: minmax(0, 1fr) 96px; gap: 4px 8px; }

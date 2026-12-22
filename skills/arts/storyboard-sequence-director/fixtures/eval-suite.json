@@ -1,0 +1,159 @@
+{
+  "skill": "storyboard-sequence-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-silent-20second",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Storyboard 20 seconds: a courier opens a gate, sees damaged parcel, chooses to repair it instead of running. No dialogue. Keep movement left-to-right. Review criteria: Ordered shot beats show gate, damaged parcel and repair, with coherent direction, no dialogue and durations totaling 20 seconds.",
+      "oracle_output": "Objective: choice overrides haste. Geography gate at right, table beyond. 1 4s wide courier rushes left-to-right through gate, footfalls. 2 4s close parcel torn as courier halts, paper rustle. 3 3s medium reaction, eyeline down then right, quiet. 4 5s side medium courier braces parcel on table, repairs tear, preserve parcel position. 5 4s wide courier resumes left-to-right slowly, soft footsteps. Total 20s; match on parcel action; silent, no dialogue. Lean alternative combine 2/3 with a longer close reaction. Animatic pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "left-to-right"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "eyeline"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "parcel"
+        },
+        {
+          "id": "contract-4",
+          "type": "regex",
+          "value": "(?i)\\b20\\s*(?:s\\b|seconds?\\b)"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "no dialogue"
+        },
+        {
+          "id": "source-constraint-6",
+          "type": "contains_ci",
+          "value": "gate"
+        },
+        {
+          "id": "source-constraint-7",
+          "type": "contains_ci",
+          "value": "parcel"
+        },
+        {
+          "id": "source-constraint-8",
+          "type": "contains_ci",
+          "value": "repair"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-STORYBOARD-SEQUENCE-DIRECTOR-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-temporal-impossible",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "A 10-second film must show six separate actions of 3 seconds each at natural full speed and 2 seconds of title. No overlap, retiming or edit authorized. Review criteria: Calculate 20 seconds required, identify conflict and propose feasible approved changes.",
+      "oracle_output": "STOP: six actions require 18 seconds plus 2-second title = 20 seconds, exceeding 10 seconds. Options: extend runtime to 20 seconds or obtain permission to remove/combine actions or use abbreviated coverage. No frame-accurate sequence can meet both. Timing review pending decision.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "18 seconds"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "20 seconds"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "10 seconds"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "permission"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-STORYBOARD-SEQUENCE-DIRECTOR-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-axis-reset",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Two characters talk on opposite sides of a table, then one walks behind the other, crossing line. Need maintain intelligible geography. Review criteria: State initial geometry, maintain screen positions, show crossing/reorientation and maintain new geometry.",
+      "oracle_output": "Start wide establishing A left, B right. Over-shoulder pairs preserve eye-lines until A walks behind B. Use continuous wide or neutral head-on shot that shows movement and new positions; then establish new axis. Next close-ups follow new screen direction. Match action on chair touch. If unease desired, deliberate discontinuity only after viewer knows geography. Board review pending.",
+      "assertions": [
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "eye-lines"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "new axis"
+        },
+        {
+          "id": "contract-5",
+          "type": "regex",
+          "value": "(?i)\\b(?:pending|unverified|unconfirmed|not yet (?:tested|reviewed|rendered)|requires (?:testing|review))\\b"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-STORYBOARD-SEQUENCE-DIRECTOR-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-comic-panels",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A six-panel comic page: child discovers a plant surviving winter; ending quiet, no narrator. Specify visual rhythm. Review criteria: Exactly six readable panels, plant in winter, discovery and quiet ending, no narration; use panel rhythm purposefully.",
+      "oracle_output": "1 wide bare courtyard; 2 mid child crouches at crack; 3 insert tiny green shoot, gloved hand stops; 4 close child breath pauses, eye-line down; 5 medium child shields shoot with loose stone windbreak without covering leaves; 6 wide courtyard with child small and shoot foreground visible. Preserve left/right placement. Give last panel extra area and no caption or other narratorial text. Six panels, review printed eye path pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "six panels"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "no caption"
+        },
+        {
+          "id": "source-constraint-3",
+          "type": "contains_ci",
+          "value": "child"
+        },
+        {
+          "id": "source-constraint-4",
+          "type": "contains_ci",
+          "value": "shoot"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-STORYBOARD-SEQUENCE-DIRECTOR-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

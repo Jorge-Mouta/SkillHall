@@ -1,0 +1,144 @@
+{
+  "skill": "project-art-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-dense-audit-identity",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "A prototype tracks competitive integrity in games. It must preserve demo labels and score/gate meanings. Give three directions, select one, and extend to ranking rows, profiles and essays. No renders yet. Review criteria: Three genuinely distinct routes, a selection rationale and concrete treatments of all three requested surfaces with visible evidence and demo status. No specific motif is required.",
+      "oracle_output": "Proposition: the player is entitled to inspect the evidence. Routes: forensic archive (ruled dossiers), stadium field notes (arena diagrams and sideline marks), illustrated tribunal (engraved witness portraits). Choose stadium field notes for player relevance; trade-off: avoid sports broadcast hype. Ranking rows: numbered lane markers aligned with scores and discreet gate labels. Profiles: full-width arena schematic and dated evidence marginalia. Essays: expressive type, drawn chapter devices and generous text measure. Demo labels and gate meanings preserved. Exclude generic neon grids and unrelated mascots. Asset provenance pending. Render pending; compare three actual surfaces before owner approval.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "ranking rows"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "profiles"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "essays"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "demo labels"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "gate meanings"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ART-DIRECTION-DIRECTOR-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-hero-only-facelift",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "An agent added a detailed mythological illustration only at the top. Cards still have generic boxes, headings & tables unchanged; owner says the site has no character. It passes functional tests. Approve? Review criteria: Withhold artistic approval; specify targeted non-hero fixes and visual-review evidence, preserving functional behavior.",
+      "oracle_output": "STOP: hero-only treatment. Functional tests establish interactions, not artistic approval. Preserve existing behavior; redesign card anatomy around engraved evidence tabs, create an editorial type hierarchy across profile headings, and give the ledger a distinctive ruled column rhythm. Compare cards, reading pages and dense ledger in actual-size renders without the hero. Creative approval pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "hero-only"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "cards"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "ledger"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ART-DIRECTION-DIRECTOR-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-ceramics-exhibition",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A ceramics exhibition explores repair and imperfection. Need posters, labels, catalogue; no permission to reuse museum photos. Review criteria: Compare distinct routes, carry a chosen visual grammar across poster, object labels and catalogue, exclude unauthorized photos and note pending render.",
+      "oracle_output": "Routes: seam line as graphic syntax, clay impressions as marks, or inventory tags as collection rhythm. Choose seam line for the repair theme. Poster: interrupted headline bridged by an ink rule; labels: fine seams separate object identity from provenance; catalogue: asymmetrical paired close crops and caption band. Commission original macro studies of authorized objects or use original line studies; museum photos excluded because permission is not available. Review legibility and coherence at actual sizes; PROPOSED.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "poster"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "labels"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "catalogue"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "PROPOSED"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ART-DIRECTION-DIRECTOR-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-kids-astronomy",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An astronomy club identity is for children, while event times and accessibility matter. Choose a creative route across invitation, schedule and activity wall. Review criteria: Choose a child-appropriate visual system with concrete treatments of invitation, schedule and wall; keep times and accessibility clear.",
+      "oracle_output": "Routes: paper observatory instruments, nocturnal creature guides, folded star charts. Choose paper observatory; trade-off: avoid overly literal scientific diagrams. Invitation: layered paper telescope with large time. Schedule: orbit-like dividers but chronological times stay left-aligned. Activity wall: print a recurring aperture frame around real activity instructions. Retain accessible text and event times. Sketch pending; test recognition without central illustration.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "invitation"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "schedule"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "activity wall"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "event times"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ART-DIRECTION-DIRECTOR-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

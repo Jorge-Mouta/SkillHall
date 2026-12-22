@@ -1,0 +1,44 @@
+{
+  "skill": "musical-arrangement-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Arrange my original melody for strings",
+      "Develop a motif into a game soundtrack loop",
+      "Sketch original music for a short film",
+      "Make this piece less repetitive through phrase development",
+      "Plan an instrumental arrangement with dynamics"
+    ],
+    "near_miss_negatives": [
+      "Master a recording's loudness",
+      "Copy a famous song melody",
+      "Find music license fees",
+      "Write a film storyboard",
+      "Audit audio metadata"
+    ],
+    "sibling_distractors": [
+      "Generate creative concepts for a performance",
+      "Storyboard a score-driven scene"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Build a composition from three original notes",
+      "Reimagine the texture of a song I own",
+      "Create a chamber music form with a 60-second limit"
+    ],
+    "near_miss_negatives": [
+      "Design a record cover",
+      "Transcribe lyrics without permission",
+      "Fix audio driver"
+    ],
+    "sibling_distractors": [
+      "Edit film plot pacing",
+      "Critique a visual composition"
+    ]
+  }
+}

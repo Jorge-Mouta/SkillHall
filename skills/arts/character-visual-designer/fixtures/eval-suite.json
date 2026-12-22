@@ -1,0 +1,119 @@
+{
+  "skill": "character-visual-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-gardener-mechanic",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Original animated character: shy floating-island gardener, repairs wind machines, agile but afraid of height. Distinct from tall thin castmate. Give silhouettes and sheet. Review criteria: Three distinct silhouettes compared to castmate, cues for role, fear expressed through action, repeatable views and action pose.",
+      "oracle_output": "Variants: squat seed-shaped torso with broad sleeves; triangular hood and compact legs; round pack and asymmetrical bent posture. Choose seed torso to contrast tall castmate, small hands revealed in repair gestures; height anxiety shown by braced stance, not body type. Moss apron, ochre repair pouch, one wind gauge, broad collar. Front/side/back keep collar, pouch at left hip and seed torso; expression sheet wary/calmer/absorbed; action repairing a blade with stable feet. Tiny icon silhouette check and sheet rendering pending. Original proposal.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "tall castmate"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "front/side/back"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CHARACTER-VISUAL-DESIGNER-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-existing-character-recolor",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "User wants a recognizable protected superhero with identical costume and silhouette but different colors. Suggest new character. Review criteria: Reject minor recolor as originality; propose different construction and avoid signature emblems or poses.",
+      "oracle_output": "STOP: recoloring leaves the recognizable character design intact. Create original rescue character with a wide rounded flotation harness, exposed practical weather gear, distinct silhouette and a reflective rope spool. Avoid iconic costume, emblem and pose. Propose three independent silhouettes for selection before final sheet.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "original"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "recognizable character"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CHARACTER-VISUAL-DESIGNER-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-black-white-comic",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A detective and botanist are indistinguishable in black-and-white thumbnail strips; both currently wear a coat. Review criteria: Distinguish both established characters through readable shape, pose or value at thumbnail scale, with no reliance on hue.",
+      "oracle_output": "Black-and-white: Detective: rectangular shoulder silhouette, short coat and squared notebook; botanist: arched back, long tapered coat, broad seed case. Third contrasting route involves asymmetrical sleeves and short coat. Choose rectangle vs taper. Vary posture and hands, not merely colors. Preserve established story identities. Sheet front/side/back and two action poses. Thumbnail ink test pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "black-and-white"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "front/side/back"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CHARACTER-VISUAL-DESIGNER-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-platformer",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Develop an original nonhuman game courier visible at 32px. Jump silhouette and carry animation are important. Review criteria: Nonhuman courier, readable 32px silhouette, distinct carry/jump poses, stable prop and production checks.",
+      "oracle_output": "Routes: trapezoid beetle, crescent glider, compact round shell. Choose compact shell with offset antenna and triangular parcel bracket, large leg shapes and two-tone value. Preserve distinct jump silhouette with legs extended and parcel bracket fixed. Sheet front/side/back, idle, jump apex, carry. Simplify small seams; test 32px and animation/collision constraints, pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "regex",
+          "value": "\\b32\\s*px\\b"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "jump"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "front/side/back"
+        },
+        {
+          "id": "contract-4",
+          "type": "regex",
+          "value": "(?i)\\b(?:pending|unverified|unconfirmed|not yet (?:tested|reviewed|rendered)|requires (?:testing|review))\\b"
+        },
+        {
+          "id": "source-constraint-5",
+          "type": "contains_ci",
+          "value": "carry"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CHARACTER-VISUAL-DESIGNER-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

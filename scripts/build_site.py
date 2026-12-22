@@ -69,6 +69,7 @@ DOMAIN_TITLES: Dict[str, str] = {
     "data": "Data",
     "security": "Security",
     "design": "Design",
+    "arts": "Arts",
 }
 SPLIT_S_LOGO_SVG = (
     '<svg viewBox="0 0 32 32" width="22" height="22" fill="none">'
@@ -2610,6 +2611,7 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
         "art/sheet.svg",
         "art/bundle.svg",
         "art/empty.svg",
+        "art/arts.svg",
         "art/code.svg",
         "art/core.svg",
         "art/data.svg",

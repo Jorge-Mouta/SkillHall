@@ -1,0 +1,149 @@
+{
+  "skill": "narrative-structure-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-clockmaker-mystery",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Original short story: apprentice clockmaker notices town clocks losing one minute a day; wants employer trust, suspects employer; climax should reveal a protective motive. Develop causal beats. Review criteria: Preserve apprentice, clock loss and employer trust; coherent causal mechanism, seeded protective motive, costly choice and earned resolution.",
+      "oracle_output": "Question: will the apprentice risk employer trust to expose a town-wide minute loss? Apprentice wants recognition; scrutiny tests loyalty. Choice: logs the daily loss and discovers a shared clockwork governor shaving a minute every midnight; consequence: employer catches them and revokes access. Choice: follows repair route and learns the governor's missing minute keeps the old midnight bell silent because its resonance threatens a cracked tower; consequence: accumulated clock drift disrupts the town's safe meeting times. Seed a hairline tower crack, midnight bell, and shared governor at opening. Climax: apprentice risks trust by presenting a way to restore accurate time while mechanically isolating the bell, and employer discloses protective motive. Alternative: confront earlier for a joint investigation. Proposed beat map.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "choice"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "consequence"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "protective motive"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "alternative"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "climax"
+        },
+        {
+          "id": "source-constraint-6",
+          "type": "contains_ci",
+          "value": "apprentice"
+        },
+        {
+          "id": "source-constraint-7",
+          "type": "contains_ci",
+          "value": "clock"
+        },
+        {
+          "id": "source-constraint-8",
+          "type": "contains_ci",
+          "value": "employer trust"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-NARRATIVE-STRUCTURE-EDITOR-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-deus-ex-ending",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "The heroine has no role in the ending; a stranger appears and solves a crisis with a device never mentioned. Keep climax emotional and revise. Review criteria: Offer different agency-restoring revisions with trade-offs; no unseeded rescue.",
+      "oracle_output": "Problem: agency and unseeded device. Route A: plant the device earlier as a costly tool heroine chooses to learn, then use it at the climax with a sacrifice. Route B: remove device and make heroine persuade rival using established evidence, losing a cherished opportunity. Choose B provisionally for a consequential interpersonal choice. Set up evidence in first act and demonstrate choice in climax; no stranger rescue. Proposed revision.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "agency"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "unseeded"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "climax"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-NARRATIVE-STRUCTURE-EDITOR-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-episodic-anthology",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "An anthology deliberately uses unrelated protagonists but same motif. Must not force a single hero or causal chain across stories. Review criteria: Respect anthology, use internal coherence and thematic progression without imposing a single protagonist.",
+      "oracle_output": "Respect anthology form; each episode gets an internal choice and consequence or intentional observational arc. Recurring motif can connect emotional themes with contrast, not literal causality. Check ordering for rhythm and earned implications; no single protagonist. Propose placing contrasting episodes adjacent and returning motif transformed in last. Table read pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "anthology"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "internal choice"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "motif"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "no single protagonist"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-NARRATIVE-STRUCTURE-EDITOR-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-canon-conflict",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Established game canon says a relic cannot harm anyone; draft climax requires it to kill villain. Need preserve canon. Review criteria: Preserve relic rule and escalate unavoidable contradictions; alternatives must not imply relic killing.",
+      "oracle_output": "STOP: climax conflicts with fixed canon. Route A: relic reveals villain's actions, enabling capture by a protagonist's choice. Route B: villain's own established weapon causes defeat when protagonist disables control. Neither relic kills. If death is mandatory, select B subject to seed and canon checks. Record unresolved owner decision; no unauthorized lore change.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "canon"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "owner decision"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-NARRATIVE-STRUCTURE-EDITOR-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

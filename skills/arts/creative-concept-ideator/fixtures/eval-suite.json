@@ -1,0 +1,139 @@
+{
+  "skill": "creative-concept-ideator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-library-silence",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Generate four low-cost concept ideas for an installation on silence for a library. No amplified sound, permanent alteration or blocking circulation. Review criteria: Give four distinguishable audience mechanisms within the constraints and a practical chosen prototype.",
+      "oracle_output": "Tension: silence is shared rather than empty. Constraints: no amplified sound, permanent alteration or blocking circulation. 1. Borrowed pauses: removable cards offer timed moments of inward attention. 2. Shadow archive: freestanding layered translucent sheets hide and reveal words as viewers move. 3. Unwritten scores: paper notation of imagined sounds to read silently. 4. Quiet correspondence: leave anonymous responses on a small tabletop with staff review. Their mechanisms are timing, movement, notation and exchange. Select shadow archive for immediate visual legibility; verify stand footprint and light. First deliverable: tabletop paper mockup. Alternative: unwritten scores.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "no amplified sound"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "permanent alteration"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "blocking circulation"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "first deliverable"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "alternative"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CREATIVE-CONCEPT-IDEATOR-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-color-swap-ideas",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "Four proposed posters for a lost rivers campaign are the same river icon in four palettes. Treat as a broad concept search? Review criteria: Identify the palette-only trap and replace it with different underlying mechanisms; give practical comparison.",
+      "oracle_output": "STOP: palette swaps are one mechanism. Keep archival river maps as one route; add a street-level missing-river wayfinding trail, a cutaway depicting water below asphalt, and a disappearing-letter poster whose erased space traces the lost channel. Compare legibility, permission and production cost before selection.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "palette swaps"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "production cost"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CREATIVE-CONCEPT-IDEATOR-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-short-poetry",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A pocket book of 12 poems explores a child's changing memory. Only black ink and two paper folds; no new prose. Review criteria: Generate different book concepts within ink, folds and text constraints; give a provisional selection and dummy test.",
+      "oracle_output": "Mechanisms: chronological reveal through page order; repeated opening with changing typographic scale; folded page hiding a poem until opened; paired poems making memory contradict itself. Preserve all poem text; black ink and two folds only. Pick paired poems if meaningful contrasts exist in supplied text, pending reading; otherwise chronological order. Dummy book as the test.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "preserve all poem text"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "black ink"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "two folds"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "dummy book"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CREATIVE-CONCEPT-IDEATOR-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-performance-space",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "A performance should evoke migration in a 3m square, one performer and no projections. Give different routes and choose one. Review criteria: Offer four mechanisms that fit the 3m square, one performer and no projections; choose one with a rehearsal plan.",
+      "oracle_output": "Routes: accumulating luggage objects; a changing walking path marked by removable tape; repetitive spoken names gradually altered; gesture passed from one imagined person to another. One performer, no projections, 3m square. Choose path for clarity of changing boundaries; avoid physical barriers. Rehearse a 90-second excerpt; judge whether movement conveys displacement before adding text.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "one performer"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "no projections"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "3m square"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "excerpt"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-CREATIVE-CONCEPT-IDEATOR-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

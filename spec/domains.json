@@ -8,7 +8,8 @@
     "research": "Source verification, synthesis, comparative analysis, and literature audits.",
     "data": "Schema design, tabular pipelines, statistical checks, and data hygiene.",
     "security": "Threat modeling, supply-chain auditing, and static security review.",
-    "design": "UI/UX contracts, accessibility audits, and information architecture."
+    "design": "UI/UX contracts, accessibility audits, and information architecture.",
+    "arts": "Creative concept development, artistic direction, visual composition, illustration, typography, character, narrative, storyboard and musical arrangement."
   },
   "skill_name_rules": {
     "regex": "^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$",

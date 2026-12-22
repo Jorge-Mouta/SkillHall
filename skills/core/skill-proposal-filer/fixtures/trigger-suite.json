@@ -1,6 +1,6 @@
 {
   "skill": "skill-proposal-filer",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "thresholds": {
     "precision_min": 0.9,
     "recall_min": 0.9

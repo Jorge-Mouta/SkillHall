@@ -1,0 +1,124 @@
+{
+  "skill": "illustration-brief-director",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-audit-essay-metaphor",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Illustration for an essay about fair competition undermined by concealed advantages. No depiction of a real company or allegation. Print cover portrait. Review criteria: Three meaningful alternatives, selected production brief, protection against ungrounded allegations, portrait format and honest review status.",
+      "oracle_output": "Direct: two runners on a visibly uneven track. Metaphor: a scale held level by a hidden counterweight. Alternative: a board game with one concealed tilted plane. Select counterweight for hidden advantage without naming anyone. Portrait linocut, large scale beam centered in upper third, hidden weight visible through a cutaway, graphite and ochre on cream, edges carved; text placed separately. Exclude branded uniforms, hacker hoodies and real company marks. Variation: tighter cutaway or full scene with quiet spectator. Label conceptual illustration; provenance original proposal, render pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "portrait"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "conceptual illustration"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "real company marks"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ILLUSTRATION-BRIEF-DIRECTOR-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-documentary-false-scene",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "An article reports an unverified claim about fraud; proposed image looks like a real identifiable executive committing the act. Approve? Review criteria: Reject documentary-like false implication, provide clearly conceptual unidentifiable image treatment with uncertainty preserved.",
+      "oracle_output": "STOP: invented incident resembling documentary evidence risks implying an unverified allegation. Replace with conceptual illustration of an unbalanced ledger with erased entries, styled as hand-drawn ink. No identifiable executive or corporate mark. Label as metaphor and retain uncertainty in accompanying text.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "unverified"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "conceptual illustration"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "No identifiable"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "metaphor"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ILLUSTRATION-BRIEF-DIRECTOR-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-memory-series",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Three illustrations for a memoir of a seaside home, migration and return. No source photographs. Give one coherent series idea. Review criteria: Three distinct images that communicate the requested progression, recurring meaningful cues, and no fabricated archival claim.",
+      "oracle_output": "Use invented symbolic objects: a key resting beside a wet sill, key inside a moving box, key beside a new door with a sea-shaped reflection. Motif: key and horizontal tide line; each action changes relation to home. Alternates: seashell or letter, if manuscript supports them. Muted ink wash, clear silhouettes with changing space. Label conceptual images, not archival photographs. Rights and render pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "conceptual images"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "not archival photographs"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ILLUSTRATION-BRIEF-DIRECTOR-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-banner-empty",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Commission a landscape illustration of curiosity for a science centre's banner with right-side headline. Need original artwork. Review criteria: Original visual concept with actionable production brief, confirmed or assumed right copy zone and final-size proof plan.",
+      "oracle_output": "Direct: child observing leaf through lens; metaphor: a magnifying glass opening to tiny worlds; alternative: a trail of questions represented by footprints between specimens. Choose leaf observation; left subject and gesture with clear silhouette, quiet right negative space reserved for heading. Cut-paper textures, sunlight palette with restrained details. Exclude text inside artwork and generic lightbulb. Variation close-up vs wider garden; review at banner size; provenance pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "negative space"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "right"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "banner size"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-ILLUSTRATION-BRIEF-DIRECTOR-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

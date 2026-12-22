@@ -1,0 +1,44 @@
+{
+  "skill": "creative-concept-ideator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Give four original ideas for a sound installation",
+      "Generate four campaign concepts about wasted food before choosing any visual direction",
+      "Develop concepts for a mystery tabletop game",
+      "I keep getting the same generic poster concepts",
+      "Invent creative interpretations of a brief about memory"
+    ],
+    "near_miss_negatives": [
+      "Fix plot holes in an existing novel outline",
+      "Create a fiscal forecast",
+      "Implement a brand's established colors",
+      "Convert an image to SVG",
+      "Write an exact copy of a famous painting"
+    ],
+    "sibling_distractors": [
+      "Take the chosen campaign idea and make it cohere across posters, site and packaging",
+      "Make a single composition stronger"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Find unexpected concepts for a performance about time",
+      "Explore divergent ideas for a tactile poetry book",
+      "Create distinct exhibition interaction ideas within a tiny budget"
+    ],
+    "near_miss_negatives": [
+      "Check accessibility contrast",
+      "Proofread this finished text",
+      "Export a film timeline"
+    ],
+    "sibling_distractors": [
+      "Plan causal dramatic beats for a screenplay",
+      "Rearrange music for a string quartet"
+    ]
+  }
+}

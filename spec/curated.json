@@ -83,7 +83,7 @@
     "audit.consistency": "Audit long-form manuscripts for term drift, contradictions, repetition, and broken references.",
     "audit.evidence": "Verify that factual and technical claims link directly to traceable primary evidence.",
     "writing.technical_architecture": "Organize technical documents into coherent, navigable sections, prerequisites, and references.",
-    "writing.editorial_tightening": "Trim filler phrasing, clich\u00e9s, and redundant prose while preserving factual meaning.",
+    "writing.editorial_tightening": "Trim filler phrasing, clichés, and redundant prose while preserving factual meaning.",
     "writing.developer_copy": "Edit developer hero copy, UI microcopy, and docs to remove filler lexicon and enforce concrete engineering facts.",
     "writing.product_microcopy": "Design and audit scannable product marketing microcopy, feature banners, 3-beat benefit triads, and task-specific CTAs.",
     "writing.technical_prd": "Author and audit concise engineering PRDs with explicit non-goals, testable acceptance criteria, and measurable metrics.",
@@ -139,7 +139,16 @@
     "data.training_serving_parity": "Compare fitted training and serving feature contracts and paired transformation evidence.",
     "research.review_screening_integrity": "Reconcile protocol-bound systematic review screening decisions, record/report/study identities and selection counts.",
     "writing.assessment_alignment": "Audit explicit learning objective, practice, assessment and rubric traceability.",
-    "data.chart_report_binding": "Verify dashboard bindings from approved metric and query outputs to displayed fields, units, grain, filters and transforms."
+    "data.chart_report_binding": "Verify dashboard bindings from approved metric and query outputs to displayed fields, units, grain, filters and transforms.",
+    "arts.art_direction": "Develop a distinctive artistic direction for a product, publication, exhibition, brand experience or visual campaign.",
+    "arts.creative_ideation": "Generate and develop original alternative concepts under a real creative brief for an artwork, campaign, story, experience, game or performance.",
+    "arts.visual_composition": "Critique or plan the composition of a painting, photograph, poster, illustration, page or still frame using focal hierarchy, visual weights, value grouping, depth, negative space, rhythm and readable scale.",
+    "arts.editorial_typography": "Design expressive, readable typography for books, magazines, posters, exhibit labels, digital articles and multi-page editorial systems.",
+    "arts.illustration_brief": "Translate an editorial topic, story, abstract idea or campaign into an original illustration concept and production brief.",
+    "arts.character_visual": "Design original visually recognizable characters for comics, games, animation, illustration and mascots using narrative function, silhouette, shape language, gesture, costume and consistency sheets.",
+    "arts.narrative_structure": "Develop or diagnose original fiction, screenplay, comic, game narrative or audio drama through character desire, conflict, causally connected choices, stakes, reversals, viewpoint, payoff and emotional pacing.",
+    "arts.storyboard_sequence": "Translate original scene, script or visual story into a storyboard or animatic plan with shots, visual beats, staging, camera perspective, continuity, timing, action, sound and purposeful transitions.",
+    "arts.musical_arrangement": "Develop an original musical arrangement or compositional sketch from a supplied motif, melody, chord progression or creative brief, specifying form, meter, phrase development, harmonic and rhythmic choices, instrumentation, register, texture and transitions."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1334,6 +1343,85 @@
         "data/metric-definition-auditor",
         "data/sql-query-optimizer"
       ]
+    },
+    "arts/project-art-director": {
+      "job_id": "arts.art_direction",
+      "replaces": [],
+      "complements": [
+        "design/brand-identity-architect",
+        "design/visual-signature-designer",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/creative-concept-ideator": {
+      "job_id": "arts.creative_ideation",
+      "replaces": [],
+      "complements": [
+        "arts/project-art-director",
+        "arts/narrative-structure-editor"
+      ]
+    },
+    "arts/visual-composition-critic": {
+      "job_id": "arts.visual_composition",
+      "replaces": [],
+      "complements": [
+        "arts/project-art-director",
+        "arts/illustration-brief-director",
+        "design/responsive-illustration-director"
+      ]
+    },
+    "arts/editorial-typography-architect": {
+      "job_id": "arts.editorial_typography",
+      "replaces": [],
+      "complements": [
+        "arts/project-art-director",
+        "arts/visual-composition-critic",
+        "design/brand-identity-architect"
+      ]
+    },
+    "arts/illustration-brief-director": {
+      "job_id": "arts.illustration_brief",
+      "replaces": [],
+      "complements": [
+        "arts/visual-composition-critic",
+        "design/responsive-illustration-director",
+        "arts/character-visual-designer"
+      ]
+    },
+    "arts/character-visual-designer": {
+      "job_id": "arts.character_visual",
+      "replaces": [],
+      "complements": [
+        "arts/illustration-brief-director",
+        "arts/storyboard-sequence-director",
+        "arts/narrative-structure-editor"
+      ]
+    },
+    "arts/narrative-structure-editor": {
+      "job_id": "arts.narrative_structure",
+      "replaces": [],
+      "complements": [
+        "arts/creative-concept-ideator",
+        "arts/storyboard-sequence-director",
+        "arts/character-visual-designer"
+      ]
+    },
+    "arts/storyboard-sequence-director": {
+      "job_id": "arts.storyboard_sequence",
+      "replaces": [],
+      "complements": [
+        "arts/narrative-structure-editor",
+        "arts/character-visual-designer",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/musical-arrangement-planner": {
+      "job_id": "arts.musical_arrangement",
+      "replaces": [],
+      "complements": [
+        "arts/creative-concept-ideator",
+        "arts/storyboard-sequence-director"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -1556,7 +1644,7 @@
     {
       "id": "office-docs-spreadsheets-decks",
       "title": "Office Docs, Spreadsheets & Decks",
-      "description": "Zero-dependency offline audit kit for real .xlsx workbooks, .docx documents, .pptx slide decks, and tabular CSV/JSONL exports \u2014 catching formula errors, tracked changes, wall-of-text slides, and data drift.",
+      "description": "Zero-dependency offline audit kit for real .xlsx workbooks, .docx documents, .pptx slide decks, and tabular CSV/JSONL exports — catching formula errors, tracked changes, wall-of-text slides, and data drift.",
       "skills": [
         "data/spreadsheet-formula-auditor",
         "writing/document-structure-auditor",
@@ -1983,6 +2071,57 @@
         "security/secret-leak-scanner",
         "security/personal-data-scrubber",
         "ops/extension-store-publisher"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "art-direction-creative-identity",
+      "title": "Art Direction & Creative Identity",
+      "description": "Develop distinctive visual concepts and carry them across a project with expressive typography, composition and an implementable visual system.",
+      "skills": [
+        "arts/creative-concept-ideator",
+        "arts/project-art-director",
+        "arts/visual-composition-critic",
+        "arts/editorial-typography-architect",
+        "design/brand-identity-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "illustration-character-worlds",
+      "title": "Illustration & Character Worlds",
+      "description": "Create meaningful original image briefs, distinctive character designs and visual composition for editorial illustration, comics and concept art.",
+      "skills": [
+        "arts/creative-concept-ideator",
+        "arts/illustration-brief-director",
+        "arts/visual-composition-critic",
+        "arts/character-visual-designer",
+        "design/responsive-illustration-director"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "fiction-film-storyboard",
+      "title": "Fiction, Film & Storyboard",
+      "description": "Develop original story structure, characters, visual storytelling and shot-by-shot sequences.",
+      "skills": [
+        "arts/creative-concept-ideator",
+        "arts/narrative-structure-editor",
+        "arts/character-visual-designer",
+        "arts/storyboard-sequence-director",
+        "arts/visual-composition-critic"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "music-motion-performance",
+      "title": "Music, Motion & Performance",
+      "description": "Explore original creative concepts, musical arrangements and timed visual sequences for film, games or performance.",
+      "skills": [
+        "arts/creative-concept-ideator",
+        "arts/musical-arrangement-planner",
+        "arts/storyboard-sequence-director",
+        "arts/project-art-director"
       ],
       "status": "active"
     }

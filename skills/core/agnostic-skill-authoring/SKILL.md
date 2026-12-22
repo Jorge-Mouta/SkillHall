@@ -3,7 +3,7 @@ name: agnostic-skill-authoring
 description: Use this skill to author, audit, and empirically promote harness- and model-agnostic agent skills as tested contracts. Trigger when turning observed agent failures into reusable skills, auditing a SKILL.md for portability, naming, or security risks, building train/validation trigger suites or oracle-verified eval fixtures, or evaluating promotion receipts for an open skill library. Do not use for one-off prompts, ad-hoc prose editing, or single-vendor runtime configs.
 license: MIT
 metadata:
-  version: "2.4.0"
+  version: "2.4.1"
   spec: "agentskills.io/v1"
   status: "VERIFIED"
 ---

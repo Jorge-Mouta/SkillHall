@@ -10,9 +10,7 @@ Names are permanent public APIs in an open skill library. Slugs appear in CLI co
 
 ## 2. Controlled Domain Taxonomy (`spec/domains.json`)
 
-Every cataloged skill must live under an approved domain directory listed in `spec/domains.json`:
-
-`core`, `writing`, `code`, `ops`, `research`, `data`, `security`, `design`
+Every cataloged skill must live under an approved domain directory listed in the current `spec/domains.json`. Read the domain keys from that file before selecting a domain.
 
 - Domain folders use lowercase single words (no spaces, underscores, or ad-hoc buckets like `misc/` or `writing-phil/`—use `tags` in `metadata` for sub-topics like philosophy).
 - Adding a new domain requires updating `spec/domains.json` in a dedicated PR with at least 3 distinct skills justifying it.

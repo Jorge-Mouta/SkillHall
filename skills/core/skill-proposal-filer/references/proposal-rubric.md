@@ -25,8 +25,7 @@ do not claim zero duplicates.
 Every proposed canonical ID must satisfy all constraints:
 
 - Format: `<domain>/<subject>-<role>`.
-- Domain must be an approved key in `spec/domains.json` (`core`, `writing`,
-  `code`, `ops`, `research`, `data`, `security`, `design`).
+- Domain must be an approved key in the current `spec/domains.json`.
 - Slug regex: `^[a-z][a-z0-9]*(-[a-z0-9]+){1,4}$` (2-5 lowercase words,
   starting with a letter, max length 64).
 - No numeric ordering prefixes and no redundant domain echoes inside the slug.

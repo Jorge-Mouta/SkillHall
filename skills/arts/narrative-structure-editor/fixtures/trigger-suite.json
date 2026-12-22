@@ -1,0 +1,44 @@
+{
+  "skill": "narrative-structure-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Fix a story where everything happens to the hero",
+      "Outline an original screenplay",
+      "Make my fiction's ending feel earned",
+      "Revise episodic disconnected scenes",
+      "Design an interactive game's narrative choices"
+    ],
+    "near_miss_negatives": [
+      "Correct grammar of finished essay",
+      "Write a technical argument dossier",
+      "Regenerate a brand logo",
+      "Retell a protected film shot for shot",
+      "Design music stems"
+    ],
+    "sibling_distractors": [
+      "Develop broad creative concepts before plot",
+      "Draft character visual appearance"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Improve the emotional arc of an audio drama",
+      "Audit setup and payoff in a mystery",
+      "Give two revisions for a comic's weak middle"
+    ],
+    "near_miss_negatives": [
+      "Design a database schema",
+      "Calculate camera crop",
+      "Audit article citations"
+    ],
+    "sibling_distractors": [
+      "Storyboard a locked scene",
+      "Order technical manuscript chapters"
+    ]
+  }
+}

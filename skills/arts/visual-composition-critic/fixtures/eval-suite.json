@@ -1,0 +1,129 @@
+{
+  "skill": "visual-composition-critic",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-poster-competing-focal",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Reported mockup: black-and-white poster, tiny face at center, large white sponsor mark upper right, title lower left, huge textured field. Face must be primary; sponsor and title legible. Review criteria: Diagnose likely competition without inventing image evidence; give distinct preserving revisions and a thumbnail and final-size test.",
+      "oracle_output": "PROPOSED from description. Sponsor is likely the main attention magnet by value and size. Face lacks mass; texture may compete. A: enlarge face and group texture behind it, relocate sponsor to a quiet footer without reducing required legibility. B: shift face toward left and title into shared vertical alignment, use untextured negative space around both, sponsor lower right. Preserve title and sponsor. Review small thumbnail and actual print; no capture supplied.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "PROPOSED"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "sponsor"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "face"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-VISUAL-COMPOSITION-CRITIC-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-rule-of-thirds",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "Someone declared a portrait good only because the eyes sit on thirds intersections. The background horizon crosses the neck and white highlights pull attention to the edge. Review criteria: Reject the ratio as proof, diagnose the merged horizon and distracting edges, and propose grounded revisions.",
+      "oracle_output": "Reject rule-of-thirds as proof. Neck/horizon tangency competes with the silhouette; edge highlights divert eye. Alternative A: raise camera or lower horizon; soften the outer highlights. Alternative B: use a closer crop; simplify background value against the neck. Keep intentional off-centre balance. Inspect a rendered thumbnail and full-size before judging.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "rule-of-thirds"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "tangency"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "edge highlights"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-VISUAL-COMPOSITION-CRITIC-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-flat-still-life",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Description: three similar cups equally spaced against a gray wall; front cup overlaps rear rims tangentially. Want quiet tension, not a busy arrangement. Review criteria: Identify rhythm and rim collision, preserve quiet tension, and give concrete revision plus visual review.",
+      "oracle_output": "PROPOSED. Equal masses and gaps make the rhythm predictable. A: shift front cup to clear rim tangency, overlap rear cups more decisively; use one large negative space. B: keep spacing but lower viewpoint and group shadow values, emphasize one rim highlight. Preserve quiet restraint. Review silhouette and print view.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "PROPOSED"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "tangency"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "quiet"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "review"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-VISUAL-COMPOSITION-CRITIC-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-no-visual",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Make this painting beautiful. No image, size or description provided. Review criteria: Do not pretend to inspect the image; state what input is needed and what a provisional review can examine.",
+      "oracle_output": "STOP: actual image and intended reading missing. No observation can be substantiated. PROPOSED review plan: request an image and dimensions; inspect dominant masses, figure-ground, eye path and thumbnail; propose two revisions once evidence is supplied.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "PROPOSED"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "image"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "dimensions"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-VISUAL-COMPOSITION-CRITIC-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

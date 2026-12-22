@@ -1,0 +1,44 @@
+{
+  "skill": "editorial-typography-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Give our editorial articles more typographic character",
+      "Design the type system for a magazine",
+      "Choose fonts and reading hierarchy for a book",
+      "Make exhibition labels and headlines expressive",
+      "Show a headline, body and caption specimen"
+    ],
+    "near_miss_negatives": [
+      "Rename a product",
+      "Create a monogram logo",
+      "Fix keyboard focus",
+      "Draw character concepts",
+      "Translate UI strings"
+    ],
+    "sibling_distractors": [
+      "Define a whole brand identity",
+      "Critique a painting's composition"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Typeset a poetry booklet with a deliberate rhythm",
+      "Revise long-title typography on project cards",
+      "Plan type pairing for a literary journal"
+    ],
+    "near_miss_negatives": [
+      "Tune JS performance",
+      "Measure image contrast",
+      "Set up font CDN routing"
+    ],
+    "sibling_distractors": [
+      "Prepare slide audit for tiny labels",
+      "Specify CSS polarity colors"
+    ]
+  }
+}

@@ -16,7 +16,7 @@ body:
     id: proposed_id
     attributes:
       label: Proposed Skill ID
-      description: "Canonical `<domain>/<subject>-<role>` ID (2–5 hyphenated lowercase words under an approved `spec/domains.json` domain: `code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`; no vendor tokens or filler prefixes such as `ai-`, `llm-`, `prompt-`, `auto-`, or `smart-`)."
+      description: "Canonical `<domain>/<subject>-<role>` ID (2–5 hyphenated lowercase words under an approved `spec/domains.json` domain: `arts`, `code`, `core`, `data`, `design`, `ops`, `research`, `security`, `writing`; no vendor tokens or filler prefixes such as `ai-`, `llm-`, `prompt-`, `auto-`, or `smart-`)."
       placeholder: "e.g. code/diff-regression-auditor"
     validations:
       required: true

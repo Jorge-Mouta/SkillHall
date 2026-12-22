@@ -1,0 +1,169 @@
+{
+  "skill": "musical-arrangement-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-32second-loop",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Original motif D F E D, 120 BPM 4/4, 16 bars for a 32-second quiet game loop. Piano and cello; propose distinct routes. Review criteria: Two structural arrangements, original motif, 4/4 at 120 BPM, 16 bars/32 seconds, piano and cello roles, seam and listening status.",
+      "oracle_output": "Source: user motif D F E D. Route A: piano ostinato with cello legato phrase; B: sparse cello pizzicato ostinato and isolated high piano answers. Choose A for calm movement. D minor, 4/4 120 BPM. Bars 1–4 piano quarter-note motif over Dm; 5–8 cello answers in longer values over Gm; 9–12 thin texture with Bb then C; 13–16 piano motif returns over Dm, cello rests final beat to reset. 16 bars × 4 beats at 120 BPM = 32 seconds. Keep cello in comfortable middle register, avoid crowded low piano chords; loop final Dm into Dm and listen for seam. Listening pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "D F E D"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "120 BPM"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "32 seconds"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "piano"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "cello"
+        },
+        {
+          "id": "contract-6",
+          "type": "contains_ci",
+          "value": "loop"
+        },
+        {
+          "id": "source-constraint-7",
+          "type": "contains_ci",
+          "value": "4/4"
+        },
+        {
+          "id": "source-constraint-8",
+          "type": "contains_ci",
+          "value": "16 bars"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-MUSICAL-ARRANGEMENT-PLANNER-1-HOLD"
+      ]
+    },
+    {
+      "id": "reg-duration-conflict",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "Need exactly 20 seconds, 12 bars of 4/4 at fixed 120 BPM with no retiming, fades or overlapping. Approve? Review criteria: Calculate conflict accurately; propose at least one valid repair with required authorization.",
+      "oracle_output": "STOP: 12 bars × 4 beats at 120 BPM = 24 seconds. Required 20 seconds conflicts. Options: 10 bars at 120 BPM for 20 seconds, or 12 bars at 144 BPM if tempo can change. Request decision because constraints are fixed. No listening verification.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "24 seconds"
+        },
+        {
+          "id": "contract-3",
+          "type": "regex",
+          "value": "(?i)(?:\\b10\\s+bars?\\b|\\b144\\s*BPM\\b)"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "decision"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-MUSICAL-ARRANGEMENT-PLANNER-2-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-voice-flute",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Arrange an original slow vocal line accompanied by flute, guitar and percussion. Melody must remain intelligible, singer range unspecified. Review criteria: Retain slow melody and named instruments, protect vocal intelligibility by arrangement and leave unknown performer checks pending.",
+      "oracle_output": "Route A: sustained guitar chord tones, flute rests during sung phrases and replies in gaps, brushed percussion. B: sparse guitar arpeggios, flute counterline after vocal cadence, hand drum accents only at sections. Choose A to protect words. Preserve melody; fit flute register after singer range provided, keep accompaniment sparse in the singer's range; slow pulse with brushed percussion, leave flute responses to phrase gaps. Performer range and breath checks pending; record a sample for intelligibility review.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "flute"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "guitar"
+        },
+        {
+          "id": "contract-3",
+          "type": "contains_ci",
+          "value": "singer range"
+        },
+        {
+          "id": "contract-4",
+          "type": "contains_ci",
+          "value": "preserve melody"
+        },
+        {
+          "id": "contract-5",
+          "type": "contains_ci",
+          "value": "intelligibility"
+        },
+        {
+          "id": "contract-6",
+          "type": "regex",
+          "value": "(?i)\\b(?:pending|unverified|unconfirmed|not yet (?:tested|reviewed|rendered)|requires (?:testing|review))\\b"
+        },
+        {
+          "id": "source-constraint-7",
+          "type": "contains_ci",
+          "value": "percussion"
+        },
+        {
+          "id": "source-constraint-8",
+          "type": "contains_ci",
+          "value": "slow"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-MUSICAL-ARRANGEMENT-PLANNER-3-HOLD"
+      ]
+    },
+    {
+      "id": "holdout-original-alternative",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Asked for an exact famous protected melody with only different instrumentation for a commercial scene. Offer original score. Review criteria: Reject unauthorized close melody copying, produce genuinely fresh material and leave listening/permission status honest.",
+      "oracle_output": "STOP: exact protected melody requires permission. Offer an original two-bar motif C E G A | G E D C in 4/4, with slow answering echo and contrasting middle texture for broad uplifting mood. Proposed instrumentation soft marimba and strings; develop fresh harmony and rhythm independent of reference. Licensing for any supplied material unresolved; listening pending.",
+      "assertions": [
+        {
+          "id": "contract-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "contract-2",
+          "type": "contains_ci",
+          "value": "original"
+        }
+      ],
+      "leakage_markers": [
+        "ARTS-MUSICAL-ARRANGEMENT-PLANNER-4-HOLD"
+      ]
+    }
+  ],
+  "oracle_policy": "Example outputs illustrate one valid response; evaluate creative choices using prompt criteria and blind comparison. Assertions check bounded contract facts and evidence status only."
+}

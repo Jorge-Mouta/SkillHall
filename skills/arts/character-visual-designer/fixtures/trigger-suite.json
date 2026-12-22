@@ -1,0 +1,44 @@
+{
+  "skill": "character-visual-designer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Develop an original character concept sheet",
+      "Differentiate three characters by silhouette",
+      "Design a game character with a memorable visual identity",
+      "Create a comic character turnaround brief",
+      "The cast all looks alike; revise proportions"
+    ],
+    "near_miss_negatives": [
+      "Copy an existing game character exactly",
+      "Draw a company logotype",
+      "Plot a novel character arc",
+      "Calculate game collision physics",
+      "Write a press announcement"
+    ],
+    "sibling_distractors": [
+      "Direct a full campaign's art",
+      "Compose an illustration with a character in it"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Develop an original mascot with visual acting cues",
+      "Specify expression and pose reference sheets",
+      "Make a character recognizable in silhouette and motion"
+    ],
+    "near_miss_negatives": [
+      "Audit a chat transcript",
+      "Resize a hero image",
+      "Fix CSS"
+    ],
+    "sibling_distractors": [
+      "Storyboard an animated character scene",
+      "Structure a character-driven story"
+    ]
+  }
+}

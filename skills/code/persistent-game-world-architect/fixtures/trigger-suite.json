@@ -1,0 +1,44 @@
+{
+  "skill": "persistent-game-world-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design shard ownership and handoff for an original persistent MMO world where players roam contiguous regions.",
+      "We need an architecture decision record for authoritative game state, cross-region transfer, reconnection idempotency, and bounded persistence.",
+      "Review a proposed region/shard topology for a persistent online game and specify overload, recovery, and monitoring boundaries.",
+      "Set consistency and transaction ownership for player inventories and world objects across instances in our original online persistent world.",
+      "Our persistent game world needs a crash-recovery and backpressure design with explicit latency, concurrency, and isolation assumptions."
+    ],
+    "near_miss_negatives": [
+      "Implement a raw WebSocket server for real-time player movement in Node.js.",
+      "Review our REST backend API for pagination and auth token expiry.",
+      "Invent the combat classes, crafting economy, and level progression for a fantasy MMO.",
+      "Benchmark Redis versus Postgres for our web app under 10k requests per second.",
+      "Write SQL migrations for a player profile table and indexes."
+    ],
+    "sibling_distractors": [
+      "Distributed cache consistency reviewer for generic web services.",
+      "Game economy and progression designer for original MMO concepts."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Propose authoritative ownership and cross-shard entity transfer for an original online persistent game, including failure recovery.",
+      "Define reconnect idempotency, state isolation, abuse boundaries, and observability for a persistent game world architecture.",
+      "Evaluate region versus shard versus instance selection tradeoffs for our persistent online game under stated concurrency and latency constraints."
+    ],
+    "near_miss_negatives": [
+      "Deploy a Kubernetes ingress controller with TLS and autoscaling.",
+      "Design a matchmaking UI and battle pass rewards for a shooter.",
+      "Optimize a WebSocket chat room implementation and message framing."
+    ],
+    "sibling_distractors": [
+      "General backend API design reviewer.",
+      "Realtime multiplayer netcode interpolation and lag compensation author."
+    ]
+  }
+}

@@ -149,7 +149,13 @@
     "arts.narrative_structure": "Develop or diagnose original fiction, screenplay, comic, game narrative or audio drama through character desire, conflict, causally connected choices, stakes, reversals, viewpoint, payoff and emotional pacing.",
     "arts.storyboard_sequence": "Translate original scene, script or visual story into a storyboard or animatic plan with shots, visual beats, staging, camera perspective, continuity, timing, action, sound and purposeful transitions.",
     "arts.musical_arrangement": "Develop an original musical arrangement or compositional sketch from a supplied motif, melody, chord progression or creative brief, specifying form, meter, phrase development, harmonic and rhythmic choices, instrumentation, register, texture and transitions.",
-    "ops.rapid_project_delivery": "Plan and complete multi-component projects against an explicit finish line through dependency-aware slices, critical-path sequencing, integration and observed completion evidence."
+    "ops.rapid_project_delivery": "Plan and complete multi-component projects against an explicit finish line through dependency-aware slices, critical-path sequencing, integration and observed completion evidence.",
+    "design.gameplay_systems": "Design original gameplay loops, meaningful player decisions, feedback, and balanced interactions through playable prototypes.",
+    "design.rpg_progression": "Design role-playing progression, character builds, skill and quest/reward economies with meaningful choices and verified balance hypotheses.",
+    "code.persistent_game_world": "Design authoritative persistent multiplayer world ownership, partitioning, state transfer, consistency and recovery with explicit load assumptions.",
+    "ops.game_launch": "Plan game-specific launch positioning, press, storefront discovery, creator outreach and honest community measures.",
+    "design.game_monetization": "Plan sustainable game monetization models and player-fair revenue systems with transparent costs and explicit assumptions.",
+    "ops.product_launch_communications": "Plan general product launch communication, evidence-backed positioning, press and community outreach, channel calendar, and measurable audience development."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -1432,6 +1438,61 @@
         "code/programming-best-practices",
         "ops/release-rollback-planner"
       ]
+    },
+    "design/gameplay-systems-designer": {
+      "job_id": "design.gameplay_systems",
+      "replaces": [],
+      "complements": [
+        "code/game-loop-auditor",
+        "arts/creative-concept-ideator",
+        "design/rpg-progression-architect"
+      ]
+    },
+    "design/rpg-progression-architect": {
+      "job_id": "design.rpg_progression",
+      "replaces": [],
+      "complements": [
+        "design/gameplay-systems-designer",
+        "data/game-dialogue-auditor",
+        "arts/narrative-structure-editor"
+      ]
+    },
+    "code/persistent-game-world-architect": {
+      "job_id": "code.persistent_game_world",
+      "replaces": [],
+      "complements": [
+        "code/realtime-websocket-auditor",
+        "security/auth-boundary-reviewer",
+        "data/database-migration-auditor"
+      ]
+    },
+    "ops/game-launch-strategist": {
+      "job_id": "ops.game_launch",
+      "replaces": [],
+      "complements": [
+        "research/competitor-landscape-auditor",
+        "design/landing-conversion-auditor",
+        "writing/content-repurposing-architect"
+      ]
+    },
+    "design/game-monetization-architect": {
+      "job_id": "design.game_monetization",
+      "replaces": [],
+      "complements": [
+        "design/rpg-progression-architect",
+        "data/metric-definition-auditor",
+        "data/financial-model-auditor"
+      ]
+    },
+    "ops/product-launch-communications": {
+      "job_id": "ops.product_launch_communications",
+      "replaces": [],
+      "complements": [
+        "research/competitor-landscape-auditor",
+        "design/landing-conversion-auditor",
+        "writing/content-repurposing-architect",
+        "design/brand-identity-architect"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -2134,6 +2195,466 @@
         "arts/project-art-director"
       ],
       "status": "active"
+    },
+    {
+      "id": "rpg-progression-narrative",
+      "title": "RPG Progression & Narrative",
+      "description": "Design and audit RPG progression curves, quest and dialogue graphs, narrative structure, and player-facing character/world consistency.",
+      "skills": [
+        "design/rpg-progression-architect",
+        "design/gameplay-systems-designer",
+        "data/game-dialogue-auditor",
+        "arts/narrative-structure-editor",
+        "writing/consistency-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "mmo-persistent-world",
+      "title": "MMO & Persistent Worlds",
+      "description": "Architect and review persistent game worlds, realtime multiplayer boundaries, auth, observability, persistence migrations, and performance for MMO-scale systems.",
+      "skills": [
+        "code/persistent-game-world-architect",
+        "code/realtime-websocket-auditor",
+        "security/auth-boundary-reviewer",
+        "ops/observability-logging-auditor",
+        "code/performance-bottleneck-auditor",
+        "data/database-migration-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "action-platformer-feel",
+      "title": "Action & Platformer Feel",
+      "description": "Audit action/platformer game loops, input and feel, gameplay systems, HUD/UI craft, performance, and reproducible bug triage.",
+      "skills": [
+        "design/gameplay-systems-designer",
+        "code/game-loop-auditor",
+        "code/performance-bottleneck-auditor",
+        "code/systematic-bug-debugger",
+        "design/ui-craft-details"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "strategy-sim-systems",
+      "title": "Strategy & Simulation Systems",
+      "description": "Design and verify strategy/simulation systems, balance metrics, engine correctness, performance, test coverage, and spreadsheet-based balance models.",
+      "skills": [
+        "design/gameplay-systems-designer",
+        "data/metric-definition-auditor",
+        "ops/engine-correctness-review-specialist",
+        "code/performance-bottleneck-auditor",
+        "code/test-suite-auditor",
+        "data/spreadsheet-formula-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-launch-community-pr",
+      "title": "Game Launch & Community PR",
+      "description": "Position an original game, prepare evidence-based press and storefront materials, build consent-aware creator outreach and a community launch calendar.",
+      "skills": [
+        "ops/game-launch-strategist",
+        "research/competitor-landscape-auditor",
+        "arts/project-art-director",
+        "writing/content-repurposing-architect",
+        "writing/product-microcopy-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "product-launch-pr-seo",
+      "title": "Product Launch, PR & Marketing",
+      "description": "Prepare a coordinated product launch, positioning, press assets, audience outreach, channel plan, website conversion and evidence-aware measurement.",
+      "skills": [
+        "ops/product-launch-communications",
+        "design/landing-conversion-auditor",
+        "design/technical-seo-auditor",
+        "ops/programmatic-seo-architect",
+        "ops/email-deliverability-auditor",
+        "research/competitor-landscape-auditor",
+        "design/brand-identity-architect",
+        "writing/product-microcopy-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-web-discovery-seo",
+      "title": "Game Discovery & Website SEO",
+      "description": "Improve your game's owned website, demo landing page and crawlable launch/content pages with clear metadata, discovery evidence and conversion paths.",
+      "skills": [
+        "ops/game-launch-strategist",
+        "design/technical-seo-auditor",
+        "design/landing-conversion-auditor",
+        "writing/product-microcopy-architect"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-monetization-and-economy",
+      "title": "Game Monetization & Player Economy",
+      "description": "Compare premium, expansion, cosmetic supporter and subscription models, audit fairness and transparent all-in costs, then validate the economy and measurement definitions.",
+      "skills": [
+        "design/game-monetization-architect",
+        "design/gameplay-systems-designer",
+        "data/metric-definition-auditor",
+        "data/spreadsheet-formula-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-engineering-foundation",
+      "title": "Game Programming & Architecture",
+      "description": "Design original game modules and interfaces, verify engine behavior and real-time loops, build dependency-aware slices and test their real callers.",
+      "skills": [
+        "code/modular-architecture-designer",
+        "code/game-loop-auditor",
+        "ops/engine-correctness-review-specialist",
+        "code/test-driven-implementer",
+        "ops/rapid-project-delivery"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "game-production-qa",
+      "title": "Game Production, QA & Release",
+      "description": "Integrate gameplay, dialogue and localization checks with regression testing and a reversible release procedure suited to original games.",
+      "skills": [
+        "code/game-loop-auditor",
+        "data/game-dialogue-auditor",
+        "design/i18n-localization-auditor",
+        "code/test-suite-auditor",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "gameplay-core-mechanics",
+      "title": "Core Gameplay & Prototyping",
+      "description": "Shape original player verbs, consequential choices and feedback loops, then prototype an executable slice and inspect performance. Suitable for experimenting with game mechanics before choosing a genre.",
+      "skills": [
+        "design/gameplay-systems-designer",
+        "arts/creative-concept-ideator",
+        "code/game-loop-auditor",
+        "ops/rapid-project-delivery"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "product-monetization-sustainability",
+      "title": "Product Monetization & Sustainability",
+      "description": "Compare supporter and commercial boundaries in open-source or static developer products, connect ethical revenue placement to conversion and validate the model assumptions.",
+      "skills": [
+        "research/oss-monetization-strategist",
+        "ops/dev-monetization-architect",
+        "data/financial-model-auditor",
+        "design/landing-conversion-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "web-discovery-seo",
+      "title": "Web Discovery, SEO & Conversion",
+      "description": "Make a site's public content indexable, metadata accurate, landing pages clear and programmatic catalog routes crawlable when applicable.",
+      "skills": [
+        "design/technical-seo-auditor",
+        "ops/programmatic-seo-architect",
+        "design/landing-conversion-auditor",
+        "writing/product-microcopy-architect"
+      ],
+      "status": "active"
+    }
+  ],
+  "themes": [
+    {
+      "id": "game-development",
+      "title": "Game Development",
+      "description": "Build original games from your first playable prototype through genre design, engineering, artwork, launch and revenue planning.",
+      "groups": [
+        {
+          "title": "Game Genres & Mechanics",
+          "pack_ids": [
+            "gameplay-core-mechanics",
+            "rpg-progression-narrative",
+            "mmo-persistent-world",
+            "action-platformer-feel",
+            "strategy-sim-systems"
+          ]
+        },
+        {
+          "title": "Programming, Architecture & Production",
+          "pack_ids": [
+            "game-engineering-foundation",
+            "indie-game-dev-pipeline",
+            "game-production-qa"
+          ]
+        },
+        {
+          "title": "Creative Direction, Art & Audio",
+          "pack_ids": [
+            "art-direction-creative-identity",
+            "illustration-character-worlds",
+            "fiction-film-storyboard",
+            "music-motion-performance"
+          ]
+        },
+        {
+          "title": "Launch, PR, Marketing & Monetization",
+          "pack_ids": [
+            "game-launch-community-pr",
+            "game-web-discovery-seo",
+            "game-monetization-and-economy"
+          ]
+        }
+      ],
+      "visual_domain": "code"
+    },
+    {
+      "id": "web-frontend-engineering",
+      "title": "Web & Frontend Engineering",
+      "description": "Build accessible web applications and sites, from interface engineering to launch and search discovery.",
+      "groups": [
+        {
+          "title": "Web Applications",
+          "pack_ids": [
+            "react-typescript-webapp",
+            "realtime-graphql-global-web",
+            "fullstack-saas-starter"
+          ]
+        },
+        {
+          "title": "Design, Launch & Discovery",
+          "pack_ids": [
+            "web-design-studio",
+            "web-craft-pipeline",
+            "frontend-launch-audit",
+            "web-discovery-seo",
+            "product-launch-pr-seo"
+          ]
+        }
+      ],
+      "visual_domain": "design"
+    },
+    {
+      "id": "backend-apis-data",
+      "title": "Backend, APIs & Data",
+      "description": "Build and verify reliable APIs, data services, pipelines and analytics.",
+      "groups": [
+        {
+          "title": "API & Service Engineering",
+          "pack_ids": [
+            "python-backend-fastapi",
+            "backend-api-and-security",
+            "performance-and-reliability-kit"
+          ]
+        },
+        {
+          "title": "Pipelines & Analytics",
+          "pack_ids": [
+            "data-and-analytics-guard",
+            "sql-analytics-reporting",
+            "scraping-etl-workflow-automation"
+          ]
+        }
+      ],
+      "visual_domain": "data"
+    },
+    {
+      "id": "devops-cloud-reliability",
+      "title": "DevOps, Cloud & Reliability",
+      "description": "Provision infrastructure, operate services and ship changes with recovery plans and observability.",
+      "groups": [
+        {
+          "title": "Cloud & Infrastructure",
+          "pack_ids": [
+            "cloud-terraform-kubernetes",
+            "devops-containers-observability",
+            "performance-and-reliability-kit"
+          ]
+        },
+        {
+          "title": "Release & Recovery",
+          "pack_ids": [
+            "production-ship-guard",
+            "cli-package-release"
+          ]
+        }
+      ],
+      "visual_domain": "ops"
+    },
+    {
+      "id": "ai-ml-data-intelligence",
+      "title": "AI, ML & Data Intelligence",
+      "description": "Build reliable AI products, retrieval systems, model pipelines and the data they depend on.",
+      "groups": [
+        {
+          "title": "Model & Agent Products",
+          "pack_ids": [
+            "ai-agent-and-rag-builder",
+            "ml-training-serving",
+            "universal-ai-auditing-suite"
+          ]
+        },
+        {
+          "title": "Data & Evaluation",
+          "pack_ids": [
+            "data-and-analytics-guard",
+            "sql-analytics-reporting"
+          ]
+        }
+      ],
+      "visual_domain": "research"
+    },
+    {
+      "id": "product-saas-commerce",
+      "title": "Product, SaaS & Commerce",
+      "description": "Take software products and online stores from implementation to customer support, launch and sustainable revenue.",
+      "groups": [
+        {
+          "title": "Build & Operate Products",
+          "pack_ids": [
+            "indie-micro-saas-payments",
+            "ecommerce-support-legal-ops",
+            "fullstack-saas-starter"
+          ]
+        },
+        {
+          "title": "Launch, Growth & Revenue",
+          "pack_ids": [
+            "product-launch-pr-seo",
+            "web-discovery-seo",
+            "product-monetization-sustainability"
+          ]
+        }
+      ],
+      "visual_domain": "ops"
+    },
+    {
+      "id": "mobile-browser-extensions",
+      "title": "Mobile & Browser Extensions",
+      "description": "Build, audit and prepare mobile apps and browser extensions for release.",
+      "groups": [
+        {
+          "title": "Mobile & Extension Development",
+          "pack_ids": [
+            "mobile-app-readiness-kit",
+            "browser-extension-mv3",
+            "cross-browser-extension-release"
+          ]
+        },
+        {
+          "title": "Launch & Maintenance",
+          "pack_ids": [
+            "production-ship-guard",
+            "product-launch-pr-seo"
+          ]
+        }
+      ],
+      "visual_domain": "code"
+    },
+    {
+      "id": "developer-workflow-release",
+      "title": "Developer Workflow & Release",
+      "description": "Plan, implement, test, deliver and maintain software with clear engineering standards.",
+      "groups": [
+        {
+          "title": "Architecture & Everyday Development",
+          "pack_ids": [
+            "daily-coding-superpowers",
+            "code-architecture-kit",
+            "core-maintainer"
+          ]
+        },
+        {
+          "title": "Shipping & Quality",
+          "pack_ids": [
+            "cli-package-release",
+            "production-ship-guard",
+            "universal-ai-auditing-suite"
+          ]
+        }
+      ],
+      "visual_domain": "code"
+    },
+    {
+      "id": "design-brand-creative",
+      "title": "Design, Brand & Creative",
+      "description": "Develop distinctive artwork, visual identities, editorial design, characters, stories and musical direction.",
+      "groups": [
+        {
+          "title": "Web & Identity",
+          "pack_ids": [
+            "web-design-studio",
+            "web-craft-pipeline",
+            "art-direction-creative-identity"
+          ]
+        },
+        {
+          "title": "Illustration, Story & Performance",
+          "pack_ids": [
+            "illustration-character-worlds",
+            "fiction-film-storyboard",
+            "music-motion-performance"
+          ]
+        }
+      ],
+      "visual_domain": "arts"
+    },
+    {
+      "id": "writing-research-education",
+      "title": "Writing, Research & Education",
+      "description": "Develop manuscripts, editorial projects, teaching materials and evidence-grounded research.",
+      "groups": [
+        {
+          "title": "Writing, Editing & Knowledge",
+          "pack_ids": [
+            "creator-podcast-knowledge-vault",
+            "longform-editor",
+            "philosophical-writing-craft",
+            "longform-manuscript-ops"
+          ]
+        },
+        {
+          "title": "Research & Education",
+          "pack_ids": [
+            "research-and-oss-strategy",
+            "systematic-literature-review",
+            "education-course-assessment"
+          ]
+        }
+      ],
+      "visual_domain": "writing"
+    },
+    {
+      "id": "business-operations-finance-automation",
+      "title": "Business Operations, Finance & Automation",
+      "description": "Work with financial models, business documents, workflows, operations and growth planning.",
+      "groups": [
+        {
+          "title": "Finance & Office",
+          "pack_ids": [
+            "finance-bookkeeping-quant",
+            "office-docs-spreadsheets-decks"
+          ]
+        },
+        {
+          "title": "Operations & Automation",
+          "pack_ids": [
+            "scraping-etl-workflow-automation",
+            "ecommerce-support-legal-ops"
+          ]
+        },
+        {
+          "title": "Business Growth",
+          "pack_ids": [
+            "product-launch-pr-seo",
+            "product-monetization-sustainability",
+            "web-discovery-seo"
+          ]
+        }
+      ],
+      "visual_domain": "data"
     }
   ]
 }

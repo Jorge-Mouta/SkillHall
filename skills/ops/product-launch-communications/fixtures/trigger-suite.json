@@ -1,0 +1,44 @@
+{
+  "skill": "product-launch-communications",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Draft a press kit and launch-week communications plan for our new appointment scheduling app, using our existing newsletter and blog.",
+      "Create an editorial calendar and positioning brief for a B2B service launch; approvals and consent are still pending.",
+      "We are launching a website redesign next month. Plan earned media outreach, an owned-channel sequence, and conversion tracking.",
+      "Build a product launch PR plan for a hardware accessory with evidence-backed claims, a spokesperson brief, and attribution metrics.",
+      "Help me plan ethical launch communications for a new consumer mobile app, including audience, problem, press kit, and approval gates."
+    ],
+    "near_miss_negatives": [
+      "Build a Google Ads and Meta paid acquisition campaign with bid and budget optimization.",
+      "Do technical SEO: fix crawl budget, schema, canonicals, and programmatic landing pages.",
+      "Create a visual brand identity system with logo, color palette, and typography guidelines.",
+      "Draft a legal review memo on our advertising claims and privacy policy.",
+      "Design a product onboarding flow and in-app paywall experiments."
+    ],
+    "sibling_distractors": [
+      "Plan a Steam wishlist campaign and storefront launch beats for our indie game.",
+      "Write a Show HN launch post and GitHub repository release checklist for our open-source tool."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Plan launch PR for a subscription service: define audience and problem, evidenced positioning, channel fit, media kit, and consent-aware outreach.",
+      "Create a launch sequence for our existing app update using owned channels, with an editorial calendar, claims review, and conversion definitions.",
+      "We need an ethical communications plan for a site launch, including press assets, an approval matrix, and an attribution plan, with no auto-sending."
+    ],
+    "near_miss_negatives": [
+      "Set up retargeting ads and landing page A/B tests for a paid campaign.",
+      "Audit technical SEO and fix JavaScript rendering issues for our site.",
+      "Create a visual identity and logo system for the new product."
+    ],
+    "sibling_distractors": [
+      "Plan a game launch with storefront featuring, wishlist pushes, and player community beats.",
+      "Prepare a Hacker News Show HN submission and open-source repository launch checklist."
+    ]
+  }
+}

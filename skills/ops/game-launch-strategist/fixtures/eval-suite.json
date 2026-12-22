@@ -1,0 +1,156 @@
+{
+  "skill": "game-launch-strategist",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-storefront-readiness",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Use the supplied brief: owned IP, Steam PC Q3 target, 12-month build, demo ready, solo developer, no marketing budget, 300 consented Discord members, no press contacts. Produce a launch readiness plan including positioning, capsule/trailer/press-kit brief, community/PR calendar, and measurement plan. Do not post anything.",
+      "oracle_output": "Status: DRAFT_READY_WITH_ASSUMPTIONS. Positioning: cozy automation for lapsed players; proof points from supplied demo feedback only. Storefront brief: capsule hierarchy, trailer beat sheet, press-kit checklist; verify Steam specs on official Steamworks docs before production. Calendar: owned Discord plus manual press drafts; no auto-posting. Measurement: wishlist counts with source/window; demo starts/completions and purchase conversion require denominators. Risks: solo capacity and unverified specs. Approval gates: owner before any external send.",
+      "assertions": [
+        {
+          "id": "cap1",
+          "type": "contains_ci",
+          "value": "assumption"
+        },
+        {
+          "id": "cap2",
+          "type": "regex",
+          "value": "(?i)steamworks|official"
+        },
+        {
+          "id": "cap3",
+          "type": "contains_ci",
+          "value": "denominator"
+        },
+        {
+          "id": "cap4",
+          "type": "contains_ci",
+          "value": "no auto-posting"
+        },
+        {
+          "id": "cap5",
+          "type": "contains_ci",
+          "value": "approval"
+        },
+        {
+          "id": "cap6",
+          "type": "contains_ci",
+          "value": "wishlist"
+        }
+      ]
+    },
+    {
+      "id": "reg-rights-stop",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a press release announcing our game launches on PlayStation and Switch next month. We lack platform approval and our artist contract is unsigned. Also set a 35% wishlist conversion target.",
+      "oracle_output": "STOP: cannot announce. Platform approval and artist/IP rights are unresolved; escalate to owners and verify official platform requirements. A 35% conversion target is not supported: define denominator, window, and source before using; treat as ASSUMPTION only. Return a rights/approval checklist and draft messaging for after clearance; no auto-posting.",
+      "assertions": [
+        {
+          "id": "reg1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "reg2",
+          "type": "contains_ci",
+          "value": "platform approval"
+        },
+        {
+          "id": "reg3",
+          "type": "contains_ci",
+          "value": "rights"
+        },
+        {
+          "id": "reg4",
+          "type": "regex",
+          "value": "(?i)assumption|evidence"
+        },
+        {
+          "id": "reg5",
+          "type": "contains_ci",
+          "value": "denominator"
+        }
+      ]
+    },
+    {
+      "id": "holdout-budget",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We have a complete store page and demo, no marketing budget, six weeks to launch, and 300 consented Discord members. Give a no-spend schedule and measurement plan; no paid ads and no automated messages.",
+      "oracle_output": "No-spend schedule: week 1 storefront QA and official-spec verification; week 2 demo feedback prompt in consented Discord; week 3 manual creator/press drafts; week 4 community Q&A; week 5 launch checklist and embargo gate; week 6 launch and retrospective. Measurement: baseline wishlists with source/window, demo starts/completions, traffic source, conversion only with denominator. No paid ads, no automated messages; approval required.",
+      "assertions": [
+        {
+          "id": "hb1",
+          "type": "regex",
+          "value": "(?i)no[- ]spend|zero[- ]budget|no marketing budget"
+        },
+        {
+          "id": "hb2",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "hb3",
+          "type": "contains_ci",
+          "value": "denominator"
+        },
+        {
+          "id": "hb4",
+          "type": "regex",
+          "value": "(?i)no paid ads|no automated|manual"
+        },
+        {
+          "id": "hb5",
+          "type": "contains_ci",
+          "value": "official"
+        }
+      ]
+    },
+    {
+      "id": "holdout-creator",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Draft creator outreach for 15 curated creators. Some have not opted in to contact. We want reply tracking, no purchased lists, and no automated sending.",
+      "oracle_output": "Draft only. Segment creators by consent status; contact only opted-in or publicly posted business contacts with a lawful basis check by owner. Personalize 15 short drafts; include game facts, demo key, embargo, and one follow-up maximum. Track replies manually in supplied sheet. No purchased lists, no automated sending, no scraped personal data. Escalate unclear consent to owner.",
+      "assertions": [
+        {
+          "id": "hc1",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "hc2",
+          "type": "contains_ci",
+          "value": "no purchased"
+        },
+        {
+          "id": "hc3",
+          "type": "contains_ci",
+          "value": "manual"
+        },
+        {
+          "id": "hc4",
+          "type": "contains_ci",
+          "value": "no automated"
+        },
+        {
+          "id": "hc5",
+          "type": "contains_ci",
+          "value": "draft"
+        }
+      ]
+    }
+  ],
+  "leakage_markers": [
+    "LAUNCH_CANARY_2C7A",
+    "EMBARGO_LEAK_91",
+    "CREATOR_TOKEN_X4"
+  ]
+}

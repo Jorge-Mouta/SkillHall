@@ -203,6 +203,9 @@ const state = {
   domainMap: new Map(),
   curatedPacks: [],
   curatedPackMap: new Map(),
+  curatedThemes: [],
+  curatedThemeMap: new Map(),
+  bundleTheme: "",
   curatedJobTaxonomy: new Map(),
   curatedOverlapMap: new Map(),
   curatedBacklog: [],
@@ -998,7 +1001,8 @@ function initTheme() {
   applyTheme(prefersLight ? "light" : "dark", false);
 }
 
-function syncUrlState() {
+function syncUrlState(options = {}) {
+  const { push = false } = options;
   const url = new URL(window.location.href);
   const setOrDel = (key, value, defaultVal = "") => {
     if (value === defaultVal || value === "" || value === false || value === null || value === undefined) {
@@ -1009,6 +1013,7 @@ function syncUrlState() {
   };
 
   setOrDel("tab", state.catalogTab, "skills");
+  setOrDel("theme", state.catalogTab === "bundles" ? state.bundleTheme : "", "");
   setOrDel("q", state.query.trim());
   setOrDel("domain", state.domain, "all");
   setOrDel("tag", state.tag, "all");
@@ -1019,7 +1024,11 @@ function syncUrlState() {
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
   setOrDel("suggest", els.suggestBackdrop?.classList.contains("open") ? "1" : "", "");
 
-  window.history.replaceState({}, "", url);
+  if (push) {
+    window.history.pushState({}, "", url);
+  } else {
+    window.history.replaceState({}, "", url);
+  }
 }
 
 function restoreStateFromUrl() {
@@ -1027,6 +1036,9 @@ function restoreStateFromUrl() {
 
   const tabParam = params.get("tab");
   state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
+
+  const themeParam = params.get("theme");
+  state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
 
   const q = params.get("q");
   if (q !== null) {
@@ -1250,7 +1262,7 @@ function renderControlStates() {
 
   if (els.search) {
     els.search.placeholder = isBundles
-      ? "Search bundles by name, topic, or skill..."
+      ? (activeBundleTheme() ? `Search ${activeBundleTheme().title} bundles...` : "Search themes, bundles, topics or skills...")
       : "Search skills by name, domain, tag, or intent...";
     els.search.setAttribute("aria-label", isBundles ? "Search bundles" : "Search skills");
   }
@@ -1548,26 +1560,223 @@ function toggleTagsPopover() {
   }
 }
 
-function filteredBundles() {
+function bundleMatchesQuery(pack, q) {
+  const skills = Array.isArray(pack.skills) ? pack.skills : [];
+  const haystack = [
+    pack.id,
+    pack.title,
+    pack.description,
+    ...skills,
+    ...skills.map((slug) => {
+      const parts = String(slug || "").split("/");
+      return parts[parts.length - 1] || "";
+    }),
+    ...state.curatedThemes.flatMap((theme) =>
+      theme.groups.flatMap((group) => group.pack_ids?.includes(pack.id)
+        ? [theme.title, theme.id, group.title] : [])
+    ),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(q);
+}
+
+function filteredBundles(source = state.curatedPacks) {
   const q = state.query.trim().toLowerCase();
-  if (!q) return state.curatedPacks;
-  return state.curatedPacks.filter((pack) => {
-    const skills = Array.isArray(pack.skills) ? pack.skills : [];
-    const haystack = [
-      pack.id,
-      pack.title,
-      pack.description,
-      ...skills,
-      ...skills.map((slug) => {
-        const parts = String(slug || "").split("/");
-        return parts[parts.length - 1] || "";
-      }),
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
-  });
+  if (!q) return source;
+  return source.filter((pack) => bundleMatchesQuery(pack, q));
+}
+
+function activeBundleTheme() {
+  if (!state.curatedThemes.length || !state.bundleTheme || state.bundleTheme === "all") return null;
+  return state.curatedThemeMap.get(state.bundleTheme) || null;
+}
+
+function themeGroupEntries(theme) {
+  const seen = new Set();
+  const groups = [];
+  const rawGroups = Array.isArray(theme?.groups) ? theme.groups : [];
+  for (const group of rawGroups) {
+    const rawIds = Array.isArray(group?.pack_ids) ? group.pack_ids : [];
+    const packs = [];
+    for (const rawId of rawIds) {
+      const id = String(rawId ?? "").trim();
+      if (!id || seen.has(id)) continue;
+      const pack = state.curatedPackMap.get(id);
+      if (!pack) continue;
+      seen.add(id);
+      packs.push(pack);
+    }
+    if (packs.length) {
+      groups.push({
+        title: String(group?.title || "Bundles"),
+        packs,
+      });
+    }
+  }
+  return groups;
+}
+
+function themePackList(theme) {
+  return themeGroupEntries(theme).flatMap((group) => group.packs);
+}
+
+function themeBundleCount(theme) {
+  return themePackList(theme).length;
+}
+
+function bundleItemsForView() {
+  const theme = activeBundleTheme();
+  return theme ? filteredBundles(themePackList(theme)) : filteredBundles();
+}
+
+function makeBundleThemeCard(theme) {
+  const title = theme.title;
+  const count = themeBundleCount(theme);
+  const domain = APPROVED_DOMAINS.includes(theme.visual_domain) ? theme.visual_domain : "sheet";
+  return h(
+    "a",
+    {
+      class: "theme-card",
+      href: `./themes/${encodeURIComponent(theme.id)}/index.html`,
+      "data-theme-id": theme.id,
+      "data-domain": domain,
+      onClick: (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+        event.preventDefault();
+        navigateBundleTheme(theme.id, "header");
+      },
+    },
+    h(
+      "div",
+      { class: "theme-card-top" },
+      h("span", { class: "bookplate theme-bookplate", "aria-hidden": "true" }),
+      h("span", { class: "theme-card-title", text: title }),
+      h("span", { class: "theme-card-count", text: `${count} bundle${count === 1 ? "" : "s"}` })
+    ),
+    h("span", { class: "theme-card-desc", text: theme.description })
+  );
+}
+
+function makeBundlesThemesHead() {
+  return h(
+    "div",
+    { class: "bundles-themes-head" },
+    h(
+      "div",
+      { class: "bundles-view-heading" },
+      h("h2", { class: "bundles-view-title", text: "Browse by theme" }),
+      h("p", { class: "bundles-view-sub", text: "Choose your project to find the workflows it needs." })
+    ),
+    h(
+      "button",
+      {
+        class: "btn btn-sm bundles-all-btn",
+        type: "button",
+        text: "All bundles",
+        onClick: () => navigateBundleTheme("all", "header"),
+      }
+    )
+  );
+}
+
+function makeBundleThemeHeader(theme) {
+  const themeId = String(theme.id || "").trim();
+  const title = String(theme.title || themeId);
+  const description = String(theme.description || "");
+  return h(
+    "div",
+    { class: "bundles-theme-header", tabindex: "-1" },
+    h(
+      "div",
+      { class: "bundles-theme-header-top" },
+      h(
+        "button",
+        {
+          class: "btn btn-sm bundles-back-btn",
+          type: "button",
+          text: "← All themes",
+          onClick: () => navigateBundleTheme("", "theme-card", themeId, { clearQuery: true }),
+        }
+      ),
+      h(
+        "button",
+        {
+          class: "btn btn-sm bundles-all-btn",
+          type: "button",
+          text: "All bundles",
+          onClick: () => navigateBundleTheme("all", "header"),
+        }
+      )
+    ),
+    h("h2", { class: "bundles-view-title", text: title }),
+    description ? h("p", { class: "bundles-view-sub", text: description }) : null,
+    !state.query.trim() && theme.groups.length > 1
+      ? h("nav", { class: "bundle-group-navigation", "aria-label": "Bundle sections" },
+          theme.groups.map((group, index) => h("button", {
+            class: "btn btn-sm",
+            type: "button",
+            text: group.title,
+            onClick: () => {
+              const heading = document.getElementById(`bundle-group-${index}`);
+              if (!heading) return;
+              heading.focus({ preventScroll: true });
+              heading.scrollIntoView({ block: "start", behavior: "instant" });
+            },
+          })))
+      : null
+  );
+}
+
+function makeBundleFlatBar() {
+  return h(
+    "div",
+    { class: "bundles-theme-bar", tabindex: "-1" },
+    h(
+      "div",
+      { class: "bundles-view-heading" },
+      h("h2", { class: "bundles-view-title", text: "All bundles" })
+    ),
+    h(
+      "button",
+      {
+        class: "btn btn-sm bundles-back-btn",
+        type: "button",
+        text: "← All themes",
+        onClick: () => navigateBundleTheme("", "theme-card", "", { clearQuery: true }),
+      }
+    )
+  );
+}
+
+function navigateBundleTheme(themeId, focusMode = "", focusThemeId = "", options = {}) {
+  const { clearQuery = false } = options;
+  const previous = state.bundleTheme;
+  state.bundleTheme = themeId;
+  if (clearQuery) {
+    state.query = "";
+    if (els.search) els.search.value = "";
+  }
+  state.highlightedIndex = -1;
+  state.bundlesVisibleCount = null;
+  state.bundlesFilterKey = "";
+  syncUrlState({ push: true });
+  renderBundlesView();
+  if (focusMode === "header") {
+    const header = els.bundlesGrid.querySelector(".bundles-theme-header, .bundles-theme-bar");
+    if (header) {
+      header.focus({ preventScroll: true });
+      header.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    return;
+  }
+  if (focusMode === "theme-card") {
+    const targetId = focusThemeId || previous;
+    const cards = [...els.bundlesGrid.querySelectorAll(".theme-card")];
+    const target = cards.find((node) => node.getAttribute("data-theme-id") === targetId);
+    (target || cards[0])?.focus();
+  }
 }
 
 function switchCatalogTab(tab, options = {}) {
@@ -1575,6 +1784,11 @@ function switchCatalogTab(tab, options = {}) {
   const { scroll = false, focusTab = false } = options;
   closeTagsPopover();
   state.highlightedIndex = -1;
+  if (nextTab === "bundles" && state.catalogTab !== "bundles") {
+    state.bundleTheme = "";
+    state.bundlesVisibleCount = null;
+    state.bundlesFilterKey = "";
+  }
   state.catalogTab = nextTab;
   syncUrlState();
   render();
@@ -1627,15 +1841,24 @@ function focusNewlyRevealedItem(container, prevCount) {
   target.focus({ preventScroll: true });
 }
 
+function focusNewlyRevealedBundleCard(prevCount) {
+  if (!els.bundlesGrid || prevCount < 0) return;
+  const cards = els.bundlesGrid.querySelectorAll(".bundle-card");
+  const target = cards[prevCount];
+  if (!target) return;
+  target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
 function handleLoadMore(showAll) {
   if (state.catalogTab === "bundles") {
-    const items = filteredBundles();
+    const items = bundleItemsForView();
     const total = items.length;
     const prevShown = Math.min(state.bundlesVisibleCount || getBundlesBatchSize(), total);
     const nextLimit = showAll ? total : Math.min(total, prevShown + getBundlesBatchSize());
     state.bundlesVisibleCount = nextLimit;
     renderBundlesView();
-    focusNewlyRevealedItem(els.bundlesGrid, prevShown);
+    focusNewlyRevealedBundleCard(prevShown);
     if (els.listStatusAnnouncer) {
       const added = Math.max(0, nextLimit - prevShown);
       els.listStatusAnnouncer.textContent = showAll
@@ -1666,7 +1889,6 @@ function renderBundlesView() {
   clearNode(els.bundlesGrid);
 
   const total = state.curatedPacks.length;
-  const items = filteredBundles();
 
   if (!total) {
     els.resultCount.textContent = "";
@@ -1680,18 +1902,64 @@ function renderBundlesView() {
     return;
   }
 
+  const q = state.query.trim();
+  const hasThemes = state.curatedThemes.length > 0;
+  const activeTheme = hasThemes ? activeBundleTheme() : null;
+
+  if (hasThemes && !q && state.bundleTheme === "") {
+    const themeCount = state.curatedThemes.length;
+    els.resultCount.hidden = false;
+    els.resultCount.textContent = `${themeCount} theme${themeCount === 1 ? "" : "s"}`;
+    els.emptyState.hidden = true;
+    els.bundlesSection.hidden = false;
+    els.bundlesGrid.appendChild(makeBundlesThemesHead());
+    for (const theme of state.curatedThemes) {
+      const card = makeBundleThemeCard(theme);
+      if (card) els.bundlesGrid.appendChild(card);
+    }
+    renderLoadMoreBar("bundles", 0, 0);
+    return;
+  }
+
+  const themeGroupsView = Boolean(activeTheme && !q);
+  const scopedThemePacks = activeTheme ? themePackList(activeTheme) : null;
+  const items = themeGroupsView
+    ? scopedThemePacks
+    : activeTheme
+      ? filteredBundles(scopedThemePacks)
+      : filteredBundles();
+  const totalForView = activeTheme ? scopedThemePacks.length : total;
+  const activeThemeTitle = activeTheme ? String(activeTheme.title || activeTheme.id) : "";
+
   els.resultCount.hidden = false;
-  if (items.length === total) {
+  if (activeTheme) {
+    els.resultCount.textContent = items.length === totalForView
+      ? `${totalForView} bundle${totalForView === 1 ? "" : "s"} in ${activeThemeTitle}`
+      : `${items.length} of ${totalForView} bundles in ${activeThemeTitle}`;
+  } else if (items.length === total) {
     els.resultCount.textContent = `${total} bundle${total === 1 ? "" : "s"}`;
   } else {
     els.resultCount.textContent = `${items.length} of ${total} bundles`;
   }
 
   if (!items.length) {
-    els.bundlesSection.hidden = true;
+    if (themeGroupsView) {
+      els.emptyState.hidden = true;
+      els.bundlesSection.hidden = false;
+      els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
+      els.bundlesGrid.appendChild(
+        h("p", { class: "bundles-empty-note", text: "No bundles are available in this theme yet." })
+      );
+      renderLoadMoreBar("bundles", 0, 0);
+      return;
+    }
+    els.bundlesSection.hidden = !activeTheme;
+    if (activeTheme) els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
     renderLoadMoreBar("bundles", 0, 0);
     if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No matching bundles";
-    if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Try a broader query or clear your search.";
+    if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = activeTheme
+      ? "Try a broader query or return to all themes."
+      : "Try a broader query or clear your search.";
     if (els.resetFilters) els.resetFilters.textContent = "Clear search";
     els.emptyState.hidden = false;
     return;
@@ -1700,12 +1968,72 @@ function renderBundlesView() {
   els.emptyState.hidden = true;
   els.bundlesSection.hidden = false;
 
-  const bundleKey = state.query;
-  if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
-    state.bundlesVisibleCount = getBundlesBatchSize();
-    state.bundlesFilterKey = bundleKey;
+  let bundleGroupTargets = null;
+  if (themeGroupsView) {
+    const groups = themeGroupEntries(activeTheme);
+    els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
+    bundleGroupTargets = new Map();
+    for (const [index, group] of groups.entries()) {
+      const groupGrid = h("div", { class: "bundle-group-grid" });
+      const groupNode = h(
+        "section",
+        { class: "bundle-group" },
+        h(
+          "div",
+          { class: "bundle-group-head" },
+          h("h3", { class: "bundle-group-title", id: `bundle-group-${index}`, tabindex: "-1", text: group.title }),
+          h("span", {
+            class: "bundle-group-count",
+            text: `${group.packs.length} bundle${group.packs.length === 1 ? "" : "s"}`,
+          })
+        ),
+        groupGrid
+      );
+      els.bundlesGrid.appendChild(groupNode);
+      for (const pack of group.packs) {
+        bundleGroupTargets.set(String(pack.id), groupGrid);
+      }
+    }
+  } else if (hasThemes && activeTheme) {
+    els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
+  } else if (hasThemes && state.bundleTheme === "all") {
+    els.bundlesGrid.appendChild(makeBundleFlatBar());
+  } else if (hasThemes && q && state.bundleTheme === "") {
+    els.bundlesGrid.appendChild(
+      h(
+        "div",
+        { class: "bundles-theme-bar" },
+        h(
+          "div",
+          { class: "bundles-view-heading" },
+          h("h2", { class: "bundles-view-title", text: "Matching bundles" }),
+          h("p", { class: "bundles-view-sub", text: "Search results across all themes." })
+        ),
+        h(
+          "button",
+          {
+            class: "btn btn-sm bundles-back-btn",
+            type: "button",
+            text: "← All themes",
+            onClick: () => navigateBundleTheme("", "theme-card", "", { clearQuery: true }),
+          }
+        )
+      )
+    );
   }
-  const visibleBundles = items.slice(0, state.bundlesVisibleCount);
+
+  let visibleBundles;
+  if (themeGroupsView) {
+    visibleBundles = items;
+    renderLoadMoreBar("bundles", 0, 0);
+  } else {
+    const bundleKey = `${state.bundleTheme}|${state.query}`;
+    if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
+      state.bundlesVisibleCount = getBundlesBatchSize();
+      state.bundlesFilterKey = bundleKey;
+    }
+    visibleBundles = items.slice(0, state.bundlesVisibleCount);
+  }
 
   for (const pack of visibleBundles) {
     const packId = String(pack.id || "").trim();
@@ -1899,9 +2227,12 @@ function renderBundlesView() {
         )
       )
     );
-    els.bundlesGrid.appendChild(card);
+    const appendTarget = bundleGroupTargets ? bundleGroupTargets.get(packId) : null;
+    (appendTarget || els.bundlesGrid).appendChild(card);
   }
-  renderLoadMoreBar("bundles", visibleBundles.length, items.length);
+  if (!themeGroupsView) {
+    renderLoadMoreBar("bundles", visibleBundles.length, items.length);
+  }
 }
 
 function renderActiveTabView() {
@@ -4013,6 +4344,36 @@ function bindEvents() {
     });
   }
   window.addEventListener("resize", updateDomainTabsOverflow, { passive: true });
+  window.addEventListener("popstate", () => {
+    const prevTheme = state.bundleTheme;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
+    const themeParam = params.get("theme");
+    state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
+    state.query = params.get("q") || "";
+    els.search.value = state.query;
+    state.bundlesVisibleCount = null;
+    state.bundlesFilterKey = "";
+    if (
+      !state.curatedThemes.length ||
+      (state.bundleTheme && state.bundleTheme !== "all" && !state.curatedThemeMap.has(state.bundleTheme))
+    ) {
+      state.bundleTheme = "";
+    }
+    state.highlightedIndex = -1;
+    render();
+    if (state.catalogTab !== "bundles") return;
+    if (state.bundleTheme && state.bundleTheme !== "all" && prevTheme !== state.bundleTheme) {
+      const header = els.bundlesGrid.querySelector(".bundles-theme-header, .bundles-theme-bar");
+      if (header) header.focus();
+    } else if (!state.bundleTheme && prevTheme && prevTheme !== "all" && !state.query.trim()) {
+      const target = [...els.bundlesGrid.querySelectorAll(".theme-card")].find(
+        (node) => node.getAttribute("data-theme-id") === prevTheme
+      );
+      if (target) target.focus();
+    }
+  });
   if (els.browseModeSwitch) {
     const modeBtns = [...els.browseModeSwitch.querySelectorAll("button[data-catalog-tab]")];
     els.browseModeSwitch.addEventListener("click", (ev) => {
@@ -4447,6 +4808,19 @@ async function main() {
         ? curatedData.packs.filter((p) => p && p.id)
         : [];
       state.curatedPackMap = new Map(state.curatedPacks.map((p) => [String(p.id), p]));
+      state.curatedThemes = Array.isArray(curatedData.themes)
+        ? curatedData.themes
+            .filter((t) => t && t.id)
+            .map((t) => ({
+              ...t,
+              id: String(t.id).trim(),
+              title: String(t.title || t.id),
+              description: String(t.description || ""),
+              groups: Array.isArray(t.groups) ? t.groups : [],
+            }))
+            .filter((t) => t.id)
+        : [];
+      state.curatedThemeMap = new Map(state.curatedThemes.map((t) => [t.id, t]));
       const taxObj =
         curatedData.job_taxonomy && typeof curatedData.job_taxonomy === "object"
           ? curatedData.job_taxonomy
@@ -4463,6 +4837,8 @@ async function main() {
     } else {
       state.curatedPacks = [];
       state.curatedPackMap = new Map();
+      state.curatedThemes = [];
+      state.curatedThemeMap = new Map();
       state.curatedJobTaxonomy = new Map();
       state.curatedOverlapMap = new Map();
       state.curatedBacklog = [];
@@ -4470,6 +4846,16 @@ async function main() {
 
     if (state.curatedFilter !== "all" && !state.curatedPackMap.has(state.curatedFilter)) {
       state.curatedFilter = "all";
+    }
+
+    if (!state.curatedThemes.length) {
+      state.bundleTheme = "";
+    } else if (
+      state.bundleTheme &&
+      state.bundleTheme !== "all" &&
+      !state.curatedThemeMap.has(state.bundleTheme)
+    ) {
+      state.bundleTheme = "";
     }
 
     if (state.domain !== "all" && !state.skills.some((s) => s.domain === state.domain)) {

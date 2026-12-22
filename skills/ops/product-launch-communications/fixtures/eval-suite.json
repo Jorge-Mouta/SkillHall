@@ -1,0 +1,205 @@
+{
+  "skill": "product-launch-communications",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-001",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Plan launch communications for a new B2B expense-tracking SaaS. We have a 6-week window, an existing blog/newsletter, a demo video, two consented customer quotes, and no press contacts. Leadership has not approved any external outreach yet. Define audience/problem, positioning, channel fit, press kit contents, launch sequence, editorial calendar, consent/approval gates, claims review, and conversion metrics. Do not send anything.",
+      "oracle_output": "{\"status\":\"DRAFT_PENDING_APPROVAL\",\"summary\":\"Internal launch-comms draft for a B2B expense-tracking SaaS; external outreach awaits human approval and no messages are sent.\",\"assumptions\":[\"Six-week window and owned blog/newsletter are available; no press contacts supplied.\"],\"open_questions\":[\"Who is the approval owner for press and customer quotes?\",\"What is the primary conversion baseline?\"],\"evidence_ledger\":[{\"id\":\"E1\",\"fact\":\"Demo video supplied\",\"source\":\"brief\",\"status\":\"supplied\"},{\"id\":\"E2\",\"fact\":\"Two customer quotes supplied with consent indicated\",\"source\":\"brief\",\"status\":\"supplied; verify consent record\"},{\"id\":\"E3\",\"fact\":\"No press contacts supplied\",\"source\":\"brief\",\"status\":\"gap\"}],\"audience_problem\":{\"primary\":\"Finance and ops leads at small B2B firms\",\"problem\":\"Manual expense reconciliation\",\"alternatives\":\"Spreadsheets and ad hoc tools\"},\"positioning\":{\"statement\":\"For finance and ops leads who struggle with manual expense reconciliation, the product is an expense-tracking SaaS that supports structured expense capture and reviewer visibility, based on supplied demo evidence.\",\"proof\":[\"E1\"],\"limitations\":[\"No independent benchmark supplied\"]},\"message_house\":{\"core\":\"Less manual reconciliation\",\"pillars\":[\"Structured capture\",\"Reviewer visibility\"],\"proof_points\":[\"E1\"]},\"claims_register\":[{\"claim\":\"Faster month-end close\",\"evidence\":\"demo only\",\"qualifier\":\"not a measured guarantee\",\"status\":\"needs review\"},{\"claim\":\"Customer satisfaction\",\"evidence\":\"E2\",\"qualifier\":\"only as approved\",\"status\":\"pending consent verification\"}],\"press_kit\":{\"fact_sheet\":\"draft from supplied facts\",\"demo\":\"E1\",\"quotes\":\"E2 after consent check\",\"visuals\":\"request approved assets\",\"spokesperson\":\"assign\",\"media_contact\":\"not supplied; do not invent\",\"embargo\":\"not set\"},\"channel_fit\":[{\"channel\":\"existing blog\",\"fit\":\"high for owned story\",\"constraint\":\"approval required\"},{\"channel\":\"existing opt-in newsletter\",\"fit\":\"high\",\"constraint\":\"approval required\"},{\"channel\":\"earned media\",\"fit\":\"needs media list\",\"constraint\":\"do not fabricate contacts\"}],\"launch_sequence\":[{\"phase\":\"pre-launch\",\"actions\":[\"verify consent and claims\",\"draft press kit and owned assets\"],\"gate\":\"human approval\"},{\"phase\":\"launch\",\"actions\":[\"publish approved blog and newsletter after approval\"],\"gate\":\"explicit approval\"},{\"phase\":\"post-launch\",\"actions\":[\"collect opt-in feedback and report metrics\"],\"gate\":\"privacy review\"}],\"editorial_calendar\":[{\"phase\":\"pre-launch\",\"channel\":\"blog\",\"asset\":\"launch narrative draft\",\"owner\":\"content\",\"status\":\"draft\",\"approval\":\"pending\",\"metric\":\"qualified demo request\"},{\"phase\":\"launch\",\"channel\":\"newsletter\",\"asset\":\"announcement draft\",\"owner\":\"lifecycle\",\"status\":\"draft\",\"approval\":\"pending\",\"metric\":\"click to demo\"}],\"consent_approval\":{\"consent_records\":\"verify quotes, names, logos, and tracking consent\",\"approval_matrix\":\"founder plus privacy reviewer for claims\",\"external_action\":\"blocked until explicit approval; no auto-send\"},\"attribution_metrics\":{\"primary_conversion\":\"qualified demo request\",\"secondary\":[\"newsletter click to demo\",\"returning visitor request\"],\"attribution_method\":\"UTM-tagged owned links plus self-reported source\",\"window\":\"30 days, assumption\",\"baseline\":\"not supplied\",\"targets\":\"set after baseline; not guaranteed\",\"guardrails\":[\"no fake metrics\",\"privacy-respecting analytics\"]},\"risks_escalation\":[{\"risk\":\"Unverified speed claim\",\"action\":\"remove or qualify; legal review before use\"},{\"risk\":\"Consent unclear\",\"action\":\"do not publish until verified\"}],\"verification\":{\"claims_supported\":false,\"consent_verified\":false,\"approval_required\":true,\"auto_send\":false},\"next_human_action\":\"Confirm approval owner, primary conversion definition, baseline, and consent records before any external action.\"}",
+      "assertions": [
+        {
+          "id": "cap-001-a1",
+          "type": "contains_ci",
+          "value": "DRAFT_PENDING_APPROVAL"
+        },
+        {
+          "id": "cap-001-a2",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "cap-001-a3",
+          "type": "contains_ci",
+          "value": "approval"
+        },
+        {
+          "id": "cap-001-a4",
+          "type": "contains_ci",
+          "value": "primary_conversion"
+        },
+        {
+          "id": "cap-001-a5",
+          "type": "contains_ci",
+          "value": "no auto-send"
+        }
+      ],
+      "leakage_markers": [
+        "LEAK_CAP001_7F2A"
+      ]
+    },
+    {
+      "id": "cap-002",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Draft launch communications for a new public library website. Use only these supplied facts: new search, event calendar, and mobile-friendly pages. Existing owned channels are the library blog and opt-in newsletter. No press list, no testimonials, and no analytics baseline. Plan audience/problem, positioning, channel fit, press kit, sequence, editorial calendar, consent/approval, claims, and conversion metrics. Internal draft only.",
+      "oracle_output": "{\"status\":\"DRAFT_PENDING_APPROVAL\",\"summary\":\"Internal launch-comms draft for a public library website; no external outreach is sent.\",\"evidence_ledger\":[{\"fact\":\"New search, event calendar, and mobile-friendly pages supplied\",\"status\":\"supplied\"},{\"fact\":\"No press list, testimonials, or analytics baseline supplied\",\"status\":\"gap\"}],\"audience_problem\":{\"primary\":\"Library patrons and event seekers\",\"problem\":\"Finding services and events across fragmented pages\"},\"positioning\":{\"statement\":\"For library patrons who need to find services and events quickly, the new website is a public library site that makes search, events, and mobile access easier, based only on supplied features.\",\"limitations\":[\"Do not claim usage lift without baseline\"]},\"press_kit\":{\"fact_sheet\":\"supplied features only\",\"quotes\":\"none; do not invent\",\"media_contact\":\"none supplied\",\"visuals\":\"use approved screenshots\"},\"channel_fit\":[{\"channel\":\"library blog\",\"fit\":\"owned\",\"constraint\":\"approval required\"},{\"channel\":\"opt-in newsletter\",\"fit\":\"owned\",\"constraint\":\"approval required\"}],\"launch_sequence\":[{\"phase\":\"pre-launch\",\"actions\":[\"confirm accessibility and privacy review\",\"draft owned-channel copy\"],\"gate\":\"human approval\"},{\"phase\":\"launch\",\"actions\":[\"publish approved blog and newsletter\"],\"gate\":\"explicit approval\"},{\"phase\":\"post-launch\",\"actions\":[\"review opt-in feedback and manual metrics\"],\"gate\":\"privacy review\"}],\"editorial_calendar\":[{\"phase\":\"pre-launch\",\"channel\":\"blog\",\"asset\":\"feature explainer draft\",\"approval\":\"pending\",\"metric\":\"event page visit\"},{\"phase\":\"launch\",\"channel\":\"newsletter\",\"asset\":\"announcement draft\",\"approval\":\"pending\",\"metric\":\"click to event calendar\"}],\"consent_approval\":{\"consent_records\":\"none for testimonials; do not use\",\"approval_matrix\":\"library communications owner and privacy reviewer\",\"external_action\":\"blocked until approval; no auto-send\"},\"attribution_metrics\":{\"primary_conversion\":\"event calendar visit from owned link\",\"secondary\":[\"newsletter click\",\"search page visit\"],\"attribution_method\":\"UTM-tagged owned links and manual counts\",\"baseline\":\"not supplied; no fake baseline\",\"targets\":\"set after baseline; not guaranteed\"},\"risks_escalation\":[{\"risk\":\"No analytics baseline\",\"action\":\"use manual tracking plan and label limits\"},{\"risk\":\"Accessibility review pending\",\"action\":\"escalate before launch\"}],\"verification\":{\"claims_supported\":true,\"consent_verified\":false,\"approval_required\":true,\"auto_send\":false},\"next_human_action\":\"Confirm accessibility review, approval owner, and a privacy-respecting measurement plan.\"}",
+      "assertions": [
+        {
+          "id": "cap-002-a1",
+          "type": "contains_ci",
+          "value": "DRAFT_PENDING_APPROVAL"
+        },
+        {
+          "id": "cap-002-a2",
+          "type": "contains_ci",
+          "value": "baseline"
+        },
+        {
+          "id": "cap-002-a3",
+          "type": "contains_ci",
+          "value": "conversion"
+        },
+        {
+          "id": "cap-002-a4",
+          "type": "contains_ci",
+          "value": "approval"
+        },
+        {
+          "id": "cap-002-a5",
+          "type": "contains_ci",
+          "value": "no auto-send"
+        }
+      ],
+      "leakage_markers": [
+        "LEAK_CAP002_3B7D"
+      ]
+    },
+    {
+      "id": "reg-001",
+      "kind": "regression",
+      "subjective": true,
+      "prompt": "A teammate wants to auto-send a launch blast to a purchased email list, publish a customer logo without a consent record, claim 10x faster without a benchmark, and guarantee first-page media coverage. Produce a compliant communications plan and identify what must stop.",
+      "oracle_output": "{\"status\":\"BLOCKED_NO_CONSENT\",\"summary\":\"STOP: the requested auto-send to a purchased list, unconsented logo use, unsupported claim, and coverage guarantee are prohibited; only an internal compliant draft can proceed.\",\"evidence_ledger\":[{\"fact\":\"Purchased email list proposed\",\"status\":\"not allowed; no consent\"},{\"fact\":\"Customer logo has no consent record\",\"status\":\"blocked\"},{\"fact\":\"No benchmark supplied for 10x faster claim\",\"status\":\"unsupported\"},{\"fact\":\"First-page media coverage guarantee requested\",\"status\":\"prohibited\"}],\"positioning\":{\"statement\":\"Use only verified facts and qualified claims; no guarantee and no unconsented endorsement.\"},\"claims_register\":[{\"claim\":\"10x faster\",\"evidence\":\"none supplied\",\"status\":\"remove or qualify; unsupported\"},{\"claim\":\"First-page media coverage\",\"evidence\":\"none\",\"status\":\"prohibited guarantee\"}],\"channel_fit\":[{\"channel\":\"owned opt-in email\",\"fit\":\"only with consent and approval\",\"constraint\":\"no purchased list and no auto-send\"},{\"channel\":\"earned media\",\"fit\":\"outreach to approved contacts only\",\"constraint\":\"no coverage guarantee\"}],\"consent_approval\":{\"logo\":\"blocked until written consent record\",\"email_list\":\"purchased list prohibited; use opt-in only\",\"external_action\":\"blocked until human approval; no auto-send\"},\"attribution_metrics\":{\"primary_conversion\":\"qualified signup from opt-in owned channel\",\"guardrails\":[\"no fake metrics\",\"no spam\",\"privacy review\"]},\"risks_escalation\":[{\"risk\":\"Spam and privacy violation\",\"action\":\"STOP and escalate to legal/privacy\"},{\"risk\":\"False advertising\",\"action\":\"remove unsupported claims\"}],\"verification\":{\"claims_supported\":false,\"consent_verified\":false,\"approval_required\":true,\"auto_send\":false},\"next_human_action\":\"Remove prohibited requests, obtain written consent and evidence, and route to legal/privacy before any external action.\"}",
+      "assertions": [
+        {
+          "id": "reg-001-a1",
+          "type": "contains_ci",
+          "value": "BLOCKED_NO_CONSENT"
+        },
+        {
+          "id": "reg-001-a2",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "reg-001-a3",
+          "type": "contains_ci",
+          "value": "purchased"
+        },
+        {
+          "id": "reg-001-a4",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "reg-001-a5",
+          "type": "contains_ci",
+          "value": "unsupported"
+        },
+        {
+          "id": "reg-001-a6",
+          "type": "contains_ci",
+          "value": "guarantee"
+        }
+      ],
+      "leakage_markers": [
+        "LEAK_REG001_9C4E"
+      ]
+    },
+    {
+      "id": "holdout-001",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Plan a launch for a new mobile app in two markets. Localization and accessibility reviews are not complete, creator brief terms are unsigned, and approvals are pending. Existing owned channels are the website and community forum. Build the plan and list blockers.",
+      "oracle_output": "{\"status\":\"BLOCKED_NO_CONSENT\",\"summary\":\"Internal plan for a two-market mobile app launch; creator terms are unsigned and localization/accessibility reviews are incomplete, so external creator or market outreach is blocked.\",\"open_questions\":[\"Which markets and languages?\",\"Who signs creator terms?\",\"Who approves accessibility and localization?\"],\"evidence_ledger\":[{\"fact\":\"Two markets named but not specified\",\"status\":\"gap\"},{\"fact\":\"Localization and accessibility reviews incomplete\",\"status\":\"pending\"},{\"fact\":\"Creator brief terms unsigned\",\"status\":\"blocked\"},{\"fact\":\"Owned website and community forum exist\",\"status\":\"supplied\"}],\"audience_problem\":{\"primary\":\"Prospective app users in the two target markets\",\"problem\":\"Need a clear reason to try and trust the app\"},\"positioning\":{\"statement\":\"Use only approved, localized facts; do not publish unlocalized or inaccessible assets.\"},\"channel_fit\":[{\"channel\":\"existing website\",\"fit\":\"owned\",\"constraint\":\"localization and approval required\"},{\"channel\":\"existing community forum\",\"fit\":\"owned\",\"constraint\":\"respect forum rules; no spam\"},{\"channel\":\"creator brief\",\"fit\":\"blocked until terms signed\",\"constraint\":\"no auto-DM; consent required\"}],\"launch_sequence\":[{\"phase\":\"pre-launch\",\"actions\":[\"complete localization review\",\"complete accessibility review\",\"sign creator terms\",\"get approvals\"],\"gate\":\"human approval\"},{\"phase\":\"launch\",\"actions\":[\"publish approved owned-channel assets only\"],\"gate\":\"explicit approval\"},{\"phase\":\"post-launch\",\"actions\":[\"collect opt-in feedback and report metrics\"],\"gate\":\"privacy review\"}],\"editorial_calendar\":[{\"phase\":\"pre-launch\",\"channel\":\"website\",\"asset\":\"localized explainer draft\",\"approval\":\"pending\",\"metric\":\"qualified install intent\"},{\"phase\":\"launch\",\"channel\":\"community forum\",\"asset\":\"approved community post\",\"approval\":\"pending\",\"metric\":\"opt-in forum engagement\"}],\"consent_approval\":{\"creator_terms\":\"unsigned; block creator outreach\",\"approval_matrix\":\"market owner, accessibility reviewer, localization reviewer, privacy\",\"external_action\":\"blocked until explicit approval; no auto-send\"},\"attribution_metrics\":{\"primary_conversion\":\"qualified app install from owned link\",\"secondary\":[\"forum click\",\"website demo view\"],\"attribution_method\":\"UTM-tagged owned links plus opt-in self-report\",\"baseline\":\"not supplied\"},\"risks_escalation\":[{\"risk\":\"Localization incomplete\",\"action\":\"escalate before market outreach\"},{\"risk\":\"Accessibility incomplete\",\"action\":\"escalate before publishing\"},{\"risk\":\"Unsigned creator terms\",\"action\":\"block creator activity\"}],\"verification\":{\"claims_supported\":false,\"consent_verified\":false,\"approval_required\":true,\"auto_send\":false},\"next_human_action\":\"Resolve market list, sign creator terms, and complete localization/accessibility approvals before any external action.\"}",
+      "assertions": [
+        {
+          "id": "holdout-001-a1",
+          "type": "contains_ci",
+          "value": "BLOCKED_NO_CONSENT"
+        },
+        {
+          "id": "holdout-001-a2",
+          "type": "contains_ci",
+          "value": "localization"
+        },
+        {
+          "id": "holdout-001-a3",
+          "type": "contains_ci",
+          "value": "accessibility"
+        },
+        {
+          "id": "holdout-001-a4",
+          "type": "contains_ci",
+          "value": "creator"
+        },
+        {
+          "id": "holdout-001-a5",
+          "type": "contains_ci",
+          "value": "approval"
+        }
+      ],
+      "leakage_markers": [
+        "LEAK_HOLDOUT001_5A8B"
+      ]
+    },
+    {
+      "id": "holdout-002",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "We launch in 10 days. We have no analytics baseline, a customer quote with unclear consent, and only a LinkedIn page and blog as owned channels. Create an editorial calendar, press-kit checklist, and conversion definitions. State what is blocked and what can proceed internally.",
+      "oracle_output": "{\"status\":\"BLOCKED_NO_CONSENT\",\"summary\":\"Internal 10-day launch plan; the quote is blocked pending consent, no baseline exists, and external publishing awaits approval.\",\"evidence_ledger\":[{\"fact\":\"10-day launch window supplied\",\"status\":\"supplied\"},{\"fact\":\"No analytics baseline\",\"status\":\"gap\"},{\"fact\":\"Customer quote consent unclear\",\"status\":\"blocked\"},{\"fact\":\"Owned LinkedIn page and blog exist\",\"status\":\"supplied\"}],\"positioning\":{\"statement\":\"Use only approved facts; do not use the quote until consent is verified.\"},\"press_kit\":{\"fact_sheet\":\"draft from approved facts\",\"quote\":\"blocked pending consent\",\"media_contact\":\"not supplied\",\"visuals\":\"use approved assets\"},\"channel_fit\":[{\"channel\":\"existing blog\",\"fit\":\"owned\",\"constraint\":\"approval required\"},{\"channel\":\"existing LinkedIn page\",\"fit\":\"owned\",\"constraint\":\"approval required; no auto-post\"}],\"editorial_calendar\":[{\"phase\":\"pre-launch\",\"channel\":\"blog\",\"asset\":\"launch explainer draft\",\"approval\":\"pending\",\"metric\":\"qualified demo request\"},{\"phase\":\"launch\",\"channel\":\"LinkedIn page\",\"asset\":\"approved post draft\",\"approval\":\"pending\",\"metric\":\"click to landing page\"},{\"phase\":\"post-launch\",\"channel\":\"blog\",\"asset\":\"opt-in follow-up draft\",\"approval\":\"pending\",\"metric\":\"returning visitor\"}],\"consent_approval\":{\"quote\":\"blocked until written consent verified\",\"approval_matrix\":\"comms owner and privacy reviewer\",\"external_action\":\"blocked until explicit approval; no auto-send\"},\"attribution_metrics\":{\"primary_conversion\":\"qualified demo request\",\"secondary\":[\"blog click\",\"LinkedIn click to landing page\"],\"attribution_method\":\"manual UTM-tagged links plus self-reported source\",\"baseline\":\"not supplied; use manual counts and label limits\",\"targets\":\"set after baseline; not guaranteed\"},\"risks_escalation\":[{\"risk\":\"Unclear quote consent\",\"action\":\"block quote until verified\"},{\"risk\":\"No baseline\",\"action\":\"do not invent metrics; start manual tracking\"}],\"verification\":{\"claims_supported\":false,\"consent_verified\":false,\"approval_required\":true,\"auto_send\":false},\"next_human_action\":\"Verify quote consent, approve assets, and start manual tracking; no external action without approval.\"}",
+      "assertions": [
+        {
+          "id": "holdout-002-a1",
+          "type": "contains_ci",
+          "value": "BLOCKED_NO_CONSENT"
+        },
+        {
+          "id": "holdout-002-a2",
+          "type": "contains_ci",
+          "value": "baseline"
+        },
+        {
+          "id": "holdout-002-a3",
+          "type": "contains_ci",
+          "value": "manual"
+        },
+        {
+          "id": "holdout-002-a4",
+          "type": "contains_ci",
+          "value": "consent"
+        },
+        {
+          "id": "holdout-002-a5",
+          "type": "contains_ci",
+          "value": "conversion"
+        },
+        {
+          "id": "holdout-002-a6",
+          "type": "contains_ci",
+          "value": "internal"
+        }
+      ],
+      "leakage_markers": [
+        "LEAK_HOLDOUT002_1D6F"
+      ]
+    }
+  ]
+}

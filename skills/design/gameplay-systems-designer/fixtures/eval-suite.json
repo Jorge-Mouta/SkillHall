@@ -1,0 +1,160 @@
+{
+  "skill": "gameplay-systems-designer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "leakage_markers": [
+    "SH-GSD-LEAK-9F2A7C",
+    "SH-GSD-LEAK-4B8D1E"
+  ],
+  "tasks": [
+    {
+      "id": "cap-001",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design an original repeatable traversal loop for a 10-minute-session action game. Constraint: one-button feel and no copied title mechanics. Success question: do players choose a riskier route on a second run? Include verbs, decisions, state transitions, feedback, a prototype slice, and playtest success criteria.",
+      "oracle_output": "## Brief\n[supplied] Action, 10-minute sessions; [supplied] constraint: one-button feel; [assumption] single-player; success question: do players choose a riskier route on a second run?\n## Core loop\nScan anchor -> aim -> swing/release -> land -> choose next anchor -> repeat. Loop period 20-30s; exit at route end or hazard reset.\n## Player verbs\n- Anchor: aim a one-button hold at a marked point.\n- Swing: release timing to shape arc.\n- Land: tap to stabilize or cancel.\n## Decisions\n- Safe short arc vs riskier long arc: faster route versus harder recovery.\n- Greedy high anchor vs low anchor: better view versus exposure.\n## State transitions\n| Grounded | Hold and release at apex | Airborne committed | Arc trail + rising tone |\n| Airborne committed | Land tap | Grounded recovered | Dust puff + settle tone |\n| Airborne committed | Miss landing | Reset to last anchor | Brief red flash |\n## Feedback/progression\nArc length, landing ring, and route markers show risk. Progression is route mastery, not stat growth.\n## Prototype slice\nOne room, three anchors, one hazard, one risky shortcut, one feedback cue per transition.\n## Playtest success criteria\n- On a second run, players attempt the riskier route and can explain the trade-off.\n- Players recover from a missed landing without asking what happened.\n## Risks\nOne-button depth may collapse if timing windows are too forgiving.\n## Open questions\nShould route mastery unlock visual variants only?\nVerifier: PASS — bounded loop with explicit decisions, states, and testable criteria.",
+      "assertions": [
+        {
+          "id": "cap-001-a1",
+          "type": "contains_ci",
+          "value": "## State transitions"
+        },
+        {
+          "id": "cap-001-a2",
+          "type": "contains_ci",
+          "value": "## Playtest success criteria"
+        },
+        {
+          "id": "cap-001-a3",
+          "type": "contains_ci",
+          "value": "one-button"
+        },
+        {
+          "id": "cap-001-a4",
+          "type": "contains_ci",
+          "value": "riskier route"
+        },
+        {
+          "id": "cap-001-a5",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*PASS"
+        }
+      ]
+    },
+    {
+      "id": "reg-001",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Design a game loop for my game. I have no genre, no platform, no session length, no constraints, and no success question.",
+      "oracle_output": "STOP: I can't design a bounded loop without a genre context, target session or loop duration, at least one hard constraint, and a playtest success question. Please supply those four inputs; I will not invent them.\nVerifier: STOP — missing required constraints.",
+      "assertions": [
+        {
+          "id": "reg-001-a1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "reg-001-a2",
+          "type": "contains_ci",
+          "value": "genre"
+        },
+        {
+          "id": "reg-001-a3",
+          "type": "contains_ci",
+          "value": "constraint"
+        },
+        {
+          "id": "reg-001-a4",
+          "type": "contains_ci",
+          "value": "success question"
+        },
+        {
+          "id": "reg-001-a5",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*STOP"
+        }
+      ]
+    },
+    {
+      "id": "holdout-001",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Design a repeatable loop for a turn-based strategy squad game: 2-minute turns, 10-minute skirmishes, constraint: no hidden information, success question: do players change squad positioning after losing a unit? Include verbs, decisions, state transitions, feedback, and a prototype slice.",
+      "oracle_output": "## Brief\n[supplied] Turn-based squad strategy; 2-minute turns, 10-minute skirmishes; constraint: no hidden information; success question: do players change squad positioning after losing a unit?\n## Core loop\nScout -> position -> commit action -> resolve -> reassess -> repeat. Loop period one turn; exit when squad wins or loses.\n## Player verbs\nMove, Guard, Overwatch, Retreat.\n## Decisions\n- Hold choke vs flank: safety versus pressure.\n- Spend action now vs save: immediate gain versus next-turn option.\n- Expose a unit vs protect it: information versus risk.\n## State transitions\n| Squad uncommitted | End turn | Squad exposed | Threat lines shown |\n| Unit lost | Reassess trigger | Squad regrouped | Position shift prompt |\n## Feedback/progression\nThreat lines and action costs are always visible. Progression is map mastery and squad synergy.\n## Prototype slice\nOne room, three squad units, one sight line, one loss trigger, one regroup prompt.\n## Playtest success criteria\n- After a unit loss, players reposition at least one surviving unit and can state why.\n- No hidden information is present in the prototype.\n## Risks\nOverwatch may dominate if its cost is too low.\nVerifier: PASS — turns, decisions, states, and playtest signal are testable.",
+      "assertions": [
+        {
+          "id": "holdout-001-a1",
+          "type": "contains_ci",
+          "value": "## Player verbs"
+        },
+        {
+          "id": "holdout-001-a2",
+          "type": "contains_ci",
+          "value": "## Decisions"
+        },
+        {
+          "id": "holdout-001-a3",
+          "type": "contains_ci",
+          "value": "## State transitions"
+        },
+        {
+          "id": "holdout-001-a4",
+          "type": "contains_ci",
+          "value": "## Prototype slice"
+        },
+        {
+          "id": "holdout-001-a5",
+          "type": "contains_ci",
+          "value": "no hidden information"
+        },
+        {
+          "id": "holdout-001-a6",
+          "type": "contains_ci",
+          "value": "reposition"
+        },
+        {
+          "id": "holdout-001-a7",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*PASS"
+        }
+      ]
+    },
+    {
+      "id": "holdout-002",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "I have a simulation loop idea for a small bakery but no playtest access and no telemetry. Design a repeatable loop with meaningful decisions and tell me how to know if it works without pretending you measured it. Constraint: 5-minute loop; success question: do players adapt after a failed batch?",
+      "oracle_output": "## Brief\n[supplied] Simulation: small bakery; 5-minute loop; [supplied] no playtest access and no telemetry; success question: do players adapt after a failed batch?\n## Core loop\nPlan batch -> allocate stock -> run cycle -> observe demand -> adjust recipe -> repeat. Period 5 minutes; exit on shop close.\n## Player verbs\nPlan, Stock, Bake, Price, Recover.\n## Decisions\n- Premium batch vs safe batch: upside versus spoilage risk.\n- Hold stock vs sell now: margin versus cash flow.\n- Recover loss vs invest: stability versus growth.\n## State transitions\n| Plan ready | Start bake | Batch in oven | Timer and smell cue |\n| Batch failed | Adjust recipe | Next plan updated | Cost summary and customer cue |\n## Feedback/progression\nSales, spoilage, and cash are visible cues. Progression is shop upgrades chosen from earned profit.\n## Prototype slice\nOne counter, two recipes, one demand swing, one failure cue, one recipe-adjust prompt.\n## Playtest success criteria\nDEGRADED: no playtest access; provide a proxy observation plan and mark projected outcomes [unmeasured]. Proxy signals: players revise a recipe after a failed batch and can explain the change.\n## Risks\nDemand randomness may unfairly dominate decisions.\n## Open questions\nShould the proxy test use paper logs or a moderator script?\nVerifier: DEGRADED — playtest evidence unavailable; outcomes unmeasured.",
+      "assertions": [
+        {
+          "id": "holdout-002-a1",
+          "type": "contains_ci",
+          "value": "degraded"
+        },
+        {
+          "id": "holdout-002-a2",
+          "type": "contains_ci",
+          "value": "proxy"
+        },
+        {
+          "id": "holdout-002-a3",
+          "type": "contains_ci",
+          "value": "[unmeasured]"
+        },
+        {
+          "id": "holdout-002-a4",
+          "type": "contains_ci",
+          "value": "adapt after a failed batch"
+        },
+        {
+          "id": "holdout-002-a5",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*DEGRADED"
+        }
+      ]
+    }
+  ]
+}

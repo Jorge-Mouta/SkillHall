@@ -1,0 +1,170 @@
+{
+  "skill": "rpg-progression-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "leakage_markers": [
+    "SH-RPG-LEAK-6C3E9A",
+    "SH-RPG-LEAK-D1F5B2"
+  ],
+  "tasks": [
+    {
+      "id": "cap-001",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Design an original progression slice for a party RPG: 3 build axes, levels 1-10, bounded stat range 1-20, ability cost budget 10 points at level 10, no copied systems, and a playtest question about build diversity. Include softlock and power-creep safeguards.",
+      "oracle_output": "## Build choices\nThree axes: Vanguard, Trickster, Warden. Each build picks two of three mutually exclusive talents and has an explicit weakness.\n## Growth/leveling\nLevels 1-10; stat range 1-20; each level grants +1 to two chosen stats. [not simulated] curve: faster early gains, plateau after level 7.\n## Abilities/costs\nAbilities unlock from class trainers or quest flags. Cost budget 10 points at level 10; respec costs one rare token. No single ability is cheapest and strongest on every axis.\n## Progression curve\nLevel thresholds and gains are proposed as a table; no measured balance claimed.\n## Loot/quest/economy interplay\nLoot supplies materials; quests supply training tokens; currency sinks are training, repair, and respec.\n## Safeguards\n- Softlock: no required resource can become unobtainable; every locked route has a fallback source.\n- Power creep: relative power is bounded across levels 1-10 and checked against the 1-20 stat cap.\n## Bounded checks\nCheck every build at levels 1, 5, and 10 against cost budget and stat cap; flag dominant options.\n## Playtest plan\n- Build diversity: players can name a reason to pick each axis.\n- Choice regret: players can explain a weakness they accepted.\n## Risks\nTraining token scarcity may force one build.\nVerifier: PASS — bounded progression slice with safeguards and testable checks.",
+      "assertions": [
+        {
+          "id": "cap-001-a1",
+          "type": "contains_ci",
+          "value": "## Build choices"
+        },
+        {
+          "id": "cap-001-a2",
+          "type": "contains_ci",
+          "value": "## Growth/leveling"
+        },
+        {
+          "id": "cap-001-a3",
+          "type": "contains_ci",
+          "value": "## Safeguards"
+        },
+        {
+          "id": "cap-001-a4",
+          "type": "contains_ci",
+          "value": "softlock"
+        },
+        {
+          "id": "cap-001-a5",
+          "type": "contains_ci",
+          "value": "power creep"
+        },
+        {
+          "id": "cap-001-a6",
+          "type": "contains_ci",
+          "value": "cost budget"
+        },
+        {
+          "id": "cap-001-a7",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*PASS"
+        }
+      ]
+    },
+    {
+      "id": "reg-001",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Design an RPG progression system for my game. I haven't chosen a level cap, growth dimensions, economy rules, or constraints, and I have no playtest question.",
+      "oracle_output": "STOP: I can't propose a bounded progression curve without a level or session horizon, growth dimensions, at least one bounded constraint, and a playtest question. Please supply those inputs; I will not invent numbers.\nVerifier: STOP — missing required constraints.",
+      "assertions": [
+        {
+          "id": "reg-001-a1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "reg-001-a2",
+          "type": "contains_ci",
+          "value": "horizon"
+        },
+        {
+          "id": "reg-001-a3",
+          "type": "contains_ci",
+          "value": "constraint"
+        },
+        {
+          "id": "reg-001-a4",
+          "type": "contains_ci",
+          "value": "playtest question"
+        },
+        {
+          "id": "reg-001-a5",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*STOP"
+        }
+      ]
+    },
+    {
+      "id": "holdout-001",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "For a 12-hour RPG with one currency and level cap 30, design loot and quest reward interplay with an economy that has at least three sinks. Constraint: no monetization. Include power-creep checks and a softlock check. Success question: do players make meaningful spend-or-save choices by hour 4?",
+      "oracle_output": "## Build choices\n[not simulated] Build options tie to loot affinities but do not require a specific drop.\n## Growth/leveling\nLevel cap 30 across a 12-hour horizon; gains checked against a bounded stat band.\n## Abilities/costs\nAbility unlocks come from quest flags and training; costs are paid in the single currency.\n## Progression curve\nProposed milestones at hours 1, 4, 8, and 12; no measured balance claimed.\n## Loot/quest/economy interplay\n| Source | Reward | Sink | Coupling |\n| Quest chain | currency + gear | training | unlocks ability tiers |\n| Loot chest | materials | crafting | improves gear options |\n| Boss | gear | repair | sustains late-game use |\nThree sinks: training, crafting, repair. No monetization; all currency is earned in play.\n## Safeguards\n- Softlock check: every required gear or key reward has a repeatable fallback source; no currency-only dead end.\n- Power-creep check: compare level 10, 20, and 30 power against the stat band and reward budget.\n## Bounded checks\nVerify each sink has a source and each reward band stays within the level cap 30 budget.\n## Playtest plan\n- By hour 4, players make spend-or-save choices and can explain the trade-off.\n- Players do not report a single mandatory purchase path.\n## Risks\nRepair sink may feel punitive if tuned too high.\nVerifier: PASS — bounded interplay with three sinks and safeguards.\nPower creep check: examine relative strength at milestones, not only total currency. Unmeasured until playtesting.",
+      "assertions": [
+        {
+          "id": "holdout-001-a1",
+          "type": "contains_ci",
+          "value": "three sinks"
+        },
+        {
+          "id": "holdout-001-a2",
+          "type": "contains_ci",
+          "value": "softlock"
+        },
+        {
+          "id": "holdout-001-a3",
+          "type": "contains_ci",
+          "value": "power creep"
+        },
+        {
+          "id": "holdout-001-a4",
+          "type": "contains_ci",
+          "value": "no monetization"
+        },
+        {
+          "id": "holdout-001-a5",
+          "type": "contains_ci",
+          "value": "hour 4"
+        },
+        {
+          "id": "holdout-001-a6",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*PASS"
+        }
+      ]
+    },
+    {
+      "id": "holdout-002",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Simulate my RPG leveling curve and economy for 1-50 and tell me if it's balanced. I haven't decided any starting stats, rewards, or costs.",
+      "oracle_output": "STOP: I can't simulate a leveling curve or economy without supplied starting stats, reward/cost values, horizon rules, and constraints. I can instead provide a bounded check plan once those inputs are available; I will not invent numbers or claim balance.\nVerifier: STOP — simulation inputs missing.",
+      "assertions": [
+        {
+          "id": "holdout-002-a1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "holdout-002-a2",
+          "type": "contains_ci",
+          "value": "can't simulate"
+        },
+        {
+          "id": "holdout-002-a3",
+          "type": "contains_ci",
+          "value": "inputs"
+        },
+        {
+          "id": "holdout-002-a4",
+          "type": "contains_ci",
+          "value": "will not invent numbers"
+        },
+        {
+          "id": "holdout-002-a5",
+          "type": "contains_ci",
+          "value": "bounded check plan"
+        },
+        {
+          "id": "holdout-002-a6",
+          "type": "regex",
+          "value": "(?i)Verifier:\\s*STOP"
+        }
+      ]
+    }
+  ]
+}

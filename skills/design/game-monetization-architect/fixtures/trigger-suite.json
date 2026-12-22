@@ -1,0 +1,44 @@
+{
+  "skill": "game-monetization-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design an ethical business model for our single-player game: premium, cosmetic supporter pack, and free demo.",
+      "Compare subscription versus expansion pricing with all-in cost and player-trust tradeoffs.",
+      "Build an offline price and unit scenario table for our premium game, separating observed inputs from assumptions.",
+      "Audit our planned economy for pay-to-win, dark patterns, and competitive fairness.",
+      "Model break-even for a monthly subscription using supplied MAU, churn, fees, and cloud costs."
+    ],
+    "near_miss_negatives": [
+      "Plan our Steam launch capsule, trailer, and press kit.",
+      "Draft creator outreach and a PR content calendar for launch.",
+      "Implement Stripe checkout and refunds in our game store.",
+      "Write the terms of service and legal review for our virtual currency.",
+      "Add loot boxes with hidden odds to maximize ARPPU."
+    ],
+    "sibling_distractors": [
+      "Build a no-spend launch schedule and wishlist measurement plan for our demo.",
+      "Prepare a storefront press kit and community engagement calendar."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Given EUR 19.99 premium price, 12-hour game, and planned expansion, create revenue scenarios and all-in cost without forecasting.",
+      "Evaluate free demo to premium conversion and supporter pack fairness, separating observed data from assumptions.",
+      "Review our subscription model for churn, break-even, player trust, and competitive separation."
+    ],
+    "near_miss_negatives": [
+      "Create the Steam capsule and trailer brief for our upcoming launch.",
+      "Schedule social posts and email creators automatically for launch.",
+      "Advise whether our loot-box odds are legal in the EU and integrate payments."
+    ],
+    "sibling_distractors": [
+      "Audit our game launch plan for platform approval and rights gaps.",
+      "Design a manual creator outreach plan and PR calendar for launch."
+    ]
+  }
+}

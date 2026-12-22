@@ -1,8 +1,10 @@
 # SkillHall
 
-Open, verified AI agent skills — 146 portable `SKILL.md` playbooks across 9 domains and 41 curated project bundles, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
+Open, verified AI agent skills — 152 portable `SKILL.md` playbooks across 9 domains and 54 curated project bundles in 11 project themes, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
 
-**[Browse all 146 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[41 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
+**[Browse all 152 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[54 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
+
+**Browse [project bundle themes](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** to find a workflow for your project. [Game Development](https://pipeline-foundry.github.io/SkillHall/themes/game-development/) includes genre-specific bundles for RPGs, MMOs, action/platformers and strategy/simulation, as well as programming, production, artwork, marketing, discovery and monetization. Existing bundles can appear in more than one relevant theme.
 
 **Explore the [Arts domain](https://pipeline-foundry.github.io/SkillHall/domains/arts/)** for original creative concepts, project-wide art direction, composition, typography, illustration, character design, narrative, storyboards and musical arrangement. The new [Art Direction & Creative Identity bundle](https://pipeline-foundry.github.io/SkillHall/packs/art-direction-creative-identity/) combines the creative and design workflows. Creative quality needs artifact review and subjective evaluation in addition to the static contract checks.
 
@@ -18,7 +20,7 @@ Installs directly into Claude Code, Cursor, GitHub Copilot, Windsurf, Codex, Gem
 # Install a single skill (e.g. our 2x2 Verified diff-regression-auditor)
 npx skills add pipeline-foundry/SkillHall --skill diff-regression-auditor
 
-# Or browse and pick from all 146 SkillHall skills interactively
+# Or browse and pick from all 152 SkillHall skills interactively
 npx skills add pipeline-foundry/SkillHall
 ```
 
@@ -54,7 +56,7 @@ On the [registry homepage](https://pipeline-foundry.github.io/SkillHall/), selec
 
 Most shared agent prompts are untestable walls of prose tied to one vendor's tool names and loaded without integrity checks. SkillHall treats every skill as a **portable, testable contract**:
 
-- **Nine domains and curated project bundles** with `.zip` archives and agent prompts, including [Production Ship & PR Guard](https://pipeline-foundry.github.io/SkillHall/packs/production-ship-guard/).
+- **Nine skill domains and themed project bundles** with `.zip` archives and agent prompts, including [Production Ship & PR Guard](https://pipeline-foundry.github.io/SkillHall/packs/production-ship-guard/).
 - **Public fixture examples:** where available, a skill page and inspector show the stored input, expected output and deterministic assertion count. Assertions check the stored output. A live agent run or successful local verifier execution requires separate evidence.
 - **Portable contracts (`agentskills.io/v1`):** skills describe abstract capability verbs (`read_target`, `run_verifier`, `verify_state`) with flat-Markdown export via `adapters/export_flat_md.py`.
 - **Static contract checks:** before publication, schema, AST security, trigger-suite structure and oracle-fixture checks run via `scripts/lint_skill.py`.

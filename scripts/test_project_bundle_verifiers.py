@@ -1,6 +1,8 @@
 """Run synthetic cases for the project bundle expansion."""
 import base64
 import csv
+import copy
+import build_catalog
 import hashlib
 import io
 import json
@@ -52,7 +54,44 @@ def build_archive(case, base):
         raise AssertionError(data["kind"])
 
 
+def test_theme_curation():
+    packs = [{"id": "rpg"}, {"id": "mmo"}, {"id": "unpublished", "status": "draft"}]
+    themes = [
+        {"id": "games", "title": "Games", "description": "Game workflows",
+         "groups": [{"title": "Genres", "pack_ids": ["rpg", "mmo"]}]},
+        {"id": "multiplayer", "title": "Multiplayer", "description": "Online workflows",
+         "groups": [{"title": "Worlds", "pack_ids": ["mmo"]}]},
+    ]
+    assert not build_catalog.validate_pack_themes(themes, packs)
+
+    duplicates = copy.deepcopy(themes)
+    duplicates[0]["groups"].append({"title": "Other", "pack_ids": ["rpg"]})
+    assert any("duplicate bundle" in error for error in build_catalog.validate_pack_themes(duplicates, packs))
+
+    invalid = copy.deepcopy(themes)
+    invalid[0]["groups"][0]["pack_ids"] = ["unpublished", "missing"]
+    errors = build_catalog.validate_pack_themes(invalid, packs)
+    assert any("unpublished" in error for error in errors)
+    assert any("missing" in error for error in errors)
+    assert any("without a theme" in error for error in errors)
+
+    malformed = copy.deepcopy(themes)
+    malformed[0]["groups"][0]["pack_ids"] = [" rpg ", None]
+    assert any("invalid bundle ID" in error for error in build_catalog.validate_pack_themes(malformed, packs))
+
+    reserved = copy.deepcopy(themes)
+    reserved[0]["id"] = "all"
+    assert any("reserved theme ID" in error for error in build_catalog.validate_pack_themes(reserved, packs))
+
+    duplicate_id = copy.deepcopy(themes)
+    duplicate_id[1]["id"] = "games"
+    assert any("duplicate theme ID" in error for error in build_catalog.validate_pack_themes(duplicate_id, packs))
+    assert any("duplicate bundle ID" in error for error in build_catalog.validate_pack_themes(themes, packs + [{"id": "rpg"}]))
+    print("Theme curation: cross-listing valid; invalid, orphaned, draft, duplicate and reserved IDs rejected.")
+
+
 def main():
+    test_theme_curation()
     count = 0
     for skill in SKILLS:
         folder = ROOT / "skills" / skill

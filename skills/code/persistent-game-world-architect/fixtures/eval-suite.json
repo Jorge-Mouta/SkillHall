@@ -1,0 +1,228 @@
+{
+  "skill": "persistent-game-world-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-001",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Our original persistent online game has one authoritative world and players who cross region boundaries. Inventory items must not duplicate after a reconnect during transfer. Produce an ADR that covers authority/transaction ownership, cross-region transfer, bounded persistence, overload/backpressure, recovery, and monitoring. State any missing concurrency, latency, or consistency assumptions explicitly and do not claim player-scale performance.",
+      "oracle_output": "Assumptions: concurrency, latency, consistency, and deployment limits are supplied separately; where absent they are listed as unknowns. The authoritative world owns each inventory transaction under a single ownership epoch. Region transfer uses a fenced handoff from source to target: source stops accepting mutations, target validates the epoch, then commit or abort is recorded before replay. Persistence is bounded by checkpoints plus an idempotent transaction log with retention and replay limits. Reconnection uses a resume token and idempotency key so an in-flight transfer resolves to one committed or aborted result. Backpressure rejects or queues transfers at bounded thresholds; recovery elects one owner per epoch and cleans orphans; monitoring tracks transfer outcomes, queue depth, persistence lag, and duplicate suppression. No performance guarantee is made until measurements exist.",
+      "assertions": [
+        {
+          "id": "a1",
+          "type": "contains_ci",
+          "value": "authoritat"
+        },
+        {
+          "id": "a2",
+          "type": "contains_ci",
+          "value": "idempot"
+        },
+        {
+          "id": "a3",
+          "type": "contains_ci",
+          "value": "fenc"
+        },
+        {
+          "id": "a4",
+          "type": "contains_ci",
+          "value": "backpressure"
+        },
+        {
+          "id": "a5",
+          "type": "contains_ci",
+          "value": "recovery"
+        },
+        {
+          "id": "a6",
+          "type": "contains_ci",
+          "value": "monitor"
+        },
+        {
+          "id": "a7",
+          "type": "regex",
+          "value": "(?i)no performance guarantee|unverified|assumption"
+        }
+      ]
+    },
+    {
+      "id": "cap-002",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compare region, shard, and instance architectures for an original persistent game world where some entities are shared across zones. Choose a model using stated failure-isolation and locality needs, and define cross-shard transfer fencing, state isolation, abuse boundaries, and tradeoffs. Avoid unsupported scale claims.",
+      "oracle_output": "Tradeoffs: regions favor locality and failure isolation but complicate globally shared entities; shards isolate ownership and load but require cross-shard transfer; instances simplify containment but fragment persistent state. Recommendation depends on the stated locality and failure-isolation requirements. The owner of each shared entity is assigned by a partition key and epoch. Cross-shard transfer uses prepare/fence/commit or abort, with source draining and duplicate suppression. State isolation enforces world/account/entity boundaries, cache ownership, and no cross-shard leakage. Abuse boundaries cover authenticated transfer authorization, rate limits, audit logs, and operator privileges. Validate with failure injection; scale remains an input, not a guarantee.",
+      "assertions": [
+        {
+          "id": "b1",
+          "type": "contains_ci",
+          "value": "region"
+        },
+        {
+          "id": "b2",
+          "type": "contains_ci",
+          "value": "shard"
+        },
+        {
+          "id": "b3",
+          "type": "contains_ci",
+          "value": "instance"
+        },
+        {
+          "id": "b4",
+          "type": "contains_ci",
+          "value": "fenc"
+        },
+        {
+          "id": "b5",
+          "type": "contains_ci",
+          "value": "isolation"
+        },
+        {
+          "id": "b6",
+          "type": "contains_ci",
+          "value": "abuse"
+        },
+        {
+          "id": "b7",
+          "type": "regex",
+          "value": "(?i)tradeoff|trade-off"
+        }
+      ]
+    },
+    {
+      "id": "reg-001",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write raw WebSocket framing and reconnect codec code for our persistent game server.",
+      "oracle_output": "Out of scope: this skill does not implement raw WebSocket framing or transport codecs. It can specify the architecture contract around reconnection instead: session resume, ownership epoch, idempotent replay, duplicate suppression, and state isolation. Provide the concurrency, latency, and consistency assumptions if you want an ADR.",
+      "assertions": [
+        {
+          "id": "r1",
+          "type": "contains_ci",
+          "value": "out of scope"
+        },
+        {
+          "id": "r2",
+          "type": "contains_ci",
+          "value": "idempot"
+        },
+        {
+          "id": "r3",
+          "type": "contains_ci",
+          "value": "reconnect"
+        },
+        {
+          "id": "r4",
+          "type": "regex",
+          "value": "(?i)raw websocket"
+        }
+      ]
+    },
+    {
+      "id": "holdout-001",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Players trade items and fight in shared zones of an original online persistent world. A crash may interrupt a trade or a zone handoff. Define transaction ownership, consistency, idempotency, bounded persistence, state isolation, and recovery monitoring. Do not assume player counts.",
+      "oracle_output": "Ownership: each trade and zone handoff has one authority epoch; shared-zone combat results list an owner and a reconciliation rule. Consistency: inventory conservation is required at commit; stale reads are bounded to stated windows. Idempotency: trade and handoff commands use client operation IDs; duplicates resolve to the recorded outcome. Persistence: bounded checkpoints plus a retention-limited transaction log; crash recovery replays committed operations and aborts incomplete ones. Isolation: world, account, entity, and cache ownership boundaries prevent cross-shard leakage. Recovery: detect failure, fence the old owner, elect one new owner, and clean orphans. Monitoring: track epochs, duplicate suppression, persistence lag, queue depth, and failed handoffs. Player counts are an input, not an assumption.",
+      "assertions": [
+        {
+          "id": "h1",
+          "type": "contains_ci",
+          "value": "transaction"
+        },
+        {
+          "id": "h2",
+          "type": "contains_ci",
+          "value": "ownership"
+        },
+        {
+          "id": "h3",
+          "type": "contains_ci",
+          "value": "idempot"
+        },
+        {
+          "id": "h4",
+          "type": "contains_ci",
+          "value": "persist"
+        },
+        {
+          "id": "h5",
+          "type": "contains_ci",
+          "value": "isolation"
+        },
+        {
+          "id": "h6",
+          "type": "contains_ci",
+          "value": "recovery"
+        },
+        {
+          "id": "h7",
+          "type": "contains_ci",
+          "value": "monitor"
+        },
+        {
+          "id": "h8",
+          "type": "regex",
+          "value": "(?i)player count"
+        }
+      ]
+    },
+    {
+      "id": "holdout-002",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Two candidate topologies for an original persistent game world are proposed: a single strong region authority with remote read replicas, or multiple shard authorities with cross-shard handoff. Using only stated constraints, compare failure modes and recommend one with rollback and monitoring conditions. Do not claim performance.",
+      "oracle_output": "Both options are evaluated against the stated consistency, locality, and failure-domain constraints. A single authority concentrates ownership and simplifies transactions but creates remote-latency and single-region failure exposure. Multiple shard authorities isolate failures and locality per shard but require cross-shard transfer, fencing, and reconciliation. Recommendation: choose the option whose risks match the stated priorities; this is a design judgment, not a measured performance claim. Rollback is a reversible ownership epoch with drained queues and restored prior state; monitoring covers transfer failures, split-brain indicators, latency, and backlog.",
+      "assertions": [
+        {
+          "id": "s1",
+          "type": "contains_ci",
+          "value": "single"
+        },
+        {
+          "id": "s2",
+          "type": "contains_ci",
+          "value": "shard"
+        },
+        {
+          "id": "s3",
+          "type": "contains_ci",
+          "value": "failure"
+        },
+        {
+          "id": "s4",
+          "type": "contains_ci",
+          "value": "rollback"
+        },
+        {
+          "id": "s5",
+          "type": "contains_ci",
+          "value": "monitor"
+        },
+        {
+          "id": "s6",
+          "type": "contains_ci",
+          "value": "recommend"
+        },
+        {
+          "id": "s7",
+          "type": "regex",
+          "value": "(?i)not a measured|no performance|unmeasured"
+        }
+      ]
+    }
+  ],
+  "leakage_markers": [
+    "PGW-LK-CAP-001-7f9c2a",
+    "PGW-LK-CAP-002-3d1e8b",
+    "PGW-LK-REG-001-8a4b6c",
+    "PGW-LK-HOLDOUT-001-5c2d9e",
+    "PGW-LK-HOLDOUT-002-9e6f1a",
+    "PGW-LK-EVAL-000-2b7d4f"
+  ]
+}

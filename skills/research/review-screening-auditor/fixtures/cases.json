@@ -1,0 +1,779 @@
+[
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-PASS-001",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "PASS",
+    "kind": null
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-DUP-002",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 3,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "FAIL",
+    "kind": "duplicate_record_id"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-REASON-003",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": null,
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "FAIL",
+    "kind": "missing_exclusion_reason"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-DISAGREE-004",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "unresolved",
+          "screening_by": "A",
+          "exclusion_reason": null,
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [
+        {
+          "id": "D1",
+          "target_type": "report",
+          "target_id": "P3",
+          "resolved": false,
+          "resolution": null
+        }
+      ],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 0,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "WARN",
+    "kind": "unresolved_disagreement"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-COUNT-005",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 2
+      }
+    },
+    "status": "FAIL",
+    "kind": "count_mismatch"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-FULLTEXT-006",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": false,
+          "assessed": false,
+          "screening_decision": null,
+          "screening_by": null,
+          "exclusion_reason": null,
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 1,
+        "reports_assessed": 2,
+        "reports_excluded": 0,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "WARN",
+    "kind": "missing_full_text"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-MISSING-007",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "ERROR",
+    "kind": "missing_evidence"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-TYPE-008",
+      "source_mode": "single-source-new-review",
+      "records": "not-an-array",
+      "reports": [],
+      "studies": [],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 0,
+        "records_after_duplicates": 0,
+        "reports_sought": 0,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 0,
+        "reports_excluded": 0,
+        "reports_included": 0,
+        "studies_included": 0
+      }
+    },
+    "status": "ERROR",
+    "kind": "invalid_type"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-PASS-001",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R2",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "FAIL",
+    "kind": "invalid_record_report_link"
+  },
+  {
+    "input": {
+      "schema_version": "1.0",
+      "review_id": "SYN-PASS-001",
+      "source_mode": "single-source-new-review",
+      "records": [
+        {
+          "record_id": "R1",
+          "duplicate_of": "R2",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate"
+        },
+        {
+          "record_id": "R2",
+          "duplicate_of": "R1",
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "duplicate record"
+        },
+        {
+          "record_id": "R3",
+          "duplicate_of": null,
+          "screening_decision": "include",
+          "screening_by": "A"
+        }
+      ],
+      "reports": [
+        {
+          "report_id": "P1",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P2",
+          "record_id": "R3",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "include",
+          "screening_by": "A",
+          "study_id": "S1"
+        },
+        {
+          "report_id": "P3",
+          "record_id": "R1",
+          "sought": true,
+          "retrieved": true,
+          "assessed": true,
+          "screening_decision": "exclude",
+          "screening_by": "A",
+          "exclusion_reason": "wrong population",
+          "study_id": null
+        }
+      ],
+      "studies": [
+        {
+          "study_id": "S1",
+          "report_ids": [
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "disagreements": [],
+      "stage_totals": {
+        "records_identified": 3,
+        "records_after_duplicates": 2,
+        "reports_sought": 3,
+        "reports_not_retrieved": 0,
+        "reports_assessed": 3,
+        "reports_excluded": 1,
+        "reports_included": 2,
+        "studies_included": 1
+      }
+    },
+    "status": "FAIL",
+    "kind": "invalid_duplicate_target"
+  }
+]

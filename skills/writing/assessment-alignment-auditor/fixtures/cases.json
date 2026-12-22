@@ -1,0 +1,802 @@
+[
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "PASS",
+    "kind": null
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        },
+        {
+          "id": "O1",
+          "statement": "Duplicate objective statement."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "duplicate-id"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A404"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "orphan-link"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "duplicate-link"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "missing-practice"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "4.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "points-sum-mismatch"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "5.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "rubric-total-mismatch"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1",
+          "semantic_alignment": "unknown"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "WARN",
+    "kind": "manual-semantic-alignment"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ]
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "A1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        }
+      ]
+    },
+    "status": "FAIL",
+    "kind": "missing-evidence"
+  },
+  {
+    "input": {
+      "objectives": "not-an-array",
+      "practices": [],
+      "assessments": [],
+      "links": []
+    },
+    "status": "ERROR",
+    "kind": "invalid-input"
+  },
+  {
+    "input": {
+      "objectives": [
+        {
+          "id": "O1",
+          "statement": "Explain how alignment evidence supports intended learning."
+        },
+        {
+          "id": "O2",
+          "statement": "Apply exact decimal arithmetic to rubric totals."
+        }
+      ],
+      "practices": [
+        {
+          "id": "P1"
+        },
+        {
+          "id": "P2"
+        }
+      ],
+      "assessments": [
+        {
+          "id": "A1",
+          "graded": true,
+          "items": [
+            {
+              "id": "I1",
+              "points": "2.5"
+            },
+            {
+              "id": "I2",
+              "points": "2.5"
+            },
+            {
+              "id": "I3",
+              "points": "5.0"
+            }
+          ],
+          "rubric": {
+            "total": "10.0",
+            "criteria": [
+              {
+                "id": "C1",
+                "points": "4.0"
+              },
+              {
+                "id": "C2",
+                "points": "6.0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "A2",
+          "graded": false
+        }
+      ],
+      "links": [
+        {
+          "source_id": "O1",
+          "target_id": "P1"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "I1"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "P2"
+        },
+        {
+          "source_id": "O2",
+          "target_id": "A2"
+        },
+        {
+          "source_id": "O1",
+          "target_id": "C1"
+        }
+      ]
+    },
+    "status": "PASS",
+    "kind": null
+  }
+]

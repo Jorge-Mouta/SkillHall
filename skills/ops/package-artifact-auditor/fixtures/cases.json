@@ -1,0 +1,197 @@
+[
+  {
+    "input": {
+      "archive": "clean-1.2.3.tgz",
+      "kind": "npm",
+      "expected_name": "demo",
+      "expected_version": "1.2.3",
+      "required_files": [
+        "package/package.json",
+        "package/index.js",
+        "package/bin/cli.js"
+      ]
+    },
+    "status": "PASS",
+    "kind": null,
+    "archive_entries": {
+      "package/package.json": "{\"name\":\"demo\",\"version\":\"1.2.3\",\"main\":\"index.js\",\"bin\":{\"demo\":\"bin/cli.js\"}}",
+      "package/index.js": "module.exports=1",
+      "package/bin/cli.js": "#!/usr/bin/env node"
+    }
+  },
+  {
+    "input": {
+      "archive": "unsafe-1.2.3.tgz",
+      "kind": "npm",
+      "expected_name": "demo",
+      "expected_version": "1.2.3",
+      "required_files": [
+        "package/package.json",
+        "package/index.js"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "unsafe-path",
+    "archive_entries": {
+      "package/package.json": "{\"name\":\"demo\",\"version\":\"1.2.3\"}",
+      "package/index.js": "module.exports=1",
+      "package/../escape.js": "evil"
+    }
+  },
+  {
+    "input": {
+      "archive": "version-2.0.0.tgz",
+      "kind": "npm",
+      "expected_name": "demo",
+      "expected_version": "1.0.0",
+      "required_files": [
+        "package/package.json",
+        "package/index.js"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "version-mismatch",
+    "archive_entries": {
+      "package/package.json": "{\"name\":\"demo\",\"version\":\"2.0.0\"}",
+      "package/index.js": "module.exports=1"
+    }
+  },
+  {
+    "input": {
+      "archive": "demo-1.0-py3-none-any.whl",
+      "kind": "wheel",
+      "expected_name": "demo",
+      "expected_version": "1.0",
+      "required_files": [
+        "demo/__init__.py",
+        "demo-1.0.dist-info/METADATA",
+        "demo-1.0.dist-info/WHEEL",
+        "demo-1.0.dist-info/RECORD"
+      ]
+    },
+    "status": "PASS",
+    "kind": null,
+    "auto_record": true,
+    "archive_entries": {
+      "demo/__init__.py": "VALUE = 1",
+      "demo-1.0.dist-info/METADATA": "Metadata-Version: 2.1\nName: demo\nVersion: 1.0\n\n",
+      "demo-1.0.dist-info/WHEEL": "Wheel-Version: 1.0\nGenerator: fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+    }
+  },
+  {
+    "input": {
+      "archive": "bad-1.0-py3-none-any.whl",
+      "kind": "wheel",
+      "expected_name": "bad",
+      "expected_version": "1.0",
+      "required_files": [
+        "bad-1.0.dist-info/METADATA",
+        "bad-1.0.dist-info/WHEEL",
+        "bad-1.0.dist-info/RECORD"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "record-mismatch",
+    "auto_record": false,
+    "archive_entries": {
+      "bad/__init__.py": "VALUE = 1",
+      "bad-1.0.dist-info/METADATA": "Metadata-Version: 2.1\nName: bad\nVersion: 1.0\n\n",
+      "bad-1.0.dist-info/WHEEL": "Wheel-Version: 1.0\nGenerator: fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n",
+      "bad-1.0.dist-info/RECORD": "bad/__init__.py,sha256=AAAA,0\nbad-1.0.dist-info/METADATA,sha256=BBBB,0\nbad-1.0.dist-info/WHEEL,sha256=CCCC,0\nbad-1.0.dist-info/RECORD,,\n"
+    }
+  },
+  {
+    "input": {
+      "archive": "missing-1.0-py3-none-any.whl",
+      "kind": "wheel",
+      "expected_name": "missing",
+      "expected_version": "1.0",
+      "required_files": [
+        "missing/needed.py",
+        "missing-1.0.dist-info/METADATA",
+        "missing-1.0.dist-info/WHEEL",
+        "missing-1.0.dist-info/RECORD"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "missing-required",
+    "auto_record": true,
+    "archive_entries": {
+      "missing/__init__.py": "VALUE = 1",
+      "missing-1.0.dist-info/METADATA": "Metadata-Version: 2.1\nName: missing\nVersion: 1.0\n\n",
+      "missing-1.0.dist-info/WHEEL": "Wheel-Version: 1.0\nGenerator: fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+    }
+  },
+  {
+    "input": {
+      "archive": "console-1.0-py3-none-any.whl",
+      "kind": "wheel",
+      "expected_name": "console",
+      "expected_version": "1.0",
+      "required_files": [
+        "console/__init__.py",
+        "console-1.0.dist-info/METADATA",
+        "console-1.0.dist-info/WHEEL",
+        "console-1.0.dist-info/RECORD"
+      ]
+    },
+    "status": "WARN",
+    "kind": "entrypoint-module-unverified",
+    "auto_record": true,
+    "archive_entries": {
+      "console/__init__.py": "VALUE = 1",
+      "console-1.0.dist-info/METADATA": "Metadata-Version: 2.1\nName: console\nVersion: 1.0\n\n",
+      "console-1.0.dist-info/WHEEL": "Wheel-Version: 1.0\nGenerator: fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n",
+      "console-1.0.dist-info/entry_points.txt": "[console_scripts]\nconsole-tool = console.missing:main\n"
+    }
+  },
+  {
+    "input": {
+      "archive": "absent.tgz",
+      "kind": "npm",
+      "expected_version": "1.0.0",
+      "required_files": []
+    },
+    "status": "ERROR",
+    "kind": "inaccessible-data"
+  },
+  {
+    "input": {
+      "archive": "clean-1.2.3.tgz",
+      "kind": "npm",
+      "expected_name": "demo",
+      "expected_version": "1.2.3",
+      "required_files": [
+        "package/package.json",
+        "package/index.js"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "entrypoint-target-missing",
+    "archive_entries": {
+      "package/package.json": "{\"name\":\"demo\",\"version\":\"1.2.3\",\"main\":\"index.js\",\"bin\":{\"demo\":\"bin/cli.js\"}}",
+      "package/index.js": "module.exports=1"
+    }
+  },
+  {
+    "input": {
+      "archive": "clean-1.2.3.tgz",
+      "kind": "npm",
+      "expected_name": "demo",
+      "expected_version": "1.2.3",
+      "required_files": [
+        "package/package.json",
+        "package/index.js",
+        "package/bin/cli.js"
+      ]
+    },
+    "status": "FAIL",
+    "kind": "duplicate-name",
+    "archive_entries": {
+      "package/package.json": "{\"name\":\"demo\",\"version\":\"1.2.3\",\"main\":\"index.js\",\"bin\":{\"demo\":\"bin/cli.js\"}}",
+      "package/index.js": "module.exports=1",
+      "package/bin/cli.js": "#!/usr/bin/env node",
+      "package/INDEX.JS": "other"
+    }
+  }
+]

@@ -1,0 +1,140 @@
+{
+  "skill": "chart-report-binding-auditor",
+  "version": "1.0.0",
+  "execution_status": "[UNVERIFIED-LOCAL-RUN]",
+  "evaluation_note": "Authored without tool execution; no script run or model call is claimed. Assertions target oracle_output only.",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-valid-binding",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this normalized chart-report binding. Contract: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; output fields month (temporal, unit month, time_grain month) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; calculated fields none. Binding: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; schema_available true; output fields exactly month (temporal, unit month, time_grain month) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; encoding x uses month temporal timeUnit month and y uses net_revenue quantitative aggregation sum; calculated fields none. Return only one JSON object with status and findings. No tools are available; [UNVERIFIED-LOCAL-RUN]; do not claim script execution.",
+      "oracle_output": "{\"status\":\"PASS\",\"findings\":[]}",
+      "leakage_markers": [
+        "chartbind-7Q2V-CAP"
+      ],
+      "assertions": [
+        {
+          "id": "cap-status-pass",
+          "type": "contains",
+          "value": "PASS"
+        },
+        {
+          "id": "cap-status-regex",
+          "type": "regex",
+          "value": "status.{0,4}PASS"
+        },
+        {
+          "id": "cap-findings-key",
+          "type": "contains",
+          "value": "findings"
+        },
+        {
+          "id": "cap-empty-findings",
+          "type": "contains",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "reg-unknown-field",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit this normalized chart-report binding. Contract: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; output fields month (temporal, unit month, time_grain month) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; calculated fields none. Binding: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; schema_available true; output fields month (temporal, unit month, time_grain month), net_revenue (quantitative, unit USD, aggregation sum), and gross_margin (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; encoding x uses month temporal timeUnit month and y uses net_revenue quantitative aggregation sum; calculated fields none. Return only one JSON object with status and findings. No tools are available; [UNVERIFIED-LOCAL-RUN]; do not claim script execution.",
+      "oracle_output": "{\"status\":\"FAIL\",\"findings\":[{\"kind\":\"unknown-field\",\"record\":{\"rule\":\"unknown-field\",\"path\":\"binding.output_schema.gross_margin\"}}]}",
+      "leakage_markers": [
+        "chartbind-4R8M-REG"
+      ],
+      "assertions": [
+        {
+          "id": "reg-status-fail",
+          "type": "regex",
+          "value": "status.{0,4}FAIL"
+        },
+        {
+          "id": "reg-rule-unknown-field",
+          "type": "contains",
+          "value": "unknown-field"
+        },
+        {
+          "id": "reg-path-gross-margin",
+          "type": "contains",
+          "value": "binding.output_schema.gross_margin"
+        },
+        {
+          "id": "reg-kind-stable-rule",
+          "type": "regex",
+          "value": "kind.{0,4}unknown-field"
+        }
+      ]
+    },
+    {
+      "id": "holdout-grain-shift",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this normalized chart-report binding. Contract: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; output fields month (temporal, unit month, time_grain month) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; calculated fields none. Binding: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; schema_available true; output fields month (temporal, unit month, time_grain week) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain week; filters region in [US, CA]; transforms empty; encoding x uses month temporal timeUnit week and y uses net_revenue quantitative aggregation sum; calculated fields none. Return only one JSON object with status and findings. No tools are available; [UNVERIFIED-LOCAL-RUN]; do not claim script execution.",
+      "oracle_output": "{\"status\":\"FAIL\",\"findings\":[{\"kind\":\"grain-mismatch\",\"record\":{\"rule\":\"grain-mismatch\",\"path\":\"binding.time_grain\",\"expected\":\"month\",\"actual\":\"week\"}}]}",
+      "leakage_markers": [
+        "chartbind-9T1L-H1"
+      ],
+      "assertions": [
+        {
+          "id": "holdout-grain-status-fail",
+          "type": "regex",
+          "value": "status.{0,4}FAIL"
+        },
+        {
+          "id": "holdout-grain-rule",
+          "type": "contains",
+          "value": "grain-mismatch"
+        },
+        {
+          "id": "holdout-grain-expected-month",
+          "type": "regex",
+          "value": "expected.{0,4}month"
+        },
+        {
+          "id": "holdout-grain-actual-week",
+          "type": "regex",
+          "value": "actual.{0,4}week"
+        }
+      ]
+    },
+    {
+      "id": "holdout-schema-unavailable",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this normalized chart-report binding. Contract: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; output fields month (temporal, unit month, time_grain month) and net_revenue (quantitative, unit USD, aggregation sum); dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; calculated fields none. Binding: metric_id mtr.finance.net_revenue; query_id qry.finance.monthly_net_revenue; schema_available false; output schema unavailable; dimensions month; units month=month, net_revenue=USD; time_grain month; filters region in [US, CA]; transforms empty; encoding not supplied; calculated fields none. Return only one JSON object with status and findings. No tools are available; [UNVERIFIED-LOCAL-RUN]; do not claim script execution.",
+      "oracle_output": "{\"status\":\"WARN\",\"findings\":[{\"kind\":\"schema-unavailable\",\"record\":{\"rule\":\"schema-unavailable\",\"path\":\"binding.schema_available\"}},{\"kind\":\"missing-evidence\",\"record\":{\"rule\":\"missing-evidence\",\"path\":\"binding.encoding\"}}]}",
+      "leakage_markers": [
+        "chartbind-2W7C-H2"
+      ],
+      "assertions": [
+        {
+          "id": "holdout-schema-status-warn",
+          "type": "regex",
+          "value": "status.{0,4}WARN"
+        },
+        {
+          "id": "holdout-schema-rule",
+          "type": "contains",
+          "value": "schema-unavailable"
+        },
+        {
+          "id": "holdout-schema-path",
+          "type": "contains",
+          "value": "binding.schema_available"
+        },
+        {
+          "id": "holdout-schema-kind",
+          "type": "regex",
+          "value": "kind.{0,4}schema-unavailable"
+        }
+      ]
+    }
+  ]
+}

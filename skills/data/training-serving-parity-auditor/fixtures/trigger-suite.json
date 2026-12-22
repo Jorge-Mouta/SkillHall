@@ -1,0 +1,44 @@
+{
+  "skill": "training-serving-parity-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit ordered normalized training and serving feature contracts for name, dtype, default, category-map, and transform-parameter parity, then compare paired caller feature vectors with the stated absolute tolerance.",
+      "Use scripts/audit.py on paired batch-training and online-serving JSON fixtures to decide whether feature vectors match under the declared finite tolerance.",
+      "The serving caller omits the declared training-only churn label; verify the feature contracts and paired feature vectors still match while keeping that label out of the vector.",
+      "Investigate whether the online scorer reordered two float features relative to the training vector, using the paired caller fixtures and feature order.",
+      "Check bool and category outputs from paired training and serving callers for parity after a declared category map or transform-parameter change, without executing the transforms."
+    ],
+    "near_miss_negatives": [
+      "Audit whether the training dataset and serving table have duplicate rows or conflicting schema definitions.",
+      "Estimate distribution skew and PSI between last month's training features and today's serving traffic.",
+      "Check whether the deployed model's accuracy, calibration, or fairness changed after the feature change.",
+      "Execute the production feature transformation pipeline on a sample batch to see whether it raises runtime errors.",
+      "Verify that the feature store backfills late events within its five-minute freshness SLO."
+    ],
+    "sibling_distractors": [
+      "Merge duplicate customer records before building the training dataset.",
+      "Produce a cohort fairness report for the deployed loan model."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Given normalized training and serving feature lists, compare ordered names, defaults, dtypes, category maps, and transform parameters and report mismatches.",
+      "With numeric_tolerance 0.001 and paired batch and online caller vectors, flag absolute numeric differences beyond tolerance and any bool-versus-number type mismatch.",
+      "Return the parity verdict for paired feature-vector fixtures while excluding declared training-only labels and reporting absent paired evidence as unknown."
+    ],
+    "near_miss_negatives": [
+      "Scan training and holdout Parquet schemas for duplicated column definitions before publication.",
+      "Measure covariate shift between the training sample and serving traffic distributions.",
+      "Benchmark model precision, recall, and equalized odds before and after retraining."
+    ],
+    "sibling_distractors": [
+      "Run the feature transformation library in production to catch runtime exceptions.",
+      "Track feature-store freshness SLOs and alert on late-arriving events."
+    ]
+  }
+}

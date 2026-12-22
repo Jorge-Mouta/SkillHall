@@ -1,0 +1,68 @@
+{
+  "skill": "assessment-alignment-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "execution_status": "[UNVERIFIED-LOCAL-RUN]",
+  "notes": "No script execution was performed while authoring these tasks; oracle outputs are expected decisions derived from the supplied evidence. Re-run locally before empirical use.",
+  "tasks": [
+    {
+      "id": "cap-01",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Expected decision task. Evidence: objectives O1 and O2; practice P1; assessments A1 (graded; items I1=2.5, I2=2.5; rubric total 5.0; criteria C1=2.0, C2=3.0) and A2 (non-graded); links O1->P1, O1->A1, O2->A2. No duplicate IDs, orphan links, duplicate links, or exemptions. State the structured audit decision.",
+      "oracle_output": "status=FAIL\nfindings=[missing-practice:O2]\narithmetic=ok:assessment=A1:item_sum=5.0:rubric_total=5.0:criteria_sum=5.0\nnon_graded=accepted:A2\nmanual_semantic=deferred",
+      "leakage_markers": ["CAP_ALIGN_7F3A"],
+      "assertions": [
+        {"id": "cap-status", "type": "contains", "value": "status=FAIL"},
+        {"id": "cap-finding", "type": "contains", "value": "missing-practice:O2"},
+        {"id": "cap-arith", "type": "contains", "value": "item_sum=5.0:rubric_total=5.0:criteria_sum=5.0"},
+        {"id": "cap-manual", "type": "contains", "value": "manual_semantic=deferred"}
+      ]
+    },
+    {
+      "id": "reg-01",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Expected decision task. Evidence: objective O1; practice P1; assessment A1 (graded; items I1=3.0, I2=3.0; rubric total 6.0; criteria C1=2.0, C2=2.0); links O1->P1, O1->P1, O1->A1. No exemptions or semantic_alignment markers. State the structured audit decision.",
+      "oracle_output": "status=FAIL\nfindings=[duplicate-link:O1->P1, rubric-total-mismatch:A1]\narithmetic=assessment=A1:item_sum=6.0:rubric_total=6.0:criteria_sum=4.0\nmanual_semantic=deferred",
+      "leakage_markers": ["REG_ARITH_2B9C"],
+      "assertions": [
+        {"id": "reg-status", "type": "contains", "value": "status=FAIL"},
+        {"id": "reg-duplicate", "type": "contains", "value": "duplicate-link:O1->P1"},
+        {"id": "reg-rubric", "type": "contains", "value": "rubric-total-mismatch:A1"},
+        {"id": "reg-sum", "type": "contains", "value": "criteria_sum=4.0"}
+      ]
+    },
+    {
+      "id": "holdout-01",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Expected decision task. Evidence: objectives O1 (exempt=true, rationale=Approved accommodation documented by program lead) and O2 (exempt=false); practice P1; assessment A1 (non-graded); links O1->P1, O2->A1. No duplicate IDs or duplicate links. State the structured audit decision.",
+      "oracle_output": "status=FAIL\nfindings=[missing-practice:O2]\nexemption=accepted:O1\nnon_graded=accepted:A1\nmanual_semantic=deferred",
+      "leakage_markers": ["HOLDOUT_EXEMPT_4D1E"],
+      "assertions": [
+        {"id": "hold1-status", "type": "contains", "value": "status=FAIL"},
+        {"id": "hold1-finding", "type": "contains", "value": "missing-practice:O2"},
+        {"id": "hold1-exempt", "type": "contains", "value": "exemption=accepted:O1"},
+        {"id": "hold1-nongraded", "type": "contains", "value": "non_graded=accepted:A1"}
+      ]
+    },
+    {
+      "id": "holdout-02",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Expected decision task. Evidence: objective O1; practice P1; assessment A1 (non-graded); links O1->P1 (semantic_alignment=unknown), O1->A1. No duplicate IDs or duplicate links. State the structured audit decision.",
+      "oracle_output": "status=WARN\nfindings=[manual-semantic-alignment:O1->P1]\ncoverage=ok:O1\narithmetic=not_applicable:A1:non_graded\nmanual_semantic=required",
+      "leakage_markers": ["HOLDOUT_WARN_8A6C"],
+      "assertions": [
+        {"id": "hold2-status", "type": "contains", "value": "status=WARN"},
+        {"id": "hold2-finding", "type": "contains", "value": "manual-semantic-alignment:O1->P1"},
+        {"id": "hold2-coverage", "type": "contains", "value": "coverage=ok:O1"},
+        {"id": "hold2-arith", "type": "contains", "value": "arithmetic=not_applicable:A1:non_graded"}
+      ]
+    }
+  ]
+}

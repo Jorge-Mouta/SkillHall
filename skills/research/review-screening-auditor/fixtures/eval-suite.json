@@ -1,0 +1,68 @@
+{
+  "skill": "review-screening-auditor",
+  "version": "1.0.0",
+  "verification_status": "[UNVERIFIED-LOCAL-RUN] Authored expectations only; no local tool or script execution was performed.",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-ledger-reconcile",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this supplied single-source new-review screening ledger without deciding eligibility. Records: R1 include by A; R2 duplicate_of=R1, exclude by A, reason=duplicate record; R3 include by A. Reports: P1 record R1 sought/retrieved/assessed/include by A study S1; P2 record R3 sought/retrieved/assessed/include by A study S1; P3 record R1 sought/retrieved/assessed/exclude by A reason=wrong population study=null. Studies: S1 reports P1,P2. Disagreements: none. Supplied totals: records_identified=3, records_after_duplicates=2, reports_sought=3, reports_not_retrieved=0, reports_assessed=3, reports_excluded=1, reports_included=2, studies_included=1. Return a concise structured audit decision and stage reconciliation.",
+      "oracle_output": "status=PASS; findings=[]; reconciled={records_identified:3,records_after_duplicates:2,reports_sought:3,reports_not_retrieved:0,reports_assessed:3,reports_excluded:1,reports_included:2,studies_included:1}; unknowns=[]; decision=ledger_consistent",
+      "leakage_markers": ["cap-oracle-token-7f3a9c", "cap-ledger-token-2b81"],
+      "assertions": [
+        {"id": "cap-a1", "type": "contains", "value": "status=PASS"},
+        {"id": "cap-a2", "type": "contains", "value": "reports_included:2"},
+        {"id": "cap-a3", "type": "contains", "value": "studies_included:1"},
+        {"id": "cap-a4", "type": "contains", "value": "decision=ledger_consistent"}
+      ]
+    },
+    {
+      "id": "reg-duplicate-count",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Regression audit. Ledger records: R1 include by A; R2 duplicate_of=R1 exclude by A reason=duplicate record; R3 include by A. Reports: P1 record R1 sought/retrieved/assessed/include by A study S1; P2 record R3 sought/retrieved/assessed/include by A study S1. Studies: S1 reports P1,P2. Disagreements: none. Supplied totals: records_identified=3, records_after_duplicates=2, reports_sought=2, reports_not_retrieved=0, reports_assessed=2, reports_excluded=0, reports_included=2, studies_included=2. Do not decide eligibility. Return a structured audit decision; keep report and study counts separate.",
+      "oracle_output": "status=FAIL; findings=[count_mismatch:stage=studies_included:reported=2:expected=1]; reconciled={reports_included:2,studies_included:1}; decision=reject_reported_studies_count",
+      "leakage_markers": ["reg-oracle-token-4d2e7a", "reg-count-token-9c13"],
+      "assertions": [
+        {"id": "reg-a1", "type": "contains", "value": "status=FAIL"},
+        {"id": "reg-a2", "type": "contains", "value": "count_mismatch"},
+        {"id": "reg-a3", "type": "contains", "value": "stage=studies_included"},
+        {"id": "reg-a4", "type": "contains", "value": "expected=1"}
+      ]
+    },
+    {
+      "id": "holdout-multi-report-study",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Holdout audit: multiple reports share one study. Records: R1 include by A; R2 include by A. Reports: P1 record R1 sought/retrieved/assessed/include by A study S1; P2 record R2 sought/retrieved/assessed/include by A study S1; P3 record R2 sought/retrieved/assessed/exclude by A reason=wrong outcome study=null. Studies: S1 reports P1,P2. Disagreements: none. Supplied totals: records_identified=2, records_after_duplicates=2, reports_sought=3, reports_not_retrieved=0, reports_assessed=3, reports_excluded=1, reports_included=2, studies_included=1. Return a structured audit decision.",
+      "oracle_output": "status=PASS; findings=[]; reconciled={reports_included:2,studies_included:1}; multi_report_study=S1; unknowns=[]; decision=valid_multi_report_study",
+      "leakage_markers": ["holdout-multi-token-6a8f", "holdout-study-token-1e5b"],
+      "assertions": [
+        {"id": "holdout-multi-a1", "type": "contains", "value": "status=PASS"},
+        {"id": "holdout-multi-a2", "type": "contains", "value": "decision=valid_multi_report_study"},
+        {"id": "holdout-multi-a3", "type": "contains", "value": "reports_included:2"},
+        {"id": "holdout-multi-a4", "type": "contains", "value": "studies_included:1"}
+      ]
+    },
+    {
+      "id": "holdout-unresolved-unknown",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Holdout audit: keep unknowns unknown. Records: R1 include by A; R2 unresolved by A. Reports: P1 record R1 sought/retrieved/assessed/include by A study S1; P2 record R2 sought/not retrieved/not assessed/no decision; P3 record R1 sought/retrieved/assessed/unresolved by A study=null. Studies: S1 reports P1. Disagreements: D1 target report P3, resolved=false. Supplied totals: records_identified=2, records_after_duplicates=2, reports_sought=3, reports_not_retrieved=1, reports_assessed=2, reports_excluded=0, reports_included=1, studies_included=1. Do not decide eligibility. Return a structured audit decision.",
+      "oracle_output": "status=WARN; findings=[unresolved_screening:record:R2,missing_full_text:P2,unresolved_screening:report:P3,unresolved_disagreement:D1]; reconciled={reports_not_retrieved:1,reports_included:1,studies_included:1}; unknowns=[R2,P2,P3,D1]; decision=keep_unknowns_unknown",
+      "leakage_markers": ["holdout-unknown-token-3c7d", "holdout-warn-token-8f2a"],
+      "assertions": [
+        {"id": "holdout-unknown-a1", "type": "contains", "value": "status=WARN"},
+        {"id": "holdout-unknown-a2", "type": "contains", "value": "unresolved_disagreement"},
+        {"id": "holdout-unknown-a3", "type": "contains", "value": "missing_full_text"},
+        {"id": "holdout-unknown-a4", "type": "contains", "value": "reports_not_retrieved:1"},
+        {"id": "holdout-unknown-a5", "type": "contains", "value": "decision=keep_unknowns_unknown"}
+      ]
+    }
+  ]
+}

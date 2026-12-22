@@ -1,0 +1,44 @@
+{
+  "skill": "package-artifact-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this offline npm .tgz for version, required files, bin/main targets, and unsafe paths without extracting it.",
+      "Check a Python .whl archive's METADATA, WHEEL, RECORD hashes and sizes read-only.",
+      "Inspect an offline wheel for unsafe member names, duplicate entries, links, and missing console-script module candidates.",
+      "Validate that an npm pack tarball's package.json version and explicit entrypoint files match the supplied expectations.",
+      "Run a Layer 1 package-artifact-auditor audit over a local wheel and return the JSON findings and exit code."
+    ],
+    "near_miss_negatives": [
+      "Audit installed node_modules packages on this machine for license compliance.",
+      "Scan the .tgz for known CVEs and package supply-chain malware.",
+      "Build a new .whl from this source tree and sign it.",
+      "Publish this npm package to the registry and confirm the release is live.",
+      "Verify that importing the wheel's console script works at runtime in a clean virtualenv."
+    ],
+    "sibling_distractors": [
+      "package-sbom-inventory: generate an SBOM for installed dependencies.",
+      "package-license-auditor: review license files in a source repository."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Perform the offline read-only npm tarball audit for package.json version and explicit main/bin targets.",
+      "Use the wheel archive auditor to verify RECORD SHA256 rows and file sizes without extracting the wheel.",
+      "Check this local wheel for absolute or traversal paths and confirm required dist-info files exist."
+    ],
+    "near_miss_negatives": [
+      "Inspect the registry metadata online to confirm the latest npm release status.",
+      "Compare two installed Python environments for dependency version drift.",
+      "Fix the permissions on an inaccessible archive file and rerun the scan."
+    ],
+    "sibling_distractors": [
+      "package-signature-verifier: validate detached signatures on release assets.",
+      "package-inventory-collector: list files inside installed packages."
+    ]
+  }
+}

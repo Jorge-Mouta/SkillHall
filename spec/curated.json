@@ -332,7 +332,8 @@
     "code.model_fallback_cascade": "Design bounded multi-model fallback cascades with validation gates, retry caps, cost ceilings, and predictable degradation.",
     "design.screen_reader_state_audit": "Audit dynamic UI state changes for screen-reader live-region timing, announcement flooding, and focus preservation after DOM updates.",
     "ops.link_integrity_audit": "Audit Markdown and HTML link graphs for broken targets, dead anchor fragments, redirect chains, soft-404s, and placeholder links.",
-    "writing.error_state_recovery_copy": "Write user-facing error, empty, permission, offline, and partial-failure UI copy with plain causes, preserved input notes, and one clear recovery action."
+    "writing.error_state_recovery_copy": "Write user-facing error, empty, permission, offline, and partial-failure UI copy with plain causes, preserved input notes, and one clear recovery action.",
+    "new.code.extension_motion_choreography": "Design and implement cinematic beat-timed motion for injected extension UI (exit clones, verdict labels, set pieces, hush veils, toasts) under one master clock, with reduced-motion parity and headless verification."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -3281,6 +3282,16 @@
         "design/form-flow-designer",
         "writing/product-microcopy-architect",
         "design/ux-accessibility-auditor"
+      ]
+    },
+    "code/extension-motion-choreographer": {
+      "job_id": "new.code.extension_motion_choreography",
+      "replaces": [],
+      "complements": [
+        "code/host-feedback-animator",
+        "arts/motion-graphics-director",
+        "arts/film-editing-critic",
+        "design/ui-craft-details"
       ]
     }
   },

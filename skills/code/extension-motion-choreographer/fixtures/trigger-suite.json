@@ -1,0 +1,52 @@
+{
+  "skill": "extension-motion-choreographer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Make our extension's remove-post exit animations feel cinematic with wind-up and settle beats.",
+      "Our injected verdict label lands soft and gets crushed by the row collapse; fix the beat timing.",
+      "Choreograph CSS and WAAPI motion for a detached row clone without delaying the native click.",
+      "Add impact flash and shock ring punctuation to the BONK and FATALITY exit effects.",
+      "Keep label beats locked to prop impacts when the exit window scales from 480ms to 380ms.",
+      "Design a five-stage label entrance with a guaranteed still hold for our content script overlay.",
+      "Add reduced-motion parity and forced-colors coverage for new decorative motion props.",
+      "Write a beat sheet and implement root keyframes for 16 injected exit effects.",
+      "Why does our ghost row freeze for half its window? Add hold drift and a faster release."
+    ],
+    "near_miss_negatives": [
+      "Write a design-only kinetic typography beat sheet for a product launch video with no code.",
+      "Detect a reused host live-region toast and animate its entrance after our injected click.",
+      "Review our rough cut footage for pacing and propose alternate edit timings.",
+      "Add specular button highlights and focus rings to our web app component library.",
+      "Build a canvas particle engine for confetti on our marketing site.",
+      "Recover host selectors and make content-script injection idempotent after a redesign.",
+      "Audit extension manifest permissions and content security policy.",
+      "Scrape post text from the host timeline into our extension database."
+    ],
+    "sibling_distractors": [
+      "Animate a host-owned confirmation dialog and option chips after an injected action.",
+      "Design a full CSS motion system for our standalone marketing website.",
+      "Audit the extension's DOM selectors for framework conflicts."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review and re-time a content script's exit clone keyframes so labels stay readable before release.",
+      "Implement cinematic beat architecture for injected toasts and hush veils in a browser extension.",
+      "Verify all injected effect windows in headless Chrome: label holds, cleanup, and transform-only roots."
+    ],
+    "near_miss_negatives": [
+      "Plan character acting beats and anticipation poses for an animated short shot.",
+      "Design a visual signature and brand motifs for a developer tool homepage.",
+      "Create a storyboard sequence with camera shots for a game cutscene."
+    ],
+    "sibling_distractors": [
+      "Direction-only motion graphics plan for a title sequence, no implementation.",
+      "Brand motion language and restrained micro-interactions for a SaaS dashboard."
+    ]
+  }
+}

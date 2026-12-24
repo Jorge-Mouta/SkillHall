@@ -1,0 +1,204 @@
+{
+  "skill": "extension-motion-choreographer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective cinematic quality requires independent review; deterministic checks cover timing math, label staging, cleanup and accessibility constraints.",
+  "tasks": [
+    {
+      "id": "cap-beat-sheet-label-staging",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A content script removes host rows with a detached clone. The profile window is 480ms; the Not interested window is 380ms. The BONK! label must land at reference 100ms and the root impact squash lands at 101ms. Write the root beat sheet, the WAAPI label staging with enter/exit/hold values, and the real-time beat for the 380ms window.",
+      "oracle_output": "Beat sheet (reference ms inside 480): wind-up 0-72ms (stretch), impact 101ms (squash), settle 125-192ms, hold drift to 336ms, release 336-480ms. Label staging runs on one WAAPI clock over the full duration with fill both: pre opacity 0 at the wind-up pose until beat-1ms; hit at beatMs with opacity 1 at the impact pose; overshoot at beat + 0.36 * enterMs; rest at beat + enterMs; still hold to holdEnd = max(beat + enter + 10, total - exitMs); release with expo-in easing. Values: beat 100ms, enter 120ms, exit 52ms, rest 220ms, holdEnd 428ms, still hold 208ms. For the 380ms window s = 380/480 = 0.7917: beat 79ms, enter 95ms, exit 41ms, holdEnd 339ms. Exactly one label surface per clone. The root animates transform and opacity only with per-keyframe cubic-bezier(0.16, 1, 0.3, 1) easing; release uses cubic-bezier(0.7, 0, 0.84, 0).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "wind-up"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "holdEnd"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "0.7917"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "still hold"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "cubic-bezier(0.16, 1, 0.3, 1)"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "transform and opacity"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "one label surface"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXTMOTION-CHOREO-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reduced-motion-off-immediate-click",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "During review, prefers-reduced-motion is reduce and the user also selects Off. The host menu item must still be clicked immediately. A previous build created a ghost clone and a hush veil and left the original row hidden. State the required behavior and cleanup guarantees.",
+      "oracle_output": "Under prefers-reduced-motion: reduce and under Off, allocate no clone, no veil, no label and no WAAPI animation; the original row stays visible until the host removes it, and the role=status toast still carries the message. The native host action is clicked immediately with no artificial lead delay. Cleanup stays idempotent: remove the ghost, cancel tracked animations, restore the hidden row visibility, remove data attributes and class flags, re-enable the button, and cancel tracked feedback animations on pagehide. Decorative props are hidden in CSS for reduced motion and forced colors.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "no clone"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "no veil"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "toast"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "immediately"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "visibility"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "pagehide"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "prefers-reduced-motion"
+        },
+        {
+          "id": "constraint-8",
+          "type": "contains_ci",
+          "value": "idempotent"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXTMOTION-CHOREO-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-label-crushed-by-collapse",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A black-hole effect collapses the root from scale(1) to scale(.26, .18) rotate(-24deg) at 346ms while its single label GONE settles at 275ms and is scheduled to hold until 428ms. Screenshots show the word crushed mid-read. Diagnose and give corrected reference timings plus punctuation.",
+      "oracle_output": "Diagnosis: the root's destructive collapse begins at 346ms before the label's still hold ends at 428ms, so GONE is crushed to scale(.26) mid-read. Fix: hold max expansion with a slow drift to 293ms (61%), start the collapse at 355ms (74%), reach scale(.26, .18) rotate(-24deg), fade out by 413ms (86%) and end at scale(0) at 480ms. Label: beat 165ms, rest 295ms, still hold to 428ms, release pulls inward with scale(.88). Add a white-hot impact flash at 338ms (150ms) and a shock ring at 342ms (165ms) at the collapse, both hidden under reduced motion and forced colors. Verify with a frozen frame at 300ms showing GONE readable before the 365ms collapse.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "crushed"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "355ms"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "295ms"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "428ms"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "scale(.26"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "hidden under reduced motion"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "frozen frame"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXTMOTION-CHOREO-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-master-clock-ni-window",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Compute real-time values for a 240ms Not interested window: label beat 70ms reference, enter 120ms reference, exit 52ms reference, minimum exit 28ms, minimum enter 40ms. Give s, beat, enter, exit, rest, holdEnd and still hold in ms.",
+      "oracle_output": "s = 240 / 480 = 0.5. beatMs = round(70 * 0.5) = 35ms. enterMs = max(40, round(120 * 0.5)) = max(40, 60) = 60ms. exitMs = max(28, round(52 * 0.5)) = max(28, 26) = 28ms. rest = beat + enter = 95ms. holdEnd = max(beat + enter + 10, total - exit) = max(105, 212) = 212ms. still hold = 212 - 95 = 117ms, which is at least 0.24 * 240 = 57.6ms. Offsets must be forced strictly increasing and the frame set is 7 keyframes for a punch label.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.5"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "35ms"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "60ms"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "28ms"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "212ms"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "117ms"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "strictly increasing"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EXTMOTION-CHOREO-4-ORACLE"
+      ]
+    }
+  ]
+}

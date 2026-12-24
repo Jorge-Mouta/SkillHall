@@ -1,0 +1,49 @@
+{
+  "skill": "project-charter-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Draft a project charter before we kick off the new billing migration.",
+      "Who has authority to approve scope changes on this project?",
+      "Audit this charter for missing owners and unmeasurable goals.",
+      "Write non-goals and exit criteria for our platform rewrite.",
+      "We keep adding work to this project, formalize what is actually authorized.",
+      "Prepare a one-page authorization document for the sponsor to sign.",
+      "Check whether this project has a clear decision rights map.",
+      "Re-authorize a project whose original sponsor left the company.",
+      "List the hard constraints and cancellations triggers for this initiative.",
+      "Before staffing this work, define who owns the outcome and what counts as done."
+    ],
+    "near_miss_negatives": [
+      "Write an engineering-ready PRD for the new export feature.",
+      "Drill this vague API into an edge-case hardened implementation spec.",
+      "Design a shift handoff between support tiers with entry and exit conditions.",
+      "Sequence the critical path of our multi-component release.",
+      "Audit our incident postmortem for anti-blame phrasing."
+    ],
+    "sibling_distractors": [
+      "Map stakeholders and their influence on this project.",
+      "Plan milestone gates across next quarter's roadmap."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Formalize who can cancel this project and what counts as completion.",
+      "Check our kickoff brief for unnamed decision owners and vague outcomes.",
+      "Write a charter with explicit non-goals before we assign engineers."
+    ],
+    "near_miss_negatives": [
+      "Review a pull request diff for silent behavioral regressions.",
+      "Design a customer onboarding journey to first value.",
+      "Audit a PDF for hidden OCR text under redactions."
+    ],
+    "sibling_distractors": [
+      "Build a multi-milestone roadmap with dependency edges.",
+      "Record assumptions with expiry dates and falsification signals."
+    ]
+  }
+}

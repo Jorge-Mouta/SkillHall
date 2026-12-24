@@ -1,0 +1,49 @@
+{
+  "skill": "work-breakdown-and-task-graph",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Break this PRD down into assignable tasks with blocking edges.",
+      "Build a task graph for milestone M2 with one owner per leaf.",
+      "Check our task list for hidden dependencies and unowned leaves.",
+      "Identify which tasks can run in parallel without file conflicts.",
+      "Turn this milestone into verifiable work packages.",
+      "Define exit evidence for every leaf task in the migration.",
+      "Audit this work breakdown for cycles before delegating slices.",
+      "Create a delegation-ready graph of independent work packages.",
+      "Map which leaves block the integration slice.",
+      "Decompose the authorized scope into a dependency-aware task tree."
+    ],
+    "near_miss_negatives": [
+      "Delegate these three scoped tasks to parallel worker agents.",
+      "Plan milestone dates and deferral lanes for next quarter.",
+      "Authorize the project with a sponsor and decision rights.",
+      "Design module boundaries and public interfaces for the service.",
+      "Reconcile reported progress against commits and CI results."
+    ],
+    "sibling_distractors": [
+      "Define machine-checkable acceptance gates for each task slice.",
+      "Assess effort confidence for these estimated tasks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Detect a cycle in our blocking-edge list before scheduling.",
+      "Add verifiable exit criteria to each leaf work package.",
+      "Find the maximal parallel slice set for delegation."
+    ],
+    "near_miss_negatives": [
+      "Write a project retrospective comparing estimates to actuals.",
+      "Audit a browser extension manifest for over-scoped permissions.",
+      "Draft an evidence-based press kit."
+    ],
+    "sibling_distractors": [
+      "Sequence multi-milestone gates across workstreams.",
+      "Audit a scope change request for milestone impact."
+    ]
+  }
+}

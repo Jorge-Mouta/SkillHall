@@ -1,0 +1,49 @@
+{
+  "skill": "build-definition-of-done-gate",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Define machine-checkable done criteria for each task leaf.",
+      "Turn these PRD acceptance criteria into executable gates.",
+      "Audit our done checklist for subjective steps and missing evidence.",
+      "Write fail-closed verification commands for this slice.",
+      "Specify what evidence closes the import pipeline work package.",
+      "Check whether a green test on the wrong revision can close a gate.",
+      "Bind every leaf exit condition to an exact verifier command.",
+      "Separate mandatory safety gates from ritual checklist steps.",
+      "Define the evidence artifact and owner for a documentation slice.",
+      "Make done status impossible to claim without a test log."
+    ],
+    "near_miss_negatives": [
+      "Audit a bloated release checklist to cut low-signal ceremony.",
+      "Write feature acceptance criteria in a product requirements document.",
+      "Design an incident response runbook for an on-call rotation.",
+      "Run the critical-path sequence to finish this project.",
+      "Plan a staged rollout and rollback checklist for a deploy."
+    ],
+    "sibling_distractors": [
+      "Build a task graph with one owner per leaf.",
+      "Reconcile reported progress against actual gate evidence."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Require a test log and digest before marking a slice done.",
+      "Rewrite a vague completion claim as a deterministic gate.",
+      "Make skipped verifiers fail closed rather than pass."
+    ],
+    "near_miss_negatives": [
+      "Design a customer onboarding journey to first value.",
+      "Draft an evidence-based press kit for a launch.",
+      "Audit a PDF for hidden OCR text under redactions."
+    ],
+    "sibling_distractors": [
+      "Triage issues and blockers with severity and SLA.",
+      "Prepare a go/no-go cutover decision packet."
+    ]
+  }
+}

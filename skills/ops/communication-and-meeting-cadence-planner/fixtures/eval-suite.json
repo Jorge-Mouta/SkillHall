@@ -1,0 +1,169 @@
+{
+  "skill": "communication-and-meeting-cadence-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-meeting-sprawl-and-missing-owners",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Current calendar: daily 30-min all-hands status (40 attendees, no agenda),Tuesday sync (no owner), weekly risk review (owner Dana, produces risk ledger), monthly steering (owner Priya, decides scope). No decision log and no escalation time bound. Audit.",
+      "oracle_output": "Forum inventory: daily all-hands status (40 attendees, no agenda, no owner), weekly sync (no owner), weekly risk review (owner Dana, output risk ledger), monthly steering (owner Priya, scope decisions).\nLow-signal findings: daily all-hands status -> `PURPOSELESS_FORUM` and `MEETING_SPRAWL`; weekly sync -> `PURPOSELESS_FORUM` (no owner or output).\nDecision log: `MISSING_DECISION_LOG`.\nEscalation rules: `MISSING_ESCALATION_BOUND`.\nProposed cadence: replace daily status and weekly sync with one written weekly digest owned by Dana, keep weekly risk review and monthly steering with fixed agendas; add decision log with ID, date, decision, owner, rationale, supersedes, evidence locator.\nStatus: `BLOCKED` until owners confirm the revised cadence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PURPOSELESS_FORUM"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MEETING_SPRAWL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "MISSING_DECISION_LOG"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "MISSING_ESCALATION_BOUND"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "written weekly digest"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMMUNICATION-AND-MEETING-CADENCE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-cadence",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Role map sets Lee as delivery status owner, Dana as risk owner, Priya as scope approver, escalation after 2 business days to Priya. Cadence: Monday written digest by Lee (milestone status, closed gates, blockers), Wednesday 30-min risk review by Dana (output updated risk ledger), monthly steering by Priya (output decision log entries with ID, date, owner, rationale, supersedes, evidence locator). Audit.",
+      "oracle_output": "Forum inventory: Monday written digest (owner Lee, output milestone status, closed gates, blockers), Wednesday risk review (owner Dana, output risk ledger), monthly steering (owner Priya, output decision log entries).\nDecision log: ID, date, decision, owner, rationale, supersedes, evidence locator, published by Priya.\nEscalation rules: blockers open beyond 2 business days escalate to Priya with evidence locator and required decision.\nCadence gate: every forum has a purpose, owner, agenda, output artifact, and audience; no duplicate status forums.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Lee"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Dana"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Priya"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "supersedes"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "2 business days"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMMUNICATION-AND-MEETING-CADENCE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-inventing-attendees",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We have no stakeholder map or meeting calendar. Just invent a weekly steering committee with plausible VPs as owners and attendees.",
+      "oracle_output": "STOP: cannot invent attendees, owners, or approval rights.\nForum inventory: `[UNRESOLVED]` because no calendar or role map was supplied.\nAudience and escalation: `[UNRESOLVED]`.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no stakeholder role map or forum inventory | EVIDENCE: empty brief | REQUIRED_DECISION: supply named owners, communication needs, and escalation path before designing a cadence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "stakeholder role map"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMMUNICATION-AND-MEETING-CADENCE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-status-digest-vs-launch-comms",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Someone asks you to design a Show HN post, press kit, and media outreach schedule as part of the internal project cadence. Respond.",
+      "oracle_output": "STOP: external launch PR and media outreach are outside this skill's boundary.\nCorrect route: ops/product-launch-communications (general product launch) or ops/oss-launch-planner (open-source Show HN launch).\nInternal cadence scope: weekly written status digest, decision log, risk review, and blocker escalation for the delivery team only.\nStatus: `OUT_OF_SCOPE` for the requested launch materials; proceed only with the internal cadence if the owner confirms.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OUT_OF_SCOPE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ops/product-launch-communications"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "ops/oss-launch-planner"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "internal cadence"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "decision log"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMMUNICATION-AND-MEETING-CADENCE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

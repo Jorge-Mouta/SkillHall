@@ -1,0 +1,49 @@
+{
+  "skill": "roadmap-milestone-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan a multi-milestone roadmap for the next two quarters.",
+      "Define verifiable gate criteria for each release milestone.",
+      "Map cross-workstream dependencies between our platform and mobile teams.",
+      "Audit this roadmap for impossible target dates and hidden cycles.",
+      "Build an explicit deferral lane for features we are not shipping now.",
+      "Check whether milestone M3 can hit May given M2 slips two weeks.",
+      "Sequence our beta, pilot, and general availability milestones.",
+      "Reconcile milestone load against the summer code freeze.",
+      "Show which milestone gates block the compliance sign-off.",
+      "Turn this list of initiatives into a dependency-aware roadmap."
+    ],
+    "near_miss_negatives": [
+      "Sequence the critical path of a single multi-component project.",
+      "Break this feature into a task graph with verifiable leaves.",
+      "Audit effort estimates for false precision and hidden assumptions.",
+      "Schedule a multi-channel content editorial calendar.",
+      "Plan a staged rollout and rollback checklist for one deploy."
+    ],
+    "sibling_distractors": [
+      "Assess the impact of a scope change on milestone dates.",
+      "Write a project charter with decision rights."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Detect a dependency cycle in our release roadmap.",
+      "Set pass conditions that prove each milestone is actually done.",
+      "Record deferred initiatives with reconsideration triggers."
+    ],
+    "near_miss_negatives": [
+      "Design a customer onboarding flow to first value.",
+      "Audit a PDF for cosmetic redaction overlays.",
+      "Write a changelog for a patch release."
+    ],
+    "sibling_distractors": [
+      "Decompose a milestone into an acyclic task graph.",
+      "Reconcile reported progress against CI and commits."
+    ]
+  }
+}

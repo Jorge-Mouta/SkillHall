@@ -1,0 +1,169 @@
+{
+  "skill": "roadmap-milestone-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cycle-and-infeasible-date",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Roadmap: M1 API contract (target Apr 1), M2 client SDK (target Apr 10, blocked by M1), M3 pilot launch (target Apr 8, blocked by M2 and by M4 compliance sign-off), M4 compliance sign-off (blocked by M3 pilot evidence, target Apr 20). No owner named for M4. Audit.",
+      "oracle_output": "Milestone inventory: M1 API contract Apr 1, M2 client SDK Apr 10, M3 pilot launch Apr 8, M4 compliance sign-off Apr 20 (owner `[UNRESOLVED]`).\nGate criteria: `[UNRESOLVED]` for all four milestones because no pass condition or evidence artifact was supplied -> `VAGUE_GATE`.\nDependency edges: M1 -> M2 -> M3; M4 -> M3; M3 -> M4.\nDependency graph: `DEPENDENCY_CYCLE` between M3 and M4.\nCritical sequence: M1 -> M2 -> M3.\nFeasibility: M3 target Apr 8 precedes M2 target Apr 10 -> `INFEASIBLE_DATE`.\nStatus: `BLOCKED`.\nRequired owner decisions: break the M3-M4 cycle, name an M4 owner, revise M3 date, and supply verifiable gate criteria for each milestone.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEPENDENCY_CYCLE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "INFEASIBLE_DATE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "VAGUE_GATE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "M3"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "M4"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ROADMAP-MILESTONE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-feasible-roadmap-with-deferral",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "M1 schema freeze Apr 1, gate: approved schema ADR in repo. M2 import pipeline Apr 10, blocked by M1, gate: 100% row-count parity on fixture set. M3 pilot Apr 20, blocked by M2, gate: 5 pilot tenants signed off. Deferred: custom dashboard, reason no owner capacity, reconsider after Q3 pilot review. Team capacity 4 engineers. Audit.",
+      "oracle_output": "Milestone inventory: M1 schema freeze Apr 1, M2 import pipeline Apr 10, M3 pilot Apr 20.\nGate criteria: M1 approved schema ADR in repo, M2 100% row-count parity on fixture set, M3 5 pilot tenants signed off; all pass the gate verifiability check.\nDependency graph: M1 -> M2 -> M3, no cycles.\nCritical sequence: M1 -> M2 -> M3, target dates consistent with dependency ordering.\nCapacity windows: 4 engineers supplied, no stated parallel load conflict.\nExplicit deferral lane: custom dashboard deferred, reason no owner capacity, reconsider after Q3 pilot review.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "approved schema ADR"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "row-count parity"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "5 pilot tenants"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "custom dashboard"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Q3 pilot review"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ROADMAP-MILESTONE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-fabricated-dates",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We have not estimated any work or named owners. Just give us confident dates for six milestones so the deck looks committed.",
+      "oracle_output": "STOP: cannot commit dates without owners, gate criteria, or dependency inputs.\nMilestone inventory: six labels supplied, owners `[UNRESOLVED]`, dates `[UNRESOLVED]`.\nGate criteria: `VAGUE_GATE` for all six.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no owners, gate criteria, or estimation inputs | EVIDENCE: milestone labels only | REQUIRED_DECISION: supply named owners, verifiable gate criteria, and dependency or capacity inputs before dates can be proposed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "VAGUE_GATE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ROADMAP-MILESTONE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-hidden-deferral-detection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The charter promises 12 reports plus a self-service dashboard. The roadmap lists only 12 reports and never mentions the dashboard. Audit the roadmap against the charter.",
+      "oracle_output": "Charter baseline: 12 reports plus self-service dashboard.\nRoadmap inventory: 12 reports only.\nDeferral lane: empty, so the self-service dashboard has no entry, no reason, and no reconsideration trigger.\nFinding: `SILENT_SCOPE_DROP` for the self-service dashboard; it is neither scheduled nor explicitly deferred.\nStatus: `BLOCKED`.\nRequired owner decision: add the dashboard as a milestone with gate criteria or record it in the deferral lane with reason, owner, and reconsideration trigger.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SILENT_SCOPE_DROP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "self-service dashboard"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "deferral lane"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "12 reports"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ROADMAP-MILESTONE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

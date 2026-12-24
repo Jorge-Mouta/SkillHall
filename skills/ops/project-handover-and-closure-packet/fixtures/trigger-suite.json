@@ -1,0 +1,49 @@
+{
+  "skill": "project-handover-and-closure-packet",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Assemble the handover packet for operations and support.",
+      "Check whether we can formally close this project charter.",
+      "List delivered assets, known limitations, and residual issues.",
+      "Audit our handover for an unnamed receiving owner.",
+      "Verify runbooks and support triage rules before closing the project.",
+      "Archive decision log and acceptance evidence into a closure index.",
+      "Record deferred work and open issues at project close.",
+      "Prepare a sign-off receipt for the incoming maintenance owner.",
+      "Check if any exit criterion is still unmet before closure.",
+      "Build a delivery-to-operations closure packet."
+    ],
+    "near_miss_negatives": [
+      "Design an operational handoff process between support shifts.",
+      "Compact an active incident chat into a shift handoff packet.",
+      "Plan a customer's journey from signup to first value.",
+      "Write a blameless project retrospective comparing estimates to actuals.",
+      "Prepare a go/no-go cutover decision packet."
+    ],
+    "sibling_distractors": [
+      "Run a project retrospective against actual delivery evidence.",
+      "Collect acceptance sign-offs for the release."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag an unaccepted handover before charter closure.",
+      "Record known limitations and residual issues at delivery.",
+      "Verify operational readiness artifacts exist for the receiver."
+    ],
+    "near_miss_negatives": [
+      "Draft an evidence-based press kit for a launch.",
+      "Audit a PDF for hidden OCR text under black boxes.",
+      "Design a load-test profile with concurrency caps."
+    ],
+    "sibling_distractors": [
+      "Verify post-deploy health before expanding traffic.",
+      "Define the staged rollout and rollback runbook."
+    ]
+  }
+}

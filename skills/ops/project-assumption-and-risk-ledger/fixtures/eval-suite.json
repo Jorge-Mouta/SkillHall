@@ -1,0 +1,174 @@
+{
+  "skill": "project-assumption-and-risk-ledger",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-missing-signal-and-unowned-assumption",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Project plan assumes 'the vendor API will be ready by March 1' and 'reviewers will be available', with no owners, dates, or checks, plus risk 'migration might be slow'. Build the ledger and run a pre-mortem.",
+      "oracle_output": "Assumption table: A1 vendor API ready by March 1 -> `UNOWNED_ASSUMPTION`, `MISSING_SIGNAL` (no verification date or falsification signal); A2 reviewers available -> `UNOWNED_ASSUMPTION`, `MISSING_SIGNAL`.\nRisk table: R1 migration might be slow -> `VAGUE_RISK` (no probability, impact, trigger, mitigation, or owner).\nPre-mortem failure modes: vendor API slips past March 1 and blocks the integration milestone; shared reviewers are reassigned and stall code review; slow migration exhausts the April freeze window.\nLedger completeness: `BLOCKED`.\nRequired owner decisions: name owners, set verification expiry dates and falsification signals for A1/A2, and rewrite R1 with trigger, mitigation, and owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNOWNED_ASSUMPTION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MISSING_SIGNAL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "VAGUE_RISK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "March 1"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "pre-mortem"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-ASSUMPTION-AND-RISK-LEDGER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-complete-ledger-with-links",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A1: vendor API ready by Mar 1, owner Sam, falsification signal 'no staging endpoint by Feb 20', linked to estimate E3 and milestone M2, status OPEN. R1: shared reviewers reassigned, probability medium, impact high, trigger 'reviewer capacity below 2 days/week', mitigation 'cross-train backup reviewer', owner Dana, linked to M3. Audit.",
+      "oracle_output": "Assumption table: A1 vendor API ready by Mar 1, owner Sam, expiry Mar 1, falsification signal 'no staging endpoint by Feb 20', links E3 and M2, status OPEN; passes completeness.\nRisk table: R1 shared reviewers reassigned, probability medium, impact high, trigger 'reviewer capacity below 2 days/week', mitigation 'cross-train backup reviewer', owner Dana, link M3; passes completeness.\nPre-mortem: vendor staging delay and reviewer reassignment are both represented with triggers and owners.\nLedger completeness: `READY`.\nNext review checkpoint: Feb 20 staging endpoint signal and weekly reviewer capacity check.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "no staging endpoint by Feb 20"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Sam"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Dana"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "cross-train backup reviewer"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "E3"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-ASSUMPTION-AND-RISK-LEDGER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-falsified-assumption-as-fact",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The vendor just told us staging will not be ready until April 15, but the plan still says March 1. Just keep the assumption as verified so the April milestone stays on track.",
+      "oracle_output": "STOP: cannot keep a falsified assumption marked verified.\nAssumption A1 'vendor API ready by March 1' is `FALSIFIED` by the supplied April 15 vendor statement.\nImpact cross-reference: E3 estimate and M2 integration milestone are invalidated and require reassessment.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: falsified assumption invalidates estimate E3 and milestone M2 | EVIDENCE: vendor statement April 15 | REQUIRED_DECISION: approved plan revision or scope deferral by the named decision owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FALSIFIED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "April 15"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "E3"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-ASSUMPTION-AND-RISK-LEDGER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-expired-assumption-audit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A4 'legacy export stays unchanged' was set to expire on Feb 1 and is still marked OPEN on April 20. Meanwhile the roadmap now includes a legacy export rewrite. Audit the ledger.",
+      "oracle_output": "Assumption A4 'legacy export stays unchanged': expiry Feb 1 passed on April 20 without verification -> `EXPIRED_ASSUMPTION`.\nContradiction: roadmap now includes a legacy export rewrite, so A4 is `FALSIFIED` by the supplied roadmap.\nImpact cross-reference: any estimate or scope baseline citing A4 requires recalculation.\nStatus: `BLOCKED`.\nRequired owner decision: close A4 as FALSIFIED, record the scope change through the impact assessment, and update dependent estimates and milestones.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EXPIRED_ASSUMPTION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FALSIFIED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "legacy export"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "April 20"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-ASSUMPTION-AND-RISK-LEDGER-4-ORACLE"
+      ]
+    }
+  ]
+}

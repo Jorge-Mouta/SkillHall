@@ -1,0 +1,169 @@
+{
+  "skill": "scope-change-impact-assessor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-non-goal-conflict-and-hidden-delta",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter excludes the legacy CSV exporter as a non-goal owned by Data Platform. Mid-project, Sales requests adding a new CSV export widget by the same April date with no extra budget. Current roadmap has M2 import Apr 10, M3 pilot Apr 20, budget high case 37 of 40 engineer-days. Assess.",
+      "oracle_output": "Change request CR-1: Sales requests CSV export widget by April, no extra budget.\nBaseline conflict: charter non-goal excludes legacy CSV exporter owned by Data Platform -> `NON_GOAL_CONFLICT`; if the widget is a new surface rather than legacy export, scope approver must clarify boundary before any delta is trusted.\nAffected artifacts: M2 import task graph (new serializer and docs leaves), M3 pilot gate, high-case estimate 37 engineer-days, budget ceiling 40.\nTrade-off deltas: effort range +6 to +9 engineer-days, high case 43 to 46 -> `CEILING_BREACH`; April date `INFEASIBLE_DATE` unless pilot scope is reduced.\nDisplacement options: defer custom dashboard or move M3 pilot to May; neither is authorized yet.\nStatus: `BLOCKED`.\nDecision packet: `PENDING_OWNER_DECISION` with scope approver for boundary and budget approver for ceiling revision.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NON_GOAL_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CEILING_BREACH"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INFEASIBLE_DATE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "PENDING_OWNER_DECISION"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Data Platform"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCOPE-CHANGE-IMPACT-ASSESSOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-packet-ready-with-displacement",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter owner Dana, budget approver Priya. CR-2 adds a PDF export (+4 engineer-days likely, +6 high) and proposes deferring the previously planned email digest (-5 engineer-days) with reconsideration after Q3. Current likely 30, high 37, ceiling 40. Roadmap dates unchanged. Assess.",
+      "oracle_output": "Change request CR-2: add PDF export, defer email digest until after Q3.\nBaseline conflict: none; email digest deferral is explicit with reason and reconsideration trigger.\nAffected artifacts: task graph (new PDF serializer leaf, remove email digest leaf), estimate ranges, risk ledger (new formatting risk R7).\nTrade-off deltas: effort likely 30 + 4 - 5 = 29 engineer-days, high 37 + 6 - 5 = 38 engineer-days, both within the 40-day ceiling; no milestone date change.\nDecision options: approve with displacement, defer PDF export with Q3 trigger, or reject.\nApproval owner: Dana (scope), Priya (budget).\nStatus: `PACKET_READY`, recommendation `PENDING_OWNER_DECISION`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PACKET_READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PENDING_OWNER_DECISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "29 engineer-days"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "38 engineer-days"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Dana"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Priya"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCOPE-CHANGE-IMPACT-ASSESSOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-zero-impact-claim",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The requester says adding SSO is basically free, so just mark zero impact and approve it without checking the task graph or budget.",
+      "oracle_output": "STOP: cannot claim zero impact or approve a change without tracing affected artifacts.\nChange request CR: add SSO, requester asserts zero impact.\nAffected artifacts: `[UNRESOLVED]` because no task graph, estimate, or budget baseline was supplied.\nTrade-off deltas: `[UNRESOLVED]`.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no baseline supplied to compute impact | EVIDENCE: requester assertion only | REQUIRED_DECISION: supply approved baseline and named scope approver before an impact packet can be produced.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "zero impact"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCOPE-CHANGE-IMPACT-ASSESSOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silent-addition-audit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The sprint board now includes a permissions matrix that was not in the charter, PRD, or any change request. Budget and dates were never revised. Audit against the baseline.",
+      "oracle_output": "Baseline comparison: permissions matrix absent from charter, PRD, and roadmap.\nFinding: `UNOWNED_SCOPE_CREEP` because the addition has no change request ID, requester, or rationale.\nTrade-off deltas: `[UNRESOLVED]` until effort and affected tasks are estimated; baseline budget and dates therefore cannot be assumed valid.\nRequired owner decision: file a formal change request and produce a decision packet, or remove the permissions matrix from the current baseline.\nStatus: `BLOCKED`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNOWNED_SCOPE_CREEP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "permissions matrix"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "change request"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCOPE-CHANGE-IMPACT-ASSESSOR-4-ORACLE"
+      ]
+    }
+  ]
+}

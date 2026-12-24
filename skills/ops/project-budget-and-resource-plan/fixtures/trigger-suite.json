@@ -1,0 +1,49 @@
+{
+  "skill": "project-budget-and-resource-plan",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this 40 engineer-day ceiling into a resource allocation plan.",
+      "Check whether our staffing plan exceeds available capacity.",
+      "Set burn-rate checkpoints and variance triggers for the migration.",
+      "Allocate effort across workstreams using the task graph and estimate ranges.",
+      "Find unfunded deliverables in this project budget.",
+      "Audit this budget plan against the authorized ceiling.",
+      "Model high-case budget exposure against the sponsor's cap.",
+      "Plan resource loading around shared reviewers and a code freeze.",
+      "Build a checkpoint table for cumulative spend at each milestone.",
+      "Check currency and period consistency in this allocation sheet."
+    ],
+    "near_miss_negatives": [
+      "Reconcile actuals against budget in last quarter's financial variance report.",
+      "Audit cloud bills by resource owner and unit basis.",
+      "Design a load-test profile with concurrency and latency caps.",
+      "Reduce token usage for a quota-sensitive agent workflow.",
+      "Set monthly sponsorship tiers for an open-source project."
+    ],
+    "sibling_distractors": [
+      "Audit effort estimates for false precision and reference class.",
+      "Reconcile reported progress against commits and CI gates."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag an overcommitted resource in our allocation plan.",
+      "Define variance triggers before the budget ceiling is hit.",
+      "Map estimated effort ranges to individual contributors."
+    ],
+    "near_miss_negatives": [
+      "Write a customer onboarding journey to first value.",
+      "Check a PDF for hidden OCR text after redaction.",
+      "Draft a technical PRD with success metrics and non-goals."
+    ],
+    "sibling_distractors": [
+      "Log assumptions with expiry dates and mitigation owners.",
+      "Assess the budget impact of a scope change request."
+    ]
+  }
+}

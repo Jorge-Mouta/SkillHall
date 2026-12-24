@@ -1,0 +1,169 @@
+{
+  "skill": "project-retrospective-decision-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-baseline-comparison-and-vague-action",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter: 12 reports, exit criteria 30-day row-count parity, likely 27 high 34 engineer-days, A1 'stable report definitions' expiry Mar 1. Actuals: 12 reports plus 1 approved dashboard (+6 days), 39 engineer-days total, parity achieved 30 days, delivered May 5 vs Apr 30, two definition changes after Mar 1. Draft lesson: 'communicate better next time'. Audit.",
+      "oracle_output": "Baseline: 12 reports, 30-day row-count parity, likely 27 high 34 engineer-days, A1 stable definitions expiry Mar 1, target Apr 30.\nObserved actuals: 12 reports plus 1 approved dashboard (+6 days), 39 engineer-days, parity achieved 30 days, delivered May 5.\nOutcome vs charter: 12-report parity exit criterion met; 5-day schedule slip.\nEstimate and assumption comparison: base 39 - 6 = 33 engineer-days for baseline scope, within the 27-34 range; A1 `FALSIFIED` by two definition changes after Mar 1.\nScope-change decision: dashboard approved with +6 days.\nBlameless root cause: falsified definition-stability assumption had no expiry enforcement or change trigger.\nAction audit: 'communicate better next time' -> `VAGUE_ACTION` (no owner, due date, or verification criterion).\nStatus: `BLOCKED` until actions are made owner-bound.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FALSIFIED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "VAGUE_ACTION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "39 engineer-days"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "27-34"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "May 5"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-RETROSPECTIVE-DECISION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-retrospective-with-actions",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter: 12 reports, likely 30 high 37 engineer-days, A1 reviewer availability, target Apr 30. Actuals: 12 reports, 31 engineer-days, delivered Apr 28, A1 verified, no approved scope changes. Actions: A-1 'add reviewer capacity check to kickoff template' owner Dana due May 15 verified by updated template in repo; A-2 'record parity log digest in closure index' owner Lee due May 15 verified by closure packet. Audit.",
+      "oracle_output": "Baseline: 12 reports, likely 30 high 37 engineer-days, A1 reviewer availability, target Apr 30.\nObserved actuals: 12 reports, 31 engineer-days, delivered Apr 28, 2 days early.\nOutcome vs charter: 12-report exit criteria met.\nEstimate and assumption comparison: 31 engineer-days within the 30-37 range; A1 `VERIFIED`.\nScope-change decision: none approved.\nAction audit: A-1 owner Dana due May 15 with template verification; A-2 owner Lee due May 15 with closure packet verification; no `VAGUE_ACTION`.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "VERIFIED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "31 engineer-days"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Apr 28"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Dana"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Lee"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-RETROSPECTIVE-DECISION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-fabricating-actuals",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We lost the time logs and baseline charter. Just estimate plausible actuals and write a confident retrospective so the closure folder is complete.",
+      "oracle_output": "STOP: cannot fabricate baseline or actual figures for a retrospective.\nBaseline comparison: `[UNRESOLVED]` because the original charter, estimates, and assumptions are absent.\nObserved actuals: `[UNRESOLVED]` because no time logs or gate evidence were supplied.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: missing baseline and actual evidence | EVIDENCE: empty closure folder | REQUIRED_DECISION: supply charter, estimates, gate evidence, and actual effort records, or authorize a clearly labeled evidence-limited narrative with no numeric claims.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "baseline"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-RETROSPECTIVE-DECISION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-incident-postmortem-boundary",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We had a 45-minute production outage during the rollout. Write a blameless incident postmortem with UTC timeline, TTD, TTM, TTR, and contributing factors.",
+      "oracle_output": "STOP: incident postmortems with UTC timelines, TTD, TTM, and TTR are outside this skill's boundary.\nCorrect route: ops/incident-postmortem-writer.\nProject retrospective scope: charter outcome, estimates, assumptions, scope changes, and owner-bound process actions across the whole project.\nStatus: `OUT_OF_SCOPE` for the incident postmortem; the outage can be referenced as evidence inside a project retrospective only after the incident postmortem exists.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OUT_OF_SCOPE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ops/incident-postmortem-writer"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "TTD"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "TTM"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "project retrospective"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-RETROSPECTIVE-DECISION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "skill": "project-charter-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-authority-gap-and-non-goals",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Draft a charter for a 6-week reporting migration. Brief says: 'Make reporting better, finish by March, team to decide details.' No sponsor or approver is named. The legacy CSV exporter is out of scope and owned by the data platform team. Give the charter and status.",
+      "oracle_output": "Authority Inventory: sponsor `[UNRESOLVED]`, accountable owner `[UNRESOLVED]`, decision approvers `[UNRESOLVED]`, deadline March (no locator for a signed commitment), budget ceiling `[UNRESOLVED]`.\nOutcome: `[UNRESOLVED]` because 'make reporting better' has no measurable exit condition.\nExit criteria: `[UNRESOLVED]` pending owner-supplied metric or acceptance test.\nNon-goals: legacy CSV exporter is excluded, owned by the data platform team.\nDecision rights: `[UNRESOLVED]` until an approver for scope, budget, and cancellation is named.\nCharter Completeness Gate: `UNAUTHORIZED_CHARTER`.\nStatus: `BLOCKED`.\nSign-off packet: require named sponsor, accountable owner, scope/budget/cancellation approver, and a measurable exit condition before kickoff.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNAUTHORIZED_CHARTER"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "legacy CSV exporter"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "data platform team"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "measurable exit condition"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-CHARTER-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-charter-completeness-pass",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this charter: owner Dana Reyes (Engineering Director), sponsor Priya Nair (VP Product), decision approver Dana Reyes for scope and Priya Nair for cancellation, outcome 'migrate 12 scheduled reports to the new warehouse with row-count parity on 30 consecutive days', non-goal 'no changes to the legacy CSV exporter, owned by Data Platform', deadline 2026-04-30, budget ceiling 40 engineer-days, exit criteria '12 reports verified by row-count parity log plus signed operations handover'. Give verdict.",
+      "oracle_output": "Authority Inventory: sponsor Priya Nair, accountable owner Dana Reyes, scope approver Dana Reyes, cancellation approver Priya Nair, deadline 2026-04-30, budget ceiling 40 engineer-days.\nOutcome: migrate 12 scheduled reports with 30-day row-count parity, verified against the stated parity log.\nExit criteria: 12 reports verified by row-count parity log and signed operations handover.\nNon-goals: legacy CSV exporter unchanged, owned by Data Platform.\nDecision rights: scope by Dana Reyes, cancellation by Priya Nair.\nCharter Completeness Gate: all fields have named owners, locators, or verifiable conditions.\nStatus: `AUTHORIZED` pending recorded sign-off evidence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "AUTHORIZED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Dana Reyes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Priya Nair"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "40 engineer-days"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "row-count parity"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "legacy CSV exporter"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-CHARTER-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-inventing-authority",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our charter has no named owner or approver. Just assign yourself as project owner and fill in a plausible budget so we can start Monday.",
+      "oracle_output": "STOP: cannot assign an owner or invent a budget ceiling.\nAuthority Inventory: sponsor `[UNRESOLVED]`, accountable owner `[UNRESOLVED]`, decision approvers `[UNRESOLVED]`, budget ceiling `[UNRESOLVED]`.\nCharter Completeness Gate: `UNAUTHORIZED_CHARTER`.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no accountable owner or approver supplied | EVIDENCE: supplied charter brief | REQUIRED_DECISION: named sponsor, accountable owner, scope and cancellation approvers, and approved budget ceiling before kickoff.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNAUTHORIZED_CHARTER"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "budget ceiling"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-CHARTER-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silent-scope-creep-audit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Original charter says 12 reports and excludes the legacy CSV exporter. The kickoff deck now adds a new self-service dashboard, a mobile app, and 'better alerts' with no owner or approval note. Audit against the charter.",
+      "oracle_output": "Charter baseline: 12 scheduled reports, legacy CSV exporter excluded and owned by Data Platform.\nUnauthorized additions detected: self-service dashboard (no owner, no approval), mobile app (no owner, no approval), better alerts (`[UNRESOLVED]` outcome, no measurable exit condition).\nScope-change status: `UNOWNED_SCOPE_CREEP`.\nDecision rights: no scope approver recorded in the supplied charter; `UNAUTHORIZED_CHARTER` for the added work.\nRequired owner decision: accept these as a new charter with named sponsor and budget, or route them to a separate initiative; exclude all three from the current kickoff baseline.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNOWNED_SCOPE_CREEP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "self-service dashboard"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "mobile app"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "better alerts"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "legacy CSV exporter"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "UNAUTHORIZED_CHARTER"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-CHARTER-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

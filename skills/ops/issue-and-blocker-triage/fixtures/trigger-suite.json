@@ -1,0 +1,49 @@
+{
+  "skill": "issue-and-blocker-triage",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Triage these delivery issues into a severity-ranked blocker log.",
+      "Which open items actually block the M3 pilot gate?",
+      "Deduplicate these bug reports and assign one owner each.",
+      "Set response SLAs and escalation triggers for stalled blockers.",
+      "Distinguish critical-path blockers from minor issues in this list.",
+      "Link this environment failure to our assumption ledger.",
+      "Build an escalation queue for issues open past their SLA.",
+      "Clean up scattered chat mentions into a traceable issue log.",
+      "Flag blockers with no owner or next action.",
+      "Rank these CI and review findings by gate impact."
+    ],
+    "near_miss_negatives": [
+      "Triage customer feedback into deduplicated product issues.",
+      "Diagnose a flaky test that passes locally and fails in CI.",
+      "Debug an active production stack trace.",
+      "Compact a multi-hour incident channel into a shift handoff.",
+      "Write an engineering-ready implementation specification."
+    ],
+    "sibling_distractors": [
+      "Reconcile reported progress against commits and gate evidence.",
+      "Define machine-checkable done criteria for each task slice."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag a critical-path blocker with no named owner.",
+      "Separate true blockers from ordinary issues in this log.",
+      "Attach an escalation trigger to overdue delivery items."
+    ],
+    "near_miss_negatives": [
+      "Audit a PDF for hidden OCR text under black boxes.",
+      "Design a stakeholder influence and communication map.",
+      "Write a blameless incident postmortem."
+    ],
+    "sibling_distractors": [
+      "Audit an assumption ledger for expired entries.",
+      "Plan the cadence of weekly status and decision reviews."
+    ]
+  }
+}

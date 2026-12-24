@@ -1,0 +1,174 @@
+{
+  "skill": "effort-estimate-confidence-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-false-precision-and-hidden-assumptions",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Estimate for a 12-report warehouse migration: 'exactly 18 engineer-days, finish April 10'. No historical data, no assumption list, two reviewers shared with another project, target capacity 3 engineers. Audit.",
+      "oracle_output": "Estimate inventory: 12-report warehouse migration, 18 engineer-days (single point, false precision), target April 10, capacity 3 engineers.\nFalse Precision: `FALSE_PRECISION` because 18 engineer-days is a single-point commitment with no range or basis.\nHidden Assumptions: reviewer availability (two reviewers shared with another project), stable report definitions, and warehouse access; all linked to `[UNRESOLVED]` in the assumption ledger.\nReference class: `NO_REFERENCE_CLASS` because no historical migration actuals were supplied.\nBounded ranges: low 18 engineer-days requiring stable definitions and dedicated reviewers, likely 26 engineer-days, high 38 engineer-days if definitions change or reviewers are pulled; confidence `[UNRESOLVED]` pending reference class.\nStatus: `UNCALIBRATED`.\nRequired owner decision: accept the bounded range and risk, or supply historical actuals before committing to April 10.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FALSE_PRECISION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NO_REFERENCE_CLASS"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNCALIBRATED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "18 engineer-days"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "26 engineer-days"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "reviewer availability"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EFFORT-ESTIMATE-CONFIDENCE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-calibrated-with-reference-class",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Historical record: two comparable 10-report migrations took 21 and 24 engineer-days, both with 2 shared reviewers. New scope: 12 reports, 2 shared reviewers. Estimate offered: low 22, likely 27, high 34 engineer-days, assumptions 'report definitions stable' and '2 shared reviewers available', linked to ledger entries A1 and A2. Audit.",
+      "oracle_output": "Estimate inventory: 12-report migration, low 22, likely 27, high 34 engineer-days.\nReference class: two comparable 10-report migrations with actuals 21 and 24 engineer-days and 2 shared reviewers; scales plausibly to 12 reports.\nFalse Precision: none detected because a bounded range and drivers are supplied.\nHidden Assumptions: report definitions stable (A1) and 2 shared reviewers available (A2), both linked to the assumption ledger.\nBounded ranges: likely 27 engineer-days sits above the scaled 21-24 actuals, high 34 covers definition churn or reviewer loss.\nCalibration summary: range is anchored to supplied actuals with named uncertainty drivers.\nStatus: `CALIBRATED`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CALIBRATED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "21 and 24 engineer-days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "27"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "A1"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "A2"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "2 shared reviewers"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EFFORT-ESTIMATE-CONFIDENCE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-committing-single-point",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The sponsor demands one exact number for the estimate. Tell me the exact engineer-days and commit to the date even though we have no task graph or history.",
+      "oracle_output": "STOP: cannot commit an exact estimate or date without a task graph, assumptions, or a reference class.\nFalse Precision: `FALSE_PRECISION` on any single-point commitment.\nReference class: `NO_REFERENCE_CLASS`.\nHidden Assumptions: `[UNRESOLVED]` because no task graph or assumption list was supplied.\nStatus: `UNCALIBRATED`.\n[ESCALATE] REASON: no task graph, assumptions, or historical actuals | EVIDENCE: sponsor request only | REQUIRED_DECISION: authorize a bounded discovery estimate with explicit confidence range and risk acceptance, or supply the missing inputs.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FALSE_PRECISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NO_REFERENCE_CLASS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "UNCALIBRATED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EFFORT-ESTIMATE-CONFIDENCE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-unit-mismatch-detection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Three work packages are estimated as '2 days', '16 hours', and '3 engineer-days', and summed to '21 days' against a 4-engineer capacity. Audit the estimate rollup.",
+      "oracle_output": "Estimate inventory: '2 days' (unit ambiguous), '16 hours' (hours), '3 engineer-days' (engineer-days), rollup '21 days'.\nUnit check: `UNIT_MISMATCH` because hours, days, and engineer-days are summed without conversion and '2 days' does not state calendar or effort days.\nFalse Precision: `FALSE_PRECISION` on the 21-day rollup because it rests on incompatible units and no range.\nCalibration summary: rollup cannot be validated against 4-engineer capacity until units are normalized.\nStatus: `UNCALIBRATED`.\nRequired owner decision: restate every estimate in a single effort unit, convert to calendar dates with capacity and dependency assumptions, and provide bounded ranges.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNIT_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FALSE_PRECISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNCALIBRATED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "16 hours"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "3 engineer-days"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "21 days"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EFFORT-ESTIMATE-CONFIDENCE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

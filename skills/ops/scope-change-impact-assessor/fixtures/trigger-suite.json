@@ -1,0 +1,49 @@
+{
+  "skill": "scope-change-impact-assessor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Assess the impact of adding a mobile app to this release.",
+      "What milestones and estimates does this change request affect?",
+      "Prepare an approve, defer, or reject packet for this stakeholder request.",
+      "Check whether the requested feature conflicts with our charter non-goals.",
+      "Compute effort and budget deltas for adding a self-service dashboard.",
+      "Identify what work must be displaced to fit this new requirement.",
+      "Audit a mid-project scope addition for hidden risk and schedule impact.",
+      "Trace this change request through the task graph and risk ledger.",
+      "Should we accept this late requirement before the April freeze?",
+      "Document the baseline-versus-current delta for a scope change."
+    ],
+    "near_miss_negatives": [
+      "Audit terraform drift between declared and live infrastructure.",
+      "Review a lockfile change for dependency provenance and advisories.",
+      "Produce a staged rollout and rollback checklist for a deploy.",
+      "Write the initial project charter and decision rights.",
+      "Reconcile budget-versus-actual variances in a monthly report."
+    ],
+    "sibling_distractors": [
+      "Log a newly falsified assumption with impact links.",
+      "Audit a roadmap for impossible target dates."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag a change that contradicts an explicit non-goal.",
+      "Compute displacement options for a mid-project addition.",
+      "Prepare a decision packet with a named approval owner."
+    ],
+    "near_miss_negatives": [
+      "Design a customer onboarding flow to first value.",
+      "Check whether PDF redactions removed underlying text.",
+      "Write a blameless outage postmortem."
+    ],
+    "sibling_distractors": [
+      "Reconcile effort estimates against historical actuals.",
+      "Rebalance a resource allocation after a scope change."
+    ]
+  }
+}

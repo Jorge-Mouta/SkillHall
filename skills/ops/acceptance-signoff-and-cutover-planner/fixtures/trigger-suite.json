@@ -1,0 +1,49 @@
+{
+  "skill": "acceptance-signoff-and-cutover-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Prepare a go/no-go packet for the April production cutover.",
+      "Collect acceptance sign-offs against the charter exit criteria.",
+      "Sequence the cutover steps and verification probes for the migration.",
+      "Audit whether our launch plan has fail-closed rollback triggers.",
+      "Define the change-freeze window and unfreeze authority.",
+      "Check if open blockers should stop us from switching traffic.",
+      "Build a sign-off matrix for product, security, and operations.",
+      "Set measurable rollback triggers for the pilot cutover.",
+      "Review UAT evidence before authorizing go-live.",
+      "Assemble an acceptance and cutover plan for the warehouse release."
+    ],
+    "near_miss_negatives": [
+      "Write a staged rollout and rollback runbook before deployment.",
+      "Verify that live pods serve the intended deployed revision.",
+      "Write a SemVer changelog for public release notes.",
+      "Package a GitHub Release with verified asset digests.",
+      "Plan a project retrospective after delivery."
+    ],
+    "sibling_distractors": [
+      "Hand over the finished project to operations and support.",
+      "Reconcile claimed completion against gate evidence."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Flag a missing acceptance sign-off as a no-go condition.",
+      "Define measurable rollback triggers for a cutover.",
+      "Record a waiver as pending owner approval rather than automatic."
+    ],
+    "near_miss_negatives": [
+      "Audit a PDF for hidden OCR layers under redactions.",
+      "Design a customer onboarding journey to first value.",
+      "Write a technical PRD with success metrics."
+    ],
+    "sibling_distractors": [
+      "Plan the deploy rollback and canary criteria.",
+      "Assemble a project handover and closure packet."
+    ]
+  }
+}

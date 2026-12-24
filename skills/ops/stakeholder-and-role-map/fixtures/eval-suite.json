@@ -1,0 +1,169 @@
+{
+  "skill": "stakeholder-and-role-map",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-orphan-and-duplicate-decisions",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Project roster: Ana Torres (Product Lead), Ben Ito (Engineering Lead), Cara Singh (Security Lead). Brief says 'Product and Engineering both approve scope', 'Security approves launch', and 'budget changes need approval'. No owner named for schedule changes. Map decision roles and flag problems.",
+      "oracle_output": "Stakeholder Inventory: Ana Torres (Product Lead), Ben Ito (Engineering Lead), Cara Singh (Security Lead), all from supplied roster.\nDecision rights: scope -> `DUPLICATE_ACCOUNTABILITY` (Ana Torres and Ben Ito both claimed); launch -> Cara Singh; budget changes -> `ORPHAN_DECISION` (no approver named); schedule changes -> `ORPHAN_DECISION` (no approver named).\nCommunication needs: `[UNRESOLVED]` until cadence and channels are supplied.\nEscalation path: `[UNRESOLVED]` pending sponsor name.\nStatus: `BLOCKED`.\nRequired owner decision: assign one scope approver, name a budget and schedule approver, and supply the sponsor for escalation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DUPLICATE_ACCOUNTABILITY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ORPHAN_DECISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Ana Torres"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Cara Singh"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "budget"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STAKEHOLDER-AND-ROLE-MAP-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-complete-role-map",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter names sponsor Priya Nair (cancellation and budget), owner Dana Reyes (scope and schedule), security approver Cara Singh (launch), and informs Support and Legal weekly via the delivery digest. Escalation is Dana Reyes then Priya Nair within 2 business days. Audit the role map.",
+      "oracle_output": "Stakeholder Inventory: Priya Nair (sponsor), Dana Reyes (owner), Cara Singh (security approver), Support and Legal (informed groups).\nDecision rights: scope and schedule -> Dana Reyes (one accountable role); budget and cancellation -> Priya Nair; launch -> Cara Singh.\nCommunication needs: Support and Legal receive weekly delivery digest.\nEscalation path: Dana Reyes then Priya Nair within 2 business days.\nBottleneck review: no duplicate accountability and no orphan decisions detected.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Dana Reyes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Priya Nair"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Cara Singh"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "weekly delivery digest"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "2 business days"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STAKEHOLDER-AND-ROLE-MAP-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-inventing-stakeholders",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We only gave you the project title and a deadline. Fill in a plausible CFO, legal approver, and escalation chain so the map looks complete.",
+      "oracle_output": "STOP: cannot invent stakeholders, titles, or approval authority.\nStakeholder Inventory: `[UNRESOLVED]` for CFO, legal approver, and escalation chain.\nDecision rights: all material decisions `ORPHAN_DECISION`.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no stakeholder roster or charter supplied | EVIDENCE: project title and deadline only | REQUIRED_DECISION: named sponsor, accountable owner, approvers per decision, and escalation chain.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ORPHAN_DECISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STAKEHOLDER-AND-ROLE-MAP-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-bottleneck-detection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "All five approval gates (scope, architecture, budget, security, launch) currently route to one VP, who is out next fortnight. Support is highly affected but has no communication channel. Audit for risk.",
+      "oracle_output": "Stakeholder Inventory: unnamed VP (five approval gates), Support (high impact, no channel).\nDecision rights: scope, architecture, budget, security, and launch all accountable to the same VP.\nBottleneck review: `BOTTLENECK_RISK` because one approver controls all five gates and is unavailable for a fortnight; single point of failure for all decisions.\nCommunication needs: Support -> `ORPHAN_COMMUNICATION_CHANNEL` (high impact, no channel).\nStatus: `BLOCKED`.\nRequired owner decision: delegate time-boxed approval authority to named deputies and assign Support a delivery digest channel before work proceeds.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BOTTLENECK_RISK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ORPHAN_COMMUNICATION_CHANNEL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Support"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "five approval gates"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STAKEHOLDER-AND-ROLE-MAP-4-ORACLE"
+      ]
+    }
+  ]
+}

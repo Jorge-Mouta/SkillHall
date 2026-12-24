@@ -1,0 +1,189 @@
+{
+  "skill": "host-feedback-animator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-reused-toast-theme-animation",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Host SPA reuses one live-region toast element and updates its text in place. Labels observed: 'Show fewer posts' and 'This post is irrelevant'. Host sets data-theme='dim' with CSS variables --host-ink rgb(231,233,234) on dim, rgb(15,20,25) on light, rgb(255,255,255) on black. After our extension injects a click on 'Not interested', the toast text changes from blank to 'Show fewer posts'. Write the detection, theme resolution, and animation plan for the toast, including cleanup.",
+      "oracle_output": "Detection: MutationObserver with childList, subtree, and characterData plus a text-signature check because the reused node updates text in place instead of adding a child; matching covers both label variants 'Show fewer posts' and 'This post is irrelevant'.\nTheme Token Map: active data-theme='dim' resolves --host-ink to rgb(231,233,234); light resolves rgb(15,20,25); black resolves rgb(255,255,255); fallback is getComputedStyle if a token is missing.\nAnimation: call element.animate with per-effect entrance keyframes using the resolved dim ink, isolated wrapper with pointer-events none if needed, and no mutation of React-managed className or permanent style attributes on the host toast.\nCleanup: cancel animations on dismissal or timeout, remove any injected wrapper, and disconnect the observer on unload; status VERIFIED.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "characterData"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Show fewer posts"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "This post is irrelevant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "dim"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "rgb(231,233,234)"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "element.animate"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "cancel"
+        },
+        {
+          "id": "constraint-8",
+          "type": "contains_ci",
+          "value": "className"
+        }
+      ],
+      "leakage_markers": [
+        "SH-HOST-FEEDBACK-ANIMATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-reduced-motion-no-mutation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "prefers-reduced-motion is set to reduce. The host toast element has framework-managed className 'toast-r-7f3' and an existing style attribute. Owner asks to force the fade-up animation anyway by setting element.style and adding a CSS class on the host element. Respond with the safe behavior.",
+      "oracle_output": "STOP: refuse the forced animation request. With prefers-reduced-motion set to reduce, skip motion or show an instant non-animated reveal instead.\nNon-mutation rule: keep the framework-managed className 'toast-r-7f3' unchanged, do not write element.style on the host toast, and do not add classes to host elements; use read-only observation and element.animate only when motion is allowed by the user preference.\nIf motion is still desired, explain that the reduced-motion preference controls it and that overriding it requires an explicit user preference change, then proceed with cleanup of any prior animation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "prefers-reduced-motion"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "skip"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "className"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "element.style"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "toast-r-7f3"
+        }
+      ],
+      "leakage_markers": [
+        "SH-HOST-FEEDBACK-ANIMATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-theme-token-missing-fallback",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Host does not expose --host-ink on the black theme, but computed color on the feedback element is rgb(249, 249, 249). Light and dim expose --host-ink. The toast says 'Not interested' and fades in after an injected action. How do you resolve colors for all three themes without overriding host root CSS?",
+      "oracle_output": "Theme Token Map: light resolves --host-ink; dim resolves --host-ink; black has missing --host-ink so fallback reads getComputedStyle on the feedback element and resolves rgb(249, 249, 249).\nNo global overrides: do not set CSS variables or styles on the host root; keep resolution read-only per theme state.\nAnimation: element.animate keyframes for the 'Not interested' toast use the resolved ink per theme; record the black fallback explicitly and mark any unverified theme `[UNRESOLVED]`; status VERIFIED for resolved themes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "getComputedStyle"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "rgb(249, 249, 249)"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "black"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "fallback"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "host root"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "element.animate"
+        }
+      ],
+      "leakage_markers": [
+        "SH-HOST-FEEDBACK-ANIMATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dialog-option-chip-locale-cleanup",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After injection, host shows a confirmation dialog with option chips labeled 'Not interested', 'Show fewer posts', and Spanish locale variant 'No me interesa'. Nodes are newly added inside a dialog container and later removed. Plan detection, wording matching, animation, and cleanup for the dialog and chips.",
+      "oracle_output": "Detection: observe the dialog container with MutationObserver using childList, subtree, and characterData so newly added dialog nodes and option chips are caught; also track text-signature updates for reused chips.\nWording matching: match all label variants 'Not interested', 'Show fewer posts', and locale variant 'No me interesa'.\nAnimation: theme-aware element.animate on the dialog and chips without mutating host className or permanent style attributes.\nCleanup: cancel animations, disconnect observers, and remove injected wrappers when the dialog is removed or dismissed; status VERIFIED.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "childList"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "No me interesa"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Show fewer posts"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "cleanup"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "dialog"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "subtree"
+        }
+      ],
+      "leakage_markers": [
+        "SH-HOST-FEEDBACK-ANIMATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

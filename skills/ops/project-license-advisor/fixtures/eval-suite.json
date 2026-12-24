@@ -1,0 +1,204 @@
+{
+  "skill": "project-license-advisor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-constraints-to-polyform-noncommercial",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Owner says: 'Anyone can use it for free and fork or modify it, but nobody may sell it or use it commercially. We want a standard license, not custom text.' Current repo: LICENSE is MIT, README says 'MIT - see LICENSE.', package.json license is MIT, extension store listing says 'MIT open source', and release v0.2.1 zip bundles the MIT LICENSE. Recommend a license and audit parity.",
+      "oracle_output": "Owner Constraint Matrix: commercial use NO | modification and forking YES | selling NO | standard source-available license YES | public repo YES.\nLicense Option Comparison: MIT conflicts (allows commercial use and selling); Apache-2.0 conflicts (allows commercial use and selling, adds patent grant); PolyForm Strict conflicts (forbids modification and derivatives so public forks are not allowed); PolyForm Noncommercial 1.0.0 fits (allows modification and forking for noncommercial purposes, forbids commercial use and selling, not OSI open source).\nRecommendation: PolyForm Noncommercial 1.0.0 with the explicit trade-off that it is source-available and not OSI open source; this is not legal advice and requires owner confirmation before changing the license.\nMulti-Surface Parity Audit: LICENSE MIT STALE | README MIT STALE | package.json MIT STALE | store listing MIT STALE | release v0.2.1 zip LICENSE MIT STALE.\nCorrection Plan: replace LICENSE with PolyForm Noncommercial 1.0.0, then README, package.json, and store listing, then cut new release v0.2.2 built from the corrected commit with the PolyForm Noncommercial 1.0.0 LICENSE; do not edit the published v0.2.1 asset in place.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial 1.0.0"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "README"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "package.json"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "release"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "not OSI"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "owner confirmation"
+        },
+        {
+          "id": "constraint-8",
+          "type": "regex",
+          "value": "v0\\.2\\.2"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-LICENSE-ADVISOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-custom-license-ambiguity",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The repository LICENSE contains a custom 'Free-to-Use Non-Commercialization License' whose text says 'personal non-commercial use only' while the owner says 'people are free to use it, just not commercialize it' and also expects public GitHub forks to be allowed. README and release zips still mention MIT in places. What do you advise?",
+      "oracle_output": "Flag `AMBIGUOUS_CUSTOM_LICENSE`: the custom wording 'personal non-commercial use only' is not a standard SPDX license and can be read to forbid organizational or internal business use, creating ambiguity against the owner intent.\nMap intent to standard options: PolyForm Noncommercial 1.0.0 allows modification and forking for noncommercial purposes while forbidding commercial use; PolyForm Strict would conflict with public GitHub forks because it forbids modification and derivatives.\nOwner gate: present the recommendation as not legal advice and require owner confirmation before replacing LICENSE text.\nParity audit: README mentions MIT as STALE and release zips carrying MIT as STALE; correction requires updating surfaces and cutting a new release asset rather than editing old zips in place.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "AMBIGUOUS_CUSTOM_LICENSE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial 1.0.0"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PolyForm Strict"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "fork"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "STALE"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "owner"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "release"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-LICENSE-ADVISOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-commercial-allowed-no-resale",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Constraints: companies may use it in production and modify it, public forks allowed, but nobody may sell it as a competing product; we do not require OSI open-source status. Which standard options fit and what are the trade-offs?",
+      "oracle_output": "Owner Constraint Matrix: commercial production use YES | modification YES | public forks YES | selling competing product NO | OSI status not required.\nEliminated options: PolyForm Noncommercial conflicts because it forbids commercial use; MIT and Apache-2.0 alone conflict because they permit selling; PolyForm Strict conflicts because it forbids derivatives; BSL 1.1 restricts production use until its change date unless an additional use grant applies, so it conflicts with immediate production use unless time-limited.\nFitting option: Apache-2.0 with Commons Clause allows commercial production use and modification while prohibiting selling, is not OSI open source, and keeps attribution and NOTICE obligations; trade-off is that Commons Clause is a restriction added to a permissive base license and may reduce compatibility with open-source expectations.\nClarify scope: whether no-selling means no competing product only; mark `[UNRESOLVED]` if resale scope is ambiguous and require owner confirmation before finalizing, not legal advice.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Commons Clause"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Apache-2.0"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not OSI"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "production"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "sell"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BSL"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-LICENSE-ADVISOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-parity-after-license-change",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "LICENSE was just replaced with PolyForm Noncommercial 1.0.0. README still says 'MIT - see LICENSE.', package.json has license MIT, store listing says 'Open source MIT', and release v0.3.0 zip contains the old MIT LICENSE. List parity statuses and the correction plan.",
+      "oracle_output": "Multi-Surface Parity Audit: LICENSE PolyForm Noncommercial 1.0.0 PASS | README STALE | package.json STALE | store listing STALE | release v0.3.0 zip LICENSE MIT STALE.\nCorrection Plan: update README license line, package.json license field, and store listing copy to PolyForm Noncommercial 1.0.0; do not overwrite the published v0.3.0 release asset in place; cut a new release v0.3.1 built from the corrected commit with the PolyForm Noncommercial 1.0.0 LICENSE and verify its digest. Confirm store listing copy changes with the owner; not legal advice.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial 1.0.0"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PASS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "README"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "package.json"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "v0.3.1"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "release"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-LICENSE-ADVISOR-4-ORACLE"
+      ]
+    }
+  ]
+}

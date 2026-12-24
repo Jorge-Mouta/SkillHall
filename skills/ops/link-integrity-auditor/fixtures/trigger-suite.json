@@ -1,0 +1,49 @@
+{
+  "skill": "link-integrity-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our docs for broken links and dead heading anchors.",
+      "Check internal links after we renamed documentation slugs.",
+      "Find Markdown links pointing to removed sections with fragment anchors.",
+      "Audit our static site for redirect chains and loops.",
+      "Find soft-404 links that return 200 but show not-found content.",
+      "Check for leftover localhost or example.com links in production docs.",
+      "Scan README files for broken relative links and missing assets.",
+      "Find http mixed-content links on our https site.",
+      "Check that every internal link resolves to a real page after our migration.",
+      "Audit link integrity across generated HTML pages and sitemap."
+    ],
+    "near_miss_negatives": [
+      "Audit our canonical tags, OpenGraph cards, and JSON-LD structured data.",
+      "Check cross-references and citation numbers in our manuscript.",
+      "Build programmatic landing pages for our locations.",
+      "Audit our package artifact for unexpected files.",
+      "Check our sitemap XML structure and robots.txt directives."
+    ],
+    "sibling_distractors": [
+      "Review our site navigation and information architecture.",
+      "Audit our technical documentation for heading hierarchy."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit broken links, dead anchors, and redirect chains in our docs site.",
+      "Check link integrity after a URL migration across Markdown and HTML.",
+      "Find soft-404s and stale redirect targets in our published pages."
+    ],
+    "near_miss_negatives": [
+      "Audit SEO metadata and social preview cards.",
+      "Verify cross-reference integrity in a book manuscript.",
+      "Check sitemap and robots.txt for crawler discoverability."
+    ],
+    "sibling_distractors": [
+      "Review our static site page structure and headings.",
+      "Audit package release notes links to assets."
+    ]
+  }
+}

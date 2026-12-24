@@ -1,0 +1,49 @@
+{
+  "skill": "review-ownership-mapper",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our CODEOWNERS file for last-match-wins precedence mistakes.",
+      "Find directories with no owner in our CODEOWNERS.",
+      "Check if any CODEOWNERS patterns match zero files.",
+      "Verify our critical payment paths have a team owner and backup reviewer.",
+      "Check whether a deleted team handle is still in CODEOWNERS.",
+      "Measure reviewer bottleneck concentration in our ownership map.",
+      "Audit ownership routing rules before we move to a monorepo.",
+      "Find critical paths owned only by one individual with no fallback.",
+      "Check that negation patterns in CODEOWNERS do what we expect.",
+      "List which files each ownership rule actually matches."
+    ],
+    "near_miss_negatives": [
+      "Write a conventional commit message and open a pull request.",
+      "Break our project into parallel tasks and delegate them to workers.",
+      "Audit the diff for unintended behavioral regressions.",
+      "Review our module boundaries for circular dependencies.",
+      "Plan rollback steps before deploying."
+    ],
+    "sibling_distractors": [
+      "Audit our monorepo build cache keys.",
+      "Check our PR review checklist for missing verification steps."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit CODEOWNERS precedence, unowned paths, and stale team handles.",
+      "Resolve every repository path to its effective owner and flag gaps.",
+      "Check ownership concentration and backup reviewers for critical paths."
+    ],
+    "near_miss_negatives": [
+      "Review a pull request diff for regressions.",
+      "Assign sprint tasks across two developers.",
+      "Check our git workflow branching strategy."
+    ],
+    "sibling_distractors": [
+      "Audit our build graph for cycles.",
+      "Audit our deployment config for drift."
+    ]
+  }
+}

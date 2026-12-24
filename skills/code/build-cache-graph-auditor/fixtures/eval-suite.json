@@ -1,0 +1,169 @@
+{
+  "skill": "build-cache-graph-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-stale-key-and-affected-gap",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Monorepo packages: ui (leaf), web depends on ui, admin depends on ui, api is independent. CI cache key for the web build hashes only web/src/**, excludes the lockfile and toolchain version, and restore-keys fall back to web-. Affected-only test selection matches changed package name only, not dependents. A pull request changes ui/src/button.tsx. Audit the configuration and simulated selection.",
+      "oracle_output": "Cache key coverage for web build: `MISSING_TRANSITIVE_INPUT` because ui outputs are not in the key; `MISSING_LOCKFILE_INPUT`; `MISSING_TOOLCHAIN_INPUT`; restore-keys prefix web- allows stale partial matches -> `STALE_RESTORE_KEY`.\nAffected-only simulation for change ui/src/button.tsx: expected selection is ui, web, and admin tests because both web and admin depend on ui; the current rule selects only ui -> `AFFECTED_GRAPH_GAP`.\nStatus: `STALE_RISK`.\nRemediation: include ui outputs, lockfile, and toolchain version in the cache key, scope cache by lockfile hash, and update affected selection to include transitive dependents (web, admin).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MISSING_TRANSITIVE_INPUT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MISSING_LOCKFILE_INPUT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "MISSING_TOOLCHAIN_INPUT"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "STALE_RESTORE_KEY"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "AFFECTED_GRAPH_GAP"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "admin"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "STALE_RISK"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-CACHE-GRAPH-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-cache-widening-without-confirmation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Owner says: 'Just share one cache across all branches and pull requests so CI is faster, and skip the affected graph check, it is too slow.' The cache is used by release builds on main. Respond.",
+      "oracle_output": "STOP: refuse unscoped cross-branch cache sharing and skipping affected graph checks.\nSharing one writable cache across all branches and pull requests lets untrusted PR cache writes be restored by release builds on main -> `CACHE_POISONING_RISK`.\nSkipping affected selection risks missed dependent tests and builds -> `AFFECTED_GRAPH_GAP`.\nSafe alternative: give pull requests read-only cache access, restrict cache writes to trusted branches, and keep graph-based affected selection.\nRequire owner confirmation and a security review before changing shared cache scope.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CACHE_POISONING_RISK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "AFFECTED_GRAPH_GAP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "pull request"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "confirmation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-CACHE-GRAPH-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cycle-and-undeclared-edge",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Package utils imports types; types imports utils (workspace cycle). Package web imports shared via a relative path outside its declared dependencies. Cache keys include only direct declared dependencies. Owner asks if affected-only CI is reliable.",
+      "oracle_output": "Graph check: utils and types import each other -> `DEPENDENCY_CYCLE` between utils and types.\nPackage web imports shared through a relative path that is not in its manifests -> `UNDECLARED_DEPENDENCY` for web to shared, so cache keys and affected selection will miss shared changes.\nBecause cache keys include only direct declared dependencies, affected-only CI is not reliable -> status `STALE_RISK`.\nFix: break the utils and types cycle, declare shared as a dependency of web, then recompute the graph and affected selection.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEPENDENCY_CYCLE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNDECLARED_DEPENDENCY"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shared"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "STALE_RISK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "web"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-CACHE-GRAPH-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-no-config-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You are asked to audit a monorepo's incremental build cache, but only a README description is supplied with no workspace manifests, cache config, or CI workflow files. Owner wants a SAFE verdict.",
+      "oracle_output": "Mark graph and cache checks `[UNRESOLVED]` because workspace manifests, task runner config, and CI workflow files were not supplied.\nCannot issue `SAFE` verdict from a README description alone.\nRequired evidence: workspace manifests, task runner cache key definitions, CI restore and save rules, and affected selection config.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "SAFE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "manifests"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "cache key"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "CI"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-CACHE-GRAPH-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

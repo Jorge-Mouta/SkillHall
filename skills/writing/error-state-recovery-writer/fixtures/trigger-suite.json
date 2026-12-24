@@ -1,0 +1,49 @@
+{
+  "skill": "error-state-recovery-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write user-facing copy for a failed payment save with a retry action.",
+      "Rewrite Something went wrong error state to tell users what to do next.",
+      "Draft empty-state copy for first-time users versus filtered no-results.",
+      "Write a permission-denied state explaining who can grant access.",
+      "Create offline and partial-success messages for our upload form.",
+      "Review our error messages for blaming users or leaking stack traces.",
+      "Write clear validation error copy that keeps the user's input.",
+      "Draft a rate-limit message telling users when to retry.",
+      "Audit our empty and error states for missing recovery actions.",
+      "Write short toast and full-page variants for a server failure state."
+    ],
+    "near_miss_negatives": [
+      "Write the API error code reference for integrators.",
+      "Design a multi-step onboarding form flow and validation journey.",
+      "Rewrite our marketing hero headline and feature banners.",
+      "Audit our HTML for WCAG heading and label violations.",
+      "Write release notes for version 2.0."
+    ],
+    "sibling_distractors": [
+      "Polish developer documentation copy for our SDK.",
+      "Audit form error markup for screen reader announcements."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Write error, empty, permission, and offline state copy with recovery actions.",
+      "Audit user-facing error messages for raw exceptions and dead ends.",
+      "Create short and long variants for a partial-failure UI state."
+    ],
+    "near_miss_negatives": [
+      "Write an error catalog entry for our API 429 response.",
+      "Review a landing page value proposition.",
+      "Design a checkout form flow."
+    ],
+    "sibling_distractors": [
+      "Audit product microcopy for filler words and vague claims.",
+      "Check dynamic live-region announcements for validation errors."
+    ]
+  }
+}

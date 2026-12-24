@@ -1,0 +1,49 @@
+{
+  "skill": "feature-flag-lifecycle-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our feature flags for dead toggles and stale rollout flags.",
+      "Check whether the new checkout flag defaults to off in production.",
+      "Verify the kill switch for search can disable it without a code deploy.",
+      "Find feature flags still referenced in code that were supposed to be removed.",
+      "Audit experiment toggles for flags that are always true at every call site.",
+      "Check if two flags control the same code branch.",
+      "Review flag defaults in code versus config before launching a feature.",
+      "List flags safe to retire and ones blocked by test or analytics references.",
+      "Make sure a failing feature can be turned off by one flag flip.",
+      "Audit a flag that controls three unrelated features for cleanup risk."
+    ],
+    "near_miss_negatives": [
+      "Compare declared and observed deployment config for drift.",
+      "Plan a canary rollout and rollback checklist for the release.",
+      "Audit our GitHub Actions workflow permissions.",
+      "Write a metric definition for activation rate.",
+      "Check our container image for root user and unpinned base image."
+    ],
+    "sibling_distractors": [
+      "Review our deployment runbook for missing verification steps.",
+      "Audit structured logging and correlation IDs in our backend."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit feature flag lifecycle for unsafe defaults and stale flags.",
+      "Verify kill-switch independence across code and config for flags.",
+      "Find dead and duplicate feature flags in our repository."
+    ],
+    "near_miss_negatives": [
+      "Check feature flag drift between staging and production.",
+      "Plan rollback steps if the new pricing page fails.",
+      "Audit alert routing for on-call paging gaps."
+    ],
+    "sibling_distractors": [
+      "Audit our observability logging for secret redaction.",
+      "Audit our release rollback plan before deploy."
+    ]
+  }
+}

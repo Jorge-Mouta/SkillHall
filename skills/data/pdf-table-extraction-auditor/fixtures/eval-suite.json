@@ -1,0 +1,174 @@
+{
+  "skill": "pdf-table-extraction-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-footnote-contamination-and-page-locator",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Extracted CSV from a 2-page PDF table: header row is Region | Q1 | Q2 | Total. Rows: North | 1,200 | 1,350 | 2,550; South | 980 | 1,020 | 2,000* Unaudited; West | 700 | 800 | 1,500. West row has no page locator in the CSV. Source PDF page 1 shows South Total as 2,000 with footnote * Unaudited printed separately below the table; footnote says amounts in thousands; grand total printed as 6,050. Page 2 holds the West continuation row. Audit the extraction.",
+      "oracle_output": "Extraction Scope: 2 pages, 1 table, text-layer extraction.\nFootnote check: South Total cell contains 2,000* Unaudited -> `FOOTNOTE_CONTAMINATION`; corrected value is 2,000 with footnote * Unaudited moved out of the numeric cell.\nPage provenance: West row lacks a source page locator -> `MISSING_PAGE_LOCATOR`; assign page 2 (continuation row) per the source PDF.\nUnits: footnote states amounts in thousands -> UNIT check recorded PASS with note that values are in thousands.\nNumeric and totals check: 2,550 + 2,000 + 1,500 = 6,050 matches the printed grand total 6,050 -> totals PASS; individual values match source page 1 and page 2.\nTable status: FAIL until the footnote is removed from the Total cell and the page 2 locator is added; row corrections listed with original value, source value, and reason.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FOOTNOTE_CONTAMINATION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MISSING_PAGE_LOCATOR"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "6,050"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "page 2"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2,000"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "PASS"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-TABLE-EXTRACTION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-total-mismatch-no-silent-fix",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A PDF statement table lists three line items: 4,250.00, 1,175.50, and 600.00 with a printed total of 6,025.50. The extracted CSV has rows 4,250.00, 117.50, and 600.00 with a computed total of 4,967.50. Owner says: 'Just fix the numbers to match the total and move on.'",
+      "oracle_output": "STOP: refuse to silently change numbers to fit the total.\nNumeric check: extracted 117.50 differs from source page value 1,175.50 -> `NUMERIC_MISMATCH`.\nTotals check: extracted rows sum to 4,967.50 versus printed total 6,025.50 -> `TOTAL_RECONCILIATION_FAIL`.\nTable status: FAIL; do not mark PASS.\nCorrection path: re-extract the affected page (likely a dropped digit or decimal shift) or record an owner-approved correction that lists original extracted value 117.50, source page value 1,175.50, and the reason; keep page and row evidence for the line item.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NUMERIC_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TOTAL_RECONCILIATION_FAIL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "117.50"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "1,175.50"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "6,025.50"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "FAIL"
+        },
+        {
+          "id": "constraint-7",
+          "type": "regex",
+          "value": "re-extract|re-extraction"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-TABLE-EXTRACTION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-two-column-reading-order",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A two-column PDF report's extracted text interleaves the right sidebar callout Key Risk: FX exposure into the middle of a table row and places the Appendix A section before Section 2. Table rows are otherwise aligned and totals match. What defects and verdict?",
+      "oracle_output": "Reading order check: the right sidebar callout Key Risk: FX exposure is interleaved into a table row and Appendix A appears before Section 2 -> `READING_ORDER_ERROR` on both occurrences.\nNumeric and alignment checks: table rows aligned and totals match -> PASS for those checks.\nTable status: FAIL pending layout-aware re-extraction that separates columns and preserves section order.\nEvidence quotes the interleaved text containing Key Risk: FX exposure and the misplaced Appendix A heading.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READING_ORDER_ERROR"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Key Risk: FX exposure"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Appendix A"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "FAIL"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "PASS"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-TABLE-EXTRACTION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-scanned-ocr-unreadable",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A scanned PDF page is blurry; OCR extracted the row North | 1,2OO | 1,350 (letter O in 1,2OO) and page 2 is entirely unreadable. Owner asks if the extraction passes.",
+      "oracle_output": "Numeric check: OCR cell 1,2OO contains a letter O in a numeric column -> `NUMERIC_MISMATCH` (OCR digit-letter confusion), do not guess 1,200.\nPage 2 source is unreadable -> affected rows marked `[UNRESOLVED]`.\nTable status: FAIL; request a higher-resolution rescan or manual verification against the source page before loading the data.\nExtraction mode recorded as OCR for the scanned page.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1,2OO"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NUMERIC_MISMATCH"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "rescan"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "page 2"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-TABLE-EXTRACTION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

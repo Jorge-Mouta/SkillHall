@@ -1,0 +1,49 @@
+{
+  "skill": "build-cache-graph-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our monorepo build cache keys for missing transitive inputs.",
+      "Check whether affected-only CI tests include packages that depend on the changed package.",
+      "Find cycles in our workspace package graph.",
+      "Review our CI cache restore keys for stale partial matches.",
+      "Check if PR cache writes can poison caches used by main.",
+      "Audit task runner inputs and outputs for undeclared generated files.",
+      "Verify a change to our shared UI package triggers all dependent builds.",
+      "Check whether our build cache key includes the lockfile and toolchain version.",
+      "Audit affected-change selection when a root config file changes.",
+      "Review monorepo dependency graph for undeclared workspace imports."
+    ],
+    "near_miss_negatives": [
+      "Audit our GitHub Actions workflow permissions and pinned actions.",
+      "Diagnose a flaky integration test that fails intermittently in CI.",
+      "Check our test suite for missing edge-case coverage.",
+      "Design module boundaries for our backend service.",
+      "Review our Dockerfile for root user and unpinned base image."
+    ],
+    "sibling_distractors": [
+      "Audit our release rollback checklist before deploy.",
+      "Review our build logs for PII leakage."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit monorepo cache keys, graph cycles, and affected-only test selection.",
+      "Find stale-cache risks in our incremental build configuration.",
+      "Verify cache poisoning protections and affected graph completeness in CI."
+    ],
+    "near_miss_negatives": [
+      "Check whether our CI workflow file has overly broad permissions.",
+      "Quarantine a flaky test after diagnosing its timing dependency.",
+      "Audit our test suite for duplicated test names."
+    ],
+    "sibling_distractors": [
+      "Review our container build hardening.",
+      "Plan a staged rollout with rollback verification."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "screen-reader-state-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our async toast for screen reader announcement and aria-live timing.",
+      "Check whether streaming chat output floods aria-live regions.",
+      "Verify focus returns to the button after our modal dialog closes.",
+      "Audit form validation errors for screen reader announcement.",
+      "Check if a toast inserted with its text is missed by screen readers.",
+      "Review polite versus assertive announcements for status updates.",
+      "Check where focus lands when a list item is removed from the DOM.",
+      "Audit loading and busy states for assistive technology feedback.",
+      "Make sure repeated identical error messages re-announce.",
+      "Review a component that re-renders the focused control during async save."
+    ],
+    "near_miss_negatives": [
+      "Audit this page for heading order, alt text, and contrast failures.",
+      "Review mobile layout overflow and visual hierarchy.",
+      "Design keyboard-only navigation for our app.",
+      "Animate the host toast with theme-aware Web Animations.",
+      "Write a WCAG accessibility conformance statement."
+    ],
+    "sibling_distractors": [
+      "Audit ARIA semantics errors in our static HTML templates.",
+      "Design a multi-step form flow with accessible labels."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit dynamic live-region announcements and focus recovery in our UI.",
+      "Check streaming output and toast updates for screen-reader flooding.",
+      "Review async validation and dialog close focus behavior for screen readers."
+    ],
+    "near_miss_negatives": [
+      "Check color contrast ratios across our theme.",
+      "Audit our translation bundle for missing locale keys.",
+      "Design focus styles for buttons and inputs."
+    ],
+    "sibling_distractors": [
+      "Review our dialog component for static WCAG markup issues.",
+      "Audit keyboard focus trap implementation."
+    ]
+  }
+}

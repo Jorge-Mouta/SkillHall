@@ -169,10 +169,61 @@
         </article>
       </section>
       <section class="ver-section" id="support" aria-labelledby="supportHeading">
+        <div class="ver-section-head">
+          <span class="mono-pill">Maintenance</span>
+          <span class="mono-pill is-pass">Active</span>
+        </div>
         <h2 class="ver-h2" id="supportHeading">Support SkillHall</h2>
+        <p class="ver-lead">SkillHall is maintained in public. Sponsorship goes toward the ongoing upkeep of the registry: reviewing new proposals, keeping contracts and fixtures accurate, and shipping releases.</p>
         <p class="ver-body">Voluntary sponsorship helps maintain the public catalogue, review new skills, improve examples and keep verification tools working. Skills, tooling and fixes stay available under MIT. Sponsorship buys no placement, verification status or influence over reviews.</p>
-        <p class="ver-body">You can also help by reporting a broken example or contributing a test.</p>
-        <a class="btn btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Support Jorge on GitHub Sponsors</a>
+
+        <div class="support-grid">
+          <article class="ver-criteria-card">
+            <span class="support-card-tag">Review &amp; triage</span>
+            <p class="ver-criteria-text">Reading incoming <strong>skill proposals</strong>, checking them against existing jobs and slugs, and tightening <em>Use when</em> / <em>Do not use for</em> boundaries before anything is published.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="support-card-tag">Contracts &amp; checks</span>
+            <p class="ver-criteria-text">Maintaining the linter, deterministic verifier scripts, and CI gates, and updating trigger suites and worked examples when a contract changes.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="support-card-tag">Releases &amp; site</span>
+            <p class="ver-criteria-text">Building fresh <code>all-skills.zip</code> archives, publishing GitHub Releases, and keeping <code>api/v1/</code>, <code>llms.txt</code>, and the static site in sync.</p>
+          </article>
+        </div>
+
+        <h3 class="support-subhead">Recent maintenance</h3>
+        <div class="support-log">
+          <div class="support-log-row">
+            <span class="support-log-date">2026-12-24</span>
+            <p class="support-log-text">Released <strong>v1.1.0</strong> with <strong>319 skills</strong> and <strong>161 bundles</strong>, plus accepted skill proposals #19–#21. <a href="https://github.com/pipeline-foundry/SkillHall/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">Release</a> · <a href="https://github.com/pipeline-foundry/SkillHall/pull/23" target="_blank" rel="noopener noreferrer">PR #23</a></p>
+          </div>
+          <div class="support-log-row">
+            <span class="support-log-date">2026-12-22</span>
+            <p class="support-log-text">Expanded the registry to 13 project themes and 256 skills, and added security, marketing, and desktop workflows. <a href="https://github.com/pipeline-foundry/SkillHall/pull/18" target="_blank" rel="noopener noreferrer">PR #18</a></p>
+          </div>
+          <div class="support-log-row">
+            <span class="support-log-date">2026-12-21</span>
+            <p class="support-log-text">Initial public release <strong>v1.0.0</strong> with 123 skills and 31 project bundles. <a href="https://github.com/pipeline-foundry/SkillHall/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Release</a></p>
+          </div>
+        </div>
+        <p class="ver-body">All commits, pull requests, CI runs, and releases are public on <a class="support-inline-link" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+
+        <h3 class="support-subhead">Help without sponsoring</h3>
+        <ul class="support-help-list">
+          <li><strong>Report a problem:</strong> open an issue for a broken example, stale link, or incorrect fixture.</li>
+          <li><strong>Suggest a skill:</strong> file a proposal with a real failure trace from your own agent work.</li>
+          <li><strong>Contribute a fix:</strong> small pull requests with tests or corrected fixtures are welcome.</li>
+        </ul>
+
+        <div class="ver-cta-row support-cta-row">
+          <a class="btn btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">
+            <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
+            <span>Support Jorge on GitHub Sponsors</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=skill-proposal.yml" target="_blank" rel="noopener noreferrer">Suggest a skill</a>
+          <a class="btn btn-secondary" href="https://github.com/pipeline-foundry/SkillHall/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+        </div>
       </section>
     </div>
   </main>

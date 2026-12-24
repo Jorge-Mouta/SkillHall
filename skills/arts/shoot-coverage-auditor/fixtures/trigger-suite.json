@@ -1,0 +1,49 @@
+{
+  "skill": "shoot-coverage-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our 30-photo lookbook shortlist against all 900 frames shot yesterday — are whole angles missing?",
+      "Did we only pick golden-hour shots while claiming the gallery shows full-day lighting conditions?",
+      "Check if 18 of our 40 selects come from a single 20-frame burst of one pose.",
+      "Compare focal length and portrait/landscape mix between our shoot log and client selects.",
+      "Find which required product detail angles were never selected in this edit.",
+      "See if client rejection favorites skew entirely toward tight crops while wide context shots vanished.",
+      "Audit contact-sheet selects for representation of all four models we photographed.",
+      "Check if our portfolio set of 12 interior photos is just 6 angles of the same room.",
+      "Build a category coverage table comparing captured frames to our select folder.",
+      "Recommend exact frame IDs to swap so missing side angles replace duplicate bursts."
+    ],
+    "near_miss_negatives": [
+      "Critique the rule-of-thirds balance of photo IMG_4021.",
+      "Write a pre-production shot list for a 2-day commercial shoot.",
+      "Run a two-proportion z-test on our clinical trial data.",
+      "Scrub EXIF GPS tags from all photos in the select folder.",
+      "Plan camera lens rentals for next week's shoot."
+    ],
+    "sibling_distractors": [
+      "Create a shooting schedule and focal plan for golden-hour exteriors.",
+      "Review composition, light falloff, and eye-line in this hero portrait."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check whether our 24 selects under-represent side profiles or wide establishing shots from the shoot log.",
+      "Audit our product gallery edit for burst redundancy crowding out alternate colors.",
+      "Verify every model and outfit required by the brief appears in our shortlist."
+    ],
+    "near_miss_negatives": [
+      "Color-grade the 30 selected RAW photos for consistent skin tones.",
+      "Remove backgrounds on all shortlisted product shots.",
+      "Analyze statistical significance of user click-through experiments."
+    ],
+    "sibling_distractors": [
+      "Plan lighting setups and lens choices for an indoor product shoot.",
+      "Critique negative space and balance in my selected cover photo."
+    ]
+  }
+}

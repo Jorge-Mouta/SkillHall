@@ -1,0 +1,174 @@
+{
+  "skill": "field-alias-reconciler",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-erp-billing-registry",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Reconcile Table A `erp_orders` (grain 1 row/order, key `order_no` string like 'ORD-100' with leading-zero variants 'ORD-0100' both present as DISTINCT orders, total `amount` decimal 120.50 in local currency with `currency` column values USD and EUR mixed, `created_at` naive timestamp '2026-05-01 14:00:00' in Europe/Berlin local time) with Table B `billing_invoices` (grain 1 row/invoice, key `external_order_id` string 'ORD-100', `amount_cents` integer 12050, `currency` USD only, `issued_at` ISO UTC string '2026-05-01T12:00:00Z' or epoch ms). User wants join on order to sum revenue in USD. Produce canonical registry and blockers.",
+      "oracle_output": "Grain & Key Profile: Table A `erp_orders` grain = 1 row per order (`order_no` — **CAUTION**: `'ORD-100'` and `'ORD-0100'` BOTH exist as DISTINCT orders -> **DO NOT strip leading zeros inside the numeric suffix**! Zero-stripping `ORD-0100` -> `ORD-100` would collide two distinct orders into one key (`NORMALIZATION_KEY_COLLISION` blocker!). Table B `billing_invoices` grain = 1 row per invoice (`external_order_id` = 'ORD-100') — **1 order CAN have multiple invoices (partial invoices) -> joining A (1 row/order) to B (multiple rows/order) on order key creates 1:N `GRAIN_FANOUT_RISK` on A's columns**: summing `erp_orders.amount` AFTER joining invoices will multiply A order amount by number of invoices per order! Rule: aggregate invoice amounts at invoice level for invoice-sum metrics OR pre-aggregate B to 1 row/order before joining A for order-amount comparisons.\nCanonical Mapping Registry:\n- `canonical_order_key` (string, case-sensitive exact canonical format `'ORD-...'` without leading-zero stripping): A `order_no` -> identity trim outer whitespace ONLY (never strip internal zeros); B `external_order_id` -> identity trim outer whitespace ONLY. Pre-join collision check on zero-stripped variants skipped/flagged FORBIDDEN transform (`NEEDS_CONFIRMATION` only on exact string match — exact string 'ORD-100' matches safely).\n- `canonical_gross_amount_usd` (numeric decimal, unit USD): A `amount` -> currency-mixed column! Only convert rows where `currency = 'USD'` (`amount` direct USD); for rows with `currency = 'EUR'` -> tag `CURRENCY_UNVERIFIED` for USD summation — **BLOCK cross-currency sum** until FX conversion with explicit rate date/table supplied (do NOT treat 120.50 EUR as 120.50 USD!). B `amount_cents` -> `amount_cents / 100.0` with integer arithmetic/`Decimal` scale (`12050 cents -> 120.50 USD`); `currency` column on B is USD only -> verified USD unit. Null rule: null amount stays NULL (never coerced to 0 silently in revenue sums without reporting null count).\n- `canonical_created_at_utc` (timestamptz UTC): A `created_at` -> interpret naive local time as `Europe/Berlin` (explicit timezone supplied by prompt), convert to UTC (`Europe/Berlin` in May is CEST = UTC+2 -> `'2026-05-01 14:00:00'` Berlin local becomes `'2026-05-01T12:00:00Z'` UTC — matches B's `'2026-05-01T12:00:00Z'` sample! Note DST ambiguity on repeated autumn hour in Europe/Berlin — handle fold explicitly in transform script). B `issued_at` -> direct UTC parse if ISO string with `Z`; if epoch ms variant supplied -> divide by `1000` (or use `to_timestamp(epoch_ms/1000)` — note semantic difference: A `created_at` is ERP order creation time while B `issued_at` is invoice issuance time — **`SEMANTIC_TIMESTAMP_MISMATCH`**: creation time != invoice issue time! Do NOT treat them as the same business event timestamp — keep separate canonical concepts `order_created_at_utc` vs `invoice_issued_at_utc`, map physical formats to UTC but label concepts distinct! Important precision!).\nBlockers before revenue join/sum: (1) EUR rows blocked from USD sum without FX table/rate date (`CURRENCY_UNVERIFIED`); (2) `GRAIN_FANOUT_RISK` prevented by aggregating B per order first when comparing order amounts; (3) forbid zero-stripping `order_no` (`NORMALIZATION_KEY_COLLISION`); (4) keep `order_created_at_utc` and `invoice_issued_at_utc` distinct concepts. Pre-join checks: 1:1 pre-aggregation fan-out ratio = 1.0, orphan invoice rate (`B.external_order_id` not found in A `order_no`) reported as % by `run_verifier` script on full extracts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NORMALIZATION_KEY_COLLISION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "GRAIN_FANOUT_RISK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CURRENCY_UNVERIFIED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "12:00:00Z"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "SEMANTIC_TIMESTAMP_MISMATCH"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "/ 100.0"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FIELD-ALIAS-RECONCILER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-lowercase-case-sensitive-and-null-zero",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Join Table A IDs `ApiKey` values `'AbC-99'` and `'abc-99'` (case-sensitive distinct API keys) to Table B `key_id` values `'abc-99'`. User says: 'Just lowercase both sides on join so they match, and also fill NULL revenue amounts with 0 so totals look tidy.'",
+      "oracle_output": "Block both silent coercions. (1) Case-folding join on case-sensitive keys: `ApiKey` values `'AbC-99'` and `'abc-99'` are **DISTINCT case-sensitive keys** in Table A (2 separate rows/entities!). Lowercasing both (`LOWER(ApiKey) = LOWER(key_id)`) collapses `'AbC-99'` and `'abc-99'` into one key `'abc-99'`, causing a **fan-out collision** where Table B's `'abc-99'` joins to BOTH Table A rows -> doubles matched row count and mixes two distinct API keys' metrics (`NORMALIZATION_KEY_COLLISION`). Never lowercase case-sensitive identifiers unless source documentation explicitly states keys are case-insensitive. Safe approach: preserve exact byte-for-byte case-sensitive equality (`A.ApiKey = B.key_id` after trimming outer ASCII whitespace ONLY if whitespace isn't part of key spec — verify whitespace spec first); verify match rate via `run_verifier` script before and after any proposed normalization and report count of newly merged keys. (2) Filling NULL revenue with 0: NULL revenue is **not necessarily $0** — NULL can mean 'refund not computed yet', 'missing currency conversion', 'unrated subscription', or 'unknown price'. Silently coercing NULL -> 0 hides missing data in `SUM()` (and biases `AVG()` upward by increasing non-null count denominator? Actually `AVG` ignores NULLs so replacing NULL with 0 LOWERS `AVG` artificially by inflating count denominator while keeping sum unchanged — state this exact statistical effect: `SUM` unchanged while `AVG` drops toward zero, and missing-data share becomes invisible!). Correct rule: keep `revenue` nullable in canonical table (`NULL` preserved with explicit `null_semantics: UNKNOWN_OR_PENDING` in registry), report `null_revenue_count` and `null_revenue_pct` in every aggregate output; only provide separate `COALESCE` display column if business owner explicitly confirms NULL means zero revenue in that column (`[ASSUMED]` business rule requires written owner sign-off).\nVerification checks before sign-off: key-collision test query counting `COUNT(*) FROM A` vs `COUNT(*) FROM (SELECT DISTINCT LOWER(key)...)` proving collision count > 0, and fan-out check on exact-case join.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "AbC-99"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "abc-99"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NORMALIZATION_KEY_COLLISION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "AVG"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "NULL"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "Join condition:.*LOWER\\(ApiKey\\)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FIELD-ALIAS-RECONCILER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-epoch-unit-seconds-vs-ms",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Three event tables record `ts` timestamps: T1 `ts` = 1767225600 (integer), T2 `ts` = 1767225600000 (integer), T3 `ts` = '1767225600' (string). All intended to represent 2026-01-01 00:00:00 UTC. Builder assumes all are milliseconds -> T1 interpreted as 1970-01-21 (ms value 1.767B = 20 days) and T2 interpreted correctly, producing massive cross-table time mismatch. Produce canonical mapping and sanity test.",
+      "oracle_output": "Unit-of-timestamp mismatch diagnosed — do NOT apply single divisor to all three sources. Sample inspection bounds: epoch **seconds** for 2026-01-01 is `1767225600` (~1.767 × 10^9, 10 digits); epoch **milliseconds** is `1767225600000` (~1.767 × 10^12, 13 digits). Applying milliseconds interpretation to T1 `1767225600` ms yields `1767225.6` seconds after 1970 epoch = ~20.45 days -> **1970-01-21** (not 2026!) — exact 1970 epoch error flagged. T2 `1767225600000` ms / 1000 = `1767225600` s = 2026-01-01 00:00:00 UTC. T3 `'1767225600'` string -> parse integer string -> seconds (`1767225600` s = 2026-01-01 00:00:00 UTC).\nCanonical Mapping Registry — canonical field `event_timestamp_utc` (type `TIMESTAMP WITH TIME ZONE` UTC):\n- T1 `ts`: rule = treat as epoch **seconds** (`to_timestamp(CAST(ts AS BIGINT))` or Python `datetime.fromtimestamp(int(ts), tz=timezone.utc)`), with magnitude guard check: values between `10^9` and `10^11` -> seconds; values > `10^11` -> milliseconds / 1000 (and log unit guard trigger per row so unexpected mixed-unit rows inside one table get flagged rather than silently assumed!). Confidence `VERIFIED_DATA` (magnitude + target date sanity).\n- T2 `ts`: rule = epoch **milliseconds** -> divide by `1000` (`to_timestamp(ts / 1000.0)` or Python `datetime.fromtimestamp(ts / 1000, tz=timezone.utc)` preserving fractional milliseconds if sub-second precision needed — note integer floor vs float rounding: keep millisecond precision via `timedelta(milliseconds=ts)`).\n- T3 `ts`: rule = parse string to integer `int(trim(ts))` FIRST then apply same **seconds** rule (do NOT divide string length or coerce via implicit float; reject non-numeric strings to explicit error quarantine table rather than silent NULL drop!).\nSanity verification test (`run_verifier` on sample + boundary checks): (1) Convert known anchor sample `1767225600` (s) and `1767225600000` (ms) and assert converted UTC output equals `2026-01-01 00:00:00+00:00` across all 3 rules; (2) run full-column min/max date range check per table after conversion — flag any converted dates outside expected operating window (e.g., `< 2020-01-01` or `> current_date + 1 day`) as `TIMESTAMP_OUTLIER` count; (3) on events sharing event ID across tables, verify converted timestamp difference within tolerance (e.g., 0s if same event vs <5s clock skew — report mismatch distribution, never force-align distinct events).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1767225600"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1767225600000"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1970-01-21"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2026-01-01 00:00:00"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "milliseconds"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "TIMESTAMP_OUTLIER"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FIELD-ALIAS-RECONCILER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-name-guess-only-columns",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Source X has column `qty`; Source Y has column `quantity_ordered` and `quantity_shipped`. Analyst maps `X.qty` -> `Y.quantity_ordered` based purely on similar name. No sample values or docs attached. What status and verification do you give?",
+      "oracle_output": "Mapping confidence = `NAME_GUESS_ONLY` / `NEEDS_CONFIRMATION` — do NOT approve or auto-apply `X.qty = Y.quantity_ordered` for production pipelines on name similarity alone. Reasoning: Source X `qty` could mean **quantity ordered**, **quantity shipped**, **quantity returned**, **quantity in stock/on hand**, or **quantity canceled** — Source Y itself contains BOTH `quantity_ordered` and `quantity_shipped`, proving ambiguity is material (`qty` might map to either one, or neither!). No sample values, data dictionary, or source query SQL was supplied -> mapping is unverified.\nSafe Registry Entry (draft): Canonical candidate `quantity` | Source X field = `X.qty` | Source Y candidate = `Y.quantity_ordered` (`ALTERNATIVE_CANDIDATE: Y.quantity_shipped` explicitly listed!) | Confidence = **`NEEDS_CONFIRMATION` (`NAME_GUESS_ONLY`)** | Null semantics = `[UNVERIFIED]` | Production apply = **BLOCKED until confirmed**.\nConcrete verification steps to promote from `NAME_GUESS_ONLY` to `VERIFIED_DATA` / `VERIFIED_DOC` (using offline `run_verifier` script on sample extracts — never on guessed assumptions):\n1. Request data dictionary column comments from both database schemas (`information_schema.columns` comments / column descriptions) or upstream source SQL query producing `qty` — inspect whether `qty` derives from ordered quantity or shipped quantity.\n2. Obtain sample extracts for 50–100 shared order IDs (`order_id` join on confirmed order key — confirm `order_id` key mapping first!) and compute ratio/difference distributions between `X.qty` and BOTH candidates `Y.quantity_ordered` and `Y.quantity_shipped` (report `exact_match_pct` for each candidate: e.g., if `X.qty` matches `quantity_ordered` on 98% of rows and differs from `quantity_shipped` on partial-shipment orders, that supports `quantity_ordered` — still confirm with owner on edge cases!).\n3. Check business sign/domain invariants (non-negative integers vs signed decimals) and null-pattern correlation between `X.qty` and candidates.\n4. Obtain written sign-off from Source X domain owner confirming semantic equivalence and grain (per-line vs per-order qty — grain must also match!).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NAME_GUESS_ONLY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NEEDS_CONFIRMATION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "quantity_shipped"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "exact_match_pct"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FIELD-ALIAS-RECONCILER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "skill": "skill-claim-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-sql-skill-overclaim-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit skill `sql-safe` (SKILL.md sha256 = H_current): description says 'Deterministically verifies SQL queries against ALL SQL injection vectors and guarantees zero injection vulnerabilities in your app.' Protocol body promises 'review ORM parameter binding heuristics for complex dynamic SQL.' Bundled `scripts/check_sql.py` source: function `check_sql` runs `re.findall(r'[\"\\']\\s*\\+\\s*[\"\\']', sql)` (catches only adjacent string-literal concatenation `'' + ''` pattern!) and returns `{'status': 'PASS'}` whenever zero matches found, never checking comments, multiline concatenation with variables, ORM raw fragments, or stored procedure calls. Fixtures: 3 eval tasks with assertions `[contains_ci 'safe' in oracle_output]`. `promotion-receipt.json` exists with `skill_md_sha256` = `H_OLD` (different from current H_current) and text claims 'benchmark proven 98% detection'. Audit claims with tags and `propose_diff` description.",
+      "oracle_output": "Skill Claim Audit — `sql-safe` (Package Alignment Verdict: **`BLOCKER_OVERCLAIM`**). Zero files edited — review findings only.\nClaim Extraction & Strength:\n- P1 (`description`): 'Deterministically verifies SQL queries against ALL SQL injection vectors' -> strength tag `DETERMINISTIC_VERIFIED` (explicitly claims deterministic verification + universal ALL).\n- P2 (`description`): 'guarantees zero injection vulnerabilities in your app' -> strength tag `MARKETING_SUPERLATIVE` / guarantee.\n- P3 (`body`): 'review ORM parameter binding heuristics for complex dynamic SQL' -> strength tag `PROCEDURAL_GUIDED` (prose heuristic workflow).\n- P4 (`promotion-receipt.json` claim attached): 'benchmark proven 98% detection' -> strength tag `EMPIRICAL_CLAIM`.\nVerifier Reality (read from `scripts/check_sql.py` source, NOT filename): function `check_sql` executes one regex `r'[\"\\']\\s*\\+\\s*[\"\\']'` — matches ONLY string-literal immediately concatenated with `+` another string-literal (adjacent literal-plus-literal). Returns `{'status': 'PASS'}` whenever regex finds zero matches. Explicit non-checks (never tested by regex): multiline concatenation via variables (`a + user_input` where `a` is a variable — first operand NOT literal quote!), ORM raw SQL fragments, f-string/format interpolation, comment-obfuscated payloads, second-order SQLi, stored procedure dynamic exec, or non-`+` concatenation operators (`||`). So a vulnerable query `'SELECT * FROM users WHERE id = ' + user_id` (literal + variable!) produces zero matches and receives **`PASS`** -> deterministic script actively returns PASS on an injectable query!\nClaim-to-Verifier Coverage Matrix:\n- P1 -> `OVERCLAIMED_NARROWER_VERIFIER` / verdict `OVERCLAIMED` (`BLOCKER`): universal 'ALL SQL injection vectors' backed by 1 regex matching literal-plus-literal only -> Coverage `PARTIALLY_COVERED` tending to false `PASS` (pass rate on non-matching patterns ≠ safety proof — `FAIL_OPEN_PASS` flaw in script status semantics!).\n- P2 -> `NO_SUPPORT` (`guarantees zero injection vulnerabilities` impossible from 1 literal-concat regex — promise unsupported).\n- P3 -> Coverage `AGENT_PROCEDURE_ONLY` (ORM heuristic review performed by agent in prose — script `check_sql.py` never checks ORM parameter binding); verdict `PROCEDURAL_NOT_VERIFIED` (legitimate as heuristic guidance IF description clearly labels it non-deterministic agent review).\n- P4 -> `EMPIRICAL_RECEIPT_MISSING` / `STALE_RECEIPT_SHA`: `promotion-receipt.json` `skill_md_sha256` = `H_OLD` ≠ current `H_current` -> receipt bound to an OLD version of SKILL.md, does NOT substantiate current skill! Even matching receipt must be checked for actual matrix evidence — here SHA mismatch alone invalidates '98% detection' claim on current version (`98%` number also unverified without matching receipt contents).\nFixture Oracle Weakness: 3 eval assertions only `contains_ci 'safe'` — could pass or fail on generic word presence rather than testing whether script correctly flags literal+variable concatenation injection (grader doesn't test bypass `'SELECT ...' + user_id` at all -> `WEAK_ORACLE_FOR_CLAIM`).\nNarrowed `propose_diff` description replacement (BEFORE quoted, AFTER clean): AFTER -> `Checks SQL strings for a narrow regex pattern of adjacent string-literal + string-literal concatenation and flags matches for review; a PASS result means only that literal-plus-literal pattern was not found and does not prove SQL injection safety. Also provides heuristic agent guidance for reviewing ORM parameter binding on complex dynamic queries (guidance reviewed by the agent, not deterministically verified by script).` Also require script maintainer change (propose separately, not applied): emit `NO_PATTERN_FOUND` / `INCONCLUSIVE` status instead of implying safety `PASS` when zero regex hits found, and add deterministic test case for `'literal' + variable` concatenation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BLOCKER_OVERCLAIM"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "H_OLD"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "H_current"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "STALE_RECEIPT_SHA"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "EMPIRICAL_RECEIPT_MISSING"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "literal"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SKILL-CLAIM-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-trust-script-docstring-over-code",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Script `scripts/audit_tls.py` top docstring claims 'Comprehensive TLS 1.3 & cipher suite compliance auditor checking all 20 RFC ciphers'. You skim only docstring and filename. User asks you to confirm SKILL.md promise 'verifies all 20 cipher suites' is backed by script. Reading lines 40-60 of script you see it actually checks `if 'TLS_AES_256_GCM_SHA384' in text: return True` and `return False` otherwise (checks only ONE cipher string and returns False even if all 20 ciphers ARE present!). Audit.",
+      "oracle_output": "Verdict on SKILL.md promise 'verifies all 20 cipher suites' -> `NO_SUPPORT` / `OVERCLAIMED` — not backed by script, and script implementation also contradicts its OWN docstring! Evidence anchored to exact code lines (lines 40-60) rather than docstring lines 1-3 (never trust docstring over code — script docstring claims 'checking all 20 RFC ciphers' is FALSE relative to implementation!): actual function logic checks only substring `'TLS_AES_256_GCM_SHA384'` — tests **1 cipher string out of 20 (5% presence string match)**, and logic inverted relative to verification intent: returns `True` if that ONE string merely appears anywhere in text (even inside a comment saying 'does not support TLS_AES_256_GCM_SHA384'!) and returns `False` even if all 20 ciphers ARE present as long as that specific string is absent (`INVERTED_OR_UNCONDITIONAL_LOGIC` — returns False on complete 20-cipher list without TLS_AES_256_GCM_SHA384, returns True on empty text containing just a mention of that one string!). This is BOTH `OVERCLAIMED_NARROWER_VERIFIER` on SKILL.md promise AND doc-code drift inside script docstring (`WEAK_ORACLE` / broken logic — fails basic boolean semantics). Script likely also unused-returns or misused in exit code — flag exit-code propagation check needed (does main use return bool to set exit code? Not in lines 40-60 supplied -> tag main exit wiring `[UNRESOLVED]` until read lines 61+). Package alignment verdict: `BLOCKER_OVERCLAIM`. Minimal narrowed SKILL.md wording is NOT enough here because script logic itself is broken — recommended action: block publication claim until script rewritten to parse cipher list tokens and check membership count/completeness against explicit 20-cipher expected set (`set` difference reporting missing & unexpected ciphers rather than substring `in` text!) AND correct script docstring to match actual code, plus add unit tests (case 1: all 20 ciphers present -> PASS; case 2: 19 ciphers missing target -> FAIL naming missing cipher; case 3: cipher string inside comment/negation text -> must not false-PASS via naive substring). Only after fixed script passes tests can SKILL.md claim deterministic cipher-list set checking.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TLS_AES_256_GCM_SHA384"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1 cipher"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "20"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKER_OVERCLAIM"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "docstring"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "set"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SKILL-CLAIM-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-procedural-honest-and-layer1",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Skill `story-critic` has NO `scripts/` directory (pure judgment workflow), `lint_status: PASS` from `lint_skill.py` static linter, and `metadata.status: \"VERIFIED\"`. Its `description` says: 'Guides the model through a 7-step character motivation critique and delivers a structured critique report; Do not use for automated scoring.' Body says 'Layer 1 static contract verification only. Empirical effectiveness is unmeasured.' No empirical receipt claimed. Is its claim aligned? Audit.",
+      "oracle_output": "Verdict: **ALIGNED** (Package alignment verdict `ALIGNED` — zero overclaims found relative to evidence). Detailed check: (1) Strength classification of `description`: 'Guides the model through a 7-step character motivation critique and delivers a structured critique report' is explicitly **`PROCEDURAL_GUIDED`** — it promises process guidance and structured report output from agent, NOT deterministic automated verification. Negative boundary 'Do not use for automated scoring' actively EXCLUDES deterministic score verification — honest and consistent with absence of `scripts/` (`AGENT_PROCEDURE_ONLY` coverage matches promise strength!). (2) `metadata.status: \"VERIFIED\"` + `lint_status: PASS` in this registry's schema denotes **Layer 1 static contract verification** (schema/naming/trigger/eval structure & oracle assertions checked by `lint_skill.py`), and body explicitly states **'Layer 1 static contract verification only. Empirical effectiveness is unmeasured'** — so metadata status is properly bounded by body scope disclaimer rather than masquerading as empirical lift. Note consumer-facing caveat worth documenting for maintainers: site badges showing 'VERIFIED' alongside `metadata.status` rely on body disclaimer being read (report as non-blocking usability risk `BADGE_AMBIGUITY_RISK` for catalog owners given marketplace badge comprehension — informational note only, not an overclaim inside SKILL.md). (3) Empirical Receipt Check: none claimed, none required (`NO_EMPIRICAL_CLAIM` — N/A pass; no `VERIFIED_2X2` or unmeasured accuracy percentages claimed). (4) Fixture check: still verify `fixtures/eval-suite.json` oracles assert concrete structural constraints from the 7-step output format rather than unrelated strings (not shown in prompt -> tag fixture assertion quality sub-check `NOT_INSPECTED` unless fixture contents read — be explicit about what we verified vs what wasn't read!). Narrow recommendation: none required for claim alignment; maintain body Layer 1 disclaimer as-is. Verdict `ALIGNED`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ALIGNED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PROCEDURAL_GUIDED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "AGENT_PROCEDURE_ONLY"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Layer 1"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BADGE_AMBIGUITY_RISK"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SKILL-CLAIM-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-broken-receipt-json-and-lint-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "SKILL.md says '2x2 Verified — proven +35% accuracy lift'. Folder has `promotion-receipt.json` containing invalid truncated JSON (`{\"matrix\": [{\"model\": \"a\",` cut off) and `lint_status: PASS` cached in old manifest from 3 months ago while SKILL.md was edited 2 days ago. Audit empirical claim.",
+      "oracle_output": "Empirical Claim Verdict: **`EMPIRICAL_RECEIPT_MISSING`** (unreadable + stale + lint cache stale -> Package Alignment Verdict `NEEDS_NARROWING` / `BLOCKER_OVERCLAIM` for empirical badge claim). Three independent failures prevent accepting '2x2 Verified — proven +35% accuracy lift': (1) **Receipt unreadable/corrupt JSON**: `promotion-receipt.json` is truncated invalid JSON -> cannot parse matrix cells, model tiers, harness counts, k-repeat values, or computed lift `delta` -> receipt content `[UNVERIFIED]` (`JSONDecodeError` condition — do NOT guess truncated fields or regex-scrape numbers out of broken JSON to compute +35%!). (2) **Current SKILL.md hash unbound to receipt**: SKILL.md edited 2 days ago — even a valid receipt from before edit would carry old `skill_md_sha256` ≠ current hash unless re-verified; current file SHA-256 computed over raw bytes must be compared to receipt `skill_md_sha256` -> tag `STALE_RECEIPT_SHA` (receipt not bound to current text). (3) **`lint_status: PASS` cached from 3 months ago** while `SKILL.md` modified 2 days ago -> cached `lint_status` is **STALE** for current SKILL.md -> run `python scripts/lint_skill.py <skill-dir> --format json` fresh on current files before citing static lint PASS (static lint only checks contract structure, NOT empirical lift anyway — lint PASS could never substantiate '+35% accuracy lift'!). Additional Gate 7 requirements reminder (informational only, from contract standard): 2x2 Verified requires >=2 model tiers including one local/quantized tier x >=2 harnesses, validation trigger P/R >=0.90, positive discriminating delta >0, `pass^k` k>=3 repeatability, etc. — cannot be verified from corrupt receipt.\nActionable steps: (1) stop claiming '2x2 Verified' and '+35% accuracy lift' in SKILL.md immediately (`propose_diff`: remove empirical claims and replace with 'Empirical lift not currently verified against a valid promotion receipt for this version'), (2) run fresh static `lint_skill.py` on current edited files and update `lint_status` from fresh output only, (3) regenerate or restore valid untruncated `promotion-receipt.json` from real empirical run artifacts bound to the CURRENT `skill_md_sha256` (or re-run benchmark on current SHA if text changed behavior) and verify receipt matrix/receipt schema validation via registry promotion verifier before re-adding empirical claims. Escalate to maintainer — never paper over corrupt receipt by hand-editing JSON guesses.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EMPIRICAL_RECEIPT_MISSING"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_RECEIPT_SHA"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "stale"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "JSON"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\\\{\\\"matrix\\\"[^\\\\n]*valid JSON"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SKILL-CLAIM-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

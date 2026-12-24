@@ -1,0 +1,49 @@
+{
+  "skill": "model-run-provenance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our LLM summarization benchmark — model field just says 'latest' alias.",
+      "Check if we archived system prompts and RAG context for our agent runs.",
+      "Review run manifest for temperature, seed, and repeat count k.",
+      "Only best of 5 model runs got reported — audit variance and cherry-picking.",
+      "Verify prompt file SHA-256 hashes in our run logs match local prompt files.",
+      "Audit LLM-as-judge model snapshot pin and judge prompt hash.",
+      "Can another lab reproduce our synthetic dataset generation runs from these logs?",
+      "Find unpinned model versions and missing max_tokens settings in experiment configs.",
+      "Check if paper reports temperature 0 but logs show temperature 0.7.",
+      "Audit tool schemas and agent step histories recorded for our multi-step runs."
+    ],
+    "near_miss_negatives": [
+      "Audit our pip requirements.txt and Python conda environment.",
+      "Run 100 LLM benchmark calls on a paid API now.",
+      "Calibrate subjective LLM judge agreement on blind swaps.",
+      "Train a fine-tuned model on our dataset.",
+      "Write a grant proposal narrative for our research."
+    ],
+    "sibling_distractors": [
+      "Audit environment packages and non-LLM random seeds.",
+      "Calibrate LLM judge agreement and position bias."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify reproducibility metadata of LLM-generated study artifacts.",
+      "Check repeat-run variance and seed parameters in model run manifests.",
+      "Audit whether prompt and retrieval contexts were archived with hashes."
+    ],
+    "near_miss_negatives": [
+      "Provision GPUs and run training jobs.",
+      "Write judge calibration report with bootstrap intervals.",
+      "Scrape model weights from public hubs."
+    ],
+    "sibling_distractors": [
+      "Audit reproducibility package for computational environment constraints.",
+      "Verify judge calibration blind-swap results."
+    ]
+  }
+}

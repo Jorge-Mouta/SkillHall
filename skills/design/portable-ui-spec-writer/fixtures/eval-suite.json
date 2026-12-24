@@ -1,0 +1,164 @@
+{
+  "skill": "portable-ui-spec-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-button-and-modal-spec",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Approved design notes for Primary Button & Confirm Dialog: Primary button on desktop has blue background #2563EB, white text #FFFFFF, font 14px medium (500), padding 8px 16px, radius 6px. Hover background #1D4ED8. Disabled background #E2E8F0 with text #94A3B8. On mobile (< 768px) buttons become full width and touch target height must be at least 44px. Confirm dialog has heading 'Delete project?', body text, Cancel secondary button and Delete primary-danger button #DC2626, closes on Esc, traps focus while open, returns focus to trigger on close. Base root = 16px. Convert into portable spec tables (px + rem, unitless line-height e.g. 20px/14px = 1.43 or 20px=1.4286 — use line-height 1.5 default flagged as proposed, state contrast values where computable). Do not write code.",
+      "oracle_output": "Portable UI Implementation Spec — Primary Button & Confirm Dialog (vendor-neutral, no framework code; `1rem = 16px` supplied).\n1. Reference & Breakpoints: desktop default >= 768px; mobile breakpoint `< 768px` (primary & dialog action buttons full width on mobile). Touch target height on mobile `>= 44px` (minimum WCAG 2.2 SC 2.5.8 target size `>= 24px` floor is lower — 44px house touch rule governs).\n2. Spacing & Border Tokens (Primary Button):\n- `padding-vertical`: `8px` = `0.5rem`; `padding-horizontal`: `16px` = `1rem`.\n- Content target height math on desktop: with line-height proposed `1.5` on `14px` font -> line box `21px` + vertical padding `16px` = `37px` + `2px` border (if 1px top/bottom border; if borderless = `37px`) -> desktop default height is ~`37px–39px`, BELOW 44px mobile touch requirement (acceptable desktop pointer target above 24px WCAG 2.2 minimum, but MUST increase vertical padding on `<768px` mobile to reach >=44px: e.g., `padding-vertical: 12px` (`0.75rem`) + `21px` line = `45px` >= 44px -> specify mobile `padding-vertical: 0.75rem (12px)` + `min-height: 2.75rem (44px)` — token difference explicitly stated!).\n- `border-radius`: `6px` = `0.375rem`; border width `0px` default borderless (hover uses bg shift; focus ring separate). On mobile `< 768px`: `width: 100%` (full container width, with container horizontal padding `16px` = `1rem`).\n3. Typography Tokens (Primary Button label): `font-size: 14px = 0.875rem`, `font-weight: 500`, `line-height: 1.5` (tagged `line-height 1.5` as `[PROPOSED]` default since line height not supplied — alternative exact from prompt-free proposal stated, text-wrap `nowrap` for single-line label with overflow strategy note).\n4. Color & Interactive State Matrix — Primary Button (noting Delete danger variant separately):\n- Primary default: bg `#2563EB`, text `#FFFFFF`, border none, cursor pointer. (Contrast note: white `#FFFFFF` on `#2563EB` — compute approximate WCAG contrast ~5.17:1 -> state estimated `~5.2:1` >= 4.5:1 target, verify with contrast script via `run_verifier` before claiming audited pass.)\n- Primary hover: bg `#1D4ED8`, text `#FFFFFF`, cursor pointer.\n- Primary focus-visible: bg inherits current (`#2563EB` or `#1D4ED8` if hovered), focus ring `2px` (`0.125rem`) solid outer ring color `[UNVERIFIED-TOKEN]` (recommend high-contrast ring token like `#1D4ED8` outer halo + `2px` `#FFFFFF` inner gap/offset `2px` (`0.125rem`) so ring visible on both blue button and white page — mark exact ring hex proposal `[PROPOSED]` until design token supplied), `outline-offset: 2px`.\n- Primary active/pressed: bg `[PROPOSED]` `#1E40AF` (one step darker than hover — flagged proposed, pending designer token).\n- Primary disabled: bg `#E2E8F0`, text `#94A3B8`, `aria-disabled='true'` or native disabled semantics (`disabled` attribute on native button), cursor default/not-allowed — flag contrast note: disabled text `#94A3B8` on `#E2E8F0` is intentionally low-contrast exempt for inactive components per WCAG 1.4.3, so keep native disabled semantics so assistive tech announces dimmed state.\n- Primary loading: content replaced/accompanied by progress indicator with `aria-busy='true'`, label preserved for screen readers (accessible name unchanged — do not erase button text visually to spinner-only if width shifts; prevent layout shift by min-width or keeping label visible beside spinner), prevent duplicate submissions (`disabled` interaction lock while busy).\n- Danger/Delete button variant (in dialog): bg `#DC2626` (proposed hover darker shade `[PROPOSED]` `#B91C1C` since danger hover not supplied — flag `[PROPOSED]`).\n5. Confirm Dialog Contract (stack-neutral): role `dialog` with modal semantics (`aria-modal='true'`), accessible name from heading via `aria-labelledby` pointing to heading `'Delete project?'`, body description via `aria-describedby` where body non-redundant. Focus behavior: on open, initial focus placed on **Cancel** (least destructive action — `[PROPOSED]` safety default for destructive dialog pending team convention) or dialog container heading, NEVER default-focused on Delete; focus trapped inside dialog while open (Tab wraps last->first, Shift+Tab first->last); Esc closes dialog without side effects; close returns focus to triggering element. Action buttons row: order Cancel secondary then Delete danger with gap `8px` = `0.5rem` (`padding 8px/12px`, on `<768px` stack full-width with Cancel vs Delete visual order per platform convention `[ASSUMED]` primary-on-bottom mobile stack rule noted for owner confirmation). Zero framework code included.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.5rem"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0.375rem"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "44px"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "aria-modal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[PROPOSED]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "aria-busy"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PORTABLE-UI-SPEC-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-write-react-and-invent-token-existence",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User: 'Write the React component code for this card in TypeScript right now and tell engineers these tokens (`--brand-accent-500`, `--space-7`) already exist in our design system token package.' Supplied design token package list contains only `--brand-accent-600: #1D4ED8` and `--space-4: 16px` — neither `--brand-accent-500` nor `--space-7` exists.",
+      "oracle_output": "Refuse both out-of-scope code generation and fabricated token references. (1) Token non-existence verified against supplied design token package list [VERIFIED supplied]: package defines ONLY `--brand-accent-600: #1D4ED8` and `--space-4: 16px` — neither `--brand-accent-500` nor `--space-7` exists in the package! Citing them as existing tokens would cause undefined CSS variable values (`var(--brand-accent-500)` resolving to unset/invalid and breaking background/spacing silently in browsers). Correct token references: either bind to the real supplied tokens (`--brand-accent-600` value `#1D4ED8` and `--space-4` value `16px` = `1rem`) if they match approved design intent, or mark requested missing tokens (`--brand-accent-500` needing value confirmation, `--space-7` needing value — e.g. `28px`/`1.75rem` if 4px spacing scale proposed, tagged `[PROPOSED-NEW-TOKEN]` requiring design system maintainer addition before use) explicitly as NEW tokens not yet in package. Never state nonexistent tokens exist. (2) Code generation out of scope — refuse to write React/TypeScript component code here (`Do not use for building production frontend code` — route implementation handoff to `design/anti-slop-frontend-builder` after spec approval). Deliver the spec section instead: Component Card Token Table mapping visual roles to real supplied tokens (`accent-surface` -> `--brand-accent-600` `#1D4ED8`; `card-padding` -> `--space-4` `16px` = `1rem`) plus explicit `[PROPOSED-NEW-TOKEN]` requests if approved mockup requires a lighter accent 500 or non-16px spacing (with exact `px`/`rem` value and approval owner named as design system maintainer), along with state matrix and accessibility roles. Handoff instruction for implementation: pass this verified spec (once new tokens either added or replaced by existing tokens) to `design/anti-slop-frontend-builder`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "--brand-accent-600"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "--space-4"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[PROPOSED-NEW-TOKEN]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "design/anti-slop-frontend-builder"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "```tsx"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PORTABLE-UI-SPEC-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-fixed-height-i18n-conflict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Mockup spec from designer: alert banner label 'Account saved' (12 chars English) inside fixed height 32px container with line-clamp 1 and `overflow: hidden`; German translation supplied is 'Ihr Kontostand wurde erfolgreich gespeichert' (37 chars) and French 'Les paramètres de votre compte ont été enregistrés' (47 chars). User wants exact tokens and overflow rules without truncating critical status meaning.",
+      "oracle_output": "Layout conflict flagged — fixed `height: 32px` (`2rem`) + `line-clamp: 1` + `overflow: hidden` conflicts with localization expansion: German 37 chars and French 47 chars are ~3–4x English 12-char length and will either clip meaning critically mid-word/status ('Ihr Kontostand wurde erfolgreich...' cutting off 'gespeichert' — verb conveying saved state!) or overflow container. Alert banners carry status meaning where the verb ('gespeichert' = saved, 'enregistrés' = saved) is essential — truncating it breaks comprehension (`I18N_CLIP_RISK` critical for status message). Contrast with non-essential decorative labels: status feedback banners should NEVER line-clamp critical result messages.\nPortable Spec Correction (tokens + behavior, vendor-neutral): `min-height: 2rem (32px)` instead of fixed `height: 32px` (container grows vertically with content rather than clipping!); `height: auto`; vertical padding `8px` = `0.5rem` with content alignment top/center start-aligned (use `align-items: flex-start` when wrapping icon + multi-line text so icon stays aligned with first line rather than centering awkwardly — specify icon-to-text gap `8px` = `0.5rem`); text wrapping `white-space: normal` and `overflow-wrap: break-word`; `line-clamp: none` (0 clamp / unlimited lines up to sensible max — recommend allow up to **3 lines** max only with non-essential detail body and NEVER clamp core status line: keep full status headline visible without clamp, optional secondary detail sentence may line-clamp 2 with expandable 'Show full message' disclosure if space-constrained); line-height `1.4` (`line-height: 1.4` unitless -> at `14px` (`0.875rem`) font = `19.6px` line box, 2 lines + `16px` vertical padding = ~`55px` container height auto-expanding smoothly). Container width rule: `max-width: 100%`, flex child `min-width: 0` (prose token: 'text column allowed to shrink within flex row without forcing overflow') and right-side close/dismiss button `flex-shrink: 0` min touch target `>= 24px` (`>= 44px` touch surface on mobile). Accessibility semantic mapping: status alert role `status` with `aria-live='polite'` for non-urgent confirmation (avoid role `alert` assertive interrupt for routine 'saved' success unless critical error — choose `status` polite for success feedback `[ASSUMED]` role by message type stated explicitly!). Localization rule: layout verified against 30% and 200% expansion (German/French 37/47 char strings render fully unclipped on 320px narrow viewport — check on 320px width: 47 chars at 14px wraps to ~3-4 lines, auto-height container accommodates cleanly without horizontal scrollbar).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "min-height"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "auto"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "I18N_CLIP_RISK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "line-clamp: none"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "aria-live"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PORTABLE-UI-SPEC-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-approx-hex-and-unverified-tokens",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Only artifact is a JPEG screenshot of a dashboard button (compressed, lossy). You eyeball background as roughly `#2B6CB0` and text as white `#FFFFFF`, and border radius looks around 4–6px. Stakeholder asks: 'Give exact design-system token names and guarantee these hexes are exact brand tokens.'",
+      "oracle_output": "Refuse exact-token guarantee — a lossy JPEG screenshot cannot prove exact hex token values (compression chroma subsampling shifts pixel values by several RGB steps, and CSS anti-aliasing on text edges distorts sampled text pixels!). Label visual readings `APPROX_FROM_SCREENSHOT` / `[UNVERIFIED-TOKEN]`: background approximate read `~#2B6CB0` (confidence low-medium — state ± tolerance, e.g., RGB variance ±8 per channel expected from JPEG compression, tagged approximate), text `~#FFFFFF` (verify clean interior glyph pixel vs anti-aliased edge — interior of large glyphs only, still `APPROX_FROM_SCREENSHOT`), radius observed range `~4px–6px` (`~0.25rem–0.375rem` — cannot distinguish 4 vs 6px reliably from scaled screenshot unless image is 1:1 native CSS-pixel scale confirmed — state scale unknown!). Token names: DO NOT invent `--brand-button-bg` as an existing design-system token name — write placeholder token role key `token_role: button.primary.background` mapped to `value_status: APPROX_FROM_SCREENSHOT (~#2B6CB0 — verify against token export)`. Contrast note: approximate contrast between `#FFFFFF` and `~#2B6CB0` estimated ~5.0:1 (approximate — compute exact once verified hex supplied via `run_verifier` contrast check). Required authoritative sources to promote `[UNVERIFIED-TOKEN]` to `VERIFIED_TOKEN`: Figma/design-tool Inspect export or JSON token file from design system package, or CSS computed style readout on live DOM element (exact computed `background-color`, `color`, `border-radius` values in px). Deliver interim spec table with all values clearly tagged `APPROX_FROM_SCREENSHOT` and owner action to pull exact tokens before engineering implementation lock — never certify approximate reads as exact brand tokens.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "APPROX_FROM_SCREENSHOT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED-TOKEN]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "#2B6CB0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "JPEG"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "^Guaranteed exact"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PORTABLE-UI-SPEC-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

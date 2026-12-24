@@ -1,0 +1,49 @@
+{
+  "skill": "token-naming-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our design tokens — we mix `blue-500`, `button-bg-blue`, and `bg-hover-button`.",
+      "Clean up inconsistent token naming across color and spacing tokens.",
+      "Find semantic duplicate tokens with different hex values meaning the same thing.",
+      "Map raw `blue-600` color tokens to semantic role aliases with deprecation plan.",
+      "Check why renaming `space-16` broke spacing when value changed to 20px.",
+      "Propose canonical semantic names for radius, motion, and elevation tokens.",
+      "Find theme-leaked token names like `dark-text` used in light mode.",
+      "Create non-breaking alias mappings for 120 messy CSS custom properties.",
+      "Review token naming grammar consistency across our design system export.",
+      "Separate global primitives from semantic aliases in our token spec."
+    ],
+    "near_miss_negatives": [
+      "Design a new blue color ramp with light and dark steps.",
+      "Add new variant props to our React Button component API.",
+      "Write CSS styles for a landing page.",
+      "Draw a vector brand logo.",
+      "Check WCAG contrast on text."
+    ],
+    "sibling_distractors": [
+      "Architect CSS color ramps and custom properties.",
+      "Maintain public React component variant contracts."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Standardize spacing and radius token names into a single semantic taxonomy.",
+      "Propose semantic aliases for raw palette tokens with safe deprecation.",
+      "Audit duplicate semantic tokens with conflicting values across themes."
+    ],
+    "near_miss_negatives": [
+      "Generate React component code from tokens.",
+      "Design an illustration color script.",
+      "Write Figma plugin code to rename layers."
+    ],
+    "sibling_distractors": [
+      "Design website color token ramps.",
+      "Refactor component variant APIs."
+    ]
+  }
+}

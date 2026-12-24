@@ -1,0 +1,49 @@
+{
+  "skill": "synthesis-matrix-builder",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn these 18 paper abstracts into a literature evidence matrix grouped by study method.",
+      "Build a synthesis matrix comparing cohort and RCT findings on our supplied papers.",
+      "Organize these 12 research reports by population and whether findings were positive or null.",
+      "Find conflicting results across our 20 supplied studies and group them into contested themes.",
+      "Create a citation-ready evidence table from these PDF notes with exact sample sizes.",
+      "Write a synthesis skeleton citing source IDs from our matrix of climate adaptation papers.",
+      "Cluster these 25 user-study papers by method and outcome direction.",
+      "Deduplicate preprints and journal versions in this list of 30 papers before matrixing.",
+      "Summarize where studies agree and where results split by outcome measurement.",
+      "Build an evidence matrix from CSV columns exported from our systematic review extraction."
+    ],
+    "near_miss_negatives": [
+      "Audit our PRISMA screening ledger flow counts.",
+      "Run a live web search to find 30 new papers on this topic.",
+      "Check whether my manuscript's footnote 12 supports its claim scope.",
+      "Format 40 BibTeX entries in Chicago style.",
+      "Compute a random-effects pooled effect size from raw study data."
+    ],
+    "sibling_distractors": [
+      "Audit PRISMA screening counts and exclusion reasons.",
+      "Conduct rigorous multi-source deep research on a topic."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Group these supplied paper summaries into an evidence matrix with exact effect values.",
+      "Map consensus and contested findings across these 15 study abstracts with citation IDs.",
+      "Build a study-by-outcome comparison table from our extraction notes."
+    ],
+    "near_miss_negatives": [
+      "Search databases for missing trials.",
+      "Audit bibliography citation formatting.",
+      "Write a meta-analysis statistical model script."
+    ],
+    "sibling_distractors": [
+      "Audit a review screening ledger for flow-count reconciliation.",
+      "Plan a deep-research protocol for a technical architecture decision."
+    ]
+  }
+}

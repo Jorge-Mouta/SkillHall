@@ -1,0 +1,49 @@
+{
+  "skill": "roi-claim-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our landing page says 'Save 60% on support costs' — check that against our ROI model.",
+      "Verify whether 'average payback in 3 months' matches our model's downside and base cases.",
+      "Audit customer-facing ROI numbers in our sales deck against the spreadsheet summary.",
+      "Does our '400% ROI' headline confuse return multiple with net ROI? Check formulas.",
+      "Check whether we forgot implementation and admin labor in our claimed net savings.",
+      "Compare 'up to 30% savings' claim with best-case model scenario and baseline size.",
+      "Audit ROI claims for double-counted hours saved across two benefit lines.",
+      "Write narrowed ROI claim wording backed by base-case model assumptions.",
+      "Verify year-1 ROI percentages in our pricing calculator output for consistency.",
+      "Check if a 10-customer pilot ROI is being generalized to all enterprise buyers."
+    ],
+    "near_miss_negatives": [
+      "Audit all VLOOKUP and SUM formulas in my workbook for broken references.",
+      "Design three SaaS pricing tiers with feature gates.",
+      "Write persuasive landing page hero copy.",
+      "Give tax advice on whether software subscriptions are deductible.",
+      "Forecast Q4 revenue from historical ARR."
+    ],
+    "sibling_distractors": [
+      "Audit formula correctness in a financial spreadsheet.",
+      "Design pricing and packaging tiers for a product."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check if a '25% lower TCO' banner matches 3-year model totals.",
+      "Recompute payback months on our sales calculator inputs and compare with ad copy.",
+      "Flag cost omissions in ROI slides for a warehouse automation pitch."
+    ],
+    "near_miss_negatives": [
+      "Build a DCF valuation model for acquiring a company.",
+      "Draft a pricing strategy memo for product marketing.",
+      "Check my budget spreadsheet sum formulas."
+    ],
+    "sibling_distractors": [
+      "Audit forecast assumptions and backtest bias in a projection model.",
+      "Verify citations in a whitepaper support its claims."
+    ]
+  }
+}

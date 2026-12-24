@@ -1,0 +1,49 @@
+{
+  "skill": "chart-caption-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write a 50-word caption for this bar chart of support response times across 5 plans.",
+      "Turn this table of conversion rates into a caption that doesn't claim button color caused the lift.",
+      "Draft a caption noting our survey n=210 respondents and margin of uncertainty.",
+      "Caption this line chart of monthly churn from Jan to Dec without extrapolating next year.",
+      "Explain percentage-point change vs percent change in the caption for this retention chart.",
+      "Write an honest caption for a chart with a sharp spike in only one month.",
+      "Create captions for 4 dashboard charts stating unit and denominator for each.",
+      "Rewrite our sales deck chart caption that says 'feature X tripled revenue' from observational data.",
+      "Add population scope to a chart comparing Android and iOS crash-free sessions.",
+      "Write a figure caption for a scatter plot showing weak positive correlation with r=0.28."
+    ],
+    "near_miss_negatives": [
+      "Audit whether dashboard metrics bind to certified SQL query IDs.",
+      "Check if our y-axis truncation makes bars misleading.",
+      "Run a t-test and compute p-values on raw sample data.",
+      "Build an interactive Plotly chart in Python.",
+      "Edit the prose of my quarterly strategy memo."
+    ],
+    "sibling_distractors": [
+      "Verify chart data bindings against approved query IDs.",
+      "Audit visual encodings for truncated baselines and area distortion."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Write a figure caption for a grouped bar chart comparing 3 regions' mean delivery days.",
+      "Caption a small-sample survey chart with explicit n and caution on subgroup differences.",
+      "Summarize this 12-month revenue table in a 2-sentence caption without trend hype."
+    ],
+    "near_miss_negatives": [
+      "Compute statistical power for an upcoming A/B test.",
+      "Design chart color schemes for a presentation.",
+      "Write SQL to pull the underlying table."
+    ],
+    "sibling_distractors": [
+      "Trace chart figures back to approved data queries.",
+      "Audit color encoding choices on a heatmap."
+    ]
+  }
+}

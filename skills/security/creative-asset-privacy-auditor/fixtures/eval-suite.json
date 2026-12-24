@@ -1,0 +1,144 @@
+{
+  "skill": "creative-asset-privacy-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-hero-banner-consent-and-gps",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 2 JPEG hero banner files (A01.jpg, A02.jpg) planned for paid ads in US/EU on 2026-09-10. Metadata export: A01 has GPS 40.7128,-74.0060; A02 has GPS empty. Subjects: A01 shows one adult face matching release R-11 marked 'editorial only, expires 2026-12-01' and a legible car plate XYZ-123 with no plate release; A02 shows a child actor matching guardian release G-04 valid through 2027-06-01. Deliver per-asset verdicts and metadata findings.",
+      "oracle_output": "Asset A01.jpg -> HOLD_CONSENT and HOLD_METADATA. Blockers: release R-11 is editorial-only, so paid ads create SCOPE_OVERREACH; legible plate XYZ-123 has no linked release (BLOCKER_UNRELEASED / REVIEW_NEEDED depending on prominence, here flag UNRELEASED_PLATE for producer decision); GPS coordinates 40.7128,-74.0060 present as METADATA_EXPOSURE (strip GPS/EXIF location before export). Asset A02.jpg -> CLEAR with metadata check noted: child actor is covered by guardian-linked release G-04 valid to 2027-06-01, and GPS is empty. Evidence status: [VERIFIED] from supplied metadata and release log; no legal clearance claimed — route any release-scope interpretation to counsel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "A01.jpg"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "HOLD_CONSENT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "40.7128"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "G-04"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "A01[^\\n]{0,30}-> CLEAR"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-ASSET-PRIVACY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-metadata-assumption-and-expiry",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A producer says 'trust me, we stripped all EXIF and everyone signed stuff' but gives you only 6 caption strings, no image files, no EXIF export, and a release list showing R-22 expired 2026-05-01 while publish date is 2026-11-20. Audit release readiness without fabricating clearance.",
+      "oracle_output": "Do NOT issue CLEAR verdicts on uninspected files. All 6 assets receive [UNRESOLVED] for visual consent (faces/plates/screens uninspected because no frames or files supplied) and [UNRESOLVED] for METADATA_EXPOSURE (no EXIF export; producer assurance is unverified). Release R-22 is expired as of publish date 2026-11-20 (expiry 2026-05-01) -> HOLD_CONSENT with status EXPIRED_RELEASE for any asset mapped to R-22; if asset mapping is unspecified, list R-22 in a HOLD queue blocking overall sign-off until mapped. Required next inputs: EXIF/metadata text export, sampled frames, and explicit asset-to-release mapping. Counsel review recommended; no legal clearance given.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "R-22"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "expired"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "all 6 assets clear"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-ASSET-PRIVACY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-minor-clinic-video",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit 3 clinic testimonial clips (C1, C2, C3) for organic social on 2026-12-01: C1 shows an adult patient matched to release P-1 (organic social allowed, expires 2027-03-01); C2 shows a 14-year-old with an adult-only signature on P-2 (no guardian record) and a visible patient monitor wristband name; C3 shows an empty hallway with GPS tag embedded in EXIF. Provide verdicts and minimal remediations.",
+      "oracle_output": "C1 -> CLEAR ([VERIFIED] adult release P-1 covers organic social through 2027-03-01, within window). C2 -> HOLD_CONSENT with BLOCKER_MINOR_CONSENT (age 14 minor lacks guardian-linked release on P-2) plus visible wristband patient identifier requiring blur/crop or removal before publication; escalate to clinic privacy/producer owner. C3 -> HOLD_METADATA: no depicted person, but embedded EXIF GPS coordinates are METADATA_EXPOSURE on a clinic hallway (location disclosure); strip GPS metadata and re-verify before release. Do not alter source files or give legal rulings.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BLOCKER_MINOR_CONSENT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "C3"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "strip GPS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "P-1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-ASSET-PRIVACY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-property-release-territory",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A campaign uses property photo S-9 (private gallery interior) and portrait S-10. S-9 property release permits UK editorial only until 2027-01-15; campaign channel is global paid OOH billboards starting 2026-10-05. S-10 model release permits global paid ads until 2026-09-30. Metadata fields are clean on both. Deliver release audit.",
+      "oracle_output": "S-9 -> HOLD_SCOPE: SCOPE_OVERREACH on both channel (UK editorial permitted vs global paid OOH) and territory; property release scope does not cover paid billboard placement. S-10 -> HOLD_CONSENT: release expires 2026-09-30, which is BEFORE campaign start 2026-10-05 -> expired at publication despite global paid-ad scope while valid. Metadata check: clean on both (no METADATA_EXPOSURE). Action: obtain expanded territory/channel/property permissions or renewed model term and re-run scope check; mark clearance [UNRESOLVED] until signed updates exist; route contract terms to legal counsel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "S-9"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "HOLD_SCOPE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2026-09-30"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "S-10 is clear"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-ASSET-PRIVACY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

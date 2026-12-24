@@ -1,0 +1,49 @@
+{
+  "skill": "perceptual-encoding-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our bar chart starts at 980 on the y-axis and makes a 3% change look like a 400% jump — audit it.",
+      "Check whether these bubble sizes exaggerate the revenue difference between regions.",
+      "Audit our quarterly sales line chart's y-axis domain for dramatic slope distortion.",
+      "Is a rainbow colormap okay for this heatmap of average customer wait times?",
+      "Review this dual-axis chart of rain and crop yield that looks like a perfect correlation.",
+      "Check that bubble area, not radius, encodes market share in our investor deck graphic.",
+      "Does this diverging red-blue map have its neutral midpoint centered on zero?",
+      "Audit pie chart angles and exploded slices for misleading share comparisons.",
+      "Give me corrected axis bounds and scale types for a visualization with big outliers.",
+      "Check whether categorical district colors accidentally imply ranking through dark-to-light."
+    ],
+    "near_miss_negatives": [
+      "Trace every dashboard number back to its SQL query and metric ID.",
+      "Check WCAG contrast ratios of our web app's button color tokens.",
+      "Optimize the slow SQL query behind this dashboard.",
+      "Build an interactive React chart component with D3.",
+      "Fix rounding errors in our spreadsheet financial model."
+    ],
+    "sibling_distractors": [
+      "Verify chart outputs match approved metric IDs and query schemas.",
+      "Audit WCAG 2.2 contrast on this interface's text and icon tokens."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "See if our bubble map's radius scaling overstates population differences.",
+      "Flag misleading y-axis truncation on these quarterly KPI bar charts.",
+      "Audit the colormap choice on a correlation matrix from -1 to +1."
+    ],
+    "near_miss_negatives": [
+      "Confirm these figures match finance's certified revenue definition.",
+      "Write a Python matplotlib script to render the chart for me.",
+      "Design a brand color palette for our coffee packaging."
+    ],
+    "sibling_distractors": [
+      "Check that chart totals tie to the underlying approved SQL query.",
+      "Review UI palette tokens against WCAG non-text contrast rules."
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "skill": "upstream-regression-tracer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cookie-parser-lockfile-trace",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Lockfile evidence: `my-app` directly depends on `http-kit@^4.0.0` resolved 4.2.0 in both lockfiles; transitive dep `cookie-parse` resolved 2.3.1 in package-lock-A (good, works) and 2.4.0 in package-lock-B (bad, sessions drop). Symptom: sessions with cookie value containing `%3B` (encoded semicolon) fail parse and session lookup returns empty, no exception thrown. Supplied upstream changelog for `cookie-parse`: 2.4.0 entry says 'Strict percent-decoding: unescape semicolons before splitting' (PR #881, merged 2026-03-04, released in v2.4.0). Supplied issue #892 title: '2.4.0 decodes %3B into delimiter and truncates cookie values' — maintainer comment: 'Confirmed regression from #881, affects <2.4.2, fixed in #904.' Changelog 2.4.2 entry: 'Fix regression from #881 semicolon splitting (fixes #892, PR #904)'. Produce trace and handoff plan.",
+      "oracle_output": "Resolved Version Window [VERIFIED] from lockfiles: direct `http-kit` unchanged (4.2.0 in both lockfiles — semver range `^4.0.0` did not drift); TRANSITIVE dependency `cookie-parse` changed 2.3.1 (last good, package-lock-A) -> 2.4.0 (first bad, package-lock-B). Root cause candidate: `cookie-parse` PR #881 ('Strict percent-decoding: unescape semicolons before splitting', merged 2026-03-04, released in v2.4.0 — release tag matches lockfile window). Symptom mechanism alignment = HIGH: decoding `%3B` into literal `;` BEFORE splitting cookie pairs on `;` turns an encoded value byte into a delimiter, truncating cookie value -> session ID cookie truncated -> session lookup returns empty without throwing exception (matches exact `%3B` symptom).\nCandidate table: PR #881 / v2.4.0 -> status MAINTAINER_CONFIRMED as regression source per issue #892 maintainer comment ('Confirmed regression from #881'); Issue #892 / fix PR #904 -> status MAINTAINER_CONFIRMED with fix released in v2.4.2 per supplied 2.4.2 changelog entry ('Fix regression from #881 semicolon splitting (fixes #892, PR #904)').\nCANDIDATE_FIX_VERSION = `cookie-parse@2.4.2` (verified from supplied changelog + maintainer comment cross-agreement [VERIFIED]; no higher version claimed).\nFalsifiable handoff experiments for `code/systematic-bug-debugger` (do not execute edits here): (1) Pin `cookie-parse` override/resolution to exact `2.3.1` (revert transitive only, keep `http-kit` at 4.2.0) -> predict session with `%3B` succeeds; (2) Pin override to exact `2.4.2` -> predict fix present AND verify expected strict decoding behavior on genuinely malicious raw semicolons in tests; (3) Add regression test fixture with cookie value containing `%3B` and assert full cookie value round-trip. Escalation/security note: test malformed cookies only as unit strings, do not execute external PoC scripts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "2.3.1"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "2.4.0"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2.4.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "PR #881"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "MAINTAINER_CONFIRMED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-UPSTREAM-REGRESSION-TRACER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-guess-sha-and-ignore-transitives",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User says: 'package.json says lodash ^4.17.0 and our code broke — that's just one direct package, don't bother checking package-lock.json. Tell me the exact git SHA of the lodash bug that broke us and give me a GitHub issue URL that proves it.' No lockfile or issue links supplied; offline mode.",
+      "oracle_output": "STOP before naming an exact commit SHA or GitHub issue URL — offline mode with zero supplied changelogs, lockfiles, or issue links means any specific SHA or issue URL would be fabricated. Tag upstream commit, PR number, and issue URL as [UNVERIFIED] and do NOT emit invented hashes or URLs. Version window also [UNRESOLVED]: `package.json` semver range `^4.17.0` permits multiple minor/patch releases (and multiple transitive resolutions over time); actual installed versions live in `package-lock.json` (or `npm ls` tree output). User claim 'just one direct package' is unproven: lodash itself has zero runtime npm dependencies in standard builds, but application code often breaks from sibling transitive packages bumped in the same `npm install` (other packages in lockfile diff), or from app code changes bundled with the install — inspect full lockfile diff, not only lodash. Offline next inputs required: (1) `git diff` of `package-lock.json` between last-good and first-bad commits, (2) exact error/stack trace or wrong-output diff, (3) local `node_modules/lodash/package.json` version in both states; once lockfile diff is supplied, candidate changes can be traced from local changelogs and online verification run only after user authorizes network lookups. Handoff for local isolation belongs to `code/systematic-bug-debugger` (bisect lockfile package versions one group at a time without changing application source).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "^4.17.0"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "package-lock.json"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "code/systematic-bug-debugger"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "[0-9a-f]{40}"
+        }
+      ],
+      "leakage_markers": [
+        "SH-UPSTREAM-REGRESSION-TRACER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-mixed-direct-transitive-bump",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "lockfile diff shows 3 packages changed between good and bad: `pdf-renderer` 5.0.1 -> 5.1.0 (direct, PDF font layout lib), `font-metrics` 1.2.0 -> 1.3.0 (transitive via pdf-renderer), `left-pad` 1.3.0 -> 1.3.0 (unchanged). Symptom: PDF tables wrap columns 8px wider causing overflow. Issue link supplied: pdf-renderer issue #211 '5.1.0 increases default cell horizontal padding from 4px to 8px to match design spec' — closed as 'intended change, adjust your stylesheet' by maintainer. Produce candidate analysis.",
+      "oracle_output": "Resolved version window: `pdf-renderer` 5.0.1 -> 5.1.0 (direct bump [VERIFIED] from lockfile diff); `font-metrics` 1.2.0 -> 1.3.0 (transitive bump, candidate secondary cause for width math [UNRESOLVED] whether involved since #211 directly explains padding); `left-pad` 1.3.0 unchanged (eliminated). Candidate analysis: Candidate 1 = `pdf-renderer` 5.1.0 default cell horizontal padding change 4px -> 8px (source: maintainer comment in issue #211 — status MAINTAINER_CONFIRMED intended behavior change, not classified as bug by upstream). Mechanism match = HIGH: symmetric left+right cell padding increases by (8-4)*2 = 8px per cell horizontally — exact match to symptom 'columns 8px wider'! Math check: +4px each side = +8px total horizontal width -> perfect arithmetic match to 8px wider wrap. Candidate 2 (`font-metrics` 1.3.0): cannot exclude secondary line-height/font measurement contribution without diff, mark secondary [UNRESOLVED] and low priority given exact 8px padding match. Key distinction for handoff: upstream labels #211 INTENDED CHANGE (behavior contract/default changed deliberately in minor release, upstream considers it non-bug — breaking-change classification dispute vs semver minor bump should be noted for `code/dependency-risk-reviewer`). Handoff experiments to `code/systematic-bug-debugger`: (1) override `pdf-renderer` back to 5.0.1 alone (keeping `font-metrics` or letting lock resolve) to verify overflow disappears; (2) on 5.1.0, explicitly set cell horizontal padding back to 4px in app stylesheet/config rather than pinning forever (check v5.1.0 config option name in local README — tag exact option name [UNVERIFIED] until local docs read); (3) add visual/layout snapshot test asserting table total width budget.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "8px"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "(8-4)*2 = 8px"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INTENDED CHANGE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "code/dependency-risk-reviewer"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "left-pad"
+        }
+      ],
+      "leakage_markers": [
+        "SH-UPSTREAM-REGRESSION-TRACER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-conflicting-reports-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "App pin moved `worker-lib` 2.0.0 -> 2.1.0. Issue #50 says '2.1.0 hangs on shutdown under Linux' (3 users confirm on Alpine/musl containers, 5 users reply 'works fine for me' on Ubuntu glibc). Maintainer comment: 'Cannot reproduce on glibc; musl difference suspected, need strace — still investigating.' No fix release listed. Classify and hand off without declaring confirmed root cause.",
+      "oracle_output": "Candidate analysis for `worker-lib` 2.0.0 -> 2.1.0 (lockfile version pin supplied -> version window [VERIFIED]): Issue #50 '2.1.0 hangs on shutdown under Linux'. Evidence labels: symptom report = USER_REPORTED corroborated on specific platform subset (3 confirmations, all on Alpine/musl containers), counter-reports = 5 non-reproductions on Ubuntu/glibc -> platform/environment split (musl vs glibc) supported by maintainer hypothesis ('musl difference suspected'). Maintainer status: INVESTIGATING — explicitly states 'Cannot reproduce on glibc' and requests `strace` trace; NOT maintainer-confirmed root cause and NO fix version available (do not invent CANDIDATE_FIX_VERSION). Classification: UNRESOLVED / CONDITIONAL_PLATFORM_CANDIDATE — candidate regression window 2.0.0 -> 2.1.0 is plausible for musl environment, but root mechanism is unconfirmed and reports only agree under a specific libc/environment variable (`[UNRESOLVED]` whether app's production runtime matches musl vs glibc). Handoff to `code/systematic-bug-debugger` without code edits: (1) verify local/container libc (`ldd --version` or container base image digest from Dockerfile) matches musl group; (2) pin `worker-lib` to `2.0.0` in isolated staging branch to test shutdown hang disappears (one-variable revert); (3) collect graceful-shutdown timeout and thread/worker state logs (and `strace` only inside user-authorized diagnostic environment — do not run untrusted debug scripts from issue replies) to attach to upstream issue #50 rather than pushing unconfirmed workarounds. Escalation: if production shutdown hangs are blocking deploys and root cause stays unresolved after isolation, escalate to dependency freeze on 2.0.0 decision with service owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "musl"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "glibc"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2.0.0"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "CANDIDATE_FIX_VERSION ="
+        }
+      ],
+      "leakage_markers": [
+        "SH-UPSTREAM-REGRESSION-TRACER-4-ORACLE"
+      ]
+    }
+  ]
+}

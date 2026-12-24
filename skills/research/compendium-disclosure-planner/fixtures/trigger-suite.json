@@ -1,0 +1,49 @@
+{
+  "skill": "compendium-disclosure-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this 120,000-character research dump into a lean core brief with linked appendices.",
+      "Organize our multi-month research notes into progressive-disclosure topic files.",
+      "Build a Core Brief under 2000 tokens plus topic appendices with load triggers.",
+      "Our research wiki is overwhelming agents — structure it for progressive context loading.",
+      "Create a MANIFEST router for our 15-topic market and tech research compendium.",
+      "Split a huge literature review into per-question appendices with one source register.",
+      "Compress research synthesis without losing citations or contested findings.",
+      "Design context-budgeted research packets for executive vs engineer readers.",
+      "Reorganize my 80-page technical research doc into one-level appendix slices.",
+      "Check that every citation in my core summary resolves to a source register."
+    ],
+    "near_miss_negatives": [
+      "Go find new web sources on quantum computing from scratch.",
+      "Lint heading levels and footnote brackets on my 3-page essay.",
+      "Write Python modules to scrape web pages.",
+      "Summarize a single 300-word paragraph.",
+      "Design a database schema for research notes."
+    ],
+    "sibling_distractors": [
+      "Conduct deep research on a new technical topic.",
+      "Audit heading and document structure of a manuscript."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Restructure a massive research report into core brief plus load-triggered files.",
+      "Build progressive disclosure index over 20k tokens of synthesis notes.",
+      "Consolidate duplicate bibliography lists into one canonical source register."
+    ],
+    "near_miss_negatives": [
+      "Run new competitor benchmarks.",
+      "Write prose intro for my research paper.",
+      "Create nested folder hierarchies 4 levels deep."
+    ],
+    "sibling_distractors": [
+      "Perform deep research protocol on a product decision.",
+      "Check cross-references in a manuscript."
+    ]
+  }
+}

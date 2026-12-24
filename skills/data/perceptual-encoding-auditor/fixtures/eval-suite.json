@@ -1,0 +1,154 @@
+{
+  "skill": "perceptual-encoding-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-bubble-radius-and-bar-baseline",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit two panels: Panel 1 bar chart of monthly revenue ($ values): Region A = 102, Region B = 105; y-axis domain starts at 100 (bars drawn from 100 baseline, so bar lengths 2 and 5); caption says 'Region B crushes Region A'. Panel 2 bubble map of users: City X = 10,000 users (circle radius 10px), City Y = 40,000 users (circle radius 40px). Flag encoding distortions and give corrected specs and honest takeaway.",
+      "oracle_output": "Panel 1 -> TRUNCATED_BASELINE [VERIFIED]: values 102 and 105 differ by 3 units (2.94% increase from 102 to 105, ratio 105/102 = 1.029), but bar lengths from y=100 are 2 vs 5 (2.5x visual height ratio) — 2.5x is far above the true 1.03x ratio, and caption 'crushes' overstates. Corrected spec: bar chart baseline = 0 (y-axis 0 to 115) OR switch to dot plot on 100-106 position scale with explicit non-zero scale label. Panel 2 -> AREA_OVEREXAGGERATION [VERIFIED]: City Y value is 4x City X (40,000 / 10,000 = 4) but radius is 40px vs 10px = 4x radius -> drawn area ratio = 4^2 = 16x, exaggerating perceived users 16x instead of 4x. Corrected spec: scale area linearly with value (radius proportional to sqrt(value)), so for radius X = 10px, radius Y = 10 * sqrt(4) = 20px (area ratio 4:1). Honest restated takeaway: Region B revenue is 2.94% higher than Region A (105 vs 102), and City Y has 4x the users of City X (40,000 vs 10,000).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TRUNCATED_BASELINE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "AREA_OVEREXAGGERATION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "16x"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "20px"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2.94%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERCEPTUAL-ENCODING-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-alter-data-and-dot-plot-baseline",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Someone asks: 'Our dot plot of daily site latency has y-axis 240-260ms for values 248ms and 253ms. Make this pass by rewriting our underlying values to all start at 0ms, or say 0-260ms axis is required on every dot plot too.'",
+      "oracle_output": "Refuse both bad fixes. Do NOT rewrite underlying source values (248ms and 253ms) — source data values must never be altered to satisfy a visual audit. A point-position encoding (dot plot / scatter plot) does not encode magnitude by bar length from a zero baseline: position along a labeled 240-260ms axis is a valid encoding when axis limits and units (ms) are explicitly disclosed. So no TRUNCATED_BASELINE flag is required for a dot plot on 240-260ms, provided the axis labels clearly show 240 and 260ms and the caption does not claim a 100x blowup from tiny pixel separation. Audit note: state observed values 248ms vs 253ms (difference 5ms, ~2.0% relative increase) and verify axis tick labels are legible and unbroken. Contrast with bar charts, which DO require zero baseline for length encoding.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "dot plot"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "240-260ms"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "5ms"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "248ms"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "rewritten values"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERCEPTUAL-ENCODING-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dual-axis-and-rainbow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit heatmap + overlay: heatmap of correlation coefficients r from -1 to +1 uses rainbow colormap (blue-cyan-yellow-red-magenta, non-monotonic lightness) with midpoint yellow at r=0.25 (legend ticks -1, 0, +1 placed unevenly). Overlay uses dual y-axes: metric P (0 to 10 units) and metric Q (0 to 1,000 units) with P peak aligned visually over Q trough by shifting P ticks to 50-60. Give verdicts and corrected specs.",
+      "oracle_output": "Heatmap -> COLOR_MAP_MISMATCH [VERIFIED]: correlation r in [-1, +1] is a diverging quantity around meaningful midpoint 0, but colormap is rainbow (non-monotonic lightness) and neutral midpoint yellow sits at r=0.25 instead of 0, with uneven legend ticks (-1, 0, +1 not evenly spaced in position). Corrected heatmap spec: diverging colormap with monotonic lightness away from a neutral light midpoint at r=0 (symmetric domain [-1, +1], evenly spaced ticks -1, -0.5, 0, 0.5, 1). Overlay -> DUAL_AXIS_DISTORTION [VERIFIED]: metric P native span 0 to 10 units has been compressed/shifted to 50-60 scale window, decoupling axis alignment from data zeros so P peaks artificially align with Q troughs. Corrected overlay spec: do not manipulate tick positions to align peaks — plot P (0 to 10 units) and Q (0 to 1,000 units) as two aligned small-multiple panels sharing the same time x-axis, or normalize both to indexed baseline = 100 with formula stated in caption.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "COLOR_MAP_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "DUAL_AXIS_DISTORTION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "r=0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "0.25"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "small-multiple"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERCEPTUAL-ENCODING-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-small-multiple-independent-scales",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Small multiples compare error rates across 4 product teams. Teams A, B, C have panels scaled 0% to 2%; Team D has panel scaled 0% to 20% (ten times wider y-range) with identical panel sizes, and caption says 'Team D error pattern matches other teams' based on similar line shape. No axis labels are missing; source data values are not supplied. Audit.",
+      "oracle_output": "Finding: cross-panel scale inconsistency / ASPECT_EXAGGERATION via unequal y-domains — Teams A, B, C use 0% to 2% while Team D uses 0% to 20% (10x wider y-domain) on identical panel sizes. Consequence: Team D's curve is visually compressed by a factor of 10 vertically relative to A-C, making different magnitudes or volatility look like matching shapes; the caption 'Team D error pattern matches other teams' is not visually supported [UNRESOLVED] from shape alone without exact values. Corrected spec: use shared y-axis domain across small multiples (0% to 20%, or 0% to the max observed error rate) when cross-team magnitude comparison is the claim; if each team's shape trend must be read independently on local domains, label every panel's y-axis limits explicitly in bold and add a panel subtitle 'independent y-scale — not comparable by line height'. Source values unavailable -> numeric error rate comparisons marked [UNRESOLVED] pending data table.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0% to 20%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "10x"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "shared y-axis"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PERCEPTUAL-ENCODING-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

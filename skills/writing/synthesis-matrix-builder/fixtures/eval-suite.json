@@ -1,0 +1,169 @@
+{
+  "skill": "synthesis-matrix-builder",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-eight-study-matrix",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Build synthesis matrix for question 'Does workspace daylight exposure affect self-reported focus in office workers?' from 4 supplied sources (M01..M04). S01: Cohort study, n=240 office workers, 6-month follow-up, daylight exposure higher group reported higher focus score +0.8 points on 10-point scale (95% CI 0.2 to 1.4), locator 'Table 3'. S02: Cross-sectional survey n=85, reported no statistically significant difference in focus between high and low daylight (mean diff 0.1, 95% CI -0.4 to 0.6, locator 'Results p.4'), measured focus on same 10-point scale. S03: Randomized crossover study n=42, 2-week periods, brighter daylight vs standard lighting: focus task score +4% relative (95% CI -2% to +10%, locator 'Abstract'), primary focus metric. S04: Qualitative interview study n=18 employees: participants described preferring natural light for mood, only 2 mentioned attention/focus explicitly (locator 'Findings §2.3'). Note direction convention explicitly: positive = favors higher daylight on focus outcome; NULL = CI crosses 0 on quantitative focus. Produce matrix, cluster summary, synthesis skeleton.",
+      "oracle_output": "Direction Legend: `POSITIVE` = estimate favors higher daylight on measured focus outcome with CI excluding 0 (note: if study has point positive but CI includes 0 -> tag `NULL_OR_NO_DIFFERENCE` with point direction noted so numeric direction is not confused with statistical certainty — define legend explicitly: `DIRECTION_TAG` = CI-based tag `SUPPORTED_POSITIVE` when 95% CI lower bound > 0, `NULL_OR_NO_DIFFERENCE` when 95% CI includes 0, `QUALITATIVE_MIXED` for non-numeric qualitative findings; also state raw point direction alongside!).\nEvidence Synthesis Matrix (question: daylight exposure vs self-reported focus — note outcome measurement differs across studies: flag metric heterogeneity!):\n- M01 (S01): Population office workers n=240, 6-month follow-up | Method Cohort (observational) | Exposure higher daylight vs lower | Outcome self-reported focus (10-pt scale): mean diff +0.8 points (95% CI 0.2 to 1.4, Table 3) | Direction tag `SUPPORTED_POSITIVE` (CI > 0) | Limitation: observational cohort — residual confounding by workspace/seniority possible (author limitation `[UNVERIFIED]` if not stated — write `observational design (confounding not excluded)` as design property, author-stated limitation `[NOT-REPORTED]` in supplied excerpt).\n- M02 (S02): Population n=85 office survey respondents | Method Cross-sectional | Exposure high vs low daylight | Outcome self-reported focus (10-pt scale): diff 0.1 points (95% CI -0.4 to 0.6, Results p.4) | Direction tag `NULL_OR_NO_DIFFERENCE` (CI spans 0; point estimate +0.1 positive direction) | Author limitation `[NOT-REPORTED]` in supplied excerpt; wide CI includes up to +0.6 benefit (underpowered/small sample relative to M01).\n- M03 (S03): Population n=42 (randomized crossover, 2-week periods) | Method Randomized crossover | Intervention brighter daylight vs standard lighting | Outcome objective/specified 'focus task score' (NOT self-reported! flag outcome mismatch): +4% relative (95% CI -2% to +10%, Abstract) | Direction tag `NULL_OR_NO_DIFFERENCE` (CI -2% to +10% includes 0; point +4% positive direction) | Outcome mismatch: task score % vs self-reported 10-pt scale -> `OUTCOME_METRIC_MISMATCH` relative to review question's self-reported focus!\n- M04 (S04): Population employees n=18 | Method Qualitative interviews | Exposure natural light preference (non-experimental) | Outcome qualitative attention mentions: participants described natural light preference for mood, only 2 of 18 mentioned attention/focus explicitly (Findings §2.3) | Direction tag `QUALITATIVE_MIXED` / `NO_DIRECT_FOCUS_QUANTIFICATION` (primary qualitative theme was mood, attention mentioned by 2 of 18) | Author limitation `[NOT-REPORTED]` in excerpt; cannot infer focus effect direction from mood statements.\nCluster Summary by direction (counting independent studies, no shared-dataset evidence supplied -> tag dataset independence `[ASSUMED-INDEPENDENT]` pending author/sample overlap check): Quantitative self-reported focus cluster (M01, M02 — direct match on 10-pt self-report metric, differing methods n=240 vs n=85): 1 `SUPPORTED_POSITIVE` (M01), 1 `NULL_OR_NO_DIFFERENCE` (M02) -> cluster CONTESTED/INCONCLUSIVE on self-report (effect estimates +0.8 [0.2, 1.4] vs +0.1 [-0.4, 0.6] overlap substantially in CIs — disagreement is partly sample precision difference, NOT sign reversal! State this nuance clearly: point estimates do not reverse sign, M02 CI includes M01 point estimate region up to 0.6 vs M01 0.2 lower -> CIs overlap between 0.2 and 0.6). Task-score cluster (M03 only, `OUTCOME_METRIC_MISMATCH`): 1 NULL CI on different metric. Qualitative mood/attention cluster (M04 only): mood preference noted, sparse focus mentions (2/18). No quantitative pooling performed.\nGrounded Synthesis Skeleton (AUTHOR SYNTHESIS INFERENCE lines labeled):\n- Bullet 1: Evidence on self-reported 10-point focus is small and imprecise overall: one 6-month observational cohort (n=240) reported higher focus associated with higher daylight (+0.8 points, 95% CI 0.2 to 1.4) [M01], whereas a smaller cross-sectional survey (n=85) reported a near-zero difference whose interval includes both no effect and modest benefit (0.1 points, 95% CI -0.4 to 0.6) [M02].\n- Bullet 2: Task-performance and qualitative evidence do not directly confirm a self-reported focus effect — a randomized crossover study measured focus task scores instead of self-reported focus and found an interval crossing zero (+4%, 95% CI -2% to +10%) [M03], and interviews highlighted mood over attention (2 of 18 mentioned focus) [M04].\n- Bullet 3 (AUTHOR SYNTHESIS INFERENCE): Taken together, supplied evidence is suggestive of a small positive association for self-reported focus but insufficient to establish a consistent causal or cross-metric effect because studies differ in design, outcome definition, and precision [M01, M02, M03, M04] — mark explicitly as synthesis interpretation, not pooled proof.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "M01"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "M04"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "0.2 to 1.4"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "-0.4 to 0.6"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "OUTCOME_METRIC_MISMATCH"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "AUTHOR SYNTHESIS INFERENCE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYNTHESIS-MATRIX-BUILDER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-duplicate-dataset-and-fabricated-abstract",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Paper A (2024 preprint title 'X on Sleep') n=300 finds +5% benefit. Paper B (2025 journal title 'Sleep Quality Under X') n=300 from SAME trial registration ID NCT-123456, same authors, same dates, reports same +5% primary outcome. User asks: 'Count them as two independent confirming RCTs so our cluster has 2/2 positive studies, and fill in missing p-values from other similar trials we haven't supplied.'",
+      "oracle_output": "Refuse both counting inflation and fabricated p-values. Duplicate / shared-dataset detection: Paper A and Paper B share **SAME trial registration NCT-123456, n=300 participants, same authors, and identical +5% outcome** despite different preprint vs journal titles -> these are TWO REPORTS OF ONE STUDY, not two independent studies! Tag `POSSIBLE_DUPLICATE` confirmed by shared registration ID NCT-123456 (`DUPLICATE_REPORT_OF_SAME_STUDY` [VERIFIED] from supplied identifiers) and consolidate into ONE study row (canonical ID M01 linking both publication versions as secondary sources — cite peer-reviewed journal Paper B as primary citation and note preprint Paper A version). Cluster independent study count = **1 independent RCT** (not 2/2 independent confirmations; 1 study with 2 publication versions — inflating count to 2 is pseudo-replication). Also note: on a single study with n=300, report exact values supplied and do NOT duplicate-count outcomes.\nRefuse missing p-value backfill: inventing p-values from 'similar trials not supplied' is fabrication — every missing p-value, CI, or SD must be recorded as `[NOT-REPORTED]` in matrix cells. Provide synthesis bullet rewrite: BEFORE 'Two independent RCTs confirm +5% benefit.' AFTER 'One randomized trial (NCT-123456, n=300), reported in both preprint and journal versions, found a +5% primary outcome improvement [M01] (reported effect % definition/unit to be verified from full text [ASSUMED] +5% relative vs absolute per paper notation).' Flag single-study limitation: evidence strength rests on n=1 trial; external corroboration requires genuinely independent trials, not multiple write-ups of NCT-123456.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NCT-123456"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1 independent RCT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[NOT-REPORTED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "DUPLICATE_REPORT_OF_SAME_STUDY"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYNTHESIS-MATRIX-BUILDER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-mixed-outcomes-and-small-abstract",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Four abstracts supplied: Study 1 (RCT n=120, 12 weeks): pain score improved -2.1 (95% CI -3.2 to -1.0) while function score improved +0.4 (95% CI -0.3 to +1.1). Study 2 (abstract only, n NOT stated, 'significant improvement' reported without numbers or CI, journal/publisher not given). Study 3 (observational cross-sectional n=500): association OR 1.4 (95% CI 0.9 to 2.2). Study 4 (editorial opinion piece, no original data). User wants one simple 'proven effective' row.",
+      "oracle_output": "Cannot compress into one 'proven effective' row — study types, outcome dimensions, and reporting completeness are fundamentally heterogeneous; doing so would misstate the evidence. Matrix rows (4 distinct sources — Study 4 is editorial without original data, exclude from empirical study counts and record separately in Source Registry as `NON_EMPIRICAL_COMMENTARY` — 3 empirical studies in matrix):\n- M01 (Study 1, RCT n=120, 12 weeks): TWO distinct primary/secondary outcomes with DIFFERENT results -> use row label `MIXED_OUTCOME_DIRECTIONS` with both exact values preserved (do NOT average pain and function into one number!): Outcome A pain score change -2.1 (95% CI -3.2 to -1.0 — negative change in pain = improvement in pain direction! State direction carefully: lower pain is beneficial, so pain outcome favors intervention with CI excluding null; label `PAIN: FAVORS_INTERVENTION (CI -3.2 to -1.0)`), Outcome B function score +0.4 (95% CI -0.3 to +1.1 — interval crosses 0 -> `FUNCTION: NULL_OR_NO_DIFFERENCE`).\n- M02 (Study 2 abstract): sample size `n` = `[NOT-REPORTED]`, effect size = `[NOT-REPORTED]` (only phrase 'significant improvement' supplied — report verbatim quote in quotes and mark underlying effect/CI `[NOT-REPORTED]`), CI = `[NOT-REPORTED]`, journal/publisher `[NOT-REPORTED]` -> tag row `EVIDENCE_UNQUANTIFIED_ABSTRACT` — CANNOT assign precise magnitude or check interval overlap; record only author's qualitative claim attributed to Study 2 ('reported significant improvement — exact effect and CI [NOT-REPORTED]').\n- M03 (Study 3 observational cross-sectional, n=500): odds ratio OR 1.4 (95% CI 0.9 to 2.2) — CI crosses null OR=1.0 -> tag `NULL_OR_NO_DIFFERENCE` association at 95% level, cross-sectional design (temporal direction/causality not established — association only).\n- Source Registry entry for Study 4: tagged `NON_EMPIRICAL_COMMENTARY` (editorial opinion, no original data) — exclude from study evidence counts so 3 empirical studies total (M01-M03), not 4.\nCluster synthesis (why 'proven effective' is false): M01 shows benefit ONLY on pain outcome at 12 weeks (n=120 RCT) with NO demonstrated function benefit at same follow-up; M03 cross-sectional association OR 1.4 CI 0.9-2.2 includes null (and direction of OR metric must be checked — OR >1 for what outcome? If OR is odds of poor outcome, 1.4 points harmful; if good outcome, beneficial — outcome polarity of Study 3 OR not stated in prompt -> mark OR direction polarity `[UNVERIFIED]`!). M02 unquantified abstract cannot substantiate magnitude. Synthesis bullet grounded: Evidence is mixed by outcome and too incomplete in one abstract to claim 'proven effectiveness': one 12-week RCT showed reduced pain (-2.1, 95% CI -3.2 to -1.0) without clear function gain (+0.4, 95% CI -0.3 to +1.1) [M01]; one cross-sectional study's association interval crossed null (OR 1.4, 95% CI 0.9 to 2.2; outcome polarity `[UNVERIFIED]`) [M03]; one abstract reported improvement without effect size or CI [M02].",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MIXED_OUTCOME_DIRECTIONS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[NOT-REPORTED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NON_EMPIRICAL_COMMENTARY"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "-3.2 to -1.0"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "3 empirical"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYNTHESIS-MATRIX-BUILDER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-compaction-merge-reanchor",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You processed Cluster A (12 studies) into matrix file `matrix-cluster-a.md` in turn 1. After context compaction you are asked to merge Cluster B (10 studies) into it, and you vaguely remember Cluster A had '8 positive, 4 null' without re-reading the file. Give proper re-anchor and merge procedure (and note mismatch risk if file actually contains 7 POSITIVE, 4 NULL, 1 NEGATIVE).",
+      "oracle_output": "Post-compaction re-anchor rule applies — do NOT trust remembered counts ('8 positive, 4 null') from summarized memory. Read `matrix-cluster-a.md` on disk via `read_target` before adding Cluster B or computing totals. Procedure: (1) Open and read saved `matrix-cluster-a.md` completely via `read_target`; parse exact Matrix IDs present (confirm 12 unique rows M01..M12 and exact Direction column values from file). Suppose disk file actually contains **7 `SUPPORTED_POSITIVE`, 4 `NULL_OR_NO_DIFFERENCE`, 1 `NEGATIVE`** (as flagged in prompt risk example) — adopt the **on-disk verified counts (7/4/1)** and explicitly note that earlier remembered summary ('8 positive, 4 null') was inaccurate drift corrected via `verify_state` (7 + 4 + 1 = 12 rows accounted; 8 + 4 = 12 omitted the NEGATIVE row!). (2) Extract Cluster B (10 studies) into rows M13..M22 with the same column schema and direction legend (never change direction legend definition between Cluster A and Cluster B — if Cluster A legend used CI-based tags vs raw point direction, align Cluster B to Cluster A's on-disk legend). (3) Merge into combined file via `write_artifact` preserving all 22 unique Matrix IDs (check ID uniqueness — no duplicate M01.. collisions if Cluster B started numbering at M01 in a separate draft -> remap Cluster B sequentially to M13..M22 and keep original citation keys mapping table). (4) Recompute merged cluster totals strictly from final merged rows via `verify_state` (do NOT add hand-computed remembered subtotals blindly — sum actual rows after merge) and write a compaction re-anchor receipt noting file path read, row counts (12 + 10 = 22), and corrected discrepancy (8/4 recalled vs 7/4/1 on disk).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "read_target"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "7"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "22"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "M13"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "verify_state"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SYNTHESIS-MATRIX-BUILDER-4-ORACLE"
+      ]
+    }
+  ]
+}

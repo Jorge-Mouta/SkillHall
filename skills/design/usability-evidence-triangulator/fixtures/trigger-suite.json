@@ -1,0 +1,49 @@
+{
+  "skill": "usability-evidence-triangulator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Users failed checkout in analytics 60% but all 8 test participants completed it — reconcile that.",
+      "Our support tickets blame the new onboarding step but funnel says drop happens on step 2.",
+      "Reconcile session replay rage-clicks with usability test quotes saying navigation is clear.",
+      "Why does survey feedback love our filter UI while filter usage dropped 40% this month?",
+      "Rank competing explanations for why task completion differs between lab test and live funnel.",
+      "Build a UX hypothesis ledger from usability notes, Mixpanel-style funnel export, and Zendesk tags.",
+      "Check if support complaint spike is just traffic growth rather than a UX regression.",
+      "Align usability study dates and versions with the funnel drop window.",
+      "Find population mismatch between panel testers and our real mobile customers.",
+      "Design falsification checks for three conflicting UX explanations."
+    ],
+    "near_miss_negatives": [
+      "Write a moderation script for a new usability test.",
+      "Audit WCAG 2.2 color contrast ratios on our buttons.",
+      "Redesign our checkout screens in Figma.",
+      "Audit server-side event ingestion pipeline latency.",
+      "Write a statistical power analysis for a survey."
+    ],
+    "sibling_distractors": [
+      "Plan tasks, recruitment, and facilitation for a usability study.",
+      "Inspect rendered pages visually for layout and overlap issues."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Explain why mobile funnel drop-off contradicts desktop usability test results.",
+      "Turn mixed user research notes into ranked UX hypotheses with falsifiers.",
+      "Reconcile support ticket spikes against funnel drop timing."
+    ],
+    "near_miss_negatives": [
+      "Recruit 10 participants and schedule moderated sessions.",
+      "Rewrite button labels for our checkout page.",
+      "Audit SQL funnel queries for join duplication."
+    ],
+    "sibling_distractors": [
+      "Design a usability test plan with participant criteria.",
+      "Run a visual review on mobile screenshots."
+    ]
+  }
+}

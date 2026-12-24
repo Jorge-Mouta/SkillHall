@@ -1,0 +1,49 @@
+{
+  "skill": "review-comment-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn these 18 raw reviewer notes on our PR diff into clean severity-labeled review comments.",
+      "Make my blunt PR feedback constructive without losing the blocking bug point.",
+      "Deduplicate review comments from 4 reviewers and flag where they contradict each other.",
+      "Add minimal patch suggestions to these review notes without rewriting the author's whole file.",
+      "Separate style nits from real correctness blockers in this raw review dump.",
+      "Write inline PR comments with path, line number, and impact explanation from these diff notes.",
+      "Rewrite 'this is terrible code' into specific actionable feedback on this function.",
+      "Format review comments as GitHub-ready markdown with ```suggestion blocks where safe.",
+      "Group all lockfile review noise into one comment pointing at package.json.",
+      "Convert reviewer questions and observations into BLOCKING/NIT/QUESTION labeled comments."
+    ],
+    "near_miss_negatives": [
+      "Audit this diff from scratch for security vulnerabilities.",
+      "Approve and merge PR #452 now.",
+      "Proofread my blog post about code reviews.",
+      "Run our test suite on the PR branch.",
+      "Refactor the entire user service module."
+    ],
+    "sibling_distractors": [
+      "Audit a code diff for behavioral regressions.",
+      "Remove filler and hype from my technical essay."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Polish my rough review comments so they are specific and non-condescending.",
+      "Consolidate duplicate PR comments and attach suggested one-line fixes.",
+      "Label each review note blocking vs non-blocking with exact file locations."
+    ],
+    "near_miss_negatives": [
+      "Perform a full static security scan on the repository.",
+      "Merge the pull request on GitHub.",
+      "Write a performance benchmark for the PR."
+    ],
+    "sibling_distractors": [
+      "Find logic regressions in a unified git diff.",
+      "Edit prose style of a long-form article."
+    ]
+  }
+}

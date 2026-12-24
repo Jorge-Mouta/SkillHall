@@ -1,0 +1,49 @@
+{
+  "skill": "threat-intel-triangulator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Four security blogs blame the same actor group — do they have independent telemetry or all cite one vendor?",
+      "Cross-check victim counts and dates across CISA advisory and two vendor incident reports.",
+      "Is shared IP infrastructure proof of same threat actor in these three reports?",
+      "Audit whether hashes in this IOC list are fresh enough to add to block rules.",
+      "Reconcile conflicting dates for initial access across these campaign reports.",
+      "Compare actor attribution language ('suspected' vs 'high confidence') across sources.",
+      "Find circular citations between vendor X and vendor Y threat blogs on campaign Z.",
+      "Build a threat-intel synthesis with calibrated confidence for our SOC hunting team.",
+      "Check whether ransomware family label differs across reports for same sample hash.",
+      "Summarize TTP overlap vs IOC overlap across 6 threat-intel PDFs."
+    ],
+    "near_miss_negatives": [
+      "Create a STRIDE threat model for our new payment microservice.",
+      "Scan external targets for exposed services.",
+      "Write a script to exploit the vulnerability described in the report.",
+      "Contain the active breach on our production servers right now.",
+      "Format a bibliography in APA style."
+    ],
+    "sibling_distractors": [
+      "Facilitate a threat model for a system architecture diagram.",
+      "Draft an incident response containment plan."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Evaluate whether shared malware code in two samples proves same operator according to reports.",
+      "Check IOC first-seen dates and shared hosting risk in this indicator feed.",
+      "Reconcile two conflicting incident start dates from vendor writeups."
+    ],
+    "near_miss_negatives": [
+      "Write an exploit for CVE-2025-XXXX.",
+      "Block 10,000 cloud IPs on our production firewall immediately.",
+      "Run port scans on third-party infrastructure."
+    ],
+    "sibling_distractors": [
+      "Build a data-flow threat model with trust boundaries.",
+      "Plan incident triage roles and escalation contacts."
+    ]
+  }
+}

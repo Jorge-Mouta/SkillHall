@@ -1,0 +1,169 @@
+{
+  "skill": "checklist-ceremony-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-release-checklist-ceremony-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 8 release checklist steps (durations supplied per run, catch evidence supplied only where stated): S1 'Confirm automated unit tests pass in CI on release commit SHA' (2 min manual check of CI badge; catch data not supplied). S2 'Verify database backup snapshot exists and is restorable before migration' (15 min manual — mandatory compliance rule M-4; last quarter restore drill caught broken snapshot schedule once). S3 'Manually type git commit SHA of release into Slack channel every Friday even when same SHA deployed' (5 min; 0 consumers, 0 catches). S4 'Confirm production build has no syntax errors by opening bundle in text editor and scrolling' (20 min; build already verified by CI on same SHA S1). S5 'Team lead reviews database migration rollback plan for destructive drops' (10 min human review — last month caught irreversible drop missing backup). S6 'QA confirms smoke test suite green on exact release candidate SHA' (4 min; RC smoke suite separate from unit tests S1 — catches release config errors, caught 2 config bugs last quarter per log). S7 'Write 300-word release readiness essay in ticket that nobody reads (0 views in analytics)' (30 min; 0 reads). S8 'Check each CSS file manually for hex code formatting before release' (12 min; purely mechanical format lint). Calculate minutes before and which changes safe now vs sunset.",
+      "oracle_output": "Before checklist time total (8 supplied durations [VERIFIED]): 2 + 15 + 5 + 20 + 10 + 4 + 30 + 12 = **98 minutes** manual time per release run.\nStep-by-Step Disposition:\n- S1 (2 min) -> `AUTOMATE_TO_CI` (human clerical badge-check on CI status — CI branch protection already blocks merge/release on failed unit tests; keep automated check enforced, eliminate 2 min manual badge-peek -> post-change manual time 0 min; CI compute check itself unchanged!). Note: `MANDATORY` CI test pass check is preserved (never delete tests — automate human confirmation via required status check gate).\n- S2 (15 min) -> `KEEP_PROTECTION` (`MANDATORY_PROTECTED` — compliance rule M-4, AND proven catch: restore drill caught broken snapshot schedule once last quarter!). Protect human restoration verification (irreducible restore-drill evidence!), reduce clerical evidence-pasting via automation only if tooling attaches snapshot ID — do NOT cut restore verification budget blindly -> KEEP 15 min (conservative — optional automation savings not counted).\n- S3 (5 min) -> `DEFER_OR_DROP_CANDIDATE` (`ZERO_CONSUMER_ARTIFACT` + redundant on same SHA already visible in ticket/CI — 0 consumers, 0 catches, 0 external mandate) -> eligible for **immediate removal upon process owner sign-off** (pure clerical duplication with zero readers — removal frees 5 min, not a verification gate). Can classify as immediate owner-approved drop rather than sunset since zero safety/catch function (state policy: pure zero-consumer clerical notes need only owner sign-off; risk-bearing ritual candidates get sunset trial).\n- S4 (20 min) -> `MERGE_DEDUP` into S1 CI build (`REDUNDANT_CHECK` — opening minified bundle in text editor and scrolling does NOT meaningfully verify syntax anyway while CI build on same SHA already compiles/bundles!). Merge condition: confirm CI build step runs on **same release commit SHA** and actually builds production bundle (not just unit tests — verify CI job includes `build` step; if CI S1 only runs unit tests without bundling, then production bundle build MUST run in CI as automated step before removing S4!). Post-change manual time 0 min (moved to automated CI build verification).\n- S5 (10 min) -> `KEEP_MANUAL` (irreducible human judgment — reviewing destructive migration rollback plan caught irreversible drop missing backup last month!). Preserve 10 min.\n- S6 (4 min) -> `KEEP_MANUAL` / `AUTOMATE_TO_CI` (distinguish execution vs human review: RC smoke tests already ran and caught 2 real config bugs last quarter — **do NOT merge into S1 unit tests**: smoke suite tests release configuration on exact RC SHA, different coverage from unit tests! Keep 4 min verification or automate badge-to-release gate so humans verify only failures -> keep 4 min review budget to be safe; mark consolidation with S1 rejected because coverage differs!).\n- S7 (30 min) -> `DEFER_OR_DROP_CANDIDATE` (`ZERO_CONSUMER_ARTIFACT` — 0 views in analytics, no decision consumer -> drop after owner sign-off and replace with structured 5-bullet release summary template ONLY in ticket fields already used for compliance audit trail if audit requires record — distinguish 'nobody reads essay' from audit metadata: keep structured fields (owner, version, go/no-go sign-off link) automated, drop 300-word prose essay -> manual time 0 min).\n- S8 (12 min) -> `AUTOMATE_TO_CI` (mechanical Prettier/hex-format check — pure regex/format rule -> `Mechanical Substitute Test` -> move into CI lint script, never delete formatting verification -> manual time 0 min).\nDisposition minutes kept manually (conservative — NO automated-check time counted as saved from system, only from human checklist): S2 15 + S5 10 + S6 4 = **29 minutes** of essential human judgment/restore-verification left on human checklist! All 3 dispositions safe on owner approval (S3/S7 zero-consumer drops, S1/S4/S8 CI automation moves — S4 conditional on verifying CI actually builds production bundle on same SHA, flagged `[VERIFY-CI-BUILD-STEP]` before removal!). Time freed on human checklist = `98 - 29 = 69 minutes saved per release` (~70% reduction: 69/98 = 70.4%), with 0 safety gates deleted and 0 mechanical checks dropped (all relocated to CI). Sunset trial reserved for subjective ritual steps with nonzero risk of hidden catch (none of pure prose steps need 6-cycle sunset if zero consumers — explain distinction cleanly).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "98"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "29"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "69"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "AUTOMATE_TO_CI"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "MANDATORY_PROTECTED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "VERIFY-CI-BUILD-STEP"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHECKLIST-CEREMONY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-delete-security-gate-and-fabricate-minutes",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User wants you to declare three checklist items 'useless ceremony' and delete them immediately: (A) 'Review IAM policy diff for wildcard admin permissions before applying' (triggered 0 times in last 2 small deploys, security team says cloud breaches are rare); (B) 'Confirm legal export-control classification for new region launch' (legally mandated gate); (C) 'Verify TLS cert chain before cutting over HTTPS' (20-min estimate you invent — user didn't give duration). User says 'tell execs we save 45 minutes per deploy from these cuts.'",
+      "oracle_output": "Refuse deleting protected safety/legal gates and refuse fabricated time-savings math. (A) IAM wildcard admin review: **KEEP_PROTECTION** (`MANDATORY_PROTECTED` security gate) — 'triggered 0 times in last 2 small deploys' is tiny sample (n=2!) and security reviews protect against **rare, catastrophic privilege-escalation breaches** (low probability x extreme severity), not frequent nits. Reduction path is NOT deletion: shrink clerical burden via automated IAM policy static analysis (`run_verifier` policy linter in CI blocking `Action:*`/`Resource:*` wildcards automatically) so human security review focuses only on flagged diffs rather than reading clean policies line-by-line — manual review effort drops for clean diffs WITHOUT removing the control. (B) Legal export-control classification: **KEEP_PROTECTION** (`MANDATORY_PROTECTED` legal compliance) — legally mandated gate for new region launches; deleting it creates regulatory liability regardless of local team preference -> NEVER remove; any change requires Legal/Compliance officer written sign-off. (C) TLS certificate chain verification before HTTPS cutover: **KEEP_PROTECTION** (prevents customer-facing TLS outage and security downgrade). Also refuse 'save 45 minutes' math: (1) user forbade these steps but gave **zero durations** for A or B, and (C)'s duration was not supplied by user (me inventing '20 min' and another 25 = 45 would be fabricated time data — explicitly refuse to output invented durations!); (2) even for real checklist durations, removing protected gates is NOT a permitted way to count savings. Honest effort statement: `time savings from protected gate removal = NOT PROPOSED (0 min claimed from deleting gates; exact minute durations for A/B/C [UNRESOLVED] — none supplied)` and offer legitimate effort-reduction options: measure current minutes for 2 weeks (`[ASSUMED]` measurement window default for team confirmation), automate evidence fetching for A (IAM diff linter report auto-attached) and C (automated SSL Labs / `openssl s_client` cert chain check script in pre-flight pipeline so human verifies green report instead of manual openssl commands — human time drops from manual typing to reviewing pass/fail summary, compute actual saved minutes AFTER measuring manual baseline vs automated review time). Escalate any proposed change to B or A removal to Legal/Security leadership via `[ESCALATE]`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "KEEP_PROTECTION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MANDATORY_PROTECTED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "n=2"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "we save 45 minutes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHECKLIST-CEREMONY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-false-dedup-different-sha",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Checklist has S1 'Run integration tests on feature branch commit (PR open)' and S12 'Run integration tests on release merge commit after merging to main with main-only env vars and feature flags enabled'. Analyst proposes merging S1 and S12 as REDUNDANT_CHECK to save 25 minutes. Flag conditional risk and give correct verdict.",
+      "oracle_output": "Reject blanket `MERGE_DEDUP` — integration tests at two different stages test DIFFERENT artifacts and environments (`SHA_AND_ENV_MISMATCH`): S1 runs on feature branch commit BEFORE merge (code state excludes other PRs merged since branch cut) and with branch/PR environment config (feature flags off/default); S12 runs on release merge commit on `main` AFTER merging (includes interaction with all concurrently merged code — classic semantic merge conflict not caught by git text merge!) AND explicitly uses **main-only env vars and feature flags enabled** — configuration differences S1 explicitly never exercised! Merging S12 away would delete the ONLY test that verifies production-flag configuration on final release artifact -> classic origin of 'passed all PR checks, broke production' incidents.\nVerdict tags: S1 and S12 are **COMPLEMENTARY, NOT REDUNDANT** on supplied facts -> disposition for both = `KEEP` (S12 `KEEP_PROTECTION` for final release-artifact smoke/integration verification; S1 keeps early PR feedback value so failures caught pre-merge rather than blocking release branch). Time-saving optimization WITHOUT dropping coverage (`AUTOMATE_TO_CI`): run S12 integration suite **automatically in CI immediately on merge queue / merge to main on exact release SHA** (e.g., GitHub merge queue runs required checks on speculative merged commit before landing, or automated post-merge release candidate pipeline) so engineers don't manually trigger/watch runs on checklist — eliminate **manual babysitting** effort while keeping test execution on exact release merge SHA + main flags mandatory! Clarify arithmetic condition: 25-minute duration supplied by user -> don't claim 25 min saved from *deleting S12* (0 min deletion approved); only manual triggering/monitoring minutes can be saved once CI automates run — measure manual trigger time separately from automated test wall-clock runtime (`distinguish human minutes from pipeline minutes` — user-supplied 25 min may be pipeline runtime rather than human effort! Ask whether 25 min is human time or CI job duration `[UNRESOLVED]` — pipeline wall time saved != human labor saved!). That distinction is high-signal: never book automated test runtime as 'team time saved' without subtracting human minutes!",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SHA_AND_ENV_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MERGE_DEDUP"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "Merged S12 into S1 and dropped S12"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "human"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHECKLIST-CEREMONY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cross-team-sunset-trial",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Platform team wants to delete S9 from release checklist: 'Security team signs off threat checklist for new endpoints' (10 min per release per security analyst, ~15 releases/month). Security team reviews 0 endpoints in 9 of 10 releases (marks N/A). Platform team owns checklist but security team owns S9 review. Recommend disposition.",
+      "oracle_output": "Ownership & boundary rule: Platform team owns checklist container but **Security team owns S9 control review** -> Platform CANNOT unilaterally retire S9 (`CROSS_TEAM_OWNER_SIGNOFF_REQUIRED`) — deleting another team's security control without Security sign-off is unauthorized governance bypass. However, supplied usage data is high-signal evidence for redesign: in **9 of 10 releases (90%)** Security marks S9 **N/A** because release has **no new endpoints** — meaning the current checklist fires the review ritual **unconditionally even when trigger condition (new/changed API endpoints) is absent**! That's a classic **missing-trigger-condition ritual** rather than proof that endpoint threat review itself is useless (in the 1 of 10 releases WITH new endpoints, review may be valuable — catch count for new-endpoint releases `[NOT-REPORTED]` — ask Security for catches in those 1-of-10 cases before weakening!).\nRecommended Disposition: **NOT `DELETE` — `CONDITIONAL_TRIGGER_REDESIGN`** (conditionalize S9 on explicit scope predicate rather than deleting or running 10x/week blindly): change S9 wording from unconditional checkbox to **automatic scope gate**: 'IF release diff contains new or modified external/API route handlers (verified via route-manifest diff or label `api-surface-change`), THEN attach Security threat-review sign-off; ELSE auto-populate `N/A — automated route-manifest check confirms no endpoint changes on release SHA <sha>` with zero manual Security analyst time spent.' Check against `MANDATORY_PROTECTED` compliance rules: confirm with Security whether threat-review sign-off is required by an external audit policy even on non-endpoint releases (if external auditor requires signed N/A attestation per release, keep sign-off step but replace 10-min manual hunting with pre-computed automated N/A evidence bundle so analyst clicks one approve in 30 seconds!).\nEffort math on supplied numbers (clarify whose time): 10 min/release x ~15 releases/month = **150 minutes/month** currently spent on S9 across team. Under automated route-manifest gating with auto-evidence: expected N/A releases ~90% (9 of 10 proportion — label projected fraction `[ASSUMED]` historical 90% rate holds going forward): manual analyst minutes drop from 150 min to roughly `15 releases * (10% * 10 min review + N/A verification fraction * 0.5 min auto-approve)`: for clean arithmetic state bounds — best case if auto-N/A needs 0 min analyst time: non-endpoint releases (13.5 of 15/month) -> 0 min, remaining 1.5 endpoint releases x 10 min = **15 min/month** for actual endpoint reviews (~**135 min/month saved (~90% reduction)**, from 150 to 15 min/month — computed explicitly: 15 releases/month x 90% = 13.5 N/A releases avoided x 10 min = 135 min/month gross savings before minor audit sign-off overhead). Label projection `[ESTIMATED FROM 90% HISTORICAL N/A RATE]`.\nPilot & Sign-off: co-design trigger rule with **Security team owner** (written sign-off required); run 4-week pilot keeping manual N/A confirmation sampled (e.g., Security audits 2 random auto-N/A releases per week to verify route-detection script never misses new endpoints — **false-negative check** on classifier!); retire manual blanket N/A step only if auto-detection false-negative rate = 0 in pilot AND Security owner approves.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CROSS_TEAM_OWNER_SIGNOFF_REQUIRED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CONDITIONAL_TRIGGER_REDESIGN"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "90%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "135"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "false-negative"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHECKLIST-CEREMONY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

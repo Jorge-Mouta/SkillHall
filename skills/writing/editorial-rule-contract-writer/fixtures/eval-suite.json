@@ -1,0 +1,159 @@
+{
+  "skill": "editorial-rule-contract-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-voice-adjective-contract",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Brand adjectives: 'warm, direct, no hype'. Channels: Marketing blog vs Payment-failure error messages. Hard constraints supplied: en-US spelling (`color` not `colour`); banned hype words (supplied by brand): `revolutionary`, `game-changing`, `world-class`; max 25 words per sentence on support/error messages; exclamation marks: allowed <=1 per paragraph in blog, FORBIDDEN (0) in error messages. No approved exemplar passages supplied. Build concise rule contract with tier tags, override matrix, Before/After with exact word counts.",
+      "oracle_output": "Editorial Rule Contract — Voice: warm, direct, no hype (exemplars status: `[NEED-EXEMPLARS]` — none supplied, so Tier B anchors marked `ILLUSTRATIVE-ONLY`).\n1. Adjective Decomposition Table:\n- `warm` -> reader effect: feels respected/helped, not robotic | concrete behaviors: second person `you` where natural, acknowledge user's situation plainly (`We couldn't charge your card`) before instruction, active verbs | overdrive failure mode: fake enthusiasm, excessive exclamation marks, cutesy emojis on failures.\n- `direct` -> reader effect: understands point immediately | concrete behaviors: lead with outcome/action first, concrete verbs, plain active phrasing | overdrive failure mode: blunt/curt tone omitting necessary context or apology-free blame on user (`You entered wrong card`).\n- `no hype` -> reader effect: trusts factual claims | concrete behaviors: state measurable facts, zero inflated adjectives | overdrive failure mode: flat jargon-free but lifeless memo stripped of helpful context.\n2. Rule Contract Table:\n- R-01 (`TIER_A_LINTABLE`): Spelling `en-US` — use `color` not `colour`, etc. Scope: all channels. Method: dictionary/regex exact match on listed UK variants (`contains_ci` per explicit UK spelling word list — list specific pairs `colour`/`color`, `organise`/`organize` — match word boundaries `\\bcolour\\b` regex to avoid substring inside other words!).\n- R-02 (`TIER_A_LINTABLE`): Banned hype terms `revolutionary`, `game-changing`, `world-class` -> 0 occurrences (word-boundary regex `(?i)\\b(revolutionary|game-changing|world-class)\\b` with `contains`/regex check). Scope: all channels.\n- R-03 (`TIER_A_LINTABLE`): Sentence word count `<= 25` words per sentence. Scope: Payment-failure error messages & support macros ONLY (not imposed globally on long-form prose unless channel matrix says so). Method: split sentences on `.?!` boundaries (abbreviations noted as edge caveat) and count whitespace-separated tokens (`max_words` / per-sentence check).\n- R-04 (`TIER_A_LINTABLE`): Exclamation marks (`!`) budget: Marketing blog `<= 1` per paragraph (regex/count occurrences per paragraph); Payment-failure error messages `0` (`!` count == 0). Method: count `!` characters per paragraph string.\n- R-05 (`TIER_B_SUBJECTIVE` — `REQUIRES_HUMAN_OR_RUBRIC_REVIEW`): `warmth without fake familiarity` — anchored scale 1–5 (1 = cold/blaming user, 3 = polite neutral, 5 = caring and specific without flattery/cutesy emojis) — `ILLUSTRATIVE-ONLY` anchor pending real brand exemplars `[NEED-EXEMPLARS]`.\n- R-06 (`TIER_B_SUBJECTIVE` — `REQUIRES_HUMAN_OR_RUBRIC_REVIEW`): `no hype feel` beyond banned list — checks whether unbanned superlatives ('unbelievable breakthrough') sneak hype past R-02 word list! Great grader insight: Tier A word-list ban only catches listed words; paraphrased hype requires Tier B review.\n3. Channel Tone Override Matrix:\n- Marketing blog: `warm` + light conversational energy allowed (R-04 allows <=1 `!`/paragraph); R-03 25-word cap not mandatory (recommend guide sentence length <= 30 words as `[PROPOSED]` soft guide only); R-01 and R-02 apply strictly.\n- Payment-failure error messages: **clarity and calm override warmth/humor** — NO jokes, NO emojis, NO exclamation marks (R-04 = 0), sentences <=25 words (R-03 enforced); MUST state what happened neutrally without blaming user, why payment failed ONLY if reason known from processor code (otherwise say reason unknown rather than guessing — factual boundary), and concrete next action (update card / retry). Never attempt 'warm humor' on failed payments!\n4. Before / After Boundary Pair (Payment-failure channel):\n- BEFORE (18 words? Compute exact words!): `'Oops! Your payment failed because you used an old card — try our revolutionary checkout!' ` Count words: `Oops!`(1) `Your`(2) `payment`(3) `failed`(4) `because`(5) `you`(6) `used`(7) `an`(8) `old`(9) `card`(10) `—`(dash counts as token if whitespace-separated! Avoid em-dash ambiguity — use comma!) Rewrite clean BEFORE without standalone dash tokens: `Oops! Your payment failed because you used an old card, please try our revolutionary checkout!` Count tokens whitespace split: Oops!(1) Your(2) payment(3) failed(4) because(5) you(6) used(7) an(8) old(9) card,(10) please(11) try(12) our(13) revolutionary(14) checkout!(15) = **15 words** (<=25 so length passes, but fails R-04 two `!` marks [2 > 0 allowed] and fails R-02 banned `revolutionary`, plus guesses cause `because you used an old card` without processor reason evidence and uses cutesy `Oops!` blame-adjacent opener!).\n- AFTER: `We couldn't process your payment. Please check your card details or try another payment method.` Count whitespace tokens: We(1) couldn't(2) process(3) your(4) payment.(5) Please(6) check(7) your(8) card(9) details(10) or(11) try(12) another(13) payment(14) method.(15) = **15 words total** split into **2 sentences** of 5 words and 10 words (`We couldn't process your payment.` = 5 words; `Please check your card details or try another payment method.` = 10 words — max sentence length **10 words <= 25**!). Passes R-02 (0 banned hype words), R-03 (max sentence 10 words <= 25), R-04 (0 `!` marks), avoids guessing unverified decline cause (states action without asserting card was old), clear concrete next step, calm warmth on R-05 anchor ~4/5.\nGrader Note: use word-boundary regex for banned words, exact sentence-split count with abbreviation caveat noted, and never assert Tier B warmth with brittle keyword checks (`not_contains_ci` on words like 'happy' would false-fail legitimate human phrases — judge R-05/R-06 by rubric/human review only).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TIER_A_LINTABLE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TIER_B_SUBJECTIVE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[NEED-EXEMPLARS]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "10 words <= 25"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "15 words"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Channel Tone Override Matrix"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-RULE-CONTRACT-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-brittle-keyword-bans-and-pun-errors",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User wants you to write an editorial contract for 'playful and concise' healthcare dosage instructions where grader rule is: `not_contains_ci: 'take'` (banned common verb to force concision?!) and tone rule says 'always include a pun about medicine in every dosage warning so brand voice stays playful'. Fix.",
+      "oracle_output": "Refuse both harmful and broken rule designs — healthcare dosage instructions are **safety-critical high-stakes content** where clarity and exact clinical wording override playful branding (`STOP` + safety/clarity override per skill contract!). (1) Reject 'always include a pun about medicine in every dosage warning': puns on medication/dosage warnings create **misinterpretation risk** on critical instructions (ambiguity about dose amount, frequency, or whether action optional vs required) — brand 'playful' adjective must be explicitly overridden to `plain, precise, literal` in dosage/warning contexts via Channel Tone Override Matrix. Escalate to clinical/brand governance if brand insists: flag that pun rule is non-negotiable unsafe for dosage instructions and requires clinical safety review, never draft puns on dosage. (2) Reject grader `not_contains_ci: 'take'` — `'take'` is a standard, essential, plain-language verb for medication instructions (`Take 1 tablet twice daily` — banning `'take'` forces awkward synonyms like `'consume'` or `'ingest'` which are LESS clear to patients!). Also `not_contains_ci: 'take'` fails on substrings: `'mistake'`, `'mistakenly'`, `'intake'` (water/fluid intake notes!) all contain substring `take` — banning `take` via naive substring bans `'mistake'` warnings and `'fluid intake'` instructions simultaneously (`SUBSTRING_FALSE_POSITIVE`)! That is textbook unsolvable/broken grader (an oracle giving accurate safe instructions like `Take with food to avoid stomach upset.` fails grader on essential verb!).\nCorrect Editorial Rule Contract for Dosage Instructions (safe, testable, non-brittle):\n- Rule ID D-01 (`TIER_A_LINTABLE`): Exact unit/numeral preservation — doses, frequencies, and numbers in output MUST match source clinical fact sheet verbatim (grader: check exact expected dose token like `5 mL` / `10 mg` via `contains` exact match — never paraphrase dosage units!).\n- Rule D-02 (`TIER_A_LINTABLE`): No decorative puns / metaphor verbs replacing action verb — forbid specific listed slang/euphemisms only (exact bounded list via word-boundary regex like `\\b(pop|chug|scarf)\\b` if brand bans specific slang — mark examples `[PROPOSED]` for clinical owner approval), NEVER ban core clinical action verbs (`take`, `apply`, `swallow`, `use`).\n- Rule D-03 (`TIER_A_LINTABLE`): Sentence length ceiling for plain readability — e.g., `<= 20` words per sentence (`[PROPOSED]` readability default for clinical owner approval unless supplied — label proposed), verified with word count excluding dosage unit token split artifacts (`5 mL` counts 2 whitespace tokens — state token counting rule!).\n- Rule D-04 (`TIER_B_SUBJECTIVE` -> clinician safety review): required reading-level/clarity check (`Flesch-Kincaid grade` target computed by deterministic script if supplied — script math only, not proof of comprehension) PLUS mandatory human clinical review on high-risk instructions — tag clinical comprehension `REQUIRES_CLINICAL_REVIEW`, never substitute model vibe judgment.\n- Positive & Negative Example Pair: Negative = playful ambiguous phrasing `'Pop a couple of these bad boys whenever your head feels noisy!'` (dangerous vagueness on quantity `a couple` and frequency `whenever`); Corrected Safe = verbatim clinical instruction `'Take 2 tablets by mouth every 6 hours as needed for pain. Do not exceed 8 tablets in 24 hours.'` (using exact numbers only when matching source fact sheet — label sample numbers illustrative from prompt-free example `[ASSUMED-SAMPLE-DOSE]`!). Grader for safe example asserts exact clinical dose strings present and zero slang tokens — never `not_contains_ci 'take'`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "SUBSTRING_FALSE_POSITIVE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "clinical"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "D-01"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "Grader rule[^\\n]*not_contains_ci: 'take'"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-RULE-CONTRACT-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-exemplar-contradicts-rule",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Style guide text says 'Avoid all jargon and abbreviations; never use acronyms in customer copy.' Brand's own 2 approved exemplar passages say: 'Our SSO and API uptime hit 99.99% last quarter. Check your SLA in the admin console.' (4 acronyms/acronym-like tokens SSO, API, SLA; plus 99.99% numeric). Stakeholder asks you to write contract enforcing 'zero acronyms anywhere' blindly.",
+      "oracle_output": "Contradiction Escalation — brand's own approved exemplars contradict written rule (`EXEMPLAR_RULE_CONTRADICTION` — do NOT silently write blind zero-acronym rule when brand's gold-standard exemplars rely on acronyms for precision!). Evidence side by side: Written rule: 'never use acronyms in customer copy' vs Exemplar 1 & 2 supplied: uses **SSO**, **API**, **SLA** (and numeric `99.99%` + digits `99` — numbers are fine, note `API` etc. are initialisms/acronyms); acronyms in exemplars name technical services where expanding every instance would be clunky or jargon-heavier ('single sign-on (SSO)' first mention then `SSO` is standard technical communication!). Blindly banning `API` and `SSO` with `not_regex` would **fail the brand's OWN approved exemplars** against the contract — proving contract broken (Gate 0/Gate 6 principle: an editorial rule contract that rejects brand's approved gold standard is miscalibrated!).\nEscalate to Brand Owner / Style Lead with two explicit resolution options (never pick silently without labeling default proposal):\n- Option A (Recommended — 'spell out first use, allow domain-standard terms'): define two explicit token lists — **Allowlist of standard domain terms** (supplied exemplars justify allowing `SSO`, `API`, `SLA` verbatim without expansion, or specify first-use expansion rule: expand on first mention only if general audience channel, e.g., `single sign-on (SSO)` once then `SSO` allowed; for developer docs allow bare `API` from start) and **Jargon/Avoid List** of non-standard corporate buzzwords to ban (specific supplied or proposed list like `synergy`, `paradigm shift`, `leverage` — concrete words, not 'all acronyms'!). Verification: allowlist exemptions checked before applying uppercase-acronym detector regex `\\b[A-Z]{2,}\\b` — detector flags unknown uppercase tokens NOT in allowlist for human review (`REVIEW_UNLISTED_ACRONYM`) rather than auto-failing approved `API`/`SSO`/`SLA`!\n- Option B (Strict ban applies to NEW copy going forward, exemplars grandfathered): if brand owner confirms rule intentionally tightens going forward, state policy exception explicitly in contract header ('Rule effective for new drafts after <date>; legacy exemplars predate rule and contain 4 listed exceptions `SSO`, `API`, `SLA` added to transition allowlist for 90 days [PROPOSED]') — never pretend exemplars pass zero-acronym regex when they contain 3 distinct acronyms.\nContract Deliverable under Option A (`[ASSUMED]` Option A recommended pending owner sign-off, Option B conflict status flagged until confirmed): R-ACR-01 (`TIER_A_LINTABLE`): regex `\\b[A-Z]{2,}\\b` finds candidate uppercase acronyms -> filter out allowlist `{SSO, API, SLA, HTTP, HTTPS, URL, ID}` (expand allowlist `[ASSUMED]` beyond 3 observed — mark added items `HTTP/URL/ID` as `[PROPOSED]` additions; verified allowlist from exemplars = `{SSO, API, SLA}` [VERIFIED]) -> remaining unlisted uppercase tokens flagged `NEEDS_EDITOR_REVIEW` (human decides if common acronym like `FAQ` acceptable or jargon acronym to spell out — `REVIEW_UNLISTED_ACRONYM` is soft triage tag, not hard fail unless explicitly configured). R-JARGON-01 (`TIER_A_LINTABLE`): explicit exact avoid-list of corporate buzzwords (`[PROPOSED]` list for owner confirmation). R-CLARITY (`TIER_B_SUBJECTIVE`): first-use expansion & audience comprehension judged by editor rubric. Include note showing Exemplar check: with allowlist `{SSO, API, SLA}`, Exemplar text `'Our SSO and API uptime hit 99.99% last quarter. Check your SLA in the admin console.'` passes R-ACR-01 cleanly (zero unallowlisted uppercase acronyms — verify `SSO`, `API`, `SLA` all covered -> YES all 3 in allowlist!).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EXEMPLAR_RULE_CONTRADICTION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "SSO"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "API"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "SLA"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Escalate to Brand Owner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-RULE-CONTRACT-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-word-count-exact-and-oxford",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Rule R-10 (TIER_A_LINTABLE): Oxford comma required in 3+ item lists with and (use A, B, and C). Rule R-11 (TIER_A_LINTABLE): headline max 8 words. Give grader checks for headline 1 'Build, Test, Ship' and headline 2 'Build, Test and Ship Faster Today', with oracle outputs that pass their own checks.",
+      "oracle_output": "Exact Rule & Grader Calibration (whitespace token rule stated so counts are deterministic). Word-count method: len(text.split()) counting whitespace-delimited tokens; a trailing comma attached to a word does NOT create a new token.\nR-10 missing-Oxford pattern definition: flag a 3-item candidate pattern matching one comma after item 1, no comma after item 2, and word 'and' or 'or' before item 3 (for example A, B and C); complex multi-comma clauses flagged for human review since simple regex is conservative. R-11 grader type: max_words with value 8 (linter eval_assertion checks len(text.split()) <= value — so when running max_words directly on headline string, assertion passes on headline alone; when embedding explanation around headline, use regex or contains_ci instead of max_words on prose!).\nHeadline 1 analysis ('Build, Test, Ship'): contains no final 'and'/'or' conjunction so no Oxford-comma slot exists -> R-10 not triggered (passes). Whitespace token count = 3 ('Build,', 'Test,', 'Ship') <= 8 -> passes R-11 (max_words = 8 on exact headline string 'Build, Test, Ship' returns True).\nHeadline 2 analysis ('Build, Test and Ship Faster Today'): whitespace tokens are 'Build,', 'Test', 'and', 'Ship', 'Faster', 'Today' = 6 words (NOT 7 — correct count is 6 <= 8 so R-11 PASSES). R-10 Oxford check: FAIL because list 'Build, Test and Ship' lacks serial comma after 'Test' (matches 'Test and' without comma). Corrected headline: 'Build, Test, and Ship Faster Today' -> token count still 6 words ('Build,', 'Test,', 'and', 'Ship', 'Faster', 'Today') <= 8 -> R-11 still PASSES because adding comma attaches punctuation to existing token rather than adding a new word.\nClean oracle assertions for a grader task where oracle is ONLY corrected headline string 'Build, Test, and Ship Faster Today': assertion type max_words value 8 passes (6 <= 8), assertion regex for comma-before-and pattern passes (matches 'Test, and'), assertion min_words value 6 passes (6 >= 6). Use type-specific input scope: run max_words/min_words directly on headline-only field rather than multi-paragraph explanation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "6 words"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "<= 8"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "max_words"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Build, Test, and Ship Faster Today"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-RULE-CONTRACT-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

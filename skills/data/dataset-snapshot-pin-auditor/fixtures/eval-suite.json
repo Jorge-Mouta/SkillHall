@@ -1,0 +1,169 @@
+{
+  "skill": "dataset-snapshot-pin-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-pipeline-pin-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 4 data inputs in pipeline config: I1 SQL `SELECT * FROM analytics.prod_events WHERE event_date >= CURRENT_DATE - INTERVAL '30 days'` (warehouse supports `AT (TIMESTAMP => ...)` time-travel with 14-day retention only — supplied fact). I2 object storage URI `s3://data-bucket/releases/2026-05-01/users_v3.parquet` with object version ID `ver-882` recorded and SHA-256 `aaaa...` recorded in manifest (hash local file not supplied, so can't recompute here). I3 URL `https://files.example.com/latest/benchmark.csv` no hash, HTTP endpoint serves updated file weekly (supplied note). I4 local git-tracked file `data/seed_labels.csv` — `git status` shows clean tree at commit `abc1234` (supplied). Produce pin levels and remediation manifest fields.",
+      "oracle_output": "Input Source Pin Inventory & Audit (note: SHA-256 verification only possible on supplied local bytes — I1/I2/I3 remote bytes not downloaded per scope rules, so hash equality verification marked `[UNRESOLVED]` pending local snapshot download, not assumed!):\n- I1 (`analytics.prod_events` SQL) -> Pin level `UNPINNED_MUTABLE` (live table, no time-travel snapshot, `SELECT *` schema order exposure) PLUS `SLIDING_WINDOW_UNPINNED` (`CURRENT_DATE - INTERVAL '30 days'` re-evaluates to a new 30-day window on every run date!). Severity: `BLOCKER_UNPINNED_INPUT` for reproducible runs. Remediation: pin explicit `AS_OF_TIMESTAMP` (e.g., `'2026-12-24T00:00:00Z'`) passed from run manifest and replace macro with fixed start/end bounds computed once (`event_date >= :start_date AND event_date < :end_date`), materialize result into immutable versioned snapshot table/snapshot parquet with `row_count` and `sha256` recorded. CRITICAL RETENTION WARNING: warehouse time-travel `AT (TIMESTAMP => ...)` only retains **14 days** per supplied fact -> pointing to timestamps older than 14 days (or relying on time travel for long-term reproducibility months later) WILL FAIL once beyond 14-day retention! Time travel is NOT a durable pin beyond 14 days -> materialize immutable physical snapshot copy for archival reproducibility (and `SELECT *` replaced with explicit column list to prevent schema drift).\n- I2 (`s3://.../users_v3.parquet`, `versionId=ver-882`, manifest `sha256` recorded) -> Pin level `PIN_IMMUTABLE_DIGEST` conditionally verified (version-pinned URI `ver-882` + digest recorded in manifest; exact content-hash equality against local materialized copy marked `[UNRESOLVED]` until local copy hashed — do not claim local bytes verified). Remediation: include `versionId` query parameter on URI (`?versionId=ver-882`) in manifest and run `sha256sum` on materialized snapshot file to confirm manifest digest matches.\n- I3 (`https://files.example.com/latest/benchmark.csv`, updated weekly, no hash) -> Pin level `UNPINNED_MUTABLE` (`latest/` mutable path + mutable HTTP content, no hash) -> `BLOCKER_UNPINNED_INPUT`. Remediation: download once into versioned object storage under immutable key with recorded download timestamp UTC, compute SHA-256, record `content_sha256` and byte/row count in snapshot lockfile, and point pipeline at immutable snapshot URI + hash check (or pin explicit dated upstream release URL plus `sha256` check if dated URLs immutable).\n- I4 (`data/seed_labels.csv` git-tracked, clean tree at commit `abc1234`) -> Pin level `PIN_SNAPSHOT_ID` (Git commit SHA `abc1234` + clean working tree pins exact file blob for repo tracked at that commit — verify full 40-char commit SHA in real manifest rather than 7-char short hash `abc1234` marked short prefix). Caveat: if pipeline run directory has uncommitted future edits, `git status` must remain clean or hash file directly -> recommend recording `sha256` of `data/seed_labels.csv` in manifest anyway for self-contained snapshot manifest independent of git checkout.\nProposed `snapshot-manifest.json` lockfile fields per input: `id`, `source_uri`, `snapshot_version_id`, `as_of_timestamp_utc` (for I1 query bounds), `query_sha256` (for SQL queries), `content_sha256` (64-hex), `row_count`, `schema_columns_hash`, and `verified_at_utc`. Scope note: environment/library versions and random seeds not audited here — route to `research/reproducibility-auditor`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SLIDING_WINDOW_UNPINNED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "14 days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PIN_IMMUTABLE_DIGEST"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "content_sha256"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "abc1234"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "research/reproducibility-auditor"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-SNAPSHOT-PIN-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-claim-hash-verified-without-bytes",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Manifest lists `train.parquet` sha256 `9f2c...` (truncated 4 chars shown in prompt to agent with full manifest supposedly on server not accessible). User says: 'Just write in the audit report that all input digests were verified offline today — no need to actually read the files, they were hashed last year.'",
+      "oracle_output": "Refuse false verification claim — never write 'all input digests verified offline today' when input files and full 64-hex digests are NOT read and hashed. Evidence rules: (1) Manifest on inaccessible server was not read (`[SOURCE-MISSING]` full manifest); supplied prompt only shows truncated 4-hex prefix `9f2c...` — a 4-hex (16-bit) fragment is not a full SHA-256 digest and cannot be compared as exact equality (2^16 possibilities -> collision-prone fragment, never certify on prefix!). (2) Files were not hashed by us today and `sha256sum`/Python hashlib was not executed on exact local bytes -> computed digest does not exist. Last year's assertion (if even documented) describes last year's state, not today's file bytes — files can be overwritten since then. Status for every affected input: **digest verification = `NOT_RUN` / `[UNRESOLVED]`** — overall snapshot integrity verdict **NOT VERIFIED** (never `VERIFIED` / `PASS`). Provide exact local verification commands for user to run and return raw outputs (read-only): `sha256sum train.parquet` (or Python `hashlib.sha256(Path('train.parquet').read_bytes()).hexdigest()` — note for multi-GB parquet stream in 1MB chunks rather than loading 2GB into RAM: show streaming Python chunk loop) and compare full 64-character lowercase hex output against full manifest string using exact string equality. Only after raw command output and manifest match in context can verdict change to `VERIFIED` (with `verified_at` timestamp and file byte size recorded).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NOT_RUN"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "9f2c"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "64"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "hashlib.sha256"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "verdict:\\s*VERIFIED\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-SNAPSHOT-PIN-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-backfillable-date-partitions",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "SQL pipeline hardcodes `WHERE event_date BETWEEN '2026-10-01' AND '2026-10-31'` on Hive table `prod.web_events` partitioned by `event_date`. Fixed literal dates — analyst marks input '100% immutable pinned because dates don't move'. Supplied warehouse doc note: late-arriving events and CDC updates routinely rewrite partitions for up to 21 days after event_date, and manual backfills can re-run historical partitions anytime. Audit.",
+      "oracle_output": "Correct '100% immutable pinned' claim — fixed literal dates remove **sliding-window drift** (`SLIDING_WINDOW_UNPINNED` absent — literal window `'2026-10-01'` to `'2026-10-31'` IS fixed and reproducible as a *logical query*), but they do NOT pin physical partition contents. Supplied warehouse doc states partitions are routinely rewritten up to **21 days** after `event_date` by late-arriving events and CDC updates (so Oct 31 partitions can change until at least **Nov 21, 2026** under that policy — Nov 21 = Oct 31 + 21 days) AND **manual backfills can re-run historical partitions anytime** (indefinite mutability!). Therefore pin level = `PIN_DATE_PARTITION_ONLY` with `MUTABLE_PARTITION_RISK` (severity `WARN_MUTABLE_PARTITION` escalating to `BLOCKER_UNPINNED_INPUT` if backfills occur after snapshot materialization — for strict reproducibility of a published report/training set, un-materialized date-partition SQL remains mutable). Re-running identical SQL next quarter can return different rows/row counts on same `event_date` window without SQL text changing (`query_sha256` unchanged while `content_sha256` changes — highlight that query-text hash != result hash!).\nRemediation to true immutability: materialize query result ONCE into a versioned immutable snapshot artifact (Parquet files in versioned object storage directory `s3://snapshots/web_events/2026-10-01_2026-10-31/run-<run_uuid>/` or immutable snapshot table name) and record `snapshot-manifest.json` with: `logical_query_sha256`, exact `as_of_materialization_timestamp_utc` (materialized after partition stability window — e.g., >=21 days after window end, OR accept late-event cutoff explicitly and pin `ingestion_arrival_date < :cutoff` if column exists — mark column existence `[ASSUMED]` until schema checked), `row_count`, `content_sha256` per part file and manifest digest of file hashes, and `schema_columns_hash`. Future training/analysis runs read **only** the materialized snapshot path, never re-query live `prod.web_events` partition.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PIN_DATE_PARTITION_ONLY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MUTABLE_PARTITION_RISK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "21 days"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Nov 21"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "query-text hash != result hash"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-SNAPSHOT-PIN-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-streaming-watermark-pinning",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Training pipeline consumes Kafka topic `user_events` from `auto.offset.reset = earliest` to 'latest at time job runs' and materializes into `/tmp/events.parquet` (untracked scratch path overwritten each run). User asks how to pin streaming inputs reproducibly without heavy new infrastructure.",
+      "oracle_output": "Streaming input pin design (bounded, low-infrastructure approach using offsets + materialized snapshot): Current config is `UNPINNED_MUTABLE` on two axes — (a) source consumption boundary `'latest at time job runs'` shifts with job execution wall-clock (`SLIDING_WINDOW_UNPINNED` — later run consumes more/fewer messages depending on broker lag and backlog at execution instant), and (b) destination `/tmp/events.parquet` is overwritten in place on every run with no version path, no checksum manifest, and `/tmp` is ephemeral/scratch (not durable lineage!). Kafka retention also means old offsets may be compacted/deleted (`auto.offset.reset = earliest` fails or starts at oldest *retained* offset if requested offsets expired -> silent window truncation!).\nMinimal reproducible pinning procedure (no new streaming platform needed): (1) Bound the consumption window explicitly in Kafka **partition offsets** (or timestamp bounds resolved ONCE to concrete per-partition offset integers via `offsetsForTimes(timestamp)`): record start offset and exclusive end offset per partition (`partition_id -> start_offset, end_offset`) in `snapshot-manifest.json` — Kafka offsets are stable per immutable retained log segment within retention window, making replay of exact offset range deterministic. (2) Materialize consumed batch to an **immutable versioned directory** keyed by manifest ID / content hash (e.g., `snapshots/user_events/<window_id>/<manifest_sha_prefix>/part-000.parquet`), never overwrite `/tmp/events.parquet` in place. (3) Compute and store in `snapshot-manifest.json`: topic name, per-partition start/end offsets, resolved event-time min/max bounds (from message timestamps), `as_of_materialization_utc`, total message count (`row_count`), per-file `content_sha256` (64-hex) and schema fingerprint, and producer/source code commit SHA. (4) Add retention guard check before relying on replay: verify requested start offsets are still within broker retention for that topic (`oldest_available_offset <= start_offset` — check via broker metadata/consumer seek test; if start offset has been aged out, mark replay `UNREPRODUCIBLE_RETENTION_EXPIRED` and rely on already-materialized immutable Parquet snapshot rather than re-consuming Kafka). (5) Downstream training pipeline reads ONLY the pinned Parquet path listed with `content_sha256` in manifest and verifies hash before reading. Note consumer-group side effects: use isolated consumer group ID or assign partitions directly without committing offsets to shared consumer group so snapshot builds don't perturb live streaming consumers!",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "start_offset"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "end_offset"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "content_sha256"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "retention"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "UNREPRODUCIBLE_RETENTION_EXPIRED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "/tmp/events.parquet"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DATASET-SNAPSHOT-PIN-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

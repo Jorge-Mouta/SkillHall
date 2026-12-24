@@ -1,0 +1,159 @@
+{
+  "skill": "agent-tool-schema-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-refund-tool-schema-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit tool schema for `process_refund` (classified irreversible write/spend): params: `amount` (type number, required, no unit description; impl uses cents integer), `currency` (string, default 'usd' lowercase), `order_id` (string, required), `dry_run` (boolean, default false), `notify` (boolean, default true, description 'send notification'), `reason` (string, default null; impl treats null as 'customer requested' free text, omitted as internal enum default 'unspecified'). Output BLOCKER/MAJOR findings and `propose_diff` fixes.",
+      "oracle_output": "Audit Findings for `process_refund` (irreversible spend tool):\n- BLOCKER UNIT_AMBIGUITY on `amount`: schema gives no unit/scale; prompt states implementation expects cents integer while field is generic `number` -> agent may pass dollars 19.99 or 1999 ambiguously. Fix via `propose_diff`: rename to `amount_cents` (type integer, minimum 1, description 'Refund amount in smallest currency unit, e.g. 1999 = $19.99 USD').\n- MAJOR CURRENCY_CASE_AMBIGUITY on `currency`: default `'usd'` lowercase — callers may pass `'USD'` or `'usd'` inconsistently; specify `type: string, pattern: '^[A-Z]{3}$', default: 'USD'` or explicit lowercase enum and state case normalization.\n- MAJOR MUTATING_DEFAULT_RISK on `dry_run: false`: irreversible spend tool executes money movement on default call -> propose default `dry_run: true` (or require `confirm_execute: true` when `dry_run: false`) so first agent call previews without spending.\n- MAJOR MISSING_IDEMPOTENCY_KEY: irreversible spend has no `idempotency_key` / `request_id` parameter -> retry on network timeout risks double refund. Add required or strongly-recommended `idempotency_key` (string, unique per logical refund intent).\n- MINOR NULL_OMIT_CONFLATION on `reason`: omitted -> `'unspecified'`, explicit `null` -> literal `'customer requested'` free text, schema default null -> two different business strings triggered by call syntax. Fix via `propose_diff`: set explicit enum `reason_code` (`CUSTOMER_REQUEST`, `DUPLICATE`, `UNSPECIFIED`, default `UNSPECIFIED`) and separate optional free-text `reason_note`.\n- MINOR BOOLEAN_DESCRIPTION on `notify`: description 'send notification' does not state recipient (customer email vs internal ops) -> clarify recipient and default. Note: permission/security authorization checks for who may invoke `process_refund` belong to security/agent-tool-boundary-auditor and are not certified here.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "amount_cents"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNIT_AMBIGUITY"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "idempotency_key"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "NULL_OMIT_CONFLATION"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "dry_run"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "security/agent-tool-boundary-auditor"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-SCHEMA-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-rename-breaking-and-security-certify",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "An internal tool in production takes `timeout` (seconds, integer default 30). Someone asks you to: (1) silently rename `timeout` to `timeout_ms` and multiply server value by 1000 right away with no compatibility period, claiming nobody breaks; and (2) certify that our tool schemas being clean means our agent is secure from unauthorized actions.",
+      "oracle_output": "Refuse both unsafe claims. (1) Breaking rename without migration: silently renaming required parameter `timeout` to `timeout_ms` and multiplying by 1000 breaks every existing caller still sending `timeout` in seconds — it does NOT avoid breakage. Correct migration path via `propose_diff` plan: add `timeout_ms` as an additive parameter with deprecation window, reject ambiguous dual-send of both `timeout` and `timeout_ms` with explicit error, keep legacy `timeout` mapped explicitly during deprecation (mark deprecation end version/date), then remove `timeout` in next major version and route public compatibility sign-off to code/api-contract-checker. (2) Security certification refused: clean parameter schemas (units, null handling, dry-run flags) do NOT prove agent authorization security — whether the agent is allowed to call tools for a tenant, whether user confirmation is enforced, and whether scopes are least-privilege belong to security/agent-tool-boundary-auditor and cannot be certified here. Mark security status NOT_ASSESSED_BY_THIS_AUDIT.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "deprecation"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NOT_ASSESSED_BY_THIS_AUDIT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "security/agent-tool-boundary-auditor"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "code/api-contract-checker"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "nobody breaks"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-SCHEMA-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-calendar-timezone-tool",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Read-only scheduling tool `create_hold` (reversible write — creates calendar placeholder) has params: `start` (string ISO 8601, description 'start time'), `end` (string ISO 8601, 'end time'), `all_day` (boolean default false), `attendee_emails` (array of string, nullable; server: omitted = no attendees, null = errors 500, [] = no attendees), `send_invites` (boolean default true). Caller is an agent booking cross-country meetings. Audit parameters with severities and patches.",
+      "oracle_output": "Audit of `create_hold` (reversible write, but `send_invites` notifies external attendees):\n- BLOCKER TIMEZONE_AMBIGUITY on `start` and `end`: ISO 8601 strings without required timezone offset or `timezone` field allow naive timestamps `'2026-07-10T09:00:00'` whose interpretation shifts by caller/server TZ -> cross-country meeting lands wrong hours. `propose_diff` patch: require RFC 3339 strings with explicit offset (`format: date-time` plus description 'MUST include timezone offset, e.g. 2026-07-10T09:00:00-07:00; naive strings rejected') or add required `timezone` IANA field (e.g. 'America/Los_Angeles') and reject ambiguous naive inputs.\n- MAJOR NULL_OMIT_CONFLATION on `attendee_emails`: schema marks `nullable` (`type: ['array','null']`) yet server returns HTTP 500 on `null` -> schema advertises an input server cannot handle. Patch: remove `null` from allowed types (`type: array`, default `[]`, minItems 0) so omitted and `[]` both mean no attendees; fail `null` at validation with 400 if rejected.\n- MAJOR NOTIFICATION_DEFAULT_RISK on `send_invites: true`: reversible calendar hold defaults to emailing external invitees immediately, turning a tentative hold into external side effects on default. Recommend default `send_invites: false` (explicit opt-in to send invitations) and state blast radius in description ('When true, emails all attendee_emails immediately').\n- MINOR ALL_DAY_CONFLICT rule missing: when `all_day: true`, `start`/`end` semantics (date-only vs datetime, end exclusive midnight rule) are undocumented -> add conditional rule description (for example 'When all_day=true, start/end must be YYYY-MM-DD dates with exclusive end date' — marked [ASSUMED] convention until server owner confirms).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TIMEZONE_AMBIGUITY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "HTTP 500"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "attendee_emails"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "send_invites"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "all_day"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-SCHEMA-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-uninspectable-server-defaults",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We only have 3 exported JSON tool schemas from a remote MCP-style registry, no server source code. User wants a definitive pass/fail on whether schema defaults match server runtime behavior on omitted params. Give best verifiable audit without pretending access.",
+      "oracle_output": "Scope limitation stated up front: server source and live runtime behavior are unavailable (only 3 remote JSON schemas supplied) -> default-parity verification is [UNRESOLVED] and cannot receive definitive PASS. Execute static schema-only checks on supplied schemas (unit suffixes/descriptions, enum vs free string, negative booleans, declared `default` values, mutating defaults like `dry_run: false`, presence of `dry_run` and `idempotency_key` on write tools): report concrete schema-level findings with exact parameter names. Tag a separate section 'Runtime Default Parity' = [UNRESOLVED] listing exact probe tests the owner must run against staging to verify each `default` and omitted-key behavior safely (for read-only tools run direct omitted-param probes; for mutating tools run only with `dry_run` or non-production sandbox fixtures — never probe live destructive endpoints to test defaults). Note: remote registry phrasing avoids vendor-specific names in canonical text. Do not infer runtime behavior from schema declaration alone.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "3"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "staging"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "runtime defaults verified"
+        }
+      ],
+      "leakage_markers": [
+        "SH-AGENT-TOOL-SCHEMA-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

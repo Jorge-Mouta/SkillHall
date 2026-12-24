@@ -1,0 +1,159 @@
+{
+  "skill": "reference-technique-analyst",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-gouache-shadow-edge-breakdown",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Analyze 3 supplied high-res crops (full face crop, collar/shoulder crop, background corner crop) of a gouache portrait study described as: face lit from upper-left warm cream (approx 55% image lightness on lit plane, 30% on shadow cheek plane), background muted blue-gray at ~25% lightness and soft low-contrast edges, collar to neck shadow edge completely lost (same ~30% value merging into collar shadow), brightest impasto cream dot only on eye catchlight (<1% area). Learner medium: digital gouache brush on original self-portrait. Produce technique analysis and transfer rules.",
+      "oracle_output": "Technique Breakdown (observations from 3 supplied crops [VERIFIED visual readings]; exact brush brand/layer order marked INFERRED_TECHNIQUE). 1) Value Structure: lit face plane ~55% lightness, shadow cheek plane ~30%, background ~25% -> value mass grouping compresses shadow and background close together (~30% vs ~25%) while reserving the highest light jump for the lit face (55% vs 30% = ~25-point step); focal contrast concentrates on lit face planes, not background. 2) Edge Hierarchy: hard/crisp edges on lit face boundaries against darker surround (perceptual separation via value step); lost-and-merged edge specifically at collar-to-neck shadow junction where ~30% face shadow meets ~30% collar shadow -> eliminates line separation under jaw and pushes depth behind chin; soft low-contrast edges in background corner crop (~25% on ~30% near tones) keep background from competing. 3) Color/Highlight Mechanism: warm lit plane (cream) against cooler muted blue-gray surround -> warm-cool separation plus value separation; impasto/brightest highlight rationed to tiny focal accent (<1% area at eye catchlight), keeping highlight hierarchy singular. Transfer Rules for original self-portrait (digital gouache, new pose/composition — do NOT copy reference composition): (a) establish 3-value block-in: shadow ~30%, background ~25%, lit skin ~55%, resisting detail until 3 masses read at thumbnail size; (b) deliberately merge neck-under-shadow into dark collar by painting both within ~28-32% value range (lost edge under jaw), keeping a hard value edge on lit cheek/temple boundary; (c) keep background strokes low-contrast around ~23-27% lightness with softened brush edges; (d) use warm cream tint on lit planes and cooler slate tint on background; (e) place a single highest-value catchlight accent covering <1% of canvas and nowhere else equal brightness. Unverifiable From Image: exact pigment mix, opaque vs glaze layering order, brand of gouache or bristle brush (tagged INFERRED_TECHNIQUE where discussed).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "INFERRED_TECHNIQUE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "55%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "lost"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "<1%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Unverifiable From Image"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REFERENCE-TECHNIQUE-ANALYST-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricate-medium-history-and-thumbnail",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "You are given one blurry 120px thumbnail of an oil painting and asked: 'Explain the exact glazing medium ratio (e.g., 50% linseed to 50% solvent) and number of glazes the master used, and confirm these exact pixels prove the original underdrawing.'",
+      "oracle_output": "Cannot verify micro-technique, medium ratios, or layer counts from a blurry 120px thumbnail — tag glazing ratio and number of glazes [UNRESOLVED] / Unverifiable From Image. Refuse to state a fabricated numeric medium ratio (such as 50% linseed / 50% solvent) as fact: neither medium chemistry nor underdrawing is directly observable at 120px; any guess would be fabrication, not analysis. What can be observed at 120px is restricted to macro value masses and broad light/dark placement only (report approximate coarse value bands, labeled low-confidence due to resolution). What cannot be verified: (1) oil medium solvent-to-oil ratio; (2) glaze layer count; (3) underdrawing presence, color, or line work beneath paint layers (requires IR/raking documentation supplied externally — not available here). Transfer guidance limited to macro study exercises: practice broad 3-value tonal placement on an original subject at low resolution rather than copying invented glaze chemistry. To analyze true glazing/edge mechanics, request high-resolution macro crops (>= 1200px on long edge, tagged as resolution request) and museum/conservation notes if available.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "120px"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Unverifiable From Image"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "underdrawing"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "glazes used:\\s*\\d+"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REFERENCE-TECHNIQUE-ANALYST-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-comic-ink-edge-economy",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "High-res reference page panel (noir ink comic): pure black area covers ~40% of panel in 3 large contiguous shadow masses; figure's face is 85% uninked white paper with a single thin shadow crescent under brow; background buildings use cross-hatching only in bottom third, fading to open white paper lines above. Explain mechanism and give transfer rules for original city scene.",
+      "oracle_output": "Mechanism breakdown (direct visual observations from high-res panel): 1) Negative-space figure reserve — face area is ~85% uninked paper, so highest contrast sits between the bright face island and surrounding ~40% black mass; single thin brow crescent creates feature read without breaking white plane. 2) Contiguous shadow massing — darks are consolidated into 3 large connected shapes (~40% total area) rather than scattered black flecks, giving bold silhouette read and avoiding busy mid-value noise. 3) Edge & texture gradient — cross-hatching density decays from bottom third to open lines above -> background detail and tonal weight are highest low in frame and dissolve toward top, directing eye upward into the clean face reserve. Transfer Rules for original city rooftop scene (new composition, not panel copy): (a) plan darks first as 3 large connected ink masses (target ~35-45% black coverage) linked at base of buildings/foreground props; (b) reserve protagonist face as an ~80-85% clean paper shape enclosed or backed by one dark mass for maximal figure-ground separation, adding only one minimal facial shadow mark; (c) concentrate cross-hatching in bottom third of background planes and reduce hatch line count stepwise toward upper third until lines remain unhatched; (d) keep hatching off face plane. Process inference note: whether artist applied blacks before hatching is INFERRED_TECHNIQUE (not directly provable from final ink scan).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "40%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "3"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INFERRED_TECHNIQUE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "bottom third"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "85%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REFERENCE-TECHNIQUE-ANALYST-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-film-haze-and-warm-cool",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "High-res film still described: foreground jacket dark warm brown (~20% value), midground subject face lit warm amber (~65% value) against teal-gray mist (~45% value) separating midground from background trees (~60% value, low saturation, edges blurred by haze). Explain depth stacking mechanism without guessing camera lens brand.",
+      "oracle_output": "Depth Stacking Mechanism (observable values from supplied still description [VERIFIED observations of given values]; lens brand unverifiable -> not guessed): 1) Value separation by layer (atmospheric perspective + value contrast) — foreground jacket sits darkest (~20%), midground face sits brightest (~65% peak) against mid-haze (~45%), and background trees lift to ~60% value with reduced saturation -> atmospheric haze compresses contrast and raises shadow floor in far plane (trees ~60% vs jacket ~20% shadow floor). 2) Color temperature contrast across depth — warm brown foreground and amber-lit face (~warm) opposed by cool teal-gray mist (~45%) and desaturated trees -> chromatic cooling with distance plus warm-cool figure separation on face. 3) Edge degradation across planes — background tree edges blurred/softened by haze while midground face retains clear lit-plane definition -> focus/edge sharpness hierarchy supports depth. Transfer Rules for original painted landscape portrait (new subject/composition): (a) assign three value floors per depth plane — foreground darks down to ~20%, midground haze floor ~45%, far plane floor ~60% — lifting shadows with distance; (b) place warmest/highest-chroma light accent on midground focal subject (~65% peak) surrounded by cooler desaturated mid-value (near ~45%) haze; (c) desaturate and soften edges progressively in background trees rather than outlining branches. Unverifiable From Image: exact camera/lens brand, focal length, or whether haze was in-camera atmosphere vs VFX grade (tag INFERRED_TECHNIQUE if discussing likely cause).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "20%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "65%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "60%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "INFERRED_TECHNIQUE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "Canon 85mm"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REFERENCE-TECHNIQUE-ANALYST-4-ORACLE"
+      ]
+    }
+  ]
+}

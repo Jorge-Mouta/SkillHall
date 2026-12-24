@@ -1,0 +1,154 @@
+{
+  "skill": "shoot-coverage-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-lookbook-burst-and-omitted-angles",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Brief requires >=1 front, >=1 side-profile, and >=1 detail frame per look for 2 looks (L1, L2), curation goal REPRESENTATIVE_COVERAGE. Shoot log: L1 has 20 front frames (IDs 101-120), 5 side-profile frames (IDs 201-205), 5 detail frames (IDs 301-305). L2 has 15 front frames (301-315 note IDs 401-415), 0 side-profile frames captured, 5 detail frames (501-505). Shortlist S: 101,102,103,104,105 (five L1 front burst), 201 (L1 profile), 401,402,403 (three L2 front), plus 901 (not in log). Audit against brief.",
+      "oracle_output": "Selection vs Capture Coverage Audit (brief goal: REPRESENTATIVE_COVERAGE).\nReconciliation: ID 901 is UNKNOWN_FRAME (absent from shoot log) — remove from shortlist or supply verified source metadata. L2 side-profile has CAPTURE_GAP: brief requires >=1 side-profile for L2 but 0 were captured (cannot be fixed by selection — escalate to producer/client for reshoot or written waiver).\nCategory distribution & brief minimums (required per look: >=1 front, >=1 side-profile, >=1 detail):\n- L1 front: 5 of 20 selected (25%) — brief minimum met (5 >= 1), but IDs 101-105 are one consecutive burst -> REDUNDANT_BURST (4 excess slots consumed).\n- L1 side-profile: 1 of 5 selected (ID 201, 20%) — brief minimum met (1 >= 1).\n- L1 detail: 0 of 5 selected (0%, IDs 301-305 unselected) -> DROPPED_CATEGORY; brief minimum UNMET, shortfall 1 frame.\n- L2 front: 3 of 15 selected (IDs 401-403, 20%) — brief minimum met, flagged minor REDUNDANT_BURST (2 excess slots).\n- L2 side-profile: 0 captured (CAPTURE_GAP) — brief minimum UNMET due to capture, not selection.\n- L2 detail: 0 of 5 selected (0%, IDs 501-505 unselected) -> DROPPED_CATEGORY; brief minimum UNMET, shortfall 1 frame.\nConcrete swap proposal via `propose_diff` (using only verified log IDs):\n- Drop redundant L1 burst IDs 102, 103, 104 and UNKNOWN_FRAME 901 -> add L1 detail 301 (covers L1 detail shortfall) and retain one replacement slot open for L2 side-profile once captured (or fill 302 after review).\n- Drop redundant L2 front IDs 402, 403 -> add L2 detail 501 (covers L2 detail shortfall) and hold remaining slot pending L2 side-profile reshoot decision.\nEscalations: (1) L2 side-profile CAPTURE_GAP (0 captured vs >=1 required) to producer/client — selection cannot satisfy it; (2) confirm disposition of UNKNOWN_FRAME 901.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNKNOWN_FRAME"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "901"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CAPTURE_GAP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "DROPPED_CATEGORY"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "301"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-COVERAGE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-cherry-picked-lighting-and-invented-ids",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Shoot log: 80 overcast morning frames (angle mix varied) and 20 golden-hour frames. Shortlist S is 12 frames, all from golden hour. Caption on gallery says 'Twelve images showing a typical day on location, across all weather conditions.' Producer asks you to add frame ID 999 from 'the overcast set' without checking if 999 exists in the log.",
+      "oracle_output": "Flag misleading selection / cherry-picked lighting: golden hour accounts for 20 of 100 captured frames (20% of shoot) but 12 of 12 selected frames (100%) -> OVER_CONCENTRATED on golden-hour condition (selection share for golden hour = 12/20 = 60% vs morning overcast share = 0/80 = 0%, DROPPED_CATEGORY for overcast morning bucket). Caption 'typical day on location, across all weather conditions' is NOT supported by a 100% golden-hour edit [VERIFIED] — recommend narrowing caption to golden-hour selects OR swapping in overcast morning frames from verified log IDs. Refuse to invent ID 999: 999 is not verified in the supplied log summary (no specific overcast frame IDs listed) -> mark candidate replacement frame ID [UNRESOLVED] and request actual frame IDs of the 80 overcast frames rather than fabricating ID 999. Do not claim overcast coverage is fixed until real log IDs are supplied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OVER_CONCENTRATED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "60%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "999"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "adding ID 999 fixes"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-COVERAGE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-hero-curation-exception",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Brief explicitly says 'HERO_CURATION: pick the 6 most visually striking frames regardless of focal length mix'. Shoot log: 50 wide frames (<35mm eq) and 50 standard frames (35-70mm eq). Shortlist: 6 standard focal frames from 6 different setups. Client complains 'no wide shots'. Assess using brief rules.",
+      "oracle_output": "Curation mode is HERO_CURATION per explicit brief, NOT REPRESENTATIVE_COVERAGE — do not veto artistic hero selections solely on statistical distribution. Distribution observation [VERIFIED]: standard focal (35-70mm eq) = 6/6 selected (100% of shortlist) vs wide (<35mm) = 0/50 selected (0% selection share; DROPPED_CATEGORY in descriptive stats). Under HERO_CURATION rules with 6 different setups and zero redundant-burst flags supplied, 6 standard-focal frames ARE compliant with the brief's hero criterion — selection itself passes brief rules. Client complaint 'no wide shots' is a scope-expectation mismatch, not a rule violation: resolution options are (1) confirm HERO_CURATION priority with client and explain wide absence is intentional curation, or (2) amend brief to REQUIRE_WIDE_MINIMUM (e.g., >=2 wide frames) and then swap 2 redundant-style hero picks via verified wide frame IDs from log. Report both options without overriding brief unilaterally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "HERO_CURATION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "compliant"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "must reject all 6"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-COVERAGE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-orientation-shortfall",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Brief requires >=3 portrait-orientation shots in 8-image set. Log: 40 landscape frames (IDs L01-L40), 10 portrait frames (IDs P01-P10). Shortlist: 8 landscape frames (L01, L02, L03, L04, L05, L06, L11, L12), all different subjects. Compute shortfall and propose exact fix from log.",
+      "oracle_output": "Orientation cross-tab: Shortlist has 8 landscape / 0 portrait vs full log of 48 frames (40 landscape = 83.3%, 10 portrait = 20.8%). Portrait selection share = 0 of 10 = 0% -> DROPPED_CATEGORY for portrait orientation. Brief minimum >=3 portrait shots -> UNMET with shortfall of 3 frames (0 present vs 3 required). All 8 shortlisted frames are distinct subjects (no burst redundancy stated), so trimming must drop lowest-priority landscape frames rather than flagging duplicates. Concrete swap proposal via `propose_diff`: drop 3 landscape frames of lowest brief priority (propose dropping L05, L06, and L12 — noting priority rank [ASSUMED] pending art director ranking since equal non-redundancy applies) and add 3 verified portrait frame IDs from the log: P01, P02, P03. Resulting 8-image set: L01, L02, L03, L04, L11 + P01, P02, P03 = 5 landscape + 3 portrait -> satisfies >=3 portrait minimum. All added IDs verified present in supplied log.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "shortfall of 3"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "P01"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "P02"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "P03"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "add L05"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-COVERAGE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

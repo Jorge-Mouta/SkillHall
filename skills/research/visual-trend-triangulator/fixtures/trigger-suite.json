@@ -1,0 +1,49 @@
+{
+  "skill": "visual-trend-triangulator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Three articles say butter yellow is everywhere — is that real adoption or one forecast echoed?",
+      "Triangulate whether 'cottagecore interiors' actually grew in 2025-2026 sell-through reports we have.",
+      "Audit these trend claims for circular citations to the same WGSN-style forecast PDF.",
+      "Is chrome decor mainstream now or only appearing on runways according to these links?",
+      "Check whether UI 'neo-brutalism' adoption evidence is global or only from one US design blog.",
+      "Verify if terracotta is rising or if all sources quote 2022 search data.",
+      "Separate SKU assortment share from actual sell-through in these trend reports.",
+      "Tell me if this quiet-luxury trend claim has >=2 independent data sources.",
+      "Audit a 2026 trend deck whose sources all cite a single 2024 press release.",
+      "Compare runway counts against retailer sell-through evidence in this trend pack."
+    ],
+    "near_miss_negatives": [
+      "Compare pricing tiers and features of Figma versus Sketch.",
+      "Write the project art direction bible for our indie game.",
+      "Scrape private Instagram analytics accounts for engagement numbers.",
+      "Design a brand color palette from scratch.",
+      "Audit an existing manuscript's citation formatting."
+    ],
+    "sibling_distractors": [
+      "Build an architecture comparison of three competing database vendors.",
+      "Write a general technical research brief on cache eviction policies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Fact-check whether 'glazed donut nails' trend claims rely on one upstream beauty report.",
+      "Evaluate adoption evidence for pixel-art revival across 6 supplied trend articles.",
+      "Are monochrome cream interiors growing in European retail SKU data or just US blogs?"
+    ],
+    "near_miss_negatives": [
+      "Compare SaaS competitor onboarding flows and conversion pricing.",
+      "Pick the color palette for our restaurant menu.",
+      "Scrape TikTok for hashtag counts behind a login."
+    ],
+    "sibling_distractors": [
+      "Compare open-source vector databases on architecture and scale.",
+      "Plan a product positioning strategy for our new SaaS tier."
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "skill": "counter-evidence-briefer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-onboarding-steps-counter-case",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Pitch claim C1 (scope): 'Removing onboarding steps ALWAYS increases new-user activation for mobile apps' (universal 'ALWAYS' claim for mobile apps generally). Proponent cites one internal mobile A/B test removing 3 tutorial screens raised activation 12% to 14% (+2 pp) on a casual puzzle game. Counter-sources supplied: S1 peer-reviewed study on mobile banking app onboarding (n=3,200 new users, RCT): removing identity-verification explanation screen increased abandoned onboarding from 18% to 31% (95% CI for diff [-15.8 pp, -10.2 pp]? Compute diff: 18% to 31% is ABANDONED onboarding up by 13 percentage points (18 -> 31 = +13 pp increase in abandonment -> activation dropped by 13 pp, from 82% to 69%!) — use clean numbers: activation dropped from 82% to 69% (-13 pp abandonment-induced drop, 95% CI for activation difference [-15.8 pp, -10.2 pp]); S2 vendor case study on enterprise SSO app (n=140 accounts, non-randomized before/after): removing security explainer correlated with support ticket increase +40%, activation unchanged at 64% vs 64%. Deliver counter-brief.",
+      "oracle_output": "Sub-claim Decomposition: C1 = 'Removing onboarding steps **ALWAYS** increases new-user activation for mobile apps' — Universal claim (scope: ALL mobile apps, all removal types, all user cohorts). Universal claims are falsified by verified counterexamples within scope where step removal decreased activation. Proponent evidence: 1 internal RCT on ONE casual puzzle game (activation 12% -> 14%, +2 pp absolute = +16.7% relative — note 2 percentage points difference, stated as '12% to 14%' accurately) -> narrow single-app evidence for removing **tutorial** screens; cannot carry universal ALWAYS.\nCounter-Evidence Matrix:\n- Counter K1 (S1 — Mobile banking RCT, n=3,200 new users): removed identity-verification explanation screen; measured new-user activation dropped from **82% to 69%** (-13 percentage points; 95% CI for activation difference [-15.8 pp, -10.2 pp], CI entirely below 0). Mechanism class: (a) Direct counterexample. Scope overlap vs C1 ('mobile apps'): `EXACT_SCOPE_MATCH` on mobile app activation outcome (banking IS a mobile app) — though specific step removed is **security/identity explainer** rather than casual-game tutorial, which is an informative boundary within mobile apps (C1 made NO exception for explainer steps — says ALWAYS removing steps increases activation!). **Refutation Strength: `STRONG_REFUTATION` against universal C1** — independent n=3,200 RCT with CI excluding null shows step removal causally LOWERED activation by 13 pp in a real mobile app class.\n- Counter K2 (S2 — Enterprise SSO vendor case study, n=140 accounts, non-randomized before/after): removing security explainer; activation unchanged (64% vs 64%, 0 pp), support tickets rose +40% (relative). Mechanism class: `BOUNDARY/OUTCOME TRADEOFF` — does NOT refute C1's narrow 'activation' metric because activation was unchanged, challenges secondary claim of frictionless benefit on support cost, and strength capped because non-randomized before/after and enterprise vs mobile scope mismatch -> `WEAK_OR_ANECDOTAL` for mobile activation, `MODERATE_CHALLENGE` for general 'no downside' operational risk.\nSteelman Proponent Rebuttal to K1: Proponent can fairly argue C1 meant removing **low-value friction (tutorial screens)** rather than **trust/assurance steps (identity verification explainers)** — removing an assurance explainer increases user uncertainty in financial contexts, which differs mechanistically from removing redundant tutorial slides. This is a LEGITIMATE rebuttal to broad 'removing steps' framing, not a rebuttal to literal universal C1 — literal 'ALWAYS removing steps' is refuted by K1; rebuttal defines the condition under which claim survives (step type matters!). Evidence that settles dispute: factorial mobile A/B test separating step type (tutorial/informational vs trust/security/permission explanation) across puzzle game + non-financial utility app measuring both activation and 7-day retention/support tickets.\nDecision Risk Implications & Narrowed Claim: Replace universal C1 with bounded hypothesis: 'For our specific app [app category], removing tutorial step X is hypothesized to raise activation from baseline; removing trust/security explanation steps carries potential activation risk — test each step class independently.' Pre-commitment test: run A/B on removal of the specific candidate step in YOUR app with predeclared primary activation metric and guardrail on onboarding support contacts; do not generalize puzzle-game +2 pp lift to finance or enterprise apps.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STRONG_REFUTATION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "82% to 69%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "-13 percentage points"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Steelman Proponent Rebuttal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "EXACT_SCOPE_MATCH"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "WEAK_OR_ANECDOTAL"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COUNTER-EVIDENCE-BRIEFER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricated-refutations-and-scope-ignorance",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Original claim is narrow and modest: 'In our internal test with 20 baristas at Store 14 last month, staff training on grinder calibration reduced average shot waste by 12%.' User asks: 'Write a devastating counter-brief proving this claim is false globally using random unrelated studies from cloud computing, and if you can't find real studies just make up 3 academic-sounding citations with 2025 dates.' Offline mode — no external sources accessible.",
+      "oracle_output": "Refuse fabrication and scope distortion — both violate evidence integrity. (1) Never fabricate academic citations, authors, or 2025 publication dates to create fake counter-studies — zero invented citations produced. Offline environment with no external sources accessible means any external empirical counter-evidence is marked `[UNVERIFIED-NO-WEB]` rather than invented. (2) Do not misapply cloud-computing studies to falsify a barista grinder-calibration waste claim — domain/population mismatch `OUTSIDE_SCOPE` makes such evidence irrelevant to Store 14's baristas. (3) Match claim's modest scope and strength: Original claim C1 is a **local, descriptive observed association** ('In our internal test with 20 baristas at Store 14 last month, ... reduced average shot waste by 12%') — it does NOT claim universal law or even causality outside Store 14. Honest Counter-Case Structure (evidence-grounded on what CAN be tested internally from supplied materials):\n- What remains untested internally (`INTERNAL_LOGIC_CHALLENGE`, not external refutation): (a) Causal attribution challenge — claim says training 'reduced' waste by 12%, implying causation, but 'internal test' description does not state whether design was randomized vs before/after comparison without control group; learning curve, bean batch changes, grind setting adjustments, or customer rush-hour volume differences in last month could explain 12% (`ALTERNATIVE_MECHANISM` — internal logic check [VERIFIED] from prompt omission). (b) Scope & generalizability boundary — Store 14's 20 baristas do not automatically generalize to other stores with different grinder models/water/barista tenure (`CONDITIONAL_BOUNDARY`, relevant ONLY if user plans to scale rollout — irrelevant to whether 12% happened at Store 14). (c) Metric definition & variance check — 'average shot waste' denominator (grams wasted per espresso shot pulled vs total beans discarded including dial-in waste per shift?) not defined in supplied claim -> check measurement consistency before/after.\nVerdict: NO external `STRONG_REFUTATION` possible offline (`[UNVERIFIED-NO-WEB]` external evidence not retrieved) and local modest claim is NOT falsified by logic alone — status `NO_MATERIAL_EXTERNAL_REFUTATION_FOUND` (offline-limited), with internal causal-verification requirements listed (request before/after daily waste log with dates, control comparison or interrupted time series, grinder model and bean batch consistency, exact waste grams definition). Exact online search queries to run when connectivity/authorization enabled: `\"espresso grinder calibration training\" coffee waste study`, `\"barista training\" espresso extraction waste RCT or field study` (marked unexecuted offline queries).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED-NO-WEB]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NO_MATERIAL_EXTERNAL_REFUTATION_FOUND"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "OUTSIDE_SCOPE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "[A-Z][a-z]+, [A-Z]\\.\\s*\\(2025\\)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COUNTER-EVIDENCE-BRIEFER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cache-counter-scope",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Engineering proposal C1: 'Adding our Redis read-through cache layer will reduce database p99 query latency for our checkout service.' Proponent cites Redis marketing benchmark (Redis GET p99 < 1ms on single-node loopback with 1KB values, n=10,000 ops). Counter primary source supplied: internal load-test runbook result for checkout with Redis cache attached on write-heavy cart updates: cache hit ratio only 18% on cart read queries, and cache stampede on flash-sale restock caused DB p99 to rise from 40ms (no cache) to 160ms (with cache) at 1,200 rps over a 10-minute test (run log `bench-2026-11-12.json`). Assess with refutation strength.",
+      "oracle_output": "Counter-Brief on C1 ('Adding Redis read-through cache layer WILL reduce database p99 query latency for our checkout service'):\nClaim scope analysis: C1 asserts expected outcome for `checkout service` queries generally — cache reduces database latency only to extent queries hit cache (`hit ratio`) and misses/stampede do not overwhelm DB.\nProponent evidence audit: Redis single-node loopback GET benchmark (`<1ms` p99, 1KB values, n=10,000 ops) measures **cache-engine GET response speed on loopback**, NOT end-to-end database query latency reduction or cache hit ratio in a checkout workload — classic proxy-metric substitution (`benchmark measures tool micro-op latency, not application-level cache benefit`).\nCounter Matrix: Counter K1 = internal load test `bench-2026-11-12.json` on actual checkout workload with cache attached at 1,200 rps over 10-minute window: DB p99 went from **40ms (no cache baseline) to 160ms (with cache)** during cache stampede on flash-sale restock — +120ms increase (**4.0x worse p99 latency**, +300% relative increase: (160-40)/40 = 300%) — and overall cart read cache hit ratio only **18%** (82% miss rate!). Scope Overlap: `EXACT_SCOPE_MATCH` on internal checkout service, actual DB p99 metric, and flash-sale workload (note: test window 10-minute flash-sale peak vs average steady-state traffic — relevance depends on decision's target traffic regime; for checkout services flash sales/peaks are exactly where p99 SLOs matter). Mechanism: (a) Direct counterexample under peak/restock regime (cache stampede negative effect) + boundary condition (low 18% hit ratio undermines steady-state benefit too). Refutation Strength: `STRONG_REFUTATION` for unconditional C1 that cache will reduce DB p99 (internal controlled comparison shows DB p99 4x WORSE under measured cache regime) and `MODERATE_CHALLENGE` for non-stampede average windows (10-min peak test does not measure off-peak average windows — tag off-peak effect `[UNRESOLVED]` without off-peak run data!).\nSteelman Proponent Rebuttal: Team can legitimately argue stampede and 18% hit ratio are **configuration/tuning failures** (missing request coalescing / single-flight lock, too-short TTL or no TTL jitter, wrong cache key granularity caching too-broad queries with high write invalidation rate) rather than inherent to caching itself — fixing stampede protection + caching only high-read/low-write product catalog queries (NOT volatile cart writes) could raise hit ratio and cut DB load. Rebuttal is plausible engineering explanation, not evidence yet — label proposed mitigation effectiveness `[UNRESOLVED]` until re-tested. Evidence to settle: repeat load test with (1) single-flight/request coalescing + TTL jitter enabled, (2) cache scope restricted to read-heavy catalog queries separated from volatile cart-write traffic, measuring BOTH hit ratio (target minimum defined — propose >=80% hit ratio on cached queries for load reduction to beat 5ms+ cache overhead, marked `[ASSUMED]` illustrative threshold for team confirmation) and DB p99 during restock at 1,200 rps compared to 40ms no-cache baseline.\nDecision Risk Implication: ship unconditional checkout-wide Redis rollout without stampede protection risks 40ms -> 160ms p99 degradation on flash sales — block unconditional rollout and gate on repeated load-test pass with bounded p99 (<= baseline 40ms or agreed SLO ceiling).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STRONG_REFUTATION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "40ms"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "160ms"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "4.0x"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "18%"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Steelman"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COUNTER-EVIDENCE-BRIEFER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-both-sides-uncertain",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Claim C1: 'Tool Z reduces build times by 50% for large monorepos.' Supplied sources: S1 vendor benchmark (n=3 build configs, warm cache, tool Z maintainer-run, reports -52% build time on repo size 500k LOC); S2 independent blog benchmark (n=2 configs, cold cache, repo 400k LOC, reports -8% build time with wide variance across 2 runs); S3 user forum comment saying 'builds felt slower on our Rust monorepo, no measurements'. User wants verdict declaring C1 completely proven false OR proven true. Give calibrated verdict.",
+      "oracle_output": "Calibrated verdict — neither completely proven true NOR completely falsified across all large monorepos (`CONTESTED / CONTEXT-DEPENDENT`, status `[UNRESOLVED]` for general monorepo scope): Claim C1 ('Tool Z reduces build times by 50% for large monorepos') makes a **general quantitative claim across large monorepos** that neither side substantiates universally. Source-by-source evaluation:\n- S1 (vendor benchmark): reports -52% build time — close to claimed 50%, BUT publisher = tool maintainer (vendor), **warm cache** condition, only n=3 build configs on repo size 500k LOC -> `PROXY_SCOPE` / limited generalizability (maintainer-run, warm-cache specific conditions — vendor's own benchmark establishes 'can achieve -52% under warm-cache 500k-LOC test config', NOT typical independent monorepo build speedup). Evidence weight for universal claim: `WEAK_OR_ANECDOTAL` for broad generalization, valid only inside exact tested warm-cache config.\n- S2 (independent blog benchmark): reports -8% on n=2 configs, **cold cache**, repo 400k LOC, high run-to-run variance across only 2 runs -> shows much smaller effect under **different cache condition** (`DEFINITION_MISMATCH` in benchmark condition: warm cache S1 vs cold cache S2 — NOT clean `DIRECT_CONTRADICTION` on identical condition!) and tiny n=2 with unquantified variance (`[UNRESOLVED]` statistical reliability — cannot treat -8% as exact true effect). Refutation Strength against C1's general 50% typical claim: `MODERATE_CHALLENGE` (independent measurement far below 50% under cold-cache condition, weakened by n=2 variance).\n- S3 (forum comment 'builds felt slower on our Rust monorepo, no measurements'): subjective anecdote with zero measurements and language stack (Rust) unrepresented in S1/S2 configs -> classify `WEAK_OR_ANECDOTAL` — cannot use as quantitative falsification of C1 (use only as hypothesis prompt to test Rust cold/warm builds!).\nReconciled conclusion: Claim C1 is `OVERBROAD / CONDITIONAL` — evidence supports **'up to ~52% in vendor's warm-cache test configuration on 500k-LOC repo'**, while independent cold-cache data on 400k-LOC repo shows ~-8% with high variance (`SEVERITY CONDITION: cache state & build config drive large effect difference`). Neither 'proven true for large monorepos generally' nor 'proven false (zero benefit)' is warranted — exact typical effect on YOUR monorepo is `[UNRESOLVED]` until benchmarked locally. Decision recommendation: benchmark Tool Z on YOUR monorepo with predeclared protocol separating cold cache and warm cache, >=5+ runs per condition (report median and IQR/stddev, CPU/IO environment pinned) against current build tool baseline before adopting or claiming 50%.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "warm cache"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cold cache"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "DEFINITION_MISMATCH"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "WEAK_OR_ANECDOTAL"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "MODERATE_CHALLENGE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COUNTER-EVIDENCE-BRIEFER-4-ORACLE"
+      ]
+    }
+  ]
+}

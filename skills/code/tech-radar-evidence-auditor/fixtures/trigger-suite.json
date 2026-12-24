@@ -1,0 +1,49 @@
+{
+  "skill": "tech-radar-evidence-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our internal tech radar — half the Trial items are from 2023 with no links.",
+      "Which Adopt technologies in our radar lack any linked production ADR or owner sign-off?",
+      "Check our Hold entries whose original blockers may have been fixed in newer releases.",
+      "Find technologies marked Hold on our radar that teams are actually deploying in production.",
+      "Review whether Adopt decisions rest only on one team's toy spike with n=1 service.",
+      "Build an evidence-refresh backlog for 45 stale entries on our engineering radar.",
+      "Verify linked benchmark reports actually used the versions our radar page claims.",
+      "Compare our ring definitions to the evidence attached to each tool.",
+      "Find tools stuck in Assess for 3 years with no decision record.",
+      "Audit our approved-libraries list for evidence freshness and superseded ADRs."
+    ],
+    "near_miss_negatives": [
+      "Write a new ADR for adopting Kafka in our order service.",
+      "Benchmark PostgreSQL versus MySQL on our specific queries.",
+      "Scan our npm packages for known CVEs.",
+      "Compare AWS versus Azure pricing for Kubernetes.",
+      "Write a press release about our engineering tech stack."
+    ],
+    "sibling_distractors": [
+      "Draft an architecture decision record for message queue selection.",
+      "Compare competing message broker architectures and trade-offs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit ring placements on our language/framework radar for evidence expiry.",
+      "Check whether cited spike benchmarks in our radar match their linked JSON results.",
+      "Identify Hold tools blocking upgrades with outdated rationale in our radar."
+    ],
+    "near_miss_negatives": [
+      "Run a penetration test on our Kubernetes cluster.",
+      "Rewrite our architecture principles document.",
+      "Design database schemas for our billing service."
+    ],
+    "sibling_distractors": [
+      "Write an ADR comparing our shortlisted caching systems.",
+      "Perform a deep-dive technical benchmark on one library."
+    ]
+  }
+}

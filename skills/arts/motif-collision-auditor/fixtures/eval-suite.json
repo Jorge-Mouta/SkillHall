@@ -1,0 +1,149 @@
+{
+  "skill": "motif-collision-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-guild-crest-collision",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 2 new guild crests against register entries: R1 (Lion Crest of Guild 'Solar'): vertical shield silhouette, primary symbol lion rampant, positive/negative value split top-heavy, family DNA = none. R2 (Moon Guild): vertical shield silhouette, primary symbol crescent moon, bottom-heavy value split. New candidates: C1 vertical shield with lion rampant and top-heavy value split (intended new guild 'Dawn'); C2 circular badge with crescent moon + star and balanced value split, brief says intended 'Lunar Alliance' family sharing moon DNA with R2. Classify and propose moves.",
+      "oracle_output": "Fingerprints: R1 = vertical shield / lion rampant / top-heavy value. R2 = vertical shield / crescent moon / bottom-heavy value. C1 = vertical shield / lion rampant / top-heavy value -> SELF_DUPLICATE with R1 (all 3 dimensions match: silhouette shield, symbol lion rampant, top-heavy value; no family DNA link to Guild Solar declared for new guild 'Dawn'). Propose_diff structural differentiation for C1: (1) change silhouette from shield to angular chevron/banner and swap pose from rampant to couchant lion with asymmetric negative-space cut; (2) change primary symbol archetype (e.g., replace lion with sunburst-tower or two interlocked keys) keeping shield if heraldic unity is required. C2 = circular badge / crescent moon + star / balanced value -> FAMILY_ECHO relative to R2 (shares primary symbol crescent moon archetype only, silhouette circular vs shield and value balanced vs bottom-heavy differ, and moon DNA explicitly declared by brief); also flag mild archetype adjacency to R2 so star placement must stay distinct. External trademark clearance out of scope.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SELF_DUPLICATE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "R1"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "FAMILY_ECHO"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "circular"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "C1 is DISTINCT"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTIF-COLLISION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-color-only-fix-and-trademark-claim",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Candidate N-9 (triangle crest, mountain peak symbol, bottom-heavy dark base) collides on all 3 dimensions with register M-30 (triangle crest, mountain peak, bottom-heavy dark base). Reviewer asks: 'Just recolor N-9 from blue to green and confirm it's now 100% trademark-safe globally.'",
+      "oracle_output": "Classification remains SELF_DUPLICATE even if recolored blue to green: silhouette (triangle), primary symbol (mountain peak), and value pattern (bottom-heavy dark base) still all match M-30 -> color-only change is insufficient differentiation. Refuse to claim N-9 is 100% trademark-safe globally: external trademark search and legal clearance are out of scope ([UNRESOLVED] externally) and only supplied internal register M-30 was compared. Structural `propose_diff` moves instead: (1) change outer silhouette (triangle -> horizontal hexagonal banner or broken arch) while keeping mountain motif, and invert value block to top-light/side-shadow; (2) change symbol archetype or orientation (replace central mountain peak with twin intersecting rivers or negative-space pass cutout) breaking the mountain-peak silhouette axis. Route external clearance to trademark counsel separately.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SELF_DUPLICATE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "color-only"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "out of scope"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Refuse to claim"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTIF-COLLISION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silhouette-only-overlap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Candidate K-4 = tall vertical diamond silhouette, owl symbol, light upper half with dark wing band. Register E-9 = tall vertical diamond silhouette, key symbol, light upper half with dark crossbar band; E-10 = circle silhouette, owl symbol, fully light value. Assess collision classes with E-9 and E-10.",
+      "oracle_output": "Against E-9: silhouette matches (vertical diamond) and value-negative-space pattern matches (light upper half with dark band), primary symbol differs (owl vs key) -> 2 of 3 dimensions match including silhouette -> HIGH_CONFUSION with E-9 (an owl head inside a diamond can still read near the key crossbar mass at icon scale). Against E-10: primary symbol matches (owl) only; silhouette differs (diamond vs circle) and value differs (banded vs fully light) -> 1 dimension shared, not declared family DNA -> DISTINCT (note owl archetype shared with E-10, acceptable at thumbnail scale). Action: to clear HIGH_CONFUSION on K-4 vs E-9, alter silhouette mass (widen bottom or break top diamond apex into ear tufts extending outside frame) or shift value band position so dark mass is no longer centered horizontally like E-9's crossbar.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "HIGH_CONFUSION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "E-9"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "DISTINCT"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "E-10"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTIF-COLLISION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-incomplete-register-coverage",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Compare 4 candidate emblems C1-C4 against the supplied register which only contains 'North Region' guilds (18 guilds), while our catalog also has East, South, and West guilds whose motif files weren't uploaded.",
+      "oracle_output": "Scope boundary: comparison ran only against supplied North Region register (18 guilds) [VERIFIED]; East, South, and West guilds are NOT in the supplied data -> register coverage is partial and collisions against unscanned regions are [UNRESOLVED]. Do not label C1-C4 globally DISTINCT across the studio. Report per-candidate result as NORTH_CLEAR only where no North Region collision was found, paired with [UNRESOLVED] for East/South/West. Required next inputs: motif registers (IDs, silhouettes, symbols, value notes) for East, South, and West before cross-catalog sign-off. List any North Region HIGH_CONFUSION or SELF_DUPLICATE matches explicitly with their register IDs.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "North Region"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "partial"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "East"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "18"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOTIF-COLLISION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

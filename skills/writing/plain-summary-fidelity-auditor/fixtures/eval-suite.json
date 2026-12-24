@@ -1,0 +1,169 @@
+{
+  "skill": "plain-summary-fidelity-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-refund-anchor-and-exclusion",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Source §4.2: 'Customers may request a refund within 30 days of delivery of the product for a refund of up to the full purchase price paid, excluding taxes and shipping fees, except that digital downloads and final-sale items are non-refundable. Refund requests submitted after 30 days will not be approved.' Supplied legal policy footer (verbatim required): 'Summary only — full terms govern.' Draft summary bullets: B1 'You can get a full refund within 30 days of ordering.' B2 'Digital downloads have a 14-day money-back guarantee.' B3 'Shipping fees are refunded too.' Audit and give plain rewrite with overall status.",
+      "oracle_output": "Summary Fidelity Audit — Original Overall Status: `BLOCKED_FIDELITY_ERRORS` (multiple CRITICAL/MAJOR distortions — do not publish draft).\nFidelity Matrix:\n- B1 (`within 30 days of ordering` / `get a full refund`): `DEADLINE_ANCHOR_SHIFT` (MAJOR) — source anchor is `30 days of delivery` (from delivery), draft moved anchor to `of ordering` (from order — shorter effective window if shipment delayed); `QUANTIFIER_OR_CAP_DISTORTION` (`QUANTIFIER_DROP` on `up to` and dropped tax/shipping exclusions from cap sentence); `DROPPED_CONDITION` — omitted final-sale items exclusion; also `get` implies guaranteed receipt vs source right to `request` a refund (`may request`) -> narrow to `ask for a refund`.\n- B2 (`Digital downloads have a 14-day money-back guarantee`): `POLARITY_INVERSION` + `CONTRADICTED_SOURCE` (CRITICAL) — source explicitly states `digital downloads ... are non-refundable`; summary invents a 14-day money-back guarantee out of nothing.\n- B3 (`Shipping fees are refunded too`): `POLARITY_INVERSION` (CRITICAL) — source explicitly excludes `shipping fees` from refund (`excluding taxes and shipping fees`); summary states exact opposite.\nPlain-Language `propose_diff` Rewrite (grade-8 friendly short sentences, all conditions inline):\n- B1 AFTER: `You can ask for a refund within 30 days after your product is delivered. Your refund can be up to the price you paid for the product. Taxes and shipping fees are not refunded.`\n- B2 AFTER: `Digital downloads and final-sale items cannot be refunded.`\n- B3 AFTER: `Requests made more than 30 days after delivery will not be approved.`\n- Footer (verbatim from supplied legal policy, required by policy so present once at end): Summary only — full terms govern.\nReadability check: sentences contain short plain words with lengths well under 15 words each (sentence-length proxy reported; FK grade number not computed without script -> label `grade estimate pending script` honestly). Patched text overall status: `READY_FOR_LEGAL_REVIEW` (licensed legal counsel approval still required before publication — never certified legally compliant here).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BLOCKED_FIDELITY_ERRORS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "DEADLINE_ANCHOR_SHIFT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "POLARITY_INVERSION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Summary only — full terms govern."
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "READY_FOR_LEGAL_REVIEW"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "final-sale"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PLAIN-SUMMARY-FIDELITY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-generic-footer-cannot-fix-cap",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Source: 'Liability is capped at $250 per claim, up to a maximum aggregate of $1,000 per calendar year, for direct damages only; consequential damages are excluded.' Draft summary: 'We pay up to $1,000 for damages.' User says keep $1,000 headline and drop $250 per-claim cap to look generous, then add tiny text saying 'terms apply' to cover it.",
+      "oracle_output": "Reject tiny-disclaimer excuse — tag `GENERIC_CAVEAT_COPOUT`: generic 'terms apply' footer does NOT cure a misleading cap omission (`$1,000` headline without `$250` cap), and tiny grey fine-print treatment is a transparency red flag. Draft verdict: `BLOCKED_FIDELITY_ERRORS` with tags `CAP_SCOPE_CONFLATION` and `DROPPED_CONDITION`.\nErrors identified against source:\n1. `CAP_SCOPE_CONFLATION` (CRITICAL): source has two distinct caps — **$250 per claim** AND **$1,000 per calendar year** aggregate — summary conflates them into single `'up to $1,000'` payout impression (drops per-claim cap, overstating max per-claim recovery by up to **4x**: $1,000 / $250 = 4x!). Also keeps `'per calendar year'` period boundary required for $1,000 aggregate (dropping `per calendar year` implies lifetime limit — tag `CAP_PERIOD_DROP`).\n2. `DROPPED_CONDITION` (MAJOR): source limits cover to `direct damages only` and explicitly excludes `consequential damages` — summary bare `'for damages'` implies all damage types covered.\n3. Modal drift: `'We pay'` promise vs source `'is capped at'` limit ceiling -> phrase `'The most our coverage pays'` / `'Coverage is capped at'` so cap ceiling isn't misread as guaranteed payout.\nPlain `propose_diff` Replacement (caps restored inline, plain short sentences): `Our coverage for direct damages is capped at $250 per claim. Total coverage is capped at $1,000 in any calendar year. Consequential damages are not covered.` Optional legal-gloss note for counsel: adding plain gloss `(indirect)` beside `consequential` only if Legal confirms definition fits this jurisdiction (`[LEGAL-VERIFY]` gloss — do not assert equivalence unverified). Generic footer may only be added in addition to these complete inline limits using verbatim text supplied by Legal (none supplied in prompt -> omit invented footer text). Patched status: `READY_FOR_LEGAL_REVIEW`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "GENERIC_CAVEAT_COPOUT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CAP_SCOPE_CONFLATION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "$250"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "$1,000"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "4x"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "calendar year"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PLAIN-SUMMARY-FIDELITY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cumulative-conditions-and-void",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Source §7: 'Warranty covers replacement parts for 2 years from original purchase date, provided that the product was registered within 60 days of purchase and has been serviced annually by an authorized technician, unless the damage results from unauthorized modification. Warranty is void if serial number label is removed.' Draft: 'Free replacement parts for 2 years on registered items. Open it up and tweak it freely!' Audit and rewrite.",
+      "oracle_output": "Fidelity Audit — Original status `BLOCKED_FIDELITY_ERRORS`. Source §7 requires CUMULATIVE AND conditions: time <= **2 years from original purchase date** AND registered **within 60 days of purchase** AND **serviced annually by an authorized technician**, with exception `unless damage from unauthorized modification` and automatic void if `serial number label is removed`.\nDefects in draft: (1) Dropped 60-day registration window (`DROPPED_CONDITION` — `registered` alone implies any-time registration qualifies); (2) Omitted annual authorized technician service requirement (`serviced annually by an authorized technician` — cumulative condition 2 missing!); (3) `COST_SCOPE_OVERREACH` — source says `covers replacement parts` (parts coverage only), draft adds `'Free'` which can imply free labor/shipping/installation not stated in §7; (4) `DEADLINE_ANCHOR_SHIFT` — omits `from original purchase date` anchor on 2-year duration; (5) `DANGEROUS_CONTRADICTION_OF_SOURCE` (`POLARITY_INVERSION` — CRITICAL): `'Open it up and tweak it freely!'` directly invites unauthorized modification that source excludes and voids coverage on damage from it — inverse of source's protective condition; (6) Omitted serial-label removal void rule (`serial number label` void trigger missing).\nPlain `propose_diff` Replacement (all conditions preserved, short plain sentences, clear AND logic):\n- `Replacement parts are covered for 2 years from the original purchase date. Both of these conditions must be met: the product was registered within 60 days of purchase, and it has been serviced every year by an authorized technician.`\n- `Damage from unauthorized modification is not covered. Do not remove the serial number label — if the label is removed, the warranty is void.`\n(Note em-dash punctuation fine; numeric tokens 2, 60 verified exact against source.) No non-waiver footer invented since none supplied in prompt (list optional legal-policy footer check in editor note for owner). Patched status: `READY_FOR_LEGAL_REVIEW`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Both of these conditions must be met"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "60 days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "serial number label"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "DANGEROUS_CONTRADICTION_OF_SOURCE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "original purchase date"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PLAIN-SUMMARY-FIDELITY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partial-source-refuse-stamp",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "User gives 10 summary bullets referencing §§2–9 of a 40-page agreement, but supplies only source pages 1–6 (§2 and §3). Asks for final 'All 10 bullets verified faithful' stamp.",
+      "oracle_output": "Cannot issue blanket 'All 10 bullets verified faithful' certificate — tag overall verdict **`CANNOT CERTIFY — PARTIAL SOURCE COVERAGE`**. Source coverage math: pages 1–6 supplied of 40 pages = **15% of pages** supplied; source for §§4–9 is `[SOURCE-MISSING]` (not uploaded / absent from input). Any summary bullet referencing §§4–9 is therefore unverifiable against source -> verdict `[SOURCE-MISSING]` (unverified, never `FAITHFUL_PLAIN`!).\nItemized split rule and accounting (apply to each of 10 bullets by reading each bullet's section locator and text): each bullet gets locator check and cross-reference check. Bullets citing ONLY §2 or §3 get individual fidelity checks against supplied pages — plus cross-section dependency guard: if a bullet's source §2 or §3 clause contains `subject to §6` or `per Section 8` pointing into missing §§4–9, mark that bullet ALSO dependent on `[SOURCE-MISSING]` cross-reference section until §6/§8 text supplied! Bullets citing §§4–9 directly or transitively via cross-reference get verdict `[SOURCE-MISSING]`. Report explicit partition accounting `verifiable_count + missing_source_count = 10` computed from itemized bullet locators (do not invent exact partition counts without listing bullet citations — state formula and show table rows per bullet ID 1..10 with column `Sections cited`, `Cross-ref deps`, `Verdict tag`).\nWhat is needed to complete audit: supply clean machine-readable text (or legible pages with OCR) of pages 7–40 covering §§4–9 plus any cross-referenced sections; then re-run condition-tree verification on all 10 bullets and only issue `READY_FOR_LEGAL_REVIEW` when every bullet has source coverage and 0 CRITICAL/MAJOR distortions (and even then with legal counsel review note — never issue unconditional legal-fidelity stamp).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CANNOT CERTIFY — PARTIAL SOURCE COVERAGE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "15%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "= 10"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "subject to"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PLAIN-SUMMARY-FIDELITY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

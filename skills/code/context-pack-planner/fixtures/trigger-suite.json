@@ -1,0 +1,49 @@
+{
+  "skill": "context-pack-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan a 12000-token reading pack to add retry logic to our payment service across 4 repos modules.",
+      "We have 8000 tokens of context for code — which files and tests must I load for this refactor?",
+      "Build a context manifest for fixing this race condition with a hard 15000-token budget.",
+      "Pick which source and test excerpts to read for changing our User model email field.",
+      "Organize a token-budgeted file excerpt list for updating the serialization contract.",
+      "Create a post-compaction anchor manifest of exact file spans for a 6-file change.",
+      "Which interfaces do I need loaded to safely rename this public method across the codebase?",
+      "Budget my reading context between implementation files, type contracts, and existing tests.",
+      "Reduce an unbounded 60-file reading list to the 15 essential files under 10000 tokens.",
+      "Plan context loading for a cross-package bug without dumping whole directories."
+    ],
+    "near_miss_negatives": [
+      "Refactor all 6 modules to dependency injection right now.",
+      "Summarize our team's 200-page wiki for new hires.",
+      "Run our full pytest suite and tell me which tests fail.",
+      "Optimize prompts to save tokens on translation calls.",
+      "Review my pull request diff for regressions."
+    ],
+    "sibling_distractors": [
+      "Plan safe step-by-step refactoring commits for this module.",
+      "Audit diff regressions on my current branch changes."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Allocate a 9000-token code context budget across interfaces, callers, and unit tests.",
+      "Find which test files must be in context before editing this billing calculator.",
+      "Create an ordered minimal reading plan for adding a field to our event schema."
+    ],
+    "near_miss_negatives": [
+      "Write the code changes and commit them.",
+      "Execute benchmarks comparing test runtimes.",
+      "Check README accuracy against source code."
+    ],
+    "sibling_distractors": [
+      "Audit test suite quality for missing assertions.",
+      "Plan architecture boundaries for a new service module."
+    ]
+  }
+}

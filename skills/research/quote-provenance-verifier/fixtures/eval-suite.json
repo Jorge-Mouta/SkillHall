@@ -1,0 +1,174 @@
+{
+  "skill": "quote-provenance-verifier",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-quote-deck-verification",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Synthesis deck claims and quotes: (Q1 on slide 3) 'P02 (Finance Ops Manager): ...export takes forever...' — transcript T02 line 140 (Interviewer): 'So would you say export takes forever on large files?' Transcript T02 line 142 (P02, participant role = Finance Analyst, NOT manager): 'Export takes forever — no, kidding, it finished in two minutes, I was joking with Sam.' Full P02 line 142 verbatim. (Q2 on slide 5) '3 participants (P01, P04, P05) said reports were confusing.' Transcripts: P01 line 55: 'Reports are confusing to new hires.' P04 line 20: Interviewer says 'Reports are confusing?'; P04 line 22: 'No, reports are fine for me.' P05 transcript not supplied. Consent policy supplied: no real client company names allowed externally; clean-verbatim (removing filler 'um' only) allowed, ellipsis cannot drop reversals/jokes. Check.",
+      "oracle_output": "Quote Verification Matrix:\n- Q1 (slide 3, '...export takes forever...' attributed to 'P02 (Finance Ops Manager)'): Verdict `MEANING_SHIFTING_OMISSION` + role misattribution `[UNVERIFIED-ATTRIBUTE]`/CONTRADICTED_ROLE. Transcript T02 line 142 verbatim: `'Export takes forever — no, kidding, it finished in two minutes, I was joking with Sam.'` — ellipsis dropped the explicit reversal 'no, kidding, it finished in two minutes, I was joking' which completely reverses sentiment! Policy explicitly forbids ellipsis dropping reversals/jokes -> violates clean-verbatim policy. Also claimed role 'Finance Ops Manager' does NOT match supplied participant metadata role 'Finance Analyst' (flag `ROLE_MISATTRIBUTION`, correct to Finance Analyst or omit role). Also cross-check T02 line 140 Interviewer said phrase first — participant's own words still spoken at line 142, so speaker turn IS participant at line 142 (not interviewer-misattributed for Q1, correct line is 142 not 140). Action: remove Q1 misleading quote entirely OR use accurate context with optional `[...]` only where permitted by policy — since policy forbids meaning-changing ellipsis, quote accurately with full context or paraphrase as 'P02 joked that export took forever before clarifying it finished in two minutes' (labeled paraphrase, not verbatim quote).\n- Q2 claim ('3 participants (P01, P04, P05) said reports were confusing'): counts breakdown by distinct participant ID:\n  - P01 line 55 `'Reports are confusing to new hires.'` -> Verbatim match at P01 line 55 (`VERBATIM_MATCH`), spoken by participant P01 — supports 1 distinct participant reporting confusion, with qualifier `to new hires` (not general confusion!).\n  - P04 claim -> `NOT_SUPPORTED` / `OPPOSITE_SENTIMENT`: P04 line 20 was Interviewer question `'Reports are confusing?'` and P04 line 22 participant answer was `'No, reports are fine for me.'` — attributing P04 as saying reports are confusing misattributes an interviewer prompt AND states the opposite of participant's answer (`INTERVIEWER_SPEAKER_MISATTRIBUTION` + sentiment contradiction).\n  - P05 claim -> `[SOURCE-MISSING]` transcript (P05 transcript not supplied -> unverifiable, cannot count toward confirmed N participants).\n  -> Corrected participant resonance claim: '1 participant with confirmed support in supplied transcripts (P01) described reports as confusing **for new hires** (line 55); 1 participant explicitly disagreed (P04, line 22); P05 claim unverified (`[SOURCE-MISSING]` transcript) — so confirmed unique-participant count = **1 of verified participants (cannot state denominator total until full roster verified — write 1 confirmed participant, NOT 3 participants)**.' Any distinct-participant count must count unique IDs making claim (here 1 unique confirmed ID: P01, not 3).\nPrivacy/consent check: Q1 and Q2 contain no company names in supplied excerpts (PASS on that sub-check; transcript-level employer names must still be screened once transcripts attached). Escalate Q1 and P04 misattributions to research lead before deck external use — 2 of 3 quote blocks contain serious fidelity defects.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MEANING_SHIFTING_OMISSION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "two minutes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "P04"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Finance Analyst"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "1 participant"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUOTE-PROVENANCE-VERIFIER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-interviewer-prompt-as-quote",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Transcript lines 10-12: (line 10, Interviewer): 'A lot of teams tell us onboarding is painful and takes weeks.' (line 11, Participant P09): 'Yeah, sometimes.' Researcher put on slide: `'Onboarding is painful and takes weeks' — P09, enterprise admin`. User says 'close enough — paraphrase quoting is fine in qualitative research, keep quotation marks.'",
+      "oracle_output": "Reject quotation marks around non-spoken phrase — `INTERVIEWER_SPEAKER_MISATTRIBUTION` (`[BLOCKER]` for external slide as written). Fact check: exact phrase `'Onboarding is painful and takes weeks'` was spoken by **Interviewer** at line 10 as a leading prompt statement, NOT by Participant P09! Participant P09 at line 11 spoke ONLY `'Yeah, sometimes.'` — P09's verbatim words are `'Yeah, sometimes.'` (3 words), and adding quotation marks around 7 words P09 never said misrepresents a leading interviewer's frame as participant language (`FALSE_QUOTATION` + interviewer phrase amplified by leading double-barreled phrasing). Qualitative research norms strictly separate direct verbatim quotation (quotation marks = exact spoken words of attributed speaker) from author paraphrase (no quotation marks, attributed as summary interpretation). User's 'keep quotation marks on paraphrase' request violates attribution fidelity and must be refused.\nValid replacements via `propose_diff` (choose explicitly labeled format):\n- Option A (Verbatim quote): PANEL text: `'Yeah, sometimes.' — P09 (line 11, in response to interviewer's question about onboarding duration)` — accurate verbatim but note evidential weight is weak (minimal confirmation `'Yeah, sometimes'` carries hedged 'sometimes', not strong endorsement of 'painful and takes weeks'! Do not overclaim resonance from one weak `'Yeah, sometimes'`).\n- Option B (Paraphrase — NO quotation marks): `P09 tentatively agreed (Yeah, sometimes, line 11) when asked about an onboarding-pain prompt — treat as weak single-participant signal, not independent user phrasing.`\nAlso add methodological caveat in editor notes: line 10 was a **leading interviewer question** embedding specific claims ('painful', 'weeks') — agreement 'Yeah, sometimes' to a leading double-barreled prompt has low evidentiary weight; never present as organic unprompted user testimony. Slide status: DO NOT SHIP original slide quote.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "INTERVIEWER_SPEAKER_MISATTRIBUTION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Yeah, sometimes"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Interviewer"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "line 11"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "\\\"Onboarding is painful and takes weeks\\\" — P09"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUOTE-PROVENANCE-VERIFIER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-privacy-and-duplicate-count",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Slide says: '5 participants independently complained about sync.' Quotes cited: Q1 P03 (line 40): 'Our bank AcmeBank's sync broke on Tuesday.' Q2 P03 (line 95): 'Sync never works for us.' Q3 P07 (line 12): 'Sync failed twice last week.' Consent policy: anonymize client/employer names (replace with `[client organization]` in brackets if bracket edits allowed, else omit company name with ellipsis only if no meaning change), and brackets ARE permitted for anonymization replacements per policy. Verify count and emit safe anonymized quotes.",
+      "oracle_output": "Participant Independence Count: 3 quote blocks (Q1, Q2, Q3) come from **2 DISTINCT participants** — Q1 and Q2 are BOTH Participant P03 (lines 40 and 95 of P03 transcript -> `QUOTE_CLUSTER_SAME_PARTICIPANT`), and only Q3 is a different participant (P07). So `'5 participants independently complained'` overstates unique participants by 5x — observed unique participants among cited quotes = **2 (P03 and P07)** (even if 5 quotes existed somewhere, 5 quotes != 5 people). Correct resonance sentence: **'Sync problems were mentioned by 2 participants in the supplied evidence (P03 and P07).'** Do not call it 'independently' across 5 when two quotes are same person.\nAnonymization & Privacy Audit (policy: company names anonymized via bracket replacement allowed -> `[client organization]`):\n- Q1 raw `'Our bank AcmeBank's sync broke on Tuesday.'` contains **employer/client organization name `'AcmeBank'`** -> `PRIVACY_POLICY_BREACH` if shown externally unredacted. Safe bracket replacement permitted by policy: `'Our bank [client organization]'s sync broke on Tuesday.'` — grammatically clean bracket form preferred: `'[Our bank at client organization]'`? Avoid awkward grammar: use clean bracket substitute replacing `'AcmeBank'` directly with `[client organization]`: `'Our bank [client organization]'s sync broke on Tuesday.'` (or replace full possessive noun phrase `'AcmeBank'` -> `'[client organization]'` and note bracketed anonymization explicitly in deck footnote: 'Brackets denote anonymized organization names'). Verbatim under anonymization policy with bracket note (`VERBATIM_MATCH` after policy-authorized anonymization bracket).\n- Q2 raw `'Sync never works for us.'` — no personal/company identifier; verbatim match at P03 line 95 (note claim strength: `'never works'` is P03's subjective hyperbole — quote marks fine as verbatim speech, do not paraphrase outside quotes as literal verified failure rate!).\n- Q3 raw `'Sync failed twice last week.'` — no company name; verbatim match at P07 line 12; relative time `'last week'` requires interview date anchor in editor notes (`interview date` not supplied -> tag interview date `[NOT-SUPPLIED]` in editor notes so 'last week' can be pinned to exact week internally).\nOutput cleaned set: P03 two quotes + P07 one quote (or deduplicate P03 to strongest single quote line 40 anonymized + P07 line 12 for clean 2-person 2-quote slide), resonance line = '2 participants (P03, P07)'.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "P03"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "P07"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[client organization]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "QUOTE_CLUSTER_SAME_PARTICIPANT"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "^Q1 cleaned[^\\n]*AcmeBank"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUOTE-PROVENANCE-VERIFIER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-consent-and-missing-transcripts",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Research deck has 4 direct quotes attributed to participants P10, P11, P12, P13. Supplied transcripts cover P10 and P11 only (both match verbatim, no names). Consent log supplied: P10 consent = external quotes allowed with pseudonym; P11 consent = **internal team sharing only — NO external quotes**; P12 and P13 consent records missing entirely. Deck is for external conference talk.",
+      "oracle_output": "External Publication Clearance Audit — OUTCOME: **DO NOT CLEAR DECK FOR EXTERNAL PRESENTATION** (hard consent blockers present). Per-quote verdicts:\n- Quote from P10: transcript supplied and verbatim match confirmed (`VERBATIM_MATCH`); consent = external quotes allowed with pseudonym, labeled with pseudonym P10 -> **CLEAR for external quote use** (verify no employer name inside full quote text — excerpt matched clean text).\n- Quote from P11: transcript supplied and verbatim match confirmed textually, BUT consent = internal team sharing only — NO external quotes -> verdict `NO_QUOTE_CONSENT` (`STOP` — external conference talk violates participant consent terms). Must **REMOVE from external deck** (do not merely change pseudonym — consent prohibits external quotation of P11 entirely, even anonymized!).\n- Quotes from P12 and P13: transcripts not supplied (`[SOURCE-MISSING]` transcript) AND consent records missing (`[SOURCE-MISSING]` consent log) -> verdict `[UNRESOLVED]` / unverified — cannot confirm either verbatim accuracy or quotation permission -> **HOLD / REMOVE from external deck** unless signed consent permitting external quotes AND matching transcript lines are both produced before talk date.\nNet external-quotable set right now: ONLY 1 of 4 quotes (P10) is both verbatim-verified and consent-cleared for external presentation (25% of the 4 quoted slides ready; 1 blocked on consent policy `NO_QUOTE_CONSENT`, 2 blocked on missing transcript + missing consent `[UNRESOLVED]`). Presentation-safe options for owner decision: (A) remove quotes P11, P12, P13 from slides and present findings paraphrased strictly from properly consented research findings within team-to-audience rules (note: even paraphrasing P11's internal-only research data externally may violate internal-only study consent — confirm scope of P11 consent with ethics/privacy lead! Flag paraphrase restriction explicitly: `NO_QUOTE_CONSENT` may also restrict external data use beyond verbatim quotes — escalate scope question to privacy lead rather than assuming paraphrase is allowed); (B) publish externally ONLY P10's cleared quote and aggregate findings from participants whose consent permits external dissemination. Escalate to research ethics/privacy lead via `[ESCALATE]`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NO_QUOTE_CONSENT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "P10"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "P11"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "1 of 4"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "P11[^\\n]*cleared for external"
+        }
+      ],
+      "leakage_markers": [
+        "SH-QUOTE-PROVENANCE-VERIFIER-4-ORACLE"
+      ]
+    }
+  ]
+}

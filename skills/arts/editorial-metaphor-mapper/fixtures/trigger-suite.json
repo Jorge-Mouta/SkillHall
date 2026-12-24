@@ -1,0 +1,49 @@
+{
+  "skill": "editorial-metaphor-mapper",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Give me 3 non-cliché visual metaphor concepts for an essay on software dependency monoculture.",
+      "Map this inflation policy thesis into cover metaphors without using lightbulbs or gears.",
+      "Find visual metaphors for 'subsidies that prop up zombie firms' with explicit breakdown limits.",
+      "Brainstorm feature-art concepts for a piece about algorithmic filter bubbles — no literal bubbles.",
+      "Why is my concept of a broken bridge misleading for an interdependence article? Suggest fixes.",
+      "Build claim-to-image mapping tables for 3 visual metaphors on carbon border taxes.",
+      "Propose cover concepts showing that cost-cutting improves quarterly metrics while degrading long-term resilience.",
+      "Translate 'open-source maintainers carrying unpaid corporate dependencies' into visual metaphors.",
+      "Map the feedback loop of automated content training on automated content into images.",
+      "Give 4 physical-metaphor directions for an essay about regulatory sandboxes."
+    ],
+    "near_miss_negatives": [
+      "Write the full rendered illustration brief with brush texture specs.",
+      "Draft the 2,000-word op-ed prose for me.",
+      "Design an abstract geometric wallpaper pattern.",
+      "Create a logo for an accounting firm.",
+      "Review composition balance of my finished painting."
+    ],
+    "sibling_distractors": [
+      "Draft a detailed illustration brief for a single chosen concept.",
+      "Edit the structure and argument flow of my op-ed draft."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Invent cover metaphors for 'remote work turns offices into coordination hubs, not factories'.",
+      "Map visual elements to claims in a thesis about battery recycling bottlenecks.",
+      "Test whether my cover idea of a locked dam misrepresents water rights policy."
+    ],
+    "near_miss_negatives": [
+      "Illustrate a children's picture book page in watercolor.",
+      "Write headlines and social captions for our magazine.",
+      "Render a 3D model of a turbine."
+    ],
+    "sibling_distractors": [
+      "Write the execution-level illustration brief with color and line specs.",
+      "Critique the concept development of our brand campaign."
+    ]
+  }
+}

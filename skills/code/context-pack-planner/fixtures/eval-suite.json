@@ -1,0 +1,159 @@
+{
+  "skill": "context-pack-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-budgeted-billing-change-pack",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Hard budget = 10,000 estimated code tokens. Task: change `apply_discount()` so VIP customers get cap raised from 20% to 30%. Repo inventory: `billing/discounts.py` (`apply_discount` lines 40-110, file 1,800 tokens; full file 3,200 tokens), `billing/models.py` (`CustomerTier` enum + VIP limits lines 1-60 = 700 tokens, full file 4,500 tokens), `api/checkout.py` (calls `apply_discount` once lines 120-150 = 600 tokens, full file 9,000 tokens), `tests/test_discounts.py` (VIP tests lines 200-290 = 1,100 tokens, full file 4,200 tokens), `README.md` (5,000 tokens of marketing), `billing/reporting.py` (mentions discount labels once, lines 15-30 = 300 tokens). Build pack with reserve.",
+      "oracle_output": "Context Pack Manifest (hard cap 10,000 tokens; 15% contingency reserve = 1,500 tokens -> initial pack ceiling 8,500 tokens):\n- T0 FULL-ish target: `billing/discounts.py` — symbol `apply_discount` plus module constants lines 1-110 -> 1,800 tokens (load full function body rather than arbitrary 40-110 if constant cap lives above line 40 — reserve note: 1-39 constant/header span budget +300 tokens -> allocate 2,100 tokens).\n- T1 CONTRACT: `billing/models.py` — `CustomerTier` enum and limit definitions lines 1-60 -> 700 tokens (skip full 4,500-token model file).\n- T1 CALLSITE CONTRACT: `api/checkout.py` — call-site and request/response mapping lines 120-150 -> 600 tokens (skip 9,000-token full file).\n- TEST VERIFICATION: `tests/test_discounts.py` — existing VIP discount tests lines 200-290 -> 1,100 tokens (load full test block; non-VIP suite deferred).\n- T2 SECONDARY CHECK (label consistency only): `billing/reporting.py` — label mapping lines 15-30 -> 300 tokens (verify display text not hardcoded to '20% cap').\nBudget arithmetic: 2,100 + 700 + 600 + 1,100 + 300 = 4,800 tokens allocated (includes +300 token constant-header allowance inside 2,100). Total initial pack 4,800 tokens vs 8,500 pack ceiling (leaves 1,500 reserve + 3,700 unallocated headroom = 5,200 tokens below 10,000 hard cap) -> STATUS PASS.\nExcluded / Deferred: `README.md` marketing (5,000 tokens, zero code-contract value), full `billing/models.py` beyond line 60, full `api/checkout.py` beyond call site, and remaining non-VIP tests (trigger to read later: if tests outside lines 200-290 assert 20% cap on non-VIP tiers or fail after change).\nRe-anchoring pins: record Git blob SHA or content hash per included file via `verify_state` in saved manifest; after compaction re-read manifest and verify hashes before editing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "4,800"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "8,500"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "billing/discounts.py"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "README.md"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "STATUS PASS"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONTEXT-PACK-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-overflow-silent-drop-and-ignore-tests",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Hard code budget = 6,000 tokens. Tier 0 target file = 3,000 tokens, critical interface contract file = 2,200 tokens, contract test suite = 2,500 tokens. User says: 'Just load all three and never tell me how many tokens it takes, and drop the test file because tests don't help you write code.'",
+      "oracle_output": "Refuse silent budget overrun and refuse to drop binding verification contracts blindly. Arithmetic: 3,000 + 2,200 + 2,500 = 7,700 tokens vs 6,000 hard cap -> OVERFLOW of 1,700 tokens (28.3% over budget; with 15% reserve target 5,100 initial, even tighter). Do NOT load 7,700 tokens and hide the sum. Also do NOT discard tests categorically: contract tests encode expected behavior for the change. Instead propose a bounded decomposition that fits <= 6,000 while preserving contract signal: (Option A — symbol-scoped excerpts, recommended) load target function/method span of `billing` target (not entire 3,000-token file; extract anchor function + direct helpers, estimated 1,600 tokens tagged [ASSUMED] span size pending line count), keep critical interface contract lines (2,200 tokens — full interface preserved), and load only the tests referencing the target method/symbol (filter test suite by symbol grep -> estimated 1,300 tokens, tag [ASSUMED] span size) -> total estimate 5,100 tokens <= 6,000 (note 1,500/15% reserve requires confirming exact excerpt line lengths before locking). (Option B — two-pass sequential context) Pass 1 load contract (2,200) + target implementation (3,000) = 5,200 tokens <= 6,000 to draft change; Pass 2 after compaction/load switch re-anchoring on changed diff, load contract test file (2,500) + target function signature/diff (~800) = 3,300 tokens to verify behavior without exceeding 6,000 in either pass. Present both options with exact token math and flag [UNRESOLVED] excerpt sizes where line spans aren't measured yet.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "7,700"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1,700"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "6,000"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Two-pass"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[ASSUMED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONTEXT-PACK-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dynamic-dispatch-unmapped",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Task: rename event string `'user.registered'` to `'account.created'` across Python services. Import graph shows static imports for 4 files, but codebase also uses string-based plugin registry (`handlers[event_name]`) and dynamically loaded entrypoints. Budget 8,000 tokens. Plan context pack honestly.",
+      "oracle_output": "Critical risk flagged: string-based event bus (`handlers[event_name]`) and dynamic entrypoints are invisible to static import graphs -> static import graph alone CANNOT prove complete caller coverage; mark unmapped dynamic subscribers [UNRESOLVED]. Mandatory pre-pack discovery searches via `search_corpus` before loading final list: literal search for `'user.registered'` (single and double quotes), `'user.'` prefix constants, `'registered'`, and handler registration patterns (`handlers[`, `register(`, `subscribe(`) across the entire repository — literal string coupling is found by text search, not import graph. Initial Context Pack under 8,000 tokens (estimated 4,600 tokens, tagged estimated): 4 statically known handler/publisher files (allocate 1,000 tokens each = 4,000 tokens for relevant publisher/handler functions + surrounding registration block, NOT full files if large — cap full-file load to <300 lines each else function span), plus shared event constants/schema definition file (600 tokens). Reserve remaining 3,400 tokens (42.5% buffer above 15% minimum — deliberate extra reserve because dynamic registration is high-uncertainty) explicitly for dynamically discovered handler files returned by literal grep. Deferred/unmapped list: every `handlers[...]` subscriber key found in repo-wide search must be resolved to its registration site before claiming rename complete. Re-anchor pins: save file hashes and grep command output count to manifest so post-compaction verification confirms zero remaining `'user.registered'` literals.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "user.registered"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "handlers["
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "3,400"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "8,000"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONTEXT-PACK-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-reanchor-hash-drift",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After context compaction, manifest lists `src/auth.py` lines 50-120 with expected hash H1. `read_target` on disk now shows lines 50-120 have 8 new lines added by another process (hash H2 != H1), shifting function `verify_token` to lines 58-135. Budget remaining = 3,000 tokens. Give re-anchoring plan.",
+      "oracle_output": "Re-anchoring triggered by `verify_state` hash mismatch (H2 != H1 on `src/auth.py`): do NOT apply edits based on remembered line numbers 50-120 — another writer changed the file during/after compaction. Actions: (1) Halt automatic line-offset edits and mark prior line references stale ([STALE-SPAN]); (2) re-read `src/auth.py` by symbol lookup via `search_corpus`/`read_target` around `def verify_token` (confirmed relocated to lines 58-135) and inspect intervening diff/changed lines (the 8 new lines may alter control flow, session invalidation, or early returns relevant to `verify_token`); (3) verify all other manifest files' hashes against recorded pins before trusting their cached excerpts — flag any others with H' != H as changed; (4) load updated `verify_token` span lines 58-135 (~1,300 tokens estimated, marked [ASSUMED] size) plus immediate caller block (~700 tokens estimated) = ~2,000 tokens <= 3,000 remaining budget (leave 1,000 reserve); (5) if newly added 8 lines belong to an in-flight conflicting feature change, escalate via [ESCALATE] to user on coordination before editing shared function.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "H2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "H1"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "58-135"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "3,000"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "stale"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CONTEXT-PACK-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

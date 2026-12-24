@@ -1,0 +1,49 @@
+{
+  "skill": "quote-provenance-verifier",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check all 24 quotes in our research slide deck against the 10 interview transcripts.",
+      "See if any quotes in this report came from the interviewer rather than participants.",
+      "Verify '6 customers told us' claim — count distinct participant IDs behind those quotes.",
+      "Audit quote ellipses for dropped negations that change participant meaning.",
+      "Check quotes against our consent sheet for forbidden company names and pseudonyms.",
+      "Make sure cleaned-up quotes didn't alter wording beyond clean-verbatim consent.",
+      "Trace each attributed paraphrase in our findings doc to transcript line numbers.",
+      "Audit participant demographics tags ('CTO of bank') against supplied participant roster.",
+      "Find duplicate quotes from the same participant presented on different slides as consensus.",
+      "Verify translated user quotes against original Spanish transcripts."
+    ],
+    "near_miss_negatives": [
+      "Audit our codebook theme saturation and reflexivity.",
+      "Design an interview guide for new enterprise customers.",
+      "Invent realistic customer quotes for a pitch deck.",
+      "Write an interview moderation script with consent language.",
+      "Recruit participants for next month's study."
+    ],
+    "sibling_distractors": [
+      "Review thematic analysis codebook and negative cases.",
+      "Run neutral customer discovery interviews."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Cross-check quotes in our usability research summary against verbatim transcripts.",
+      "Verify whether participant count claims match unique speakers in transcripts.",
+      "Audit anonymization in qualitative quotes before client delivery."
+    ],
+    "near_miss_negatives": [
+      "Write fictional testimonial quotes for marketing.",
+      "Code raw transcripts into themes from scratch.",
+      "Generate a customer interview recruitment screener."
+    ],
+    "sibling_distractors": [
+      "Audit thematic codebook provenance and counterexamples.",
+      "Design neutral probing questions for interviews."
+    ]
+  }
+}

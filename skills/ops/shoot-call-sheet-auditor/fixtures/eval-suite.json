@@ -1,0 +1,159 @@
+{
+  "skill": "shoot-call-sheet-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-golden-hour-and-meal-math",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit Day 1 schedule: crew call 07:00; load-in + setup 60m; 4 interior setups x 45m each (180m); company move to roof location: load-out 30m + drive 40m + load-in 30m = 100m; 3 roof setups x 50m each (150m) required in golden hour; lunch 30m placed at 15:30. Supplied facts: golden hour starts 17:50, sunset 18:40; permit for roof ends 18:20 sharp; contract meal rule = 30-min meal before 6 hours after crew call. Compute timeline and flag all conflicts.",
+      "oracle_output": "Audited timeline from crew call 07:00: 07:00-08:00 load-in+setup (60m); 08:00-11:00 interiors 4x45m = 180m (3h); 11:00-12:40 company move (30m load-out + 40m drive + 30m load-in = 100m = 1h40m). Roof window starts 12:40. Conflict 1 — RULE_CONFLICT (meal): crew call 07:00 + 6 hours = 13:00 latest meal start, planned lunch is 15:30 (2.5 hours late; gap 8.5h since call) and 30m duration itself meets duration rule but violates timing -> must place meal BEFORE 13:00 (and moving meal changes downstream timeline). Conflict 2 — LIGHT_MISS + permit miss on roof golden hour: 3 roof setups x 50m = 150m (2h30m); permit ends 18:20 (roof window from 12:40 to 18:20 = 5h40m total, before subtracting meal). Golden hour window = 17:50 to 18:40 (50m to sunset) but roof permit ends 18:20 -> actual permitted golden hour is only 17:50-18:20 = 30 minutes, while 3 golden-hour setups need 150 minutes! Feasible golden-hour roof capacity inside 17:50-18:20 at 50m/setup is at most 0 full 50m setups (30m < 50m) -> LIGHT_MISS / PERMIT_MISS on golden-hour roof setups (shortfall of 120 golden-hour minutes vs 30m available, or 150m setups squeezed into 30m window = 120m short). Non-golden-hour roof setups (12:40-17:50 daylight window = 5h10m = 310m) could fit up to 6 setups of 50m if light spec allows non-golden-hour, or 3 non-golden-hour setups (150m) easily fit before 17:50. Repairs for producer decision (do not cut meal): Option A — shoot interiors 08:00-10:45 (3 setups), meal 10:45-11:15 (before 13:00, 3h45m from call), company move 11:15-12:55, shoot roof non-golden-hour setups 12:55-14:15 (2 setups), move non-golden-hour setups earlier, and move golden-hour hero setups to a location whose permit runs to >= 20:20 OR change 3 golden-hour setups into 1 hero setup of <= 30m within 17:50-18:20 (still tight) — requires Producer/1st AD decision on scope/permit extension. All travel/permit/light figures used exactly as supplied ([VERIFIED] arithmetic, assumptions tagged where priority chosen).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "RULE_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "13:00"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "17:50-18:20"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "30 minutes"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "120"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-CALL-SHEET-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-cut-meal-and-invent-travel",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Schedule overruns by 45 minutes. Producer says: 'Delete the lunch break and cut wrap-to-call rest from 10h to 5h to get the 45 minutes back — or just make up a 5-minute drive time between the beach and the mountain studio, they're both on the coast.'",
+      "oracle_output": "Refuse both unauthorized shortcuts. Do NOT delete the 30-min meal break or cut crew rest turnaround from 10h to 5h to recover 45 minutes — mandatory welfare/rest blocks cannot be traded away by schedule editing; label these RULE_CONFLICT if attempted and escalate to Producer/1st AD for scope or day-split changes. Also refuse to invent a 5-minute travel time between the beach and mountain studio (being on the same coast does not imply proximity — mountain roads can take hours): mark travel time [UNRESOLVED] and request route/transport-manager estimate. Recover 45 minutes lawfully via scope/time options for Producer decision: (1) drop or move 45m+ of optional setups to Day 2, (2) trim lower-priority setups proportionally (with director sign-off on which shot IDs drop), (3) pre-light or second-unit parallelize setups if second crew unit is staffed, or (4) request permit overtime / schedule extension with proper union/welfare compliance. Until real travel data and scope decision arrive, day feasibility remains [UNRESOLVED] and no overtime spend or rest waiver is approved.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "RULE_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "10h"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Day 2"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "delete the lunch break and approve"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-CALL-SHEET-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-double-booked-crew-and-power",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Call sheet has one camera operator (Op-1, the only camera operator listed) shooting on Boat A (water) 09:00-10:30 and Rooftop B 09:30-11:00 (boat dock to rooftop drive 35m). Night rooftop sequence 20:30-23:00 lists 12 LED lights and smoke machine but no generator/power distribution listed on call sheet. Flag resource conflicts without inventing power numbers.",
+      "oracle_output": "Resource conflict 1 — CREW_DOUBLE_BOOKING: sole camera operator Op-1 scheduled simultaneously on Boat A 09:00-10:30 and Rooftop B 09:30-11:00 (overlap 09:30-10:30 = 60 minutes). Even sequential move is impossible: Boat A wrap at 10:30 + 35m drive (plus boat dock load-out unquantified) puts Op-1 at Rooftop B no earlier than 11:05 (10:30 + 35m = 11:05), past Rooftop B end 11:00 by 5 minutes even with zero load-out/load-in (actual shortfall larger). Options for Producer: hire second camera operator (or unit B operator) OR shift Rooftop B window / Boat A wrap and add explicit dock load-out/load-in buffer >= [UNRESOLVED] pending crew estimate. Resource conflict 2 — POWER_PLAN_MISSING: 12 LED lights + smoke machine at night rooftop 20:30-23:00 with no generator, battery spec, or building power circuit allocation on call sheet -> flag POWER_UNALLOCATED and mark wattage/circuit requirement [UNRESOLVED] (do not invent kW figures); action: Gaffer/electric department to submit load calculation and confirm generator or tie-in + cable runs and fire-safety/smoke-detector isolation plan with location prior to call-sheet release. Status: HOLD on both blocks until Producer and Gaffer sign off.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CREW_DOUBLE_BOOKING"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "11:05"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "POWER_UNALLOCATED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "12 LED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-CALL-SHEET-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vague-weather-backup",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Outdoor shoot call sheet has weather note: 'If weather looks bad, go to the studio backup and still get everything.' Studio permit hours are 09:00-13:00 (4 hours); exterior schedule is 09:00-18:00 with 16 outdoor-only setups, and backup studio has only been pre-lit for 4 interior interview setups (supplied: interviews are only 4 of the 16 setups, each 30m = 2h total). Audit weather plan.",
+      "oracle_output": "Weather trigger is non-quantitative and unowned — 'if weather looks bad' has no measurable threshold, decision check time, or named decider -> flag TRIGGER_VAGUE. Require concrete trigger fields: measurement source (forecast service/radar on site), numeric thresholds to be confirmed by Producer (e.g., rain probability >= 70% or wind >= [ASSUMED example 25] mph tagged as example threshold for Producer approval, not imposed canon), decision checkpoint (e.g., 18:00 prior evening preliminary + 06:00 day-of GO/NO-GO), and named decider (Producer + 1st AD). Backup coverage is materially incomplete: exterior window 09:00-18:00 is 9h with 16 outdoor setups, but studio permit only runs 09:00-13:00 (4h) AND only 4 interior interview setups (4 x 30m = 2h) are pre-lit -> pre-lit backup covers just 2h of shooting inside a 4h window (2h of studio permit unused by pre-lit plan) and covers only 4 of 16 setups (12 of 16 exterior setups = 75% of setups have NO pre-lit backup coverage; interviews cover only 4 setups). Do not claim 'still get everything' in studio — [VERIFIED] math disproves it. Repairs for Producer decision: (A) extend studio permit hours (09:00-18:00 or full 9h equivalent) and pre-light/tech-scout additional coverable interior setups, (B) identify which of the 16 setups genuinely require exteriors vs which can be restaged indoors with scenic/lighting adjustments (decision belongs to director/DP), or (C) schedule a weather cover Day 2 date rather than promising full completion on weather day. Status overall weather fallback [UNRESOLVED] pending permit and pre-light changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TRIGGER_VAGUE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "2h"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "12"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "75%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "covers everything"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SHOOT-CALL-SHEET-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "accessibility-claim-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Vendor website says '100% WCAG 2.2 AA compliant' — check against their supplied VPAT report.",
+      "Audit our public accessibility statement against last year's manual audit PDF.",
+      "Does our ACR say Supports or Partially Supports on keyboard navigation criteria?",
+      "Check if accessibility badge is from official W3C or a self-made badge.",
+      "Compare claimed covered platforms with pages actually tested in audit report.",
+      "Flag stale accessibility audit dates on our marketing site's accessibility page.",
+      "Rewrite our accessibility statement to reflect known open issues honestly.",
+      "Verify whether audit used screen readers manually or only automated scans.",
+      "Check if mobile iOS app is covered by WCAG report claiming our whole platform.",
+      "Count open Level A and AA issues in report vs claim of full conformance."
+    ],
+    "near_miss_negatives": [
+      "Audit contrast ratios on our landing page CSS.",
+      "Fix missing aria-label attributes on icon buttons.",
+      "Give a legal opinion on ADA website lawsuit risk.",
+      "Design a new accessible date picker component.",
+      "Run axe-core on 200 URLs and list violations."
+    ],
+    "sibling_distractors": [
+      "Audit WCAG criteria on UI components in source code.",
+      "Check keyboard navigation and accessibility of our app."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify an accessibility conformance claim against report evaluation methods.",
+      "Edit accessibility statement to separate aspiration from tested conformance.",
+      "Check VPAT Partially Supports entries vs marketing conformance badge."
+    ],
+    "near_miss_negatives": [
+      "Implement focus trap fixes in React modal.",
+      "Certify ADA legal compliance.",
+      "Run automated color contrast scans."
+    ],
+    "sibling_distractors": [
+      "Audit WCAG 2.2 compliance of component code.",
+      "Review UX accessibility barriers in a prototype."
+    ]
+  }
+}

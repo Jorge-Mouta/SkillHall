@@ -1,0 +1,49 @@
+{
+  "skill": "upstream-regression-tracer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our app broke after npm install pulled a minor version — trace which upstream commit changed this error.",
+      "Last good was v3.2.1 and first bad is v3.4.0 in lockfile; find candidate changes matching our null-pointer stack.",
+      "Search these upstream release notes for our 'Invalid option prefetch' warning.",
+      "Did a transitive sub-dependency cause this regression when we bumped our ORM?",
+      "Find which release between 1.12 and 1.15 introduced this cookie parsing change on GitHub issues.",
+      "We have an error from Pillow 10.x after upgrade — check upstream issues for maintainer confirmation.",
+      "Locate upstream PRs matching this timezone offset regression between Django 4.2.4 and 4.2.8.",
+      "Trace upstream issues for this WebSocket close-code change after upgrading ws from 8.13 to 8.16.",
+      "Build a candidate-change evidence table for a Rust crate regression from cargo.lock diff.",
+      "Check if the bug we're seeing was already fixed in a later patch release of the library."
+    ],
+    "near_miss_negatives": [
+      "Patch our src/session.js code to work around the bug.",
+      "Run this reproduction script I pasted from an anonymous forum comment.",
+      "Review architectural coupling in our payment module.",
+      "Audit open-source dependency license compatibility.",
+      "Write a general deep-research brief on database indexing."
+    ],
+    "sibling_distractors": [
+      "Debug our local failing integration test step by step.",
+      "Review semver and breaking-change risk of upgrading dependencies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Narrow down which upstream minor release introduced this regression using our lockfile and issue links.",
+      "Correlate our stack trace frames with upstream changelog entries after a package bump.",
+      "Find maintainer-confirmed root causes for our parser regression between two pinned versions."
+    ],
+    "near_miss_negatives": [
+      "Modify our local adapter code to handle the changed response format.",
+      "Rewrite lockfile to downgrade 10 packages automatically.",
+      "Create a PR fixing the upstream library."
+    ],
+    "sibling_distractors": [
+      "Use systematic debugging on our failing unit tests.",
+      "Audit dependency health and release cadence."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "editorial-rule-contract-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn our brand voice doc ('bold, warm, unpretentious') into testable style rules.",
+      "Separate regex-lintable style rules from subjective voice rules for our writers.",
+      "Create a Channel Tone Override Matrix where marketing is witty but error messages are plain.",
+      "Write Before/After examples with exact word counts for our style contract.",
+      "Convert our style adjectives into Prefer and Avoid phrase lists.",
+      "Build a falsifiable editorial contract for AI agents writing our support emails.",
+      "Find contradictions between our exemplar blog posts and written style guide.",
+      "Specify sentence-length and exclamation-mark rules per content channel.",
+      "Write grader guidance for evaluating a brand-voice skill without brittle keywords.",
+      "Draft US-vs-UK spelling and product capitalization rules into a style contract."
+    ],
+    "near_miss_negatives": [
+      "Run heading and footnote syntax checks on my Markdown manuscript.",
+      "Remove filler words from this article right now.",
+      "Write three witty ad headlines for a shoe brand.",
+      "Audit citations in my research paper.",
+      "Design typography fonts for our website."
+    ],
+    "sibling_distractors": [
+      "Lint heading hierarchy and formatting on a manuscript.",
+      "Edit filler and slop out of a paragraph."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Codify brand tone guidelines into objective rules and judgment rubrics.",
+      "Map tone exceptions for error and security messages in a style contract.",
+      "Create measurable editorial rules from vague voice adjectives."
+    ],
+    "near_miss_negatives": [
+      "Write the homepage hero copy for me.",
+      "Check grammar in my single email.",
+      "Lint Markdown table pipe alignment."
+    ],
+    "sibling_distractors": [
+      "Check manuscript structural formatting.",
+      "Edit corporate jargon out of my draft."
+    ]
+  }
+}

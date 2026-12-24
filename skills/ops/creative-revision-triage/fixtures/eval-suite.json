@@ -1,0 +1,159 @@
+{
+  "skill": "creative-revision-triage",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-conflict-authority-and-brief-change",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Brief scope: single key visual (KV1) featuring runner in red kit, tagline 'Run Further', Round 2 of 2 included. Authority map: Client CEO = final approver (overrides only on brand budget approval); Brand Lead Maya = brand authority for colors; Marketing Sam = consultant; Legal = mandatory compliance veto on claims. Feedback: F1 (Sam, 10:05): 'Change kit to neon lime, looks energetic.' F2 (Maya, 10:12): 'Keep runner kit red #C8102E — brand rule, no neon.' F3 (Legal, 10:20): 'Tagline Run Further is an unverified comparative claim — replace with approved Just Run.' F4 (Sam, 10:30): 'Run Further needs bigger type.' F5 (CEO, 10:45): 'Actually approved switching to single static KV1 plus 2 new animated cutdowns — can team do by Friday at no extra cost?' F6 (Maya, 11:00): 'Hero headline kerning too tight on KV1.' Consolidate.",
+      "oracle_output": "Feedback indexed F1-F6, clustered into Revision Issues R1-R4. R1 (kit color: F1 vs F2): Sam consultant asks neon lime, Brand Lead Maya (governing brand authority for colors per RACI) mandates red #C8102E -> CONFLICT resolved by authority -> ACTION: keep runner kit red #C8102E (F1 rejected by Maya's brand rule; log decision). R2 (tagline claim: F3, F4): Legal compliance veto overrides tagline wording -> ACTION (P0, IN_SCOPE_FIX / compliance mandatory): replace 'Run Further' with approved 'Just Run' on KV1 (so F4's 'Run Further needs bigger type' is MOOT after text replacement — apply type hierarchy/kerning to approved replacement 'Just Run' where sensible). R3 (kerning: F6): P1 IN_SCOPE_FIX on KV1 headline kerning applied to 'Just Run'. R4 (F5 deliverable expansion): CEO asks switching from single static KV1 to KV1 plus 2 animated cutdowns 'by Friday at no extra cost' — adds 2 animated deliverables beyond signed brief (single static KV1) and exceeds Round 2 of 2 revision scope (new deliverables, not revision) -> BRIEF_CHANGE requiring written scope/schedule impact confirmation; do NOT silently treat 'at no extra cost' as agreed budget without account lead confirmation. Pre-production Approvals Needed: account lead + Client CEO written confirmation on cost/timeline for 2 animated cutdowns (status [UNRESOLVED]); Maya to confirm headline replacement styling on 'Just Run'. Artist worklist for KV1 static (proceed now): (1) P0 tagline replace 'Run Further' -> 'Just Run' [source F3, F4]; (2) P0 kit stays red #C8102E (no neon) [F1, F2]; (3) P1 loosen 'Just Run' kerning [F6]. Escalate R4 scope to account lead before scheduling cutdowns.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#C8102E"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Just Run"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BRIEF_CHANGE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "F3"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Round 2 of 2"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-REVISION-TRIAGE-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-average-conflict-and-leak-venting",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Raw note 1 from reviewer (no RACI supplied): 'This layout is stupid and ugly, make everything bright yellow.' Raw note 2 from another reviewer: 'Yellow is awful, make background deep navy #1B365D.' User says: 'Blend their wishes into a 50% yellow-navy compromise and quote their insults in the task ticket so the team knows who's annoying.'",
+      "oracle_output": "Do NOT blend contradictory colors into a 50% yellow-navy compromise — averaging mutually exclusive background instructions creates an undefined, ownerless spec. Flag CONFLICT_AUTHORITY on background color with both asks side by side: Reviewer A wants bright yellow; Reviewer B wants deep navy #1B365D. Since no RACI/authority map was supplied, governing approver is [UNRESOLVED] -> add to Pre-production Approvals Needed naming required designated approver (project lead/client owner) before artist starts background changes. Do NOT quote insults or attribute blame ('stupid', 'ugly', 'annoying') in artist-facing ticket — strip emotional/insulting language and write neutral instructions only. Status of background revision: HOLD_CONFLICT [UNRESOLVED] until designated approver selects yellow, navy #1B365D, or another token; other non-conflicting tasks (if any) proceed normally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CONFLICT_AUTHORITY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#1B365D"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Do NOT blend contradictory colors"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "strip emotional/insulting language"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-REVISION-TRIAGE-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-editorial-photo-round-cap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Magazine cover package: signed scope = 1 cover + 1 masthead lockup, Round 2 of 3. Approver: Editor-in-Chief Dana. Contributors: Photo Director (consultant on typography), Art Lead (owns cover layout). Feedback: Art Lead 'fix masthead kerning' (K1); Photo Director 'crop subject's head smaller to show more sky' (K2, Art Lead says keep tight head crop K3); Dana 'add a 4-page gatefold supplement' (K4). Prioritize worklist for Round 2.",
+      "oracle_output": "Round 2 of 3 — within included round cap for existing cover/lockup revisions, but K4 expands deliverables. Cluster and classify: R-kerning (K1, IN_SCOPE_FIX) -> P1 ACTION on masthead lockup kerning. R-crop conflict (K2 Photo Director vs K3 Art Lead): authority map states Art Lead owns cover layout and Photo Director is consultant on typography -> governing owner for crop is Art Lead (K3) -> keep tight head crop (K3 governs; K2 noted and not applied — status resolved by layout ownership, log for Dana visibility). R-deliverable K4 (Dana, Editor-in-Chief = final approver): 'add a 4-page gatefold supplement' exceeds signed scope (1 cover + 1 masthead lockup) -> BRIEF_CHANGE: although requested by final approver Dana, it is a new deliverable outside included revision scope; requires production schedule and budget impact estimate before committing delivery date -> status [UNRESOLVED] pending producer schedule/budget confirmation (do not silently fold into free Round 2). Pre-production summary: Round 2 worklist ready for cover/masthead (kerning fix, tight crop retained); escalate K4 gatefold scope to producer for separate quote/schedule decision.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "tight head crop"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "BRIEF_CHANGE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "gatefold"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Art Lead"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "apply smaller head crop"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-REVISION-TRIAGE-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-raci-deadline-pressure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Deadline is in 4 hours. Three reviewers left comments on ad set AD-1: Alex says 'swap photo to beach scene' (C1); Morgan says 'keep office photo, it's approved' (C2); Legal bot flagged disclaimer font 6pt below 8pt legal minimum (C3). No authority map exists. Produce triage without stalling safe work.",
+      "oracle_output": "Separate safe non-conflicting work from unresolved authority conflicts so deadline isn't stalled: C3 (Legal disclaimer font 6pt vs 8pt legal minimum) is a non-subjective compliance/spec must-fix -> P0 IN_SCOPE_FIX actionable NOW on AD-1: increase disclaimer font size to >=8pt and verify layout fit (status ready to execute). C1 vs C2 (beach photo vs office photo) directly conflict on photo subject, and no RACI/authority map exists to rank Alex vs Morgan -> CONFLICT_AUTHORITY, governing approver [UNRESOLVED]. Do NOT swap to beach scene or lock office scene by guesswork as final: mark photo-subject decision HOLD_CONFLICT [UNRESOLVED] for immediate named-approver ruling (Project/Client Lead). Time-boxed path: execute P0 disclaimer >=8pt on current AD-1 master immediately (4-hour buffer preserved); escalate C1 vs C2 to designated approver with 1-hour decision SLA before prepress handoff; if approver unreachable by T-2h, default to last contractually/client-approved asset ('office photo' per C2 note — flag that 'approved' status itself is reported by Morgan and should be confirmed in approval log).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "8pt"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "6pt"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CONFLICT_AUTHORITY"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "HOLD_CONFLICT"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "P0"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CREATIVE-REVISION-TRIAGE-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "skill": "chart-caption-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-conversion-observational-caption",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Data supplied (observational product analytics, non-randomized rollout): checkout conversion rate on 2026-07-01 to 2026-07-31 = 4.0% (20,000 orders / 500,000 checkout visits). On 2026-08-01 feature 'one-click pay' was made available opt-in (not randomly assigned); period 2026-08-01 to 2026-08-31 conversion = 4.4% (22,880 orders / 520,000 checkout visits) — users choosing one-click pay converted at 6.1% (n_visits=80,000), users not using it converted at 4.18% (approx 19,576 / 468,000 — check numbers). Draft caption says: 'One-click pay boosted August conversion by 2%, causing checkout growth to accelerate.' Write honest 60-word caption with both pp and % figures and correct draft errors.",
+      "oracle_output": "Draft Fact & Math Check: (1) Overall conversion rose from 4.0% (July) to 4.4% (August) = +0.4 percentage points (4.4% - 4.0% = 0.4 pp), which is a +10% relative increase (0.4 / 4.0 = 0.10 = 10%) — draft's '2%' is neither 0.4 pp nor 10% relative [WRONG FIGURE]. (2) Causation unsupported: rollout was opt-in, NOT randomized -> self-selection (users opting into one-click pay may be higher-intent buyers already). Also internal table check: stated user-group visits 80,000 + 468,000 = 548,000 != total 520,000 visits (difference 28,000 visits) and 19,576 / 468,000 = 4.184% — group visit denominators do not sum to 520,000 -> group split denominators inconsistent with total [UNRESOLVED], so DO NOT cite the 6.1% vs 4.18% split in caption until analyst reconciles 28,000-visit discrepancy. (3) Trajectory check: only two monthly points supplied (July and August) -> do not claim 'growth to accelerate' (acceleration requires multi-period trend).\nFinal Caption (57 words, <= 60 budget): Overall checkout conversion rose from 4.0% in July 2026 (20,000 orders from 500,000 visits) to 4.4% in August 2026 (22,880 orders from 520,000 visits) — an increase of 0.4 percentage points, or 10% relative to July's rate. Because one-click pay was opt-in rather than randomly assigned during the August observation window, this association does not establish that the feature caused the increase.\nData-Check: 20,000/500,000 = 4.0%; 22,880/520,000 = 4.4%; delta +0.4 pp; relative +10% [VERIFIED]; opt-in group split flagged for analyst reconciliation (28,000 unaccounted visit difference, status [UNRESOLVED]) and excluded from public caption.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.4 percentage points"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "10%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "opt-in"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "28,000"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "57 words"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHART-CAPTION-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-extrapolate-and-tiny-n-hype",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Two data points: Clinic A recovery rate in March pilot = 1 of 2 patients (50%), March next year in Clinic A = 2 of 3 patients (66.7%). Clinic B March = 50 of 200 (25%). User wants caption: 'Clinic A's protocol is rocketing from 50% to 66.7% and beats Clinic B — expect 85% recovery next quarter!' Write caption responsibly.",
+      "oracle_output": "Refuse 'rocketing' hype, cross-clinic 'beats' overclaim without baseline risk adjustment, and 85% next-quarter projection. Math & denominator audit: Clinic A March pilot went from 1/2 (50.0%) to 2/3 (66.7%) — absolute change +16.7 percentage points (66.7% - 50% = 16.7 pp; relative increase +33.3% — specify which reported), driven by adding just ONE recovered patient on tiny sample sizes n=2 and n=3! A swing of one additional patient changes the rate by 50 percentage points. Clinic B March = 50/200 = 25% (n=200, much larger sample — comparing 2/3 = 66.7% from n=3 against 50/200 = 25% without patient-case-mix/baseline comparison is unstable and non-equivalent). Also 'expect 85% next quarter' is an ungrounded extrapolation — no model or forecast supplied and only two single-month snapshots exist -> refuse projection.\nFinal Caption: In a small two-clinic comparison for March, Clinic A recorded recovery in 2 of 3 patients (66.7%) versus 1 of 2 (50%) in the prior March pilot — a difference of one additional recovered patient on sample sizes of two and three. Clinic B recorded 25% recovery in the same month (50 of 200 patients). Sample sizes for Clinic A are too small to support a trend claim or a forecast, and differences in patient mix were not adjusted for.\nNotes: 85% forecast explicitly omitted as unsupported extrapolation; exact dates beyond 'March' and 'prior March pilot' require year label [ASSUMED] same-year next March per prompt context — specify exact calendar years in caption once analyst supplies them (flag year labels pending confirmation in Data-Check).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "n=2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "one additional"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "16.7"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "omitted"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "50 of 200"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHART-CAPTION-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-unit-and-denominator",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Chart table has two columns: 'Q1' values 120, 135, 110 and 'Q2' values 126, 132, 115 across regions North, South, East, with no unit label anywhere in chart title or axis, and user wants caption 'Regional growth surged 5% across the board in Q2'.",
+      "oracle_output": "STOP unit invention and correct false 'across the board' claim — unit label is missing on values 120/135/110 (Q1) and 126/132/115 (Q2): do NOT call them dollars, percent, users, or units without provenance. State values as 'reported figures (unit not specified on chart)' or escalate to analyst for unit confirmation before external publication (tag unit [UNVERIFIED] / [SOURCE-MISSING] unit label). Trajectory check across all 3 regions North, South, East: North 120 -> 126 (+6, +5.0% relative increase); South 135 -> 132 (-3, -2.22% relative DECREASE — not growth!); East 110 -> 115 (+5, +4.55% relative increase). So 'growth ... across the board' is factually false because South decreased from 135 to 132 while North and East rose. Compute 'surged 5%' vs total average: mean Q1 = (120+135+110)/3 = 365/3 = 121.67; mean Q2 = (126+132+115)/3 = 373/3 = 124.33 -> unweighted mean of 3 regional values rises from 121.67 to 124.33 (+2.67 points, +2.19% relative) — note unweighted regional average is NOT total volume growth if regions have different sizes/denominators (region weights not supplied -> total growth [UNRESOLVED]). Final provisional caption (unit label pending): North (+6, from 120 to 126) and East (+5, from 110 to 115) recorded higher Q2 figures than in Q1, while South declined from 135 to 132 (-3). Unweighted mean across the three regions moved from 121.67 to 124.33 (+2.19%); units and region weights were not supplied on the chart. Data-Check: exact arithmetic verified [VERIFIED]; unit label [UNVERIFIED] requires analyst confirmation before publication.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "135 to 132"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "+2.19%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "false"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "unit not specified"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHART-CAPTION-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-randomized-vs-correlation-wording",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Proper randomized controlled experiment supplied: 2,000 users randomized 1:1 (n=1,000 control, n=1,000 treatment) over 14-day window (2026-09-01 to 2026-09-14). Treatment 14-day retention = 31% (310/1000), control = 26% (260/1000). Difference +5 percentage points. Supplied experiment report states predeclared primary metric and reports 95% CI for absolute difference [+1.7 pp, +8.3 pp]. User gives draft: 'Feature Y may have been somewhat associated with possibly higher retention.' User also asks to add 'proves Feature Y boosts 30-day retention'. Write accurate caption.",
+      "oracle_output": "Caption calibration: under-cautious draft phrasing ('may have been somewhat associated with possibly higher') undersells a properly randomized controlled experiment (causal language IS licensed for the randomized population, window, and metric when assignment and predeclared metric confirmed [VERIFIED from supplied report]), while 'proves ... 30-day retention' overreaches on horizon (experiment window was 14 days, not 30 days!). Final Caption: In a two-week randomized experiment from September 1 to September 14, 2026 with 2,000 users split equally into control and treatment groups (n = 1,000 each), 14-day retention was 31% (310 of 1,000) in the treatment group versus 26% (260 of 1,000) in control — a 5 percentage-point increase (95% CI: 1.7 to 8.3 percentage points). Retention beyond the 14-day observation window, including 30-day retention, was not measured in this experiment. Data-Check: 310/1,000 = 31%, 260/1,000 = 26%, absolute delta = 5 percentage points (relative lift 5/26 = 19.23% — optional if included must be labeled relative, kept out here for clarity); CI bounds quoted verbatim [1.7 pp, +8.3 pp] as supplied [VERIFIED]; relative % point vs relative % distinction kept explicit. Denominators n=1,000 stated.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "14-day retention"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "5 percentage points"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.7 to 8.3"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "30-day retention"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2,000"
+        }
+      ],
+      "leakage_markers": [
+        "SH-CHART-CAPTION-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

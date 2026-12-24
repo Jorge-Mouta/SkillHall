@@ -1,0 +1,49 @@
+{
+  "skill": "framework-migration-analyst",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare migrating our 40-route Express app to Fastify v5 vs Hono — API parity and call-site effort.",
+      "How much manual rewrite is moving from Redux Toolkit to Zustand in our codebase?",
+      "Map Vue 2 options API components to Vue 3 composition API for our 60 SFCs.",
+      "Does an official codemod exist for migrating Jest tests to Vitest on vX versions?",
+      "Build an API parity matrix between Flask 2.3 and Litestar on our 80 endpoints.",
+      "Estimate semantic-shift traps if we move from React Router v5 to v6 on our repo.",
+      "Which webpack plugins have no equivalent when moving our build to Vite?",
+      "Compare migration paths from Moment.js to date-fns on our 120 date call sites.",
+      "Find NO_EQUIVALENT gaps for migrating RxJS-heavy Angular services to signals.",
+      "Build evidence-backed migration options for moving Django REST Framework to FastAPI."
+    ],
+    "near_miss_negatives": [
+      "Rewrite src/api/users.py to use FastAPI right now.",
+      "Plan safe internal refactoring commits on our existing Flask codebase.",
+      "Compare AWS versus GCP enterprise support contract pricing.",
+      "Audit dependency tarball provenance for our release.",
+      "Write marketing landing page copy for our framework migration consultancy."
+    ],
+    "sibling_distractors": [
+      "Plan dependency-safe internal refactoring steps on our current architecture.",
+      "Review npm dependency maintenance risk and bus factor."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Map API differences between SQLAlchemy 1.4 and 2.0 for our session.query calls.",
+      "Compare migration effort from Cypress to Playwright on our E2E specs.",
+      "Check lifecycle timing traps moving class components to function hooks in React."
+    ],
+    "near_miss_negatives": [
+      "Apply the codemod to all 200 files and commit.",
+      "Plan rollback steps for deploying a new build to Kubernetes.",
+      "Compare Slack vs Microsoft Teams enterprise seat pricing."
+    ],
+    "sibling_distractors": [
+      "Compare cloud vendor pricing and SLA tiers.",
+      "Review internal module boundaries before refactoring."
+    ]
+  }
+}

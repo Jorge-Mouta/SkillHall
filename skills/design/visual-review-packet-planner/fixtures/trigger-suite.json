@@ -1,0 +1,49 @@
+{
+  "skill": "visual-review-packet-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "We can afford 12 screenshots for visual QA on our redesigned checkout — pick the exact 12.",
+      "Build a shot list covering 320px overflow, focus rings, errors, and dark mode under 15 images.",
+      "Plan visual review captures for a form PR with a 10-image context budget.",
+      "Which breakpoints and interactive states should I screenshot for this nav bar redesign?",
+      "Make a capture manifest with keyboard Tab steps to capture real :focus-visible rings.",
+      "Prioritize visual screenshots under a tight image-token budget for a dashboard page.",
+      "Tell me which screenshots to skip so I don't miss critical mobile overflow states.",
+      "Create a visual QA capture matrix for empty, loading, and long-name states at two viewports.",
+      "Budget screenshots across 3 routes with shared header changes — avoid duplicate chrome shots.",
+      "Plan breakpoint boundary screenshots for a 768px collapsing sidebar."
+    ],
+    "near_miss_negatives": [
+      "Audit these 12 screenshots for visual bugs and contrast.",
+      "Write a Playwright script to capture all screenshots.",
+      "Fix the mobile overflow CSS on our nav bar.",
+      "Design a new homepage layout in Figma.",
+      "Run Lighthouse performance audits."
+    ],
+    "sibling_distractors": [
+      "Perform visual browser audit on captured screenshots.",
+      "Audit keyboard and WCAG accessibility of UI components."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Select minimal screenshots for a review budget of 8 images without skipping focus states.",
+      "Create a viewport and state shot manifest for a checkout error-state review.",
+      "Plan which captures to defer and list uninspected visual risks under budget cap."
+    ],
+    "near_miss_negatives": [
+      "Inspect and critique my screenshots.",
+      "Write Cypress test code.",
+      "Fix button focus outline CSS."
+    ],
+    "sibling_distractors": [
+      "Run visual audit on existing page screenshots.",
+      "Audit color contrast values in stylesheet."
+    ]
+  }
+}

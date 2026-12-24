@@ -1,0 +1,49 @@
+{
+  "skill": "reference-technique-analyst",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Break down how this Sargent-style portrait study makes the face pop with just three value groups.",
+      "Why do these brushy landscape edges feel deep without thin detail lines?",
+      "Analyze the light and edge logic in this reference painting so I can practice it on my own subject.",
+      "What makes the highlights in this still-life reference glow against dark cloth?",
+      "Deconstruct the color temperature shifts in the shadow planes of this gouache study.",
+      "Explain how this comic splash page uses ink blacks and white negative space.",
+      "Give me observable rules from this reference's texture handling — not vague 'loose brushwork'.",
+      "How does this film frame separate foreground subject from background using value and haze?",
+      "Reverse-engineer the edge hierarchy in this concept painting for my own study.",
+      "Turn my close-up crops of this watercolor into a transfer checklist for original painting practice."
+    ],
+    "near_miss_negatives": [
+      "Critique whether my own painting's composition works.",
+      "Plan a three-point lighting rig for our live-action interview.",
+      "Tell me which museum owns the Mona Lisa.",
+      "Paint a replica of this exact Monet composition for me.",
+      "Write a market brief on oil paint sales in Europe."
+    ],
+    "sibling_distractors": [
+      "Review focal hierarchy and balance in my landscape painting.",
+      "Design key and rim lighting positions for a night exterior shot."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Analyze how this reference print uses line weight variation to pull focus.",
+      "Deconstruct value grouping and warm/cool balance in this master-study image.",
+      "What edge and texture techniques create the soft atmosphere in this reference?"
+    ],
+    "near_miss_negatives": [
+      "Authenticate whether this painting is by a famous 19th-century artist.",
+      "Grade the anatomy accuracy of a student's figure drawing.",
+      "Write a prompt to recreate this exact copyrighted illustration pixel for pixel."
+    ],
+    "sibling_distractors": [
+      "Critique my painting's overall design and compositional flow.",
+      "Plan lighting direction and mood for a new animated background."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "verifier-command-mapper",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "A skill tells me to run_verifier type checks and unit tests — find the exact commands in this repo.",
+      "Map run_verifier and verify_state steps from this skill to our Makefile and package.json scripts.",
+      "What commands do I run locally to verify a change to packages/api before opening a PR?",
+      "Find exact test and lint commands from our CI workflow YAML for a monorepo package.",
+      "Check which Makefile targets are safe read-only tests versus destructive database resets.",
+      "Build a fast-to-slow local verification sequence for this Python library from pyproject.toml.",
+      "Translate abstract verify_state schema validation requirements into this repo's actual script.",
+      "Give me working-directory-specific test commands for each package in our pnpm workspace.",
+      "Which checks from this portable checklist have no equivalent script in our repo?",
+      "Map verification steps for a portable skill into our cargo workspace commands."
+    ],
+    "near_miss_negatives": [
+      "Audit my pytest suite for tests with no assertions.",
+      "Refactor package.json scripts to be cleaner.",
+      "Install Docker by running a shell script from the internet.",
+      "Fix the failing unit tests in src/auth.",
+      "Run make deploy to push my branch to staging."
+    ],
+    "sibling_distractors": [
+      "Audit unit tests for over-mocking and tautologies.",
+      "Audit CI workflow configuration for security hazards."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Resolve `run_verifier` obligations against our Cargo.toml and Justfile commands.",
+      "Find exact type-check and schema-lint commands for packages/web from its scripts.",
+      "Verify which test commands in our Makefile require a running Postgres container."
+    ],
+    "near_miss_negatives": [
+      "Write new GitHub Actions CI jobs from scratch.",
+      "Delete node_modules and reinstall packages.",
+      "Fix lint errors across the repo."
+    ],
+    "sibling_distractors": [
+      "Audit GitHub Actions workflows for unpinned third-party actions.",
+      "Review test suite assertions for weak coverage."
+    ]
+  }
+}

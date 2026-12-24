@@ -1,0 +1,49 @@
+{
+  "skill": "show-cue-runbook-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build a minute-by-minute show cue sheet for our 45-minute product launch keynote with 3 videos.",
+      "Make a run-of-show with go/no-go fallbacks for a live software demo that might freeze.",
+      "Create a show caller cue table with standby and trigger calls for an awards ceremony opening.",
+      "Check cumulative timing on our 30-minute livestream launch segments against a hard end time.",
+      "Write fallback cues when a keynote video fails to play at our summit.",
+      "Plan sponsor segment timing caps with countdown clock cards for our live broadcast.",
+      "Turn these 8 rough program blocks into a timecoded show runbook with changeover buffers.",
+      "Define MC, lighting, and video operator handoffs for a product reveal moment.",
+      "Build a one-page fallback matrix for playback freeze and presenter no-show scenarios.",
+      "Reconcile segment durations and non-zero changeover gaps for a two-hour gala program."
+    ],
+    "near_miss_negatives": [
+      "Write a press release announcing our new product launch date.",
+      "Plan a blue-green deployment rollback for Kubernetes pods.",
+      "Compose a harmonic progression for an orchestral arrangement.",
+      "Edit the keynote speaker's biography for grammar and tone.",
+      "Design stage backdrop typography and brand colors."
+    ],
+    "sibling_distractors": [
+      "Draft launch announcement messaging and press outreach copy.",
+      "Create a harmonic and orchestration plan for an 8-bar fanfare."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Write a cue-by-cue runbook for a live virtual product demo with backup video fallback.",
+      "Audit our run-of-show for overlapping cues and missing changeover time.",
+      "Plan exact trigger calls for a CEO entrance with music sting and lighting look."
+    ],
+    "near_miss_negatives": [
+      "Write catchy social media captions for the event hashtag.",
+      "Rollback our API deployment to the previous container tag.",
+      "Write an original speech for our CEO about company values."
+    ],
+    "sibling_distractors": [
+      "Draft a launch communications plan and press embargo timeline.",
+      "Arrange strings and brass parts for a dramatic reveal cue."
+    ]
+  }
+}

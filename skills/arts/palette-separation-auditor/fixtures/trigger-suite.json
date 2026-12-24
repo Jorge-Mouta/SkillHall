@@ -1,0 +1,49 @@
+{
+  "skill": "palette-separation-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Will our 7-color line chart palette collapse for red-green colorblind readers?",
+      "Check pairwise separation of these 6 categorical map colors in grayscale and deuteranopia.",
+      "Our sequential heatmap ramp has two middle blues that look identical — audit lightness steps.",
+      "Make our green-versus-red status series distinguishable for deuteranopia users.",
+      "We have 4 locked brand hexes; separate the other 4 series colors around them.",
+      "Audit whether this purple-versus-blue bar series is separable under tritanopia.",
+      "Design non-color backup encodings (dash and marker patterns) for our 8 line series.",
+      "Check if our diverging blue-red map has a muddy non-neutral middle step.",
+      "Verify adjacent swatches in our 9-color qualitative set don't share near-identical luminance.",
+      "Evaluate how many categories this palette can really carry before needing small multiples."
+    ],
+    "near_miss_negatives": [
+      "Create an expressive sunset oil painting palette with warm/cool tension.",
+      "Audit WCAG 2.2 text contrast on all buttons in our web app.",
+      "Write Tailwind CSS color variables for dark mode.",
+      "Paint color swatches on canvas for a portrait palette.",
+      "Optimize chart y-axis truncation on a bar graph."
+    ],
+    "sibling_distractors": [
+      "Develop a warm/cool painterly palette with value hierarchy.",
+      "Compute WCAG AA contrast ratios between our text and surface tokens."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Test 8 data-series hexes for colorblind confusion pairs and propose safer alternates.",
+      "Check if a 6-step sequential teal ramp has monotonic luminance without plateaus.",
+      "Separate categorical region colors under grayscale printing without changing brand blue."
+    ],
+    "near_miss_negatives": [
+      "Design a painterly color script for a fantasy forest scene.",
+      "Audit UI text button contrast against WCAG AA 4.5:1.",
+      "Write CSS custom properties for our web app theme."
+    ],
+    "sibling_distractors": [
+      "Critique value hierarchy and mood in my illustration palette.",
+      "Check focus-ring contrast tokens for accessibility compliance."
+    ]
+  }
+}

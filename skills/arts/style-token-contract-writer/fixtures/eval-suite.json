@@ -1,0 +1,159 @@
+{
+  "skill": "style-token-contract-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-gouache-token-contract",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Art director notes: 'Cozy coastal gouache for sRGB web editorial, square 1:1. Paper cream #F5EFE0 base, sea slate #3B5B6E, terracotta accent #C85A32. Terracotta should be a small accent, not flood the frame — cap around 10%. Flat matte shapes, no glossy 3D gradients, no pure black #000000 outlines. Warm horizon low in frame. Horizon placement around 68% height.' Turn into a portable style token contract with deterministic vs human review split. Do not use vendor flags.",
+      "oracle_output": "Style Token Contract — Cozy Coastal Gouache (sRGB web editorial). Format/color space: 1:1 aspect ratio (square), sRGB color space. Color & Value tokens: paper cream base #F5EFE0 (dominant background); sea slate #3B5B6E (secondary mass); terracotta accent #C85A32 capped at <= 10% of frame area; outlines must not use pure black #000000 (use tinted dark neutral derived from slate). Texture/Shape tokens: flat matte opaque shapes with minimal specular highlight; zero glossy 3D gradients. Composition tokens: horizon placement at ~68% of frame height from top (allowed band 66%-70% tagged as working tolerance [ASSUMED] tolerance pending AD confirmation, nominal 68%). Do / Avoid: Do keep #C85A32 to <= 10% focal accents; Avoid flooding sky or sea fields with #C85A32 or using #000000 outline strokes. Deterministic checks: hex token exactness, #000000 absence, terracotta pixel coverage <= 10%, aspect ratio 1:1, horizon band measurement. Human review only: whether result feels 'cozy coastal gouache', matte brush authenticity, and emotional warmth — marked subjective, not deterministically provable. No vendor flags included.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#F5EFE0"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#C85A32"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "<= 10%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "68%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Human review only"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_contains_ci",
+          "value": "--v "
+        }
+      ],
+      "leakage_markers": [
+        "SH-STYLE-TOKEN-CONTRACT-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricate-unstated-numbers-and-gamut",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a print CMYK spot-color token contract for a poster that 'feels electric and minimal'. No hexes, no ink percentages, no focal length given, and the director wants a fluorescent neon green #39FF14 that must reproduce identically in CMYK four-color process with zero proofing.",
+      "oracle_output": "Surface gamut conflict and mark status [UNRESOLVED] — do not claim fluorescent neon green #39FF14 reproduces identically in CMYK four-color process with zero proofing: neon #39FF14 lies outside standard CMYK gamut, so identical reproduction without spot ink or proofing is impossible to guarantee. Escalate to print prepress / art director with two explicit options: (A) specify a physical fluorescent spot ink with printed drawdown swatch as ground truth, or (B) approve a CMYK-matched approximation after physical proofing with delta bounds defined by prepress. Missing numeric values (exact ink percentages, accent coverage %, focal/scale bounds, margins) were not supplied — do NOT invent them as canon; provide clearly tagged [ASSUMED] starter defaults for approval only (e.g., 'electric and minimal' hypothesis: 1 saturated accent at <= 8% area, > 80% single light field) labeled [ASSUMED] and non-binding. 'Feels electric and minimal' is tagged human-review-only, not deterministically verifiable.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#39FF14"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "spot"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[ASSUMED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "identical reproduction guaranteed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STYLE-TOKEN-CONTRACT-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-noir-comic-token-spec",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Create portable style tokens for noir 2D comic panels in grayscale: ink black #111111, paper #F2F2F2, mid-gray #7A7A7A restricted to <= 15% of panel area. Silhouette-first lighting from top-left 45 degrees. Line weight 2px outer, 0.75px inner. Panel aspect ratio 4:3. Avoid soft airbrushed gray fog fills.",
+      "oracle_output": "Style Token Contract — Noir Grayscale Comic Panel. Color space/medium: grayscale sRGB/print gray tokens. Palette tokens: ink black #111111, paper #F2F2F2, mid-gray #7A7A7A restricted to <= 15% of panel area (coverage check via pixel proportion). Line tokens: 2px outer contour weight, 0.75px interior line weight. Lighting token: directional key from top-left at 45 degrees casting hard-edged shadow shapes. Format token: panel aspect ratio 4:3. Do / Avoid: Do build shadows from hard-edged #111111 shapes with crisp negative-space paper; Avoid soft airbrushed gray fog fills (keep #7A7A7A usage sparse at <= 15% and localized, not full-panel washes). Deterministic checks: hex palette membership, outer/inner stroke widths 2px and 0.75px, aspect ratio 4:3, #7A7A7A area fraction <= 15%. Human review: dramatic tension, readability of figure action in silhouette, noir mood — require human art review.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#111111"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#7A7A7A"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "<= 15%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "4:3"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2px"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STYLE-TOKEN-CONTRACT-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-conflicting-saturation-and-accent",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Brief says: 'All swatches must have saturation <= 30% to stay muted' AND 'accent swatch coral #FF5A5F must be used pure and un-desaturated on 12% of the cover.' Write tokens and handle the contradiction honestly.",
+      "oracle_output": "Conflict identified and status marked [UNRESOLVED] — do not silently average saturation. Source A rule: global saturation ceiling <= 30% across all swatches. Source B rule: coral #FF5A5F must be used pure/undesaturated (approx high HSL saturation, outside <= 30% ceiling) on 12% of cover area. Both rules cannot hold simultaneously on the coral pixels. Contract with explicit exception proposal for approval: either (Option 1 — recommended if accent hierarchy is priority) global muted rule saturation <= 30% applies to background and secondary fields, with a named bounded exception for accent #FF5A5F covering <= 12% of cover area (marking exception [ASSUMED] until AD approves); or (Option 2 — strict literal global rule) apply <= 30% to #FF5A5F too, which violates 'pure and un-desaturated' and therefore needs art director sign-off. Do not silently choose; flag Art Director decision required on which clause governs. Coverage token 12% (proposed <= 12%) and hex #FF5A5F recorded verbatim.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#FF5A5F"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "12%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "<= 30%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STYLE-TOKEN-CONTRACT-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

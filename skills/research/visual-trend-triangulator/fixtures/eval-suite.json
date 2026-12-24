@@ -1,0 +1,164 @@
+{
+  "skill": "visual-trend-triangulator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-butter-yellow-echo-chain",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Claim: 'Butter yellow is the dominant 2026 US home-textile color.' Supplied sources: A1 blog (Jan 2026) says 'buyers everywhere are choosing butter yellow' and links to R1; A2 magazine (Feb 2026) repeats 'butter yellow dominates 2026 homes' citing R1; A3 newsletter (Mar 2026) cites A1. R1 = Color Forecast Consortium press release (Nov 2024) predicting butter yellow for 2026 (no sell-through data, panel of 14 forecasters). One more source R2 = Retail Chain Sell-Through Q1 2026 (Jan-Mar 2026 US only, n=420,000 units across bedding/throws) showing butter yellow SKUs at 3.1% of units sold vs 1.9% in Q1 2025 (up +1.2 percentage points). Deliver verdict.",
+      "oracle_output": "Trend Verdict: FORECAST_ECHO_ONLY for 'dominant' — forecast/prediction evidence dominates the 2026 articles, with one independent retail adoption dataset showing modest share growth that does NOT support 'dominant'. Source/Echo analysis: A1 -> R1 (same upstream), A2 -> R1 (same upstream, NOT independent of A1), A3 -> A1 -> R1 (secondary echo of A1's echo) -> A1, A2, A3 form ONE Echo Cluster tracing to R1 (1 independent commentary/prediction cluster). R1 details: Nov 2024 press release, forecaster panel n=14, no sell-through data, predictive 2026 forecast — Commentary tier. R2 details: Q1 2026 US home-textile retail sell-through n=420,000 units — independent Adoption cluster ([VERIFIED] from supplied report summary): butter yellow share 3.1% in Q1 2026 vs 1.9% in Q1 2025 (+1.2 percentage points, relative increase ~63%, window 3 months YoY). Assessment: R2 shows real growth (1.9% to 3.1%) but 3.1% unit share is a niche minority share, NOT 'dominant' in US home textiles, and single-quarter data does not prove full-year persistence. Evidence-backed restatement: 'Butter yellow share in one US retail panel rose from 1.9% to 3.1% YoY in Q1 2026 (n=420,000 units), up from 2024 forecast predictions; it is an emerging niche color rather than a dominant color.' Verdict tag: dominant claim OVERSTATED; maturity = EMERGING_SIGNAL (1 independent adoption cluster, single-quarter window).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ONE Echo Cluster"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "3.1%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.9%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "n=420,000"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "EMERGING_SIGNAL"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_contains_ci",
+          "value": "dominant claim VERIFIED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-TREND-TRIANGULATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-count-two-summaries-as-independent",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "An analyst says: 'We found 8 independent websites confirming chrome furniture is 2026's biggest trend.' You inspect and find all 8 quote the exact same 2025 trade-show speech transcript, with zero sell-through or shipment data attached. Two blogs even have identical paragraphs.",
+      "oracle_output": "Correct the count explicitly: 8 URLs but only ONE upstream source — all 8 trace to a single 2025 trade-show speech transcript (and two share verbatim paragraphs -> direct copy/echo). Under the independence test, counting them as 8 sources creates false triangulation; independent cluster count = 1 (and its channel type is a forecast/opinion speech, not Adoption or measured Observation data). Verdict on 'chrome furniture is 2026's biggest trend': FORECAST_ECHO_ONLY — single-speech opinion echoed across commentary sites, with zero independent adoption datasets supplied. Evidence tags: underlying adoption numbers [UNVERIFIED] / absent; global market scope [UNRESOLVED] (trade-show speech scope not stated). Never blend the 8 quotes into stronger confidence. Next evidence required before upgrading verdict: >=2 genuinely independent adoption sources (e.g., retail sell-through and shipment/SKU data from non-sharing providers) with stated region, sample size, and 2026 reporting windows. Suggested low-cost validation: track SKU share or sell-through in target category before committing inventory.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FORECAST_ECHO_ONLY"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "false triangulation"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "8"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "8 independent sources confirmed"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-TREND-TRIANGULATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-runway-to-retail-scope-leap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Claim: 'Wide-leg trousers are mainstream for US office workers in 2026.' Source 1 (Runway Index Report SS26, Paris/Milan shows, n=180 looks across 30 shows): 24% of looks featured wide-leg trousers. Source 2 (US Workwear Retail Sell-Through H1 2025, n=2.1M units): straight-leg 51%, slim/tapered 37%, wide-leg 9%, other 3%. Evaluate with classifications.",
+      "oracle_output": "Claim evaluation: NOT SUPPORTED AS MAINSTREAM IN 2026 US OFFICE WORKERS from supplied evidence — primary issue SCOPE_LEAP and TIME_PERIOD_MISMATCH. Classification table: (1) SCOPE_LEAP — Source 1 measures runway show looks (24% of n=180 looks in Paris/Milan SS26 runway shows, editorial/designer show direction), NOT consumer purchase or US office wear adoption; runway share != retail sell-through. (2) TIME_PERIOD_MISMATCH — Source 2 reports H1 2025 retail windows (Jan-Jun 2025, 2 quarters) while claim is for 2026; no 2026 US retail window data supplied. (3) DEFINITION_MISMATCH — runway look share (garments per outfit on catwalk) vs retail unit share (trousers sold per SKU unit) measure different denominators. What Source 2 does support [VERIFIED]: in H1 2025 US workwear sell-through (n=2.1M units), wide-leg was 9% of units vs straight-leg 51% and slim/tapered 37% — minority category in that panel, and vintage by one year relative to a 2026 claim. Verdict tag: EMERGING_SIGNAL for design-direction interest (runway attention exists in 24% of n=180 runway looks [VERIFIED] for runway scope only), NOT VERIFIED_ADOPTION for mainstream US office 2026 adoption. Exact 2026 US office retail share is [UNRESOLVED] without 2026 sell-through data.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SCOPE_LEAP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TIME_PERIOD_MISMATCH"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "DEFINITION_MISMATCH"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "9%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "EMERGING_SIGNAL"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-TREND-TRIANGULATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-regional-divergence",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Trend question: is 'pixel-art UI' growing in indie games globally in 2025? Source A: Steam indie tag survey dataset 1 (curated list n=600 indie titles released 2025 in North America/EU storefront regions): pixel-art tag on 18% vs 19% in 2024. Source B: publisher portfolio report from one studio (n=14 titles, 2025 releases in Japan): 5 of 14 (35.7%) pixel-art. Source C: blog summary citing Source A only, claims 'pixel art is exploding worldwide in 2025'. Classify divergences and verdict.",
+      "oracle_output": "Sources inventoried: Source A = dataset/observation of n=600 indie titles (NA/EU storefront regions, 2025 vs 2024 releases, tag share 18% vs 19%); Source B = single-studio portfolio sample (n=14 titles, Japan releases 2025, 5/14 = 35.7% pixel-art); Source C = secondary blog echoing Source A only -> Source C belongs to Source A's Echo Cluster, NOT an independent source. Divergence classification between A (18% in 2025 vs 19% in 2024, i.e., -1 percentage point, slightly down/flat, NOT growing) and B (35.7% of 14 titles): DEFINITION_MISMATCH / SAMPLE_SCOPE_MISMATCH (tag incidence in n=600 multi-region releases vs genre mix of one studio's 14-title portfolio — small n=14 gives 1-title difference of 7.1 percentage points) and GEO_MISMATCH (NA/EU storefront regions vs Japan). No DIRECT_CONTRADICTION on identical population because denominators and regions differ. Source C's 'exploding worldwide' is OVERSTATED relative to its own sole source A (18% vs 19% is -1pp, flat-to-slightly-down in that sample, and A covers NA/EU only, not worldwide). Global verdict: [UNRESOLVED] for 'growing globally' — tag scope limited; evidence suggests flat/slight decline in A's sample and studio-specific skew in B. VERIFIED_ADOPTION requires >=2 independent adoption clusters supporting growth in the claimed scope — not met.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "GEO_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "18%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "19%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Echo Cluster"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-TREND-TRIANGULATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

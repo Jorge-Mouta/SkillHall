@@ -1,8 +1,8 @@
 # SkillHall
 
-Open, verified AI agent skills — 256 portable `SKILL.md` playbooks across 9 domains and 133 curated project bundles in 13 project themes, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
+Open, verified AI agent skills — 316 portable `SKILL.md` playbooks across 9 domains and 161 curated project bundles in 13 project themes, with explicit `Use when` / `Do not use for` scope, worked examples, static checks, offline stdlib verifiers where applicable, and dual SHA-256 pins.
 
-**[Browse all 256 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[133 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
+**[Browse all 316 skills](https://pipeline-foundry.github.io/SkillHall/)** · **[161 Project Bundles](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** · **[Verification Methodology](https://pipeline-foundry.github.io/SkillHall/verification.html)** · **[Agent `llms.txt`](https://pipeline-foundry.github.io/SkillHall/llms.txt)** · **[Support SkillHall](https://github.com/sponsors/jmouta)** · **[MIT License](LICENSE)**
 
 **Browse [project bundle themes](https://pipeline-foundry.github.io/SkillHall/?tab=bundles)** to find a workflow for your project. [Game Development](https://pipeline-foundry.github.io/SkillHall/themes/game-development/) includes genre-specific bundles for RPGs, MMOs, action/platformers and strategy/simulation, as well as programming, production, artwork, marketing, discovery and monetization. Existing bundles can appear in more than one relevant theme.
 
@@ -20,7 +20,7 @@ Installs directly into Claude Code, Cursor, GitHub Copilot, Windsurf, Codex, Gem
 # Install a single skill (e.g. our 2x2 Verified diff-regression-auditor)
 npx skills add pipeline-foundry/SkillHall --skill diff-regression-auditor
 
-# Or browse and pick from all 256 SkillHall skills interactively
+# Or browse and pick from all 316 SkillHall skills interactively
 npx skills add pipeline-foundry/SkillHall
 ```
 

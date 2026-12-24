@@ -1,0 +1,49 @@
+{
+  "skill": "visual-canon-packet-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compress our 80-page world art bible into a 1500-token packet for Chapter 3 night forest artists.",
+      "Turn this style guide into a tight invariant sheet for an outsourced prop team.",
+      "Make a per-character visual canon packet for the boss artist without losing hex codes or ratios.",
+      "Fit our art direction rules into a 6000-character handoff brief for a context-limited session.",
+      "Summarize the approved costume bible into non-negotiable Do/Don't rules for background painters.",
+      "Build a compact visual canon sheet for steampunk airship interiors from these three wiki pages.",
+      "Extract only the binding palette, proportion, and line-weight invariants for new environment conceptors.",
+      "Compress the UI icon art bible for a contractor without dropping stroke widths and corner radii.",
+      "Update our canon handoff packet with Amendment 7 which changes accent hex and cape length.",
+      "Create a task-scoped canon packet for three specific shots from our 40-page style bible."
+    ],
+    "near_miss_negatives": [
+      "Define a brand-new visual look from three mood words for an unmade game.",
+      "Rewrite the third act climax to raise stakes in our fantasy novel.",
+      "Critique whether my painting's composition guides the eye well.",
+      "Design a warm/cool oil paint palette for a plein air landscape.",
+      "Write the studio's hiring rubric for concept art interns."
+    ],
+    "sibling_distractors": [
+      "Establish the overall project look and art pillars from our pitch deck.",
+      "Edit the hero's monologue to tighten pacing and cut clichés."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Distill our 12k-word mech design guide into an 800-word must-follow brief for model sheet artists.",
+      "Give me a handoff-ready canon sheet with exact hex codes and taboos for arc-2 side characters.",
+      "Reduce this animation style guide to fit a 1200-token context slot while keeping line weights."
+    ],
+    "near_miss_negatives": [
+      "Invent a fresh art direction style for a cozy cooking game.",
+      "Audit dialogue consistency across chapters 1 to 10.",
+      "Create an original color script for an emotional scene."
+    ],
+    "sibling_distractors": [
+      "Critique the value structure and focal point of my concept painting.",
+      "Plan key poses and silhouette beats for a 48-frame idle shot."
+    ]
+  }
+}

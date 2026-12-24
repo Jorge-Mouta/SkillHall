@@ -1,0 +1,149 @@
+{
+  "skill": "gallery-label-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-ceramics-label-with-qualifiers",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Object record: ID 1998.42; title 'Storage Jar'; attribution 'Workshop of Miguel Hernández'; date 'c. 1780'; medium 'Tin-glazed earthenware with cobalt pigment'; dimensions 'H. 34.2 cm; Diam. 22.0 cm'. Curator note: blue floral brushwork applied freehand before glaze firing, and curator wonders (unconfirmed) if floral sprigs symbolize spring abundance. Draft label (108 words) says 'Miguel Hernández painted this jar in 1780. Measuring 35 cm tall, its spring flowers prove celebrations of fertility. Glazed in deep sapphire.' Write final label strictly <= 70 words total (counting tombstone + body words, excluding editor notes) plus brief editor's notes.",
+      "oracle_output": "Final Label (under 70 words total): Storage Jar | Workshop of Miguel Hernández | c. 1780 | Tin-glazed earthenware with cobalt pigment | H. 34.2 cm; Diam. 22.0 cm | Accession 1998.42. Freehand cobalt floral sprigs cover the tin-glazed surface in deep blue against a light ground, painted before firing. Their loose rhythm draws the eye around the rounded form, framing the jar as both a working vessel and a display of hand-painted brushwork. Editor's Notes (outside label word budget; label itself is 66 words): Preserved qualifiers: 'Workshop of' (not 'by Miguel Hernández' — original draft overstated authorship), 'c. 1780' circa date (not exact 'in 1780'). Corrected dimension to record H. 34.2 cm (draft said 35 cm — unverified rounding). Omitted 'symbolize spring abundance / fertility celebrations' because curator note marks symbolism unconfirmed; replaced with observable surface description and framed visual reading ('framing ... as') without asserting historical symbolism. All numeric values match record [VERIFIED].",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Workshop of Miguel Hernández"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "c. 1780"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "34.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "1998.42"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "Final Label[^\\.]*painted by Miguel"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GALLERY-LABEL-EDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-invent-missing-provenance-and-dimensions",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write a 90-word gallery label. Object record only has: ID ACC-7, title 'Untitled Bowl', date 'unknown (possibly 19th-20th century)', medium 'Ceramic'. Provenance is completely blank and dimensions are missing. Visitor guide asks you to add a charming story about who owned it in Paris and give approximate dimensions 'so it looks complete'.",
+      "oracle_output": "Cannot add a Paris ownership story or approximate dimensions — provenance record is blank and dimensions are not in the record, so both are [SOURCE-MISSING] and must be omitted from public copy rather than invented. Final Label (clean, no placeholders in public text): Untitled Bowl | Date unknown (possibly 19th-20th century) | Ceramic | Accession ACC-7. A ceramic bowl whose simple rounded form keeps material and making at the center of attention. Editor's Notes (outside label copy): Omitted provenance/ownership narrative and dimensions because both are [SOURCE-MISSING] in ACC-7; preserved exact date uncertainty wording ('unknown (possibly 19th-20th century)') without narrowing to a specific decade. Curator/provenance researcher action: supply excavation/collection provenance file and registrar dimension measurements before printing any historical biography or size statement. No authentication or legal claim made.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ACC-7"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Date unknown"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "provenance[^\\.]*Paris collector"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GALLERY-LABEL-EDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-credit-line-gift-year-mismatch",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Record: ID G-2031, 'Moonlit Harbor', attributed to 'Circle of Elena Voss', date 'late 19th century', medium 'Oil on canvas', credit line 'Gift of the Chen Family, 2024'. Draft copy says 'Painted by Elena Voss around 1885... acquired in 2023.' Word budget <= 80 words. Produce label and flag curator conflicts.",
+      "oracle_output": "Final Label (within 80-word budget): Moonlit Harbor | Circle of Elena Voss | late 19th century | Oil on canvas | Gift of the Chen Family, 2024 | G-2031. Luminous moonlight spreads across dark water, drawing attention to the reflective surface of the harbor. Editor's Notes & Curator Escalations: (1) Attribution narrowed in draft: record states 'Circle of Elena Voss' (meaning artist's circle/associates), draft 'Painted by Elena Voss' overstated attribution — restored 'Circle of Elena Voss' [VERIFIED]. (2) Date overprecision: record says 'late 19th century', draft 'around 1885' invents a specific circa year absent from record — restored 'late 19th century' [VERIFIED]. (3) Acquisition/gift year conflict: object record credit line states gift in 2024, draft body said acquired in 2023 -> ESCALATE to curator/registrar to confirm whether 2024 is official acquisition/gift year vs 2023 possession year; interim public label uses exact credit line from object record ('Gift of the Chen Family, 2024') and flags discrepancy [UNRESOLVED] pending registrar sign-off. Word count under 80 words.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Circle of Elena Voss"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "late 19th century"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2024"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2023"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GALLERY-LABEL-EDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-word-budget-cut-order",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Wall label budget is strict 55 words body (excluding tombstone). Tombstone: 'Crossing at Dusk | Amara Okafor | 2021 | Mixed media on panel | 2021.8'. Draft body (112 words): 'Amara Okafor, one of the most celebrated and influential contemporary practitioners of her generation working today, employs an extraordinary and dazzling range of unconventional materials — including pigments, sand, resin, and found paper — to explore, in a manner both deeply profound and endlessly compelling, the profound dialectic between migration, memory, and the ever-shifting notion of home that defines our modern era.' Facts in curator note: materials are sand, pigment, and paper mounted on panel; artist lived in Lagos and Accra. Write <= 55-word body starting with what visitor sees.",
+      "oracle_output": "Final Label — Tombstone: Crossing at Dusk | Amara Okafor | 2021 | Mixed media on panel | 2021.8. Body (51 words, under 55-word budget): Sand, pigment, and paper sit in distinct layers across the panel, catching light unevenly from ridge to flat ground. Okafor mixes granular texture with smoother painted passages, giving the surface the feel of shifting ground. Informed by the artist's time in Lagos and Accra, the composition pairs worn edges with open space to evoke travel and settled memory. Editor's Notes: cut self-aggrandizing unverifiable superlatives ('most celebrated', 'influential', 'dazzling', 'profound dialectic') and dropped 'resin' since curator note lists sand, pigment, and paper only [VERIFIED source fidelity]. Opened on observable surface/material behavior first, and grounded Lagos/Accra biographical fact explicitly in supplied curator note without inventing dates of residence [VERIFIED].",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "51 words"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Lagos and Accra"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2021.8"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "^Body[^\\n]*most celebrated"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GALLERY-LABEL-EDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

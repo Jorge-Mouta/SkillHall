@@ -1,0 +1,49 @@
+{
+  "skill": "migration-guide-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write an upgrade guide from our v2.4 SDK to v3.0 from this breaking-change diff.",
+      "Turn our changelog into a step-by-step migration guide with before/after code.",
+      "Document how users move from config YAML v1 to v2 with zero-downtime steps.",
+      "Create an upgrade guide for our REST API v1 consumers moving to v2 endpoints.",
+      "Write clear rollback instructions and points of no return for a schema-plus-code upgrade.",
+      "Explain silent behavior changes between Python client v1.8 and v2.0 in an upgrade guide.",
+      "Build a sequenced upgrade runbook for teams moving from monolith v4 to service API v5.",
+      "Write the CLI flag migration guide with exact old flag to new flag table and examples.",
+      "Produce a deprecation deadline and migration checklist page for customers on v1 API.",
+      "Draft an operator upgrade guide for PostgreSQL extension versions with version prerequisites."
+    ],
+    "near_miss_negatives": [
+      "Audit why docs on main don't match code on main.",
+      "Check whether this PR breaks backward compatibility of OpenAPI schemas.",
+      "Write a 'Hello World' tutorial for first-time users of our SDK.",
+      "Implement the breaking changes in our codebase right now.",
+      "Compare our SDK features with a competitor's SDK."
+    ],
+    "sibling_distractors": [
+      "Audit drift between README examples and current code.",
+      "Review a diff for backward-incompatible API field removals."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Convert our release notes into a numbered migration guide with verification checks.",
+      "Write BEFORE/AFTER upgrade snippets and rollback caveats for version 5.0 breaking changes.",
+      "Create an old-to-new config key mapping table with behavior delta notes."
+    ],
+    "near_miss_negatives": [
+      "Write release announcement tweets for the new version.",
+      "Design a beginner tutorial series for our framework.",
+      "Fix code bugs in the new release candidate."
+    ],
+    "sibling_distractors": [
+      "Check README commands against CLI help output.",
+      "Plan a production deployment rollback runbook."
+    ]
+  }
+}

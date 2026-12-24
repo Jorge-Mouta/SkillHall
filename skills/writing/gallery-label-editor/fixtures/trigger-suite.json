@@ -1,0 +1,49 @@
+{
+  "skill": "gallery-label-editor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Edit this 95-word gallery label down to a strict 60-word budget using our accession record.",
+      "Our draft label says 'painted by Vermeer' but the record says 'studio of Vermeer' — fix the label.",
+      "Write a 120-word gallery wall label from these object records and curator notes.",
+      "Keep circa dates and hedge artist intent in our contemporary craft exhibition labels.",
+      "Turn this dense catalog entry into a label that starts with what visitors actually see.",
+      "Check this sculpture caption for invented dimensions and unrecorded provenance stories.",
+      "Rewrite a jargon-heavy label for a family audience without dropping material facts.",
+      "Audit 8 exhibition labels for consistency of circa dating and attribution qualifiers.",
+      "Draft tombstone headers and 75-word labels for a ceramics vitrine from CSV records.",
+      "Make this object caption fit a 45-word museum app limit while keeping medium and accession ID."
+    ],
+    "near_miss_negatives": [
+      "Edit my literary short story for rhythm and subtext.",
+      "Write copy for a museum fundraising landing page.",
+      "Authenticate whether this vase is Ming dynasty.",
+      "Design the typography and font sizes for our exhibition wall vinyl.",
+      "Audit legal copyright term for public-domain artworks in France."
+    ],
+    "sibling_distractors": [
+      "Polish sentence-level rhythm and remove passive voice in my essay.",
+      "Structure a long technical whitepaper's headings and sections."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Write concise accession labels from this catalog table keeping `attributed to` qualifiers.",
+      "Trim our gallery label copy to 50 words without dropping medium or date.",
+      "Separate provenance facts from interpretive readings in a 100-word exhibition label."
+    ],
+    "near_miss_negatives": [
+      "Certify the authenticity of this painting for insurance purposes.",
+      "Lay out the exhibition floor plan and visitor flow.",
+      "Compose a children's rhyming picture book."
+    ],
+    "sibling_distractors": [
+      "Edit general analytical prose for clarity and concision.",
+      "Check cross-references between chapters in my manuscript."
+    ]
+  }
+}

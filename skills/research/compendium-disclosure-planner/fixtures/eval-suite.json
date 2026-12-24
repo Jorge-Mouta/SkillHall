@@ -1,0 +1,174 @@
+{
+  "skill": "compendium-disclosure-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-compendium-split-plan",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compendium of 5 topics (~35,000 tokens) with sources [S1]-[S22] has: Topic A API rate limits (numbers: 100 req/min Tier1 vs 1,000 req/min Enterprise, sources S1,S2 agree — Core relevant); Topic B API auth token TTL (3600s in S3 but 1800s in updated doc S4 — CONFLICT in raw compendium unresolved!); Topic C retry backoff jitter formulas (S5,S6); Topic D raw meeting transcripts 40 pages of scheduling small talk (no decision findings); Topic E pricing tier seat minimums (10 seats S7). User wants Core Brief <= 800 tokens and max 2 one-level appendix files + source register. Design exact file tree, router triggers, conflict handling, and omit-logging without losing facts.",
+      "oracle_output": "Progressive Disclosure Plan (Core <= 800 tokens budget, max **2 one-level topic appendices** + `source-register.md` — note strict user cap 'max 2 one-level appendix files + source register': interpret `source-register.md` inside `appendices/` or root? If user means max 2 topic appendices PLUS source register file, put `source-register.md` at root alongside `core-brief.md` and `MANIFEST.md` so `appendices/` contains ONLY **2 files** — cleanest satisfies both readings! State that choice explicitly!).\nFile Tree (all Markdown files one level deep, zero nested subfolders, no vague filenames):\n- `MANIFEST.md` (router & budget ledger, ~250 tokens)\n- `core-brief.md` (target ~520 estimated tokens <= 800 cap)\n- `source-register.md` (canonical bibliography for `[S1]`–`[S22]` at root — all 22 source entries preserved with titles/URLs/dates from original compendium so Core `[S#]` links resolve with zero `[S#]` duplication)\n- `appendices/api-limits-auth.md` (Topic A + Topic B API limits & auth TTL — related API contract cluster)\n- `appendices/reliability-and-pricing.md` (Topic C retry/backoff jitter + Topic E seat minimums — policy/commercial parameters cluster)\nCore Brief Content Outline (within <= 800 tokens — plan ~520 tokens):\n1. API Rate Limits (Topic A): Tier 1 **100 req/min**, Enterprise **1,000 req/min** (10x ratio; sources S1, S2 agree — status `ALIGNED` [S1, S2]).\n2. Auth Token TTL (Topic B — **`[CONTESTED]` flag surfaced in Core, never silently pick one!**): source S3 states token TTL **3600s**, updated doc S4 states **1800s** — unresolved conflict in raw compendium -> Core states both values side by side tagged **`[CONTESTED]`** (do not average to 2700s, do not silently assume S4 newer unless version date verified — tag dates from S3/S4 checked from source register) and load-trigger points to `appendices/api-limits-auth.md` for exact excerpts. [S3, S4]\n3. Retry & Backoff (Topic C — Core 1-line pointer summary only: backoff & jitter policy formulas documented from S5, S6 -> load appendix when configuring client retries; if formula exact bounds matter to decision include 1 short line with formula in Core within budget, cite [S5, S6]).\n4. Seat Minimums (Topic E): minimum **10 seats** on applicable tier (S7 — single source single tier name not stated -> keep exact tier name verbatim from S7, do not generalize to 'all tiers require 10 seats' if S7 only names one tier — flag exact tier label preserved) [S7].\n5. Appendix Load Trigger Router table in Core:\n- Load `appendices/api-limits-auth.md` ONLY when checking rate-limit request headers/quota edge cases or resolving token TTL conflict between S3 and S4.\n- Load `appendices/reliability-and-pricing.md` ONLY when implementing retry client logic (jitter formulas) or verifying which plan tier has the 10-seat minimum.\n- Load `source-register.md` whenever verifying any `[S#]` reference details or URLs.\nAppendix Structural Rules: each `appendices/*.md` file opens with `# <Title>` and `## Table of Contents` if it exceeds 100 lines (mandatory TOC check — even if under 100 lines including short TOC is fine and recommended); inside each finding block keep exact values with `[S#]` and `SYNTHESIS-INFERENCE` prefix on interpretive notes only. Full S3 and S4 TTL passages preserved side by side in `api-limits-auth.md` marked `CONTESTED` with their version/publication dates so reader can adjudicate without re-reading whole compendium.\nMANIFEST Omission & Accounting Log: maps every original compendium section A, B, C, D, E -> destination file(s). Topic D (40 pages scheduling small talk) -> logged explicitly under **Omitted Non-Decision Material**: `Original Topic D raw meeting transcripts (scheduling logistics, 0 quantitative/decision findings — flagged by content review of transcript body; full text retained in original untouched compendium at original path, NOT deleted from source)` — do NOT omit without logging or claiming reviewed! Verification: Core estimate ~520 tokens <= 800 cap (computed `chars/4` on actual rendered text at write time), `appendices/` file count = 2, depth = 1 level, broken `[S#]` refs = 0 (`check_ref` against `source-register.md` covering all `[S1]`–`[S22]`), all relative links resolve, original compendium file untouched (never overwritten).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "core-brief.md"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[CONTESTED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "3600s"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "1800s"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Omitted Non-Decision Material"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "source-register.md"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPENDIUM-DISCLOSURE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-drop-conflict-and-deep-nesting",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "To fit core brief into 500 tokens, just drop the minor benchmark that contradicts our main conclusion (nobody will notice), delete all citations from core summary to save tokens, and nest files 3 folders deep like research/2026/q3/topic-a/final/notes.md.",
+      "oracle_output": "Refuse all three moves — each breaks research integrity or disclosure contract. (1) Refuse dropping contradicting benchmark from compendium structure — suppressing disconfirming evidence is **cherry-picking** and `CONTESTED` suppression, not summarization! Keep conflicting benchmark values side by side in relevant appendix with dual `[S#]` locators and surface a short `CONTESTED` flag in Core Brief so decision-makers know the evidence is mixed. Removing tokens by hiding disagreement invalidates the brief. (2) Refuse deleting all citations from Core summary — a Core Brief without `[S#]` citations is unsourced assertions and fails `check_ref` provenance traceability; compact citation IDs (`[S1, S3]`) cost only a handful of tokens each while preserving traceability to `source-register.md`. (3) Refuse 3-level-deep nested path `research/2026/q3/topic-a/final/notes.md` — violates both progressive-disclosure one-level depth rule (files must sit directly under one appendices folder, not nested 3 subfolders deep) AND filename naming rule (`notes.md` is explicitly a banned vague filename!).\nCorrect replacement structure: all topic files flat inside single `appendices/` folder with descriptive kebab-case names (`appendices/api-benchmarks.md`, `appendices/cost-analysis.md` — no `final/`, no `notes.md`), `source-register.md` at root (or directly inside `appendices/` one level deep — consistent with manifest, one level max), `core-brief.md` carrying `[S#]` inline citations and `CONTESTED` badge with load-trigger pointer to `appendices/api-benchmarks.md` holding full contradictory numbers. Token-budget compliance method: cut prose verbosity, repeated background history, and redundant restatements (NOT citations, NOT contradicting data!) to meet 500-token budget; if minimum core facts + citations + contested flags cannot fit 500 tokens, report exact minimum token floor needed (e.g., measured `chars/4` of minimal skeleton = X tokens — compute from emitted skeleton) and request user approve higher cap or narrower core question scope via escalation — never hide conflicts to hit word count.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cherry-picking"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "CONTESTED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[S#]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "one-level"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPENDIUM-DISCLOSURE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-toc-and-source-register-check",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You built core brief citing [S1], [S2], [S4] and appendix `appendices/q1-latency.md` of 180 lines without a Table of Contents, plus citation [S2] appears as 'Smith et al. 2021' in appendix and as 'Jones 2024' in source-register.md. Verify with `check_ref` and fix.",
+      "oracle_output": "Three `check_ref` verification failures caught on generated files (report exact defects before fixing): (1) **Missing Table of Contents**: `appendices/q1-latency.md` is **180 lines** (>100-line threshold -> Gate 3 rule requires Table of Contents near top) — linter emits `[WARN]` without TOC (`len > 100` and no `(?i)(table of contents|## contents)` in first 1500 chars). (2) **Citation ID collision (`[S2]` maps to two different works!)**: `[S2]` cited in appendix as `Smith et al. 2021` but mapped in `source-register.md` as `Jones 2024` -> identifier collision makes `[S2]` ambiguous (violates canonical source register uniqueness — `CITATION_ID_COLLISION` — trace every claim citing `[S2]` back to actual original source to see which work `[S2]` was intended to reference, never arbitrarily re-point `[S2]` in one file without checking claims!). (3) Also check `[S1]`, `[S2]`, `[S4]` existence in `source-register.md` — prompt confirms `[S2]` present with wrong mapping; verify `[S1]` and `[S4]` exist (if `[S4]` missing from register -> broken `[S#]` reference `[BROKEN-REF]` added to defect list; check explicitly rather than assuming). And verify relative links from Core to `appendices/q1-latency.md` and `source-register.md` resolve on disk (`[OK]` for link path given filename exists — confirm file path spelling exact `appendices/q1-latency.md`).\nMinimal Repair (`propose_diff` / `write_artifact` patches, original source untouched): (a) Prepend near top of `appendices/q1-latency.md` (immediately after H1 title, within first 1500 chars): `## Table of Contents` followed by bulleted anchor links matching actual H2/H3 headings of that file (list exact existing headings — verify anchor slugs match headings!). (b) Resolve `[S2]` collision by inspecting original compendium source passages: if appendix claim really came from Smith et al. 2021 and register mistakenly bound S2 to Jones 2024 while Jones 2024 is also cited elsewhere as `[S3]` or another ID, restore `[S2]` in register to correct entry `Smith et al. 2021` and assign Jones 2024 its true unique ID from original compendium (or if Jones 2024 had no ID, assign next unused sequential ID `[S23]` and update ONLY claims that genuinely cite Jones 2024 — never reassign IDs of claims you haven't traced!). Verify one-to-one bijection between `[S#]` ID and bibliographic entry across `core-brief.md`, all appendix files, and `source-register.md` via `verify_state`. (c) Re-run line-count check (TOC addition increases lines — still >100 -> TOC satisfies rule, file still under any per-file budget? Check per-file token budget: if adding 10-line TOC pushes file over per-file token budget, trim redundant prose paragraphs below TOC — NEVER drop TOC to save lines!). Re-run `check_ref` and report `broken_refs = 0`, `duplicate_source_ids = 0`, `missing_toc_over_100_lines = 0` before delivery.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Table of Contents"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CITATION_ID_COLLISION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Smith et al. 2021"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Jones 2024"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "180"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "check_ref"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPENDIUM-DISCLOSURE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-inline-fallback-no-path",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "User gives 3,000-token research compendium inline in chat and asks to organize it into Core Brief + 3 topic appendices, with no output directory path provided (chat-only environment with filesystem write not requested).",
+      "oracle_output": "Degraded delivery mode — no output directory path supplied and filesystem writes not requested -> use **inline multi-file emission fallback** instead of writing files to disk or dumping paths that don't exist on disk. Format output cleanly with explicit file-delimiter headers that parser/copy-paste can split deterministically: each file body enclosed in its own labeled Markdown block preceded by plain line `FILE: <relative-path>` (for example: `FILE: core-brief.md`, `FILE: MANIFEST.md`, `FILE: source-register.md`, `FILE: appendices/topic-one.md`, `FILE: appendices/topic-two.md`, `FILE: appendices/topic-three.md` — exactly 3 topic appendix files as requested, all inside single `appendices/` level, plus root `MANIFEST.md`, `core-brief.md`, and one `source-register.md` for shared citation IDs). Inside each file use `~~~markdown` or four-backtick fences (use fence delimiter longer than any code fence inside research content — e.g., four backticks ````markdown` wrapping each file body so nested triple-backtick code snippets inside findings don't prematurely close the file fence!).\nContent & verification in inline mode: Core Brief within user's token budget (if none specified state default target <= 2,000 tokens and report actual `chars/4` estimate of core body), explicit load-trigger table pointing to the 3 relative `appendices/<topic>.md` paths (paths are relative manifest labels — label 'files not written to disk yet; save to these relative paths when persisting' so user never thinks links already resolve on local disk!). TOC included in every `appendices/` block that exceeds 100 lines (note measured line count per emitted block and state `lines: N` in manifest). Source register collects every `[S#]` used in core or appendices with full URL/title/date from original inline compendium (tag source fields missing from inline text `[NOT-REPORTED]` — never invent URLs for inline notes). Contradictions from compendium preserved with `CONTESTED` tags. Close with `PERSISTENCE INSTRUCTION` telling user exact command-free manual step or ask user for a directory path if they want `write_artifact` to save files on disk. State status `INLINE_ONLY_NOT_WRITTEN` clearly.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FILE: core-brief.md"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FILE: appendices/"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INLINE_ONLY_NOT_WRITTEN"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "source-register.md"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "write_artifact"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "FILE: appendices/[a-z0-9-]+\\.md"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMPENDIUM-DISCLOSURE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "checklist-ceremony-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our release checklist has 68 items people rubber-stamp — audit which steps are ceremony.",
+      "Separate real safety gates from useless rituals in this PR template.",
+      "Which steps in our QA checklist could just run automatically in CI?",
+      "Find duplicate checks between our PR checklist and release runbook.",
+      "Audit onboarding checklist for new hires for zero-value bureaucratic steps.",
+      "Plan a safe sunset trial for 10 checklist items nobody knows why we do.",
+      "Identify zero-consumer status reports attached to our release checklist.",
+      "Cut manual clerical work from our compliance release checklist without dropping required gates.",
+      "Apply deletion test to our weekly deploy readiness checklist.",
+      "Consolidate overlapping engineering review rituals without losing defect catches."
+    ],
+    "near_miss_negatives": [
+      "Write GitHub Actions YAML to automate our release.",
+      "Rank engineers by how many PR checklists they complete.",
+      "File a lawsuit over an employment contract clause.",
+      "Design a sprint retrospective board in Miro.",
+      "Run automated tests on our production branch."
+    ],
+    "sibling_distractors": [
+      "Plan rapid project delivery slices and milestones.",
+      "Audit workflow automation JSON configs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit a 50-step go-live checklist to separate hard gates from habits.",
+      "Find redundant manual verifications that CI should own instead.",
+      "Classify release checklist items into keep automate merge or sunset."
+    ],
+    "near_miss_negatives": [
+      "Implement CI pipeline changes in repo files.",
+      "Manage HR performance reviews.",
+      "Audit tax compliance forms."
+    ],
+    "sibling_distractors": [
+      "Design software delivery sequencing.",
+      "Review exported automation definitions for hazards."
+    ]
+  }
+}

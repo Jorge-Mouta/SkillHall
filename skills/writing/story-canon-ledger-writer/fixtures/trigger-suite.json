@@ -1,0 +1,49 @@
+{
+  "skill": "story-canon-ledger-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Create a canon ledger from chapters 1-15 of my novel so we can write chapter 16 next session.",
+      "Update our story bible state ledger with chapter 16 facts without losing prior canon.",
+      "Track which characters know each secret versus reader knowledge in our ledger.",
+      "Maintain dual story-date and chapter-order timeline for our flashback chapters.",
+      "Re-anchor after context compaction on saved canon-ledger.md and draft next scene.",
+      "Record a character's lie to another character separately from canon truth.",
+      "Log author retcon changing spell cooldown with effective chapter range.",
+      "Split 100-character ledger into active 1200-token packet and archive file.",
+      "Track open plot threads and flag dormant threads without auto-resolving them.",
+      "Check chapter 20 magic use against cooldown rule and retcon scope."
+    ],
+    "near_miss_negatives": [
+      "Edit my chapter prose for sentence rhythm and flow.",
+      "Design three-act structure and inciting incident beats.",
+      "Audit my finished manuscript for plot holes from scratch.",
+      "Write a query letter to literary agents.",
+      "Create a cover art illustration brief."
+    ],
+    "sibling_distractors": [
+      "Plan plot structure and act turns.",
+      "Audit internal consistency of a manuscript."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Build persistent canon state ledger for a long serial fantasy story.",
+      "Update story bible facts with truth-status tags across new chapters.",
+      "Resume drafting after compaction using saved canon ledger on disk."
+    ],
+    "near_miss_negatives": [
+      "Write back-cover blurb for my novel.",
+      "Draw storyboard panels for chapter 1.",
+      "Format manuscript margins for print submission."
+    ],
+    "sibling_distractors": [
+      "Critique plot structure of my outline.",
+      "Check consistency across a finished novel manuscript."
+    ]
+  }
+}

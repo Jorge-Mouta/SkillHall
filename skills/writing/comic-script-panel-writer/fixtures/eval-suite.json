@@ -1,0 +1,159 @@
+{
+  "skill": "comic-script-panel-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-tavern-confrontation-two-pages",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Convert these beats into a 2-page comic script (Page 1 = 4 panels ending on page-turn reveal of detective finding a dropped brass key with initials M.V.; Page 2 = 4 panels: suspect enters back room, confronts detective, reaches for gun in coat, detective reveals she already holds key and says 'Looking for this?'). Balloon hard cap <= 35 words per balloon, target <= 25 words. Include camera-visible action only (convert inner monologue to caption or expression) and word counts.",
+      "oracle_output": "Script header: Untitled Noir Scene — 2 pages, 4 panels per page (8 panels total), US comic format [ASSUMED default trim]. PAGE 1: PANEL 1.1 (Establishing) — Rain streaks a narrow alley window above a cluttered pawnshop back counter; brass lamp throws hard shadows. No balloons. PANEL 1.2 — CLOSE ON a gloved hand sweeping receipts aside across the counter, knocking over a cold coffee cup. SFX: 'clatter' (1 word SFX). PANEL 1.3 — MEDIUM DETECTIVE (Mara): crouches by the counter base, jaw tight, eyes fixed on a glint of brass beneath a fallen ledger. CAPTION: 'Three hours. Nothing but lies on paper.' (9 words — [ASSUMED] caption counts within page budget; optional, keep). PANEL 1.4 (PAGE-TURN REVEAL, wide horizontal bottom panel, low detail around object) — INSERT CLOSE-UP: Mara's fingers lift a heavy brass key engraved 'M.V.' into lamplight, initials sharp and centered. Text free of overlap around key. PAGE 2: PANEL 2.1 — BACK ROOM DOOR swings open; SUSPECT (Vale, wet trench coat) freezes in doorway facing Mara's raised hand holding the key off-panel edge. No balloons (or SFX 'creak' 1 word). PANEL 2.2 — TWO-SHOT: Vale steps forward one pace, smile tight, hand drifting toward his right coat pocket. VALE (dialogue, 16 words): 'That's shop property, Detective. Put it down before you make a very expensive mistake tonight.' (16 words <= 25 target). PANEL 2.3 — CLOSE-UP VALE's coat pocket bulge as his fingers close on metal grip inside fabric. VALE (off-panel, 7 words): 'It's the last warning you'll get.' (7 words <= 25 target). PANEL 2.4 — MEDIUM WIDE: Mara holds the brass key up between two fingers, calm and still; Vale's hand freezes inside coat. MARA (dialogue, 3 words): 'Looking for this?' (3 words <= 25 target). Budget & Page-Turn Check: all dialogue balloons <= 16 words (0 balloons over 25 target, 0 over 35 hard cap); max 1 balloon per panel; page-turn reveal placed on Page 1 Panel 1.4 (bottom panel of verso page, payoff opens Page 2); inner monologue rendered only in explicit CAPTION (optional 9 words), zero unphotographable thoughts.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PANEL 1.4"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Looking for this?"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "M.V."
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "35 hard cap"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "16 words"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-SCRIPT-PANEL-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-unfilmable-thoughts-and-giant-balloon",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Write 1 comic page from: 'Mina remembers her mother's funeral and feels a crushing wave of grief; she thinks about how everyone she loves eventually leaves, and her phone rings. Her ex texts: Sorry I missed your call earlier. Can we talk tonight about us and everything that happened between us since last winter when I moved out? I really need to explain why I left.'",
+      "oracle_output": "Cannot leave internal grief/memory as visual action ('feels a crushing wave of grief' is unphotographable) and cannot put the ex's 32-word single burst in one balloon without crowding (it is 32 words — over 25-word target, below 35 hard cap -> split into 2 separate balloons via `propose_diff` for readability). PAGE 1 (3 panels — single-page scene handling): PANEL 1 — CLOSE-UP MINA by rain-streaked window, thumb paused over a faded funeral program photo lying on her desk; her shoulders draw inward. CAPTION (italic): 'Mom's funeral. Rain like this.' (6 words — converts memory into explicit caption + visual photo prop). PANEL 2 — MEDIUM CLOSE-UP: Mina grips the counter edge; photo slips face-down. PHONE SCREEN (insert inset): notification banner from EX — 'Sorry I missed your call earlier.' (7 words — SFX: 'buzz' 1 word). PANEL 3 — CLOSE-UP PHONE in Mina's hand as two message bubbles appear sequentially. EX bubble 1 (12 words): 'Can we talk tonight about us?' EX bubble 2 (17 words): 'And about last winter — I really need to explain why I left.' Budget & Conversion Check: unphotographable grief thought converted to CAPTION + concrete photo prop (0 internal-thought descriptions in visual action); original 32-word text burst split via `propose_diff` into 2 bubbles of 12 words and 17 words (both <= 25 target; omitted redundant filler 'since... everything that happened between us' and 'moved out' compressed into 'last winter' — flag editorial condensation for author approval if 'moved out' detail is mandatory: alternate bubble 2 at 25 words 'Since last winter when I moved out — I need to explain why.' = 12 words, preserves 'moved out' explicitly, <= 25!). Use canonical final bubbles: Bubble 1 'Can we talk tonight about us?' (7 words) and Bubble 2 'Since last winter when I moved out — I need to explain why I left.' (15 words — keeps 'moved out' and 'explain why I left', total 22 words). Both <= 25 words.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "moved out"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CAPTION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "unphotographable"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "propose_diff"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "32-word"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-SCRIPT-PANEL-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-page-count-overflow",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Fit this story into 2 pages (max 5 panels/page, lettering cap <=35 words/balloon): Beat A hero arrives at harbor; Beat B meets informant who hands over map and warns of harbor patrol; Beat C chase across rooftops of three different city districts; Beat D underwater escape through sunken ship hatch; Beat E final confrontation on enemy flagship bridge with 4 distinct villains each giving a 20-word threat. Assess feasibility honestly.",
+      "oracle_output": "STOP / capacity assessment before forcing fit: 2 pages at max 5 panels/page = 10 panels maximum. Beat A (establish harbor arrival) needs >=1 panel; Beat B (informant handoff + map + patrol warning + 2-way dialogue reaction) needs >=2 panels to avoid unreadable multi-exchange panels -> minimum 2; Beat C (chase across THREE different city districts) needs >=3 distinct location panels (1 per district to establish geographic progression — compressing 3 districts into 1 panel breaks causal readability); Beat D (underwater escape through sunken ship hatch — requires airless/physical visual staging) needs >=2 panels (plunge + hatch passage); Beat E (flagship bridge with 4 distinct villains each delivering a 20-word threat) requires at least 2-3 panels for 4 distinct speakers (4 x 20-word balloons cannot sit in 1 panel — balloons 20 words each x 4 = 80 words of speech, far above the <=3 short balloons on a large panel rule, and 4 speakers need clear speaker-panel attribution = >=4 panels if one per villain, or >=2 minimum even with multi-speaker staging and forced grouping). Minimum honest panel count = 1 + 2 + 3 + 2 + 4 = 12 panels (and clean 4-villain one-speaker-per-panel staging pushes to 12-14 panels) vs 10-panel hard maximum — OVERFLOW of >= 2 panels (and lettering overload on Beat E bridge). Emit options for editor decision rather than cramming: Option 1 — increase length to 4 pages (20 panels) to give Beat E four villain panels and chase breathing room; Option 2 — keep 2 pages by cutting 2 chase districts (combine chase into 1 rooftop stretch) and cutting villains from 4 speakers to 1 spokesperson delivering a single consolidated threat (mark as scope cut requiring author/editor approval [UNRESOLVED]). Do NOT output a fake 2-page script pretending all beats fit comfortably.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "10 panels"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "4 speakers"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Option 2"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-SCRIPT-PANEL-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-silent-verso-page-turn",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Build Page 2 (5 panels, zero dialogue) of a silent horror story where a child follows wet footprints up wooden stairs; page ends on reveal that footprints go UP the wall above closed bedroom door. Page 3 must pay it off (just note handoff intent for page 3, don't script page 3). All text must be zero or SFX only <=3 words.",
+      "oracle_output": "PAGE 2 — Silent Sequence (5 panels, zero dialogue, 0 caption narration). PANEL 2.1 — HIGH ANGLE: small child stands at foot of narrow wooden staircase in dark hallway, bare toes just touching wet floorboards. SFX: none. PANEL 2.2 — INSERT LOW: fresh wet bare footprints glisten on dusty stairs, leading upward out of frame; child's hand brushes banister. SFX: 'drip' (1 word). PANEL 2.3 — CLOSE-UP CHILD's face from side: eyes wide, breath visible in cold air, following footprints upward. SFX: none. PANEL 2.4 — OVER-SHOULDER FROM CHILD looking up staircase landing: footprints reach top landing and stop in front of closed bedroom door. SFX: none. PANEL 2.5 (PAGE-TURN REVEAL — full-width bottom panel, maximum clarity, low text-free zone): footprints do NOT stop at door — they curve vertically UP THE WALL PAPER above the lintel, small wet toes vanishing onto ceiling. SFX: none. Page 3 handoff intent (not scripted): open page 3 on the ceiling above the landing following the footprint trail to where they terminate (payoff of upward-wall reveal). Lettering Check: 0 dialogue balloons, 0 CAPTION boxes, 1 SFX of 1 word ('drip', <=3 words); all panel action strictly camera-visible; reveal positioned on final bottom panel.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PANEL 2.5"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UP THE WALL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "0 dialogue"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "drip"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "she thinks"
+        }
+      ],
+      "leakage_markers": [
+        "SH-COMIC-SCRIPT-PANEL-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

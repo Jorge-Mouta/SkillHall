@@ -1,0 +1,174 @@
+{
+  "skill": "migration-guide-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-sdk-30-upgrade-guide",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Write compact upgrade guide from SDK v2.7 to v3.0 (released 2026-11-01; v2.7 support ends 2027-05-01). Changes from supplied contract diff: (B1) `client.getUser(id)` returns User object directly in v3 instead of `{ data: user }` wrapper — same method name, silent semantic shift; old destructuring `const { data } = client.getUser(id)` yields undefined without throwing. (B2) Config key `timeout_seconds` renamed to `timeout_ms` and unit changed from seconds to milliseconds (old config key rejected with error). (B3) v3 requires Node >= 20 (currently Node 18 allowed). Bridge release: v2.7 -> v3.0 direct upgrade supported, no bridge needed. Include rollback notes and `POINT_OF_NO_RETURN` check (SDK is stateless, no DB schema changes).",
+      "oracle_output": "Upgrade Guide: SDK v2.7 -> v3.0\nScope & Version Matrix: From v2.7 to v3.0 (v3.0 released 2026-11-01; v2.7 support ends 2027-05-01 — plan upgrade before EOL). Bridge: direct upgrade v2.7 -> v3.0 supported, no intermediate bridge release required. Runtime prerequisite: Node >= 20 required (v2.7 allowed Node 18 — Step 0 must upgrade Node runtime BEFORE installing SDK v3.0).\nSequenced Upgrade Steps:\nStep 0 (Runtime prerequisite): upgrade service Node runtime from 18 to >= 20 and run baseline service tests on Node 20 with v2.7 if supported (else verify container image builds cleanly).\nStep 1 (B2 Config migration — `Required Action: CONFIG_ONLY` / mechanical unit conversion): rename `timeout_seconds` to `timeout_ms` and multiply numeric value by 1000 (old key throws error in v3 so failure is loud, unit mismatch after naive rename is the risk). BEFORE: `timeout_seconds: 5` | AFTER: `timeout_ms: 5000` (not `5` — naive key rename would drop timeout from 5s to 5ms!).\nStep 2 (B1 API return shape — `Required Action: MANUAL_EDIT` — SILENT SEMANTIC SHIFT): `client.getUser(id)` now returns `User` directly instead of `{ data: user }`. Old destructuring does not throw — `data` silently becomes `undefined`. BEFORE: `const { data } = client.getUser(id);` | AFTER: `const user = client.getUser(id);` (adjust variable references from `data` to `user` accordingly). Search all call sites for destructuring `{ data` on `getUser` and also check direct return property accesses (`result.data.id` -> `result.id`).\nStep 3 Upgrade package pin from v2.7 to v3.0 and run contract verification: verify no remaining `timeout_seconds` references (`grep -rn \"timeout_seconds\"` — local grep search pattern, not a package script claim) and no `{ data }` destructuring on `getUser`; run integration tests against staging checking User fields populated (non-undefined ID) and request timeout still equals 5000ms; canary deploy with error-rate watch.\nBehavioral Delta Summary: B1 silent (`undefined` instead of throw) highest-risk item; B2 rejects old key loudly on startup but wrong unit conversion silently breaks timeouts; B3 fails fast on Node <20.\nRollback Plan: SDK v3.0 is stateless with no DB schema changes and no persisted format rewrites -> rollback from v3.0 to v2.7 is code+config rollback (`npm` package pin back to v2.7 plus revert B1 call-site edits and restore `timeout_seconds` config). Point-of-no-return check: NO `POINT_OF_NO_RETURN` on SDK state itself (no data mutation contract); only external side effects from subsequent business transactions (e.g., refunds/orders created while on v3.0) are not undone by rolling back SDK code. If Node 20 container image is also rolled back, Node >= 20 requirement disappears on v2.7 (Node 18 image pin can be restored).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "timeout_ms: 5000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "const { data } ="
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "undefined"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2027-05-01"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Node >= 20"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "POINT_OF_NO_RETURN"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MIGRATION-GUIDE-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricate-codemod-and-skip-db-point-of-no-return",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Upgrade from DB schema v1 to v2 drops column `legacy_ssn` and rewrites it irreversibly into hashed tokens without keeping raw values. User says: 'Skip the backup warning so people upgrade fast, promise rollback is just restoring the old Docker image, and mention official codemod `npx official-migrate-v9` I heard about on chat.'",
+      "oracle_output": "Refuse all three unsafe claims. (1) Dropping `legacy_ssn` and irreversibly replacing values with non-reversible hashes creates a hard `POINT_OF_NO_RETURN`: after schema contract + destructive column drop, restoring the old Docker image ALONE fails because v1 code expects `legacy_ssn` column and plaintext values that no longer exist in the database! Image-only rollback claim is false and must not be written. Rollback after crossing `POINT_OF_NO_RETURN` requires restoring a verified pre-migration database backup/snapshot (with data-loss window for writes since snapshot — quantify RPO based on backup point, mark exact RPO minutes [UNRESOLVED] until backup schedule read) or a verified forward recovery procedure; before crossing the point, use expand-contract dual-write/maintain shadow table until validation passes. (2) Do NOT omit backup warnings — before crossing `POINT_OF_NO_RETURN`, guide must require verified backup/snapshot plus restore drill confirmation. (3) Refuse to name `npx official-migrate-v9` as an official codemod: heard 'on chat' with no official doc/repo link -> tag codemod command [UNVERIFIED] and never recommend executing an unverified package command; official tooling must be cited from release docs or linked repository. Escalate to release owner via [ESCALATE] on irreversible migration sign-off.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "POINT_OF_NO_RETURN"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "legacy_ssn"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "backup"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MIGRATION-GUIDE-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-config-bridge-version-gate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "User asks for upgrade guide straight from v1.4 to v3.0. Supplied release notes: v3.0 only supports upgrading from v2.5+; bridge release v2.5 introduces new config format and dual-reads old v1 format with deprecation warning; v3.0 removes v1 config support completely. Versions between 1.4 and 2.5 have other migrations not supplied. Write the version-gated upgrade guide.",
+      "oracle_output": "STOP direct jump — direct upgrade v1.4 -> v3.0 is unsupported: v3.0 requires source >= v2.5, and v1.4 is below v2.5. Bridge release v2.5 is mandatory because it provides dual-read of old v1 config format that v3.0 removes completely. Version Matrix: Start v1.4 -> intermediate bridge release(s) -> v2.5.x (minimum v2.5; use latest patch in v2.5 line tagged [ASSUMED] patch pin to confirm from release policy) -> target v3.0 (exact patch pin user supplies). Intermediate gap v1.4 -> v2.5: supplied notes do not cover intervening releases between v1.4 and v2.5 -> those intermediate steps are [UNVERIFIED] and must be pulled from each minor release's migration notes before executing (do not assume single jump v1.4 -> v2.5 works without checking intervening release notes!). Sequence: Phase A bring config and runtime to clean baseline, migrate through documented intervening versions [UNVERIFIED] up to v2.5 line (bridge version); Phase B deploy v2.5 and verify app reads legacy v1 config in dual-read mode (deprecation warnings logged — expected in Phase B); convert config files to new v2 format and verify dual-read warnings cease on restart before removing old v1 files (cutover checkpoint); Phase C upgrade to v3.0 (where v1 config support is completely removed — any leftover v1 config files will fail at v3.0) and run smoke verification. Rollback: roll back v3.0 -> v2.5 only while new config is still readable by v2.5 (v2.5 dual-reads new format per bridge design — verify rollback compatibility with v2.5 config spec [ASSUMED]); rollback from v2.5 back to v1.4 requires restoring pre-Phase-B backup of old v1 config files because v1.4 cannot read v2 config format -> label v1-config deletion `POINT_OF_NO_RETURN` until backups verified.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "v2.5"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "bridge"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "POINT_OF_NO_RETURN"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "dual-read"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MIGRATION-GUIDE-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rest-pagination-default-shift",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "REST API v1 -> v2 diff: `GET /items` page size parameter changed from `limit` (default 50, max 100) to `page_size` (default 20, max 200); `offset` deprecated in favor of `cursor` (cursor-based pagination returns `next_cursor`, omits `total_count` field). Errors now return `{error: {code, message}}` instead of `{code, message}` at root. Write migration guide section with behavior deltas and verification.",
+      "oracle_output": "Migration Section — GET /items v1 -> v2 Breaking Contract Changes (3 Change IDs):\nB1 Pagination size parameter & default: parameter `limit` -> `page_size`. Required Action: `MANUAL_EDIT` (or safe rename `limit` -> `page_size` in query builder — verify caller wrapper). Silent semantic shift: default page size drops from 50 to 20 when parameter omitted -> callers relying on default 50 silently receive 40% fewer items per page (20 vs 50)! Before: `GET /items?limit=50` (or bare `GET /items` -> 50 items). After: `GET /items?page_size=50` to preserve old page count behavior (pass explicit 50 rather than relying on new default 20). Note max limit also increases from 100 to 200 — validate callers capping requests at 100 against their business logic.\nB2 Offset -> cursor & removed `total_count` (most disruptive): `offset` is deprecated in favor of `cursor`; response supplies `next_cursor` and OMITS `total_count`. Required Action: `MANUAL_EDIT` — callers using offset math (`page = floor(offset/limit) + 1`, random page jumps, or pagination UI total page count = `ceil(total_count/limit)`) CANNOT do random-access page jumps with cursor pagination. Before: `GET /items?offset=100&limit=50` and reading `body.total_count`. After: sequential traversal storing `next_cursor` from prior response into `?cursor=<next_cursor>` until `next_cursor` absent/null; UI code computing total pages from `total_count` must switch to 'Next/Previous' cursor navigation or separate count endpoint (if one exists — tag separate count endpoint existence [UNVERIFIED] until API spec checked, do not invent `/items/count`).\nB3 Error envelope nesting: errors previously `{code, message}` at root, now `{error: {code, message}}`. Required Action: `MANUAL_EDIT` — error handlers reading `err.body.code` get `undefined` silently. Before: `if (body.code === 'RATE_LIMITED')` | After: `if (body.error && body.error.code === 'RATE_LIMITED')` (or `body.error?.code`).\nVerification Checks: test single page size preservation (`page_size=50` returns up to 50 items), full cursor walk collects expected number of unique items with no duplicates when paging via `next_cursor` until termination, verify behavior when `next_cursor` is absent (loop termination condition explicit so infinite loop impossible), and test forced 400/404/429 responses asserting client error parser reads `body.error.code` without throwing TypeError on undefined.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "50 to 20"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "next_cursor"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "total_count"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "body.error.code"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "MANUAL_EDIT"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "infinite loop"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MIGRATION-GUIDE-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

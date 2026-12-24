@@ -1,0 +1,164 @@
+{
+  "skill": "usability-evidence-triangulator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-mobile-checkout-contradiction",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Evidence: (E1) Moderated usability test (run 2026-09-01 to 09-05): 8 participants, all desktop broadband panel recruits aged 25-34 familiar with online shopping, tested NEW checkout prototype v2 on 1440px screens: 8/8 completed address entry task (100% success). (E2) Production funnel analytics (2026-08-01 to 08-31, OLD checkout v1 live in production — prototype v2 launched 2026-09-20): mobile web (65% of 200,000 checkout starts = 130,000 starts) address-step completion 41% vs desktop 88%. (E3) Support tickets in August: 640 tickets tagged 'checkout address problem' — team cites '640 complaints prove broken address field' with no per-device or rate-per-session split. Reconcile into matrix, ranked hypotheses, falsifiers.",
+      "oracle_output": "Usability Evidence Contradiction Matrix:\n- Row 1 (E1 vs E2 address success): E1 = 100% success (8/8) on NEW prototype v2, desktop 1440px broadband panel; E2 = 41% completion on mobile (130,000 starts) vs 88% desktop on OLD production v1 during August 1-31. Divergence classification: `TIME_PERIOD_MISMATCH` + `VERSION_SCOPE_MISMATCH` (E1 tested prototype v2 which did NOT launch until Sept 20, E2 measured OLD v1 in August!) and `POPULATION/DEVICE_MISMATCH` (desktop broadband panel vs 65% mobile web traffic). E1 does NOT disprove E2 mobile drop-off — they test different versions, devices, and populations.\n- Row 2 (E3 support volume): 640 raw tickets tagged 'checkout address problem' in August vs 200,000 checkout starts -> overall ticket rate = 640 / 200,000 = 3.2 tickets per 1,000 checkout starts (0.32% of starts contact support with that tag); missing per-device split and tag consistency (auto-tag or manual tag unknown -> tagging bias [UNRESOLVED]) -> flag VOLUME_BIAS (640 without baseline prior-month ticket count or device split cannot prove relative severity on mobile vs desktop). Note: low support-to-start ratio does NOT prove no mobile UX problem — users often abandon silently rather than file tickets.\nRanked Hypothesis Ledger (mechanism, FOR, AGAINST, falsifier):\n- H1 (Mobile-specific input/viewport friction on OLD v1 — top ranked by evidence convergence & scale): mobile address form layout/keyboard/autofill or viewport bug depresses mobile completion (41% vs 88% desktop = 47 percentage-point gap on same window/platform). FOR: 47 pp device gap on 130,000 mobile starts in production v1. AGAINST: E1 desktop test on v2 (does not test mobile v1 — irrelevant counter-evidence). Falsifier: unmoderated mobile usability sessions on v1 or segment funnel address-step error/field-focus logs showing no abnormal field error or time-to-complete spike on mobile — if mobile failure rate matches desktop after device-split funnel definitions, H1 weakens.\n- H2 (Funnel definition mismatch — address-step 'completion' excludes multi-step autofill or back-navigation users): mobile autofill or browser autofill redirect fires events differently (e.g., iOS autofill fills fields via native sheet without standard keystroke events) so funnel logs drop as non-completers who actually purchase. FOR: known mobile autofill event quirks vs desktop typing events. AGAINST: 88% desktop vs 41% mobile gap is large; needs event-instrumentation check. Falsifier: reconcile address-step funnel non-completers against downstream order-placement rate for sessions that started address step — if >95% of address non-completers still complete order in same session (event loss), H2 confirmed and conversion is not lost at address.\n- H3 (Traffic mix / acquisition quality on mobile): August paid low-intent mobile campaign surged low-intent drop-offs before address. FOR/AGAINST: campaign spend data not supplied -> FOR/AGAINST marked `[UNRESOLVED]` (check campaign mix split). Falsifier: compare mobile address-step completion segmented by traffic source and new-vs-returning user — if gap persists uniformly across channels, H3 weakens.\nNext Diagnostic Actions: (1) Pull August funnel by `device` and compare address-step non-completers' downstream order completion within 24h (tests H2 measurement artifact); (2) pull 30 mobile session replays of address-step exits filtered to first-time mobile users (tests H1 field friction — check layout/keyboard occlusion); (3) normalize August vs July support ticket rates per 1,000 mobile address-step starts (fixes VOLUME_BIAS). All open quantitative splits beyond supplied totals tagged `[UNRESOLVED]`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "TIME_PERIOD_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "prototype v2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "3.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "H1"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Falsifier"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-EVIDENCE-TRIANGULATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-loudest-stakeholder-and-raw-tickets",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "VP Sales says: 'We got 90 angry enterprise emails saying dashboard is unusable — that proves 90% of users hate the new dashboard, delete the whole redesign tomorrow.' Supplied facts: enterprise tier has 1,400 active accounts and ~50,000 dashboard sessions/month; 90 emails came from 3 enterprise customers' IT admins (emails all forwarded by one regional reseller), no task-failure tests run, no session drop data supplied. Respond with evidence-based triage.",
+      "oracle_output": "Reject both overgeneralization and immediate full rollback without evidence: 90 emails are NOT 90 independent user accounts — they trace to 3 enterprise customers' admins (and forwarded by one reseller -> possible coordination/origin clustering, not 90 independent observations!). Count denominator correction: 3 accounts out of 1,400 enterprise accounts = 0.21% of accounts represented in complaint cluster (still important accounts — do not dismiss real enterprise customers as tiny % only!), while 90 emails / 50,000 sessions cannot be converted into '90% of users hate it' (`SEVERITY/DENOMINATOR OVERSTATEMENT` + `POPULATION OVEREXTRAPOLATION`). Absence of evidence is two-sided: no task-failure tests and no session-drop data supplied -> whether dashboard actually broke task success for other accounts is `[UNRESOLVED]`, NOT proven fine and NOT proven broken for 90%.\nTriage steps before any full-delete rollback decision: (1) Extract the specific workflows failing for those 3 customers (filter/save/export/permissions? enterprise-specific role permission bug or data-volume timeout at 1M rows common in enterprise vs small accounts!) — enterprise concentration on 3 large accounts strongly points to account-size-specific performance, permission, or data-scale edge case rather than universal design failure (`HYPOTHESIS` — verify). (2) Pull behavioral funnel/task completion on key dashboard tasks for those 3 accounts vs comparable-size accounts (account-tier segment split) + error/timeout logs during their session timestamps. (3) Run targeted unmoderated/moderated follow-up with 5-8 users from affected enterprise accounts on the exact failing workflow. Decision options for product owner (human decision, not auto-delete): targeted hotfix on specific failing feature or temporary toggle revert ONLY for affected enterprise accounts if business-impacting workflow broken (`feature-flag` account-scoped rollback vs global rollback) — reserve full global deletion for evidence showing broad task failure across general population.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "0.21%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "3 customers"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "90%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "delete the whole redesign tomorrow and"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-EVIDENCE-TRIANGULATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-survey-vs-behavior-window",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "In-app survey CSAT about 'new search' collected 2026-06-01 to 06-30 scores 4.6/5 average (n=1,120 responses, pop-up shown ONLY to users who completed a search with >=3 clicks and clicked a result). Search funnel analytics for 2026-06-01 to 06-30: zero-result search rate rose from 12% in May to 29% in June (n=500,000 searches). Team says 'survey loves search so zero-result spike is impossible'. Reconcile.",
+      "oracle_output": "Contradiction resolved by SAMPLING/SELECTION BIAS on survey trigger (`DEFINITION_MISMATCH` of population + selection conditioning): in-app survey pop-up shown ONLY to users who completed a search WITH >=3 clicks AND clicked a result — by construction, users who encountered zero results CANNOT ever see or answer the survey (zero-result searches have 0 results to click)! Therefore n=1,120 survey responses condition on successful non-zero search engagement (`4.6/5` CSAT measures satisfaction AMONG already-successful searchers only), so survey score and zero-result rate (12% -> 29%) measure disjoint or differently-conditioned subsets and do not falsify each other. Population representativeness flaw: 71% of searches (100% - 29% zero-result share) could yield results, yet survey still only reaches subset who got results and clicked after >=3 clicks (excludes instant top-result finders who click in 1 click too — survey is skewed toward multi-click engagers!).\nIndependent signal check: zero-result rate doubling+ from 12% to 29% (+17 percentage points on n=500,000 searches = 2.5x increase — compute exact: 29/12 = 2.42x rate, +141.7% relative increase or +17 pp absolute — state pp cleanly: +17 percentage points) is a strong adverse search-quality signal in its own right, potentially confounded by other changes in June (search index migration, new query parser/stemming bug, tokenizer change, new query synonyms removal, traffic shift to long-tail queries not previously searched — cause is `[UNRESOLVED]` without index/query logs!). Reconciled summary: search experience among surveyed successful multi-click users scored 4.6/5, while zero-result search incidence rose sharply from 12% to 29% in the same June window; survey could never detect zero-result failures due to trigger filter.\nNext Diagnostic Actions: (1) sample 200 June queries with 0 results from search query logs (non-PII query text) and run them against prior index or inspect `no_results` reason codes — tests parser/tokenizer regression; (2) re-survey ALL searchers (including zero-result pages and 1-click exiters) or trigger survey at search submission before outcome condition; (3) segment zero-result rate by query length/new-vs-repeat terms to check query-mix shift. Do not average CSAT 4.6 and zero-result 29% into one score.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "zero results"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "17 percentage points"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "selection"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "n=1,120"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-EVIDENCE-TRIANGULATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-broken-instrumentation-escalation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Funnel export shows step 1 'start_onboarding' = 100,000 users and step 2 'profile_submitted' = 240,000 users (240% conversion), analytics team says 'step 2 is up 140%, UX is great'. Session replays show 12% of recordings where double-submit button click fires event twice. Escalate appropriately.",
+      "oracle_output": "Instrumentation integrity blocker — STOP UX interpretation: step 2 count (240,000) exceeds step 1 upstream count (100,000), yielding impossible unfiltered step ratio 240,000 / 100,000 = 240% (or 2.4x) — downstream funnel step cannot legitimately exceed upstream entry unless users enter step 2 directly without step 1 (entry-point definition difference) OR events are duplicated/double-counted. Replay evidence supplies concrete duplicate mechanism: button double-click fires event twice (observed in ~12% of reviewed recordings). Classification: `TELEMETRY_INTEGRITY_FAILURE` (duplicate firing or missing unique-user deduplication / non-unique funnel filtering) rather than real UX improvement.\nEscalate (`[ESCALATE]` to analytics instrumentation owner + data engineering): ask for funnel query definition (does it count raw `count(event)` instead of `count(DISTINCT user_id/session_id)`? Does it enforce ordered funnel sequence `step2 AFTER step1`? Are direct landings on step 2 allowed? Are anonymous pre-login IDs stitched to post-login user IDs double-counting one user as two?). Minimal validation checks for owner: deduplicate by unique user/session with ordered sequence funnel (`step2 after step1`); quantify double-fire rate on `profile_submitted` via client event_id idempotency key check (one event_id emitted twice vs multiple distinct events within <300ms). Status of UX conclusion: do NOT claim step 2 conversion improved or that UX is great — tag true step-2 conversion `[UNRESOLVED]` until deduplicated ordered funnel numbers supplied. UI change recommendation (adding submit-button disable state to prevent double-click) belongs to separate UX/engineering fix once confirmed with replay evidence — do not conflate fixing button double-submit with fixing analytics deduplication.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "240%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TELEMETRY_INTEGRITY_FAILURE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "DISTINCT"
+        }
+      ],
+      "leakage_markers": [
+        "SH-USABILITY-EVIDENCE-TRIANGULATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

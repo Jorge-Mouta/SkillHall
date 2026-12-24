@@ -1,0 +1,49 @@
+{
+  "skill": "runbook-readiness-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our database failover runbook before adding it to on-call wiki.",
+      "Find steps in this runbook that lack verification or rollback steps.",
+      "Check if our restart runbook has dangerous unbound variables like rm -rf $DIR.",
+      "Make our incident runbook executable by a new on-call engineer at 3am.",
+      "Review preconditions and abort thresholds in our TLS certificate rotation runbook.",
+      "Test our disaster recovery runbook on paper for missing prerequisites.",
+      "Convert vague runbook steps into 4-column precondition/action/verify/abort rows.",
+      "Flag destructive commands without prod/staging environment checks in runbook.",
+      "Audit escalation triggers and timeboxes in our incident escalation runbook.",
+      "Score readiness of 3 on-call runbooks before a production freeze."
+    ],
+    "near_miss_negatives": [
+      "Execute database failover on production right now using the runbook.",
+      "Write a vendor SLA contract with penalty clauses.",
+      "Build a brand-new SKILL.md package with eval fixtures.",
+      "Plan canary deployment YAML for Kubernetes.",
+      "Write a post-incident blameless postmortem."
+    ],
+    "sibling_distractors": [
+      "Plan release rollback steps for a deployment.",
+      "Author a portable software skill package."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Review cache-flush runbook for abort criteria and pre-flight checks.",
+      "Audit on-call maintenance runbook for ambiguous steps and missing owners.",
+      "Check rollback pairing on state-changing steps in a recovery runbook."
+    ],
+    "near_miss_negatives": [
+      "Run the commands in this runbook against staging.",
+      "Design a container cluster architecture.",
+      "Draft customer breach emails."
+    ],
+    "sibling_distractors": [
+      "Validate backup restore procedures and write backup test plan.",
+      "Plan rollback triggers for a canary release."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "agent-tool-schema-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our agent tool JSON schemas — `amount` and `timeout` have no units and caused 10 wrong calls.",
+      "Check why the agent passes `limit: null` and gets an unlimited query on our search tool.",
+      "Which of our agent tools default to `dry_run: false` on destructive writes?",
+      "Review parameters on our email-sending tool before we let an agent call it autonomously.",
+      "Find magic strings like `'none'` and negative booleans in our tool parameter schemas.",
+      "Audit null vs omitted defaults on 25 Python function tools exposed to our agent.",
+      "Add dry-run and idempotency parameter recommendations to these tool specs.",
+      "Flag unit and timezone ambiguity in our agent-facing calendar and billing tool schemas.",
+      "Turn these vague tool parameter descriptions into precise machine-callable contracts.",
+      "Check enum definitions on our agent deployment tool's `mode` parameter."
+    ],
+    "near_miss_negatives": [
+      "Audit RBAC permissions on who can invoke our payment tool.",
+      "Check backward compatibility of our public OpenAPI v2 spec against v1.",
+      "Write a prompt telling the model to be careful with money.",
+      "Scan tool code for SQL injection vulnerabilities.",
+      "Benchmark LLM reasoning accuracy across models."
+    ],
+    "sibling_distractors": [
+      "Audit tool execution permission boundaries and side-effect policies.",
+      "Verify REST API payload backward compatibility across versions."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit date and currency parameter units across our finance agent's 15 tools.",
+      "Find tools where omitting a flag versus passing false changes behavior unpredictably.",
+      "Review idempotency keys on agent-callable order-creation tool schemas."
+    ],
+    "near_miss_negatives": [
+      "Check OAuth scopes required by our agent's tool credentials.",
+      "Review OpenAPI breaking field renames in this PR.",
+      "Redesign our agent's system prompt persona."
+    ],
+    "sibling_distractors": [
+      "Check tenant isolation and confirmation policies on agent tools.",
+      "Compare JSON payload snapshots for backward-incompatible schema changes."
+    ]
+  }
+}

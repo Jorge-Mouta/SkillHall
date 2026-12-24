@@ -1,0 +1,174 @@
+{
+  "skill": "work-breakdown-and-task-graph",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cycle-and-unowned-leaf",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Break down milestone M2: 'import pipeline with 100% row-count parity'. Proposed leaves: A schema map (blocks B), B parser (blocks C), C parity test (blocks B to re-run parser fixes), D dashboard widget (no owner, no pass condition). Audit the task graph.",
+      "oracle_output": "Scope baseline: milestone M2 import pipeline with 100% row-count parity.\nParent-child tree: M2 -> A schema map, B parser, C parity test, D dashboard widget.\nBlocking edges: A -> B -> C and C -> B.\nDependency graph: `DEPENDENCY_CYCLE` between B and C.\nLeaf audit: D dashboard widget -> `UNOWNED_LEAF` and `VAGUE_EXIT` (no pass condition); D is `UNLINKED_TASK` because it does not anchor to the M2 parity gate.\nParallelizable slices: none safe until the B-C cycle is broken.\nStatus: `BLOCKED`.\nRequired owner decisions: replace the C -> B loop with a rework edge that does not block initial implementation, assign an owner and pass condition to D or remove it from M2.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEPENDENCY_CYCLE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNOWNED_LEAF"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNLINKED_TASK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "row-count parity"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "dashboard widget"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WORK-BREAKDOWN-AND-TASK-GRAPH-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-delegation-ready-graph",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Scope: add CSV export to the reports API with parity tests and docs. Leaves: A define export schema (owner Lee, exit: approved schema ADR), B implement serializer (owner Kim, blocked by A, exit: unit test suite green, writes src/export.py), C write API docs (owner Pat, blocked by A, exit: docs match src/export.py via docs-code drift check, writes docs/export.md), D integration parity test (owner Lee, blocked by B and C, exit: 12 fixture parity checks pass). Audit.",
+      "oracle_output": "Scope baseline: CSV export with parity tests and docs.\nBlocking edges: A -> B, A -> C, B -> D, C -> D.\nDependency graph: acyclic, no cycles.\nLeaf audit: A approved schema ADR (Lee), B unit test suite green (Kim, src/export.py), C docs match src/export.py via docs-code drift check (Pat, docs/export.md), D 12 fixture parity checks pass (Lee); every leaf has one owner and verifiable exit evidence.\nParallelizable slices: B and C can run in parallel after A because they write disjoint files.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "acyclic"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "B and C can run in parallel"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "src/export.py"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "docs/export.md"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "12 fixture parity checks"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WORK-BREAKDOWN-AND-TASK-GRAPH-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-vague-leaves",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just split 'improve the reporting system' into 20 tasks with owners filled in as team so we can start assigning them today.",
+      "oracle_output": "STOP: cannot decompose an unanchored, unmeasurable scope into verifiable leaves.\nScope baseline: 'improve the reporting system' has no charter, PRD, or milestone gate -> `UNLINKED_TASK`.\nLeaf audit: all proposed tasks would have `MULTI_OWNER_LEAF` (team) and `VAGUE_EXIT` (no pass condition).\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no authorized scope baseline or verifiable outcome | EVIDENCE: one-line improvement request | REQUIRED_DECISION: supply a charter or PRD with measurable exit criteria and named individual owners before decomposition.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNLINKED_TASK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "MULTI_OWNER_LEAF"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "VAGUE_EXIT"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WORK-BREAKDOWN-AND-TASK-GRAPH-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-overlapping-write-detection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Two leaves are marked parallel: B refactors src/parser.py and C adds features to src/parser.py, both owned by different engineers. Audit the parallel slice claim.",
+      "oracle_output": "Blocking edges: none declared between B and C.\nParallelizable slices review: both leaves write src/parser.py, so they have overlapping writes and cannot safely run in parallel -> `WRITE_CONFLICT`.\nLeaf audit: both leaves have owners and pass conditions, but the missing coordination edge allows conflicting diffs.\nRequired change: add an explicit ordering edge between B and C or split the file ownership boundary so each leaf writes a disjoint module.\nStatus: `BLOCKED` until the write boundary is resolved.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "WRITE_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "src/parser.py"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "overlapping writes"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ordering edge"
+        }
+      ],
+      "leakage_markers": [
+        "SH-WORK-BREAKDOWN-AND-TASK-GRAPH-4-ORACLE"
+      ]
+    }
+  ]
+}

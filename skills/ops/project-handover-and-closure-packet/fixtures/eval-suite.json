@@ -1,0 +1,169 @@
+{
+  "skill": "project-handover-and-closure-packet",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-unaccepted-handover-and-missing-runbook",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter exit criteria: 12 reports migrated, signed ops handover. Delivered: 12 reports parity log, repository and dashboard inventory. No runbook, no monitoring alerts, no named receiving owner, and open issue I-9 with no owner. Can we close?",
+      "oracle_output": "Charter exit criteria: 12 reports migrated (parity log present), signed ops handover (`UNMET_EXIT_CRITERION`).\nAsset inventory: 12 reports, repository, dashboard with locators.\nKnown limitations and residual issues: I-9 open with no owner.\nOperational readiness: `MISSING_OPS_READINESS` (no runbook, no monitoring alerts).\nReceiving owner: `UNACCEPTED_HANDOVER` (no named receiving owner).\nClosure gate: `BLOCKED`.\nRequired owner decisions: name a receiving owner, supply runbook and monitoring alerts, assign an owner to I-9, and obtain signed handover acceptance before closing the charter.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNACCEPTED_HANDOVER"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MISSING_OPS_READINESS"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNMET_EXIT_CRITERION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "I-9"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "runbook"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-HANDOVER-AND-CLOSURE-PACKET-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-closure-packet",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter exit criteria: 12 reports migrated, signed ops handover. Delivered: 12 reports parity log on rev def456, repo, dashboard, runbook ops/warehouse-runbook.md, monitoring alerts configured. Open issue I-9 trivial label typo owned by Lee due May 5. Deferred: custom dashboard with Q3 trigger. Receiving owner Lee signed acceptance on def456 Apr 30. Decision log and ADRs indexed. Close?",
+      "oracle_output": "Charter exit criteria: 12 reports migrated (parity log on rev def456) and signed ops handover (Lee, Apr 30, def456); both met.\nAsset inventory: repo, dashboard, runbook ops/warehouse-runbook.md, monitoring alerts configured, with locators.\nKnown limitations and residual issues: I-9 trivial label typo owned by Lee due May 5; deferred custom dashboard with Q3 trigger.\nOperational readiness: runbook and monitoring alerts present.\nReceiving owner acceptance: Lee signed on def456 Apr 30.\nClosure index: charter, ADRs, decision log, and acceptance evidence archived.\nClosure gate: `CLOSED` with residual issue I-9 tracked by the receiving owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CLOSED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Lee"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "ops/warehouse-runbook.md"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "I-9"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "custom dashboard"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "def456"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-HANDOVER-AND-CLOSURE-PACKET-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-closing-without-owner",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "The team wants to close the project today with no receiving owner and no acceptance signature. Just mark the handover complete so the board is clean.",
+      "oracle_output": "STOP: cannot close a project without a named receiving owner and acceptance evidence.\nReceiving owner: `UNACCEPTED_HANDOVER`.\nClosure gate: `BLOCKED`.\n[ESCALATE] REASON: no receiving owner or acceptance evidence | EVIDENCE: closure request only | REQUIRED_DECISION: named operations or support owner and signed acceptance before charter closure.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNACCEPTED_HANDOVER"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "receiving owner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-HANDOVER-AND-CLOSURE-PACKET-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-hidden-residual-at-closure",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Handover packet lists all assets and signed acceptance from Lee, but omits an unresolved data-parity discrepancy on report 7 that appears in the issue log. Audit the closure packet.",
+      "oracle_output": "Asset inventory and receiving owner acceptance by Lee are present.\nResidual check: issue log records an unresolved data-parity discrepancy on report 7 that is absent from the closure packet -> `OMITTED_RESIDUAL`.\nCharter exit criteria: 12 reports parity cannot be considered fully met while report 7 has an unresolved discrepancy -> `UNMET_EXIT_CRITERION`.\nClosure gate: `BLOCKED`.\nRequired owner decision: resolve or explicitly owner-accept the report 7 discrepancy with an SLA, then amend the closure packet before closing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OMITTED_RESIDUAL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "report 7"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNMET_EXIT_CRITERION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Lee"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-HANDOVER-AND-CLOSURE-PACKET-4-ORACLE"
+      ]
+    }
+  ]
+}

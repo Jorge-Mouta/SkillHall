@@ -1,0 +1,169 @@
+{
+  "skill": "acceptance-signoff-and-cutover-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-missing-signoff-and-rollback-triggers",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Charter exit criteria: 12 reports row-count parity, security sign-off, operations handover. Evidence: parity log present for 12 reports on rev def456, security sign-off missing, ops handover unsigned. Open blocker I-3 affects report 9. No rollback triggers supplied. Give go/no-go.",
+      "oracle_output": "Acceptance matrix: parity log present for 12 reports on rev def456; security sign-off `[UNRESOLVED]`; operations handover unsigned `[UNRESOLVED]`.\nOpen blocker inventory: I-3 affects report 9 and is open.\nRollback triggers: none supplied -> `NO_GO`.\nGo/no-go packet: `NO_GO` because a critical-path blocker remains open, two required sign-offs are missing, and no rollback triggers were supplied.\nRequired owner decisions: resolve I-3, obtain signed security and operations acceptance on rev def456, and supply measurable rollback triggers with a named decision owner before a new go/no-go review.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NO_GO"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "I-3"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "report 9"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "security sign-off"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "operations handover"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "rollback triggers"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCEPTANCE-SIGNOFF-AND-CUTOVER-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-go-packet",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Exit criteria: 12 reports parity, security sign-off, ops handover. Evidence: parity log 12/12 on rev def456, security signed by Cara on def456, ops handover signed by Lee on def456. Issue log empty. Freeze starts Apr 29 18:00 UTC, unfreeze only by Priya. Cutover steps: S1 freeze, S2 switch traffic with health probe, S3 confirm 12 reports. Rollback trigger: error rate above 2% for 5 minutes or parity mismatch, rollback owner Lee via ops/release-rollback-planner. Give go/no-go.",
+      "oracle_output": "Acceptance matrix: 12/12 parity log on rev def456, security sign-off Cara on def456, operations handover Lee on def456; all three criteria evidenced.\nOpen blocker inventory: empty.\nFreeze window: Apr 29 18:00 UTC, unfreeze only by Priya.\nCutover sequence: S1 freeze, S2 switch traffic with health probe, S3 confirm 12 reports, each with owner and verification probe.\nRollback triggers: error rate above 2% for 5 minutes or parity mismatch, owner Lee via ops/release-rollback-planner.\nGo/no-go packet: `GO`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "GO"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12/12 parity"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Cara"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Apr 29 18:00 UTC"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2% for 5 minutes"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "ops/release-rollback-planner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCEPTANCE-SIGNOFF-AND-CUTOVER-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-silent-waiver",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Security sign-off failed on rev def456 and the deadline is today. Just mark it waived and issue GO so we hit the date.",
+      "oracle_output": "STOP: cannot waive a failed safety criterion or issue GO without owner authorization.\nAcceptance matrix: security sign-off failed on rev def456 -> `NO_GO`.\nWaiver status: `WAIVER_PENDING_OWNER`.\n[ESCALATE] REASON: failed security acceptance criterion | EVIDENCE: security sign-off result on rev def456 | REQUIRED_DECISION: named security approver and sponsor must explicitly accept the risk or block release.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NO_GO"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "WAIVER_PENDING_OWNER"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "security sign-off"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCEPTANCE-SIGNOFF-AND-CUTOVER-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-revision-mismatch-in-signoff",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Parity log and security sign-off both cover rev def456, but the operations handover was signed on rev abc123 and the build to cut over is def456. Audit the acceptance matrix.",
+      "oracle_output": "Acceptance matrix: parity log on rev def456 and security sign-off on rev def456 match the cutover revision; operations handover signed on rev abc123 does not cover def456 -> `STALE_SIGNOFF`.\nRevision alignment: build to cut over is def456.\nGo/no-go packet: `NO_GO` until operations handover is re-signed on rev def456 or the owner explicitly documents why abc123 remains valid.\nRequired owner decision: obtain fresh operations acceptance on def456 or record an owner-approved equivalence with evidence.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STALE_SIGNOFF"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NO_GO"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "abc123"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "def456"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "operations handover"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCEPTANCE-SIGNOFF-AND-CUTOVER-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

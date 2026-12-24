@@ -332,7 +332,22 @@
     "code.model_fallback_cascade": "Design bounded multi-model fallback cascades with validation gates, retry caps, cost ceilings, and predictable degradation.",
     "design.screen_reader_state_audit": "Audit dynamic UI state changes for screen-reader live-region timing, announcement flooding, and focus preservation after DOM updates.",
     "ops.link_integrity_audit": "Audit Markdown and HTML link graphs for broken targets, dead anchor fragments, redirect chains, soft-404s, and placeholder links.",
-    "writing.error_state_recovery_copy": "Write user-facing error, empty, permission, offline, and partial-failure UI copy with plain causes, preserved input notes, and one clear recovery action."
+    "writing.error_state_recovery_copy": "Write user-facing error, empty, permission, offline, and partial-failure UI copy with plain causes, preserved input notes, and one clear recovery action.",
+    "ops.project_charter_authoring": "Author and audit a project charter that authorizes work with a named owner, outcome, non-goals, decision rights, constraints, and exit criteria.",
+    "ops.stakeholder_role_mapping": "Map project stakeholders and decision roles with influence, responsibility, communication needs, and an explicit escalation path.",
+    "ops.roadmap_milestone_planning": "Plan and audit a multi-milestone roadmap with verifiable gate criteria, cross-workstream dependency edges, and an explicit deferral lane.",
+    "ops.work_breakdown_task_graph": "Decompose authorized scope into an acyclic task graph with single owners, blocking edges, and verifiable leaf exit evidence.",
+    "ops.effort_estimate_confidence_audit": "Audit effort estimates for false precision, hidden assumptions, reference-class anchors, uncertainty ranges, and calibration signals.",
+    "ops.project_assumption_risk_ledger": "Maintain a project assumption and risk ledger with expiry dates, falsification signals, pre-mortem failure modes, owners, and mitigations.",
+    "ops.project_budget_resource_plan": "Build and audit a project budget and resource plan with allocation by workstream, capacity caps, burn-rate checkpoints, and variance triggers.",
+    "ops.communication_meeting_cadence": "Design and audit a project communication cadence, decision log, meeting agenda structure, and escalation rules for internal delivery.",
+    "ops.scope_change_impact_assessment": "Assess scope change requests against charter, roadmap, task graph, estimates, risks, and budget, producing an approve, defer, or reject decision packet.",
+    "ops.build_definition_of_done_gate": "Convert work packages into machine-checkable definition-of-done gates with exact commands, expected outputs, evidence artifacts, and fail-closed criteria.",
+    "ops.issue_blocker_triage": "Triage project issues and blockers into a severity-ranked log with single owners, blocking edges, response SLAs, and escalation rules.",
+    "ops.project_build_progress_reconciliation": "Reconcile reported project progress against observed commits, closed definition-of-done gates, CI results, and issue logs, flagging vapor progress and critical-path drift.",
+    "ops.acceptance_signoff_cutover_planning": "Produce a fail-closed go/no-go acceptance and cutover plan with UAT sign-off evidence, freeze window, cutover sequence, and rollback triggers.",
+    "ops.project_handover_closure_packet": "Assemble a delivery-to-operations handover and project closure packet with asset inventory, known limitations, open issues, owner acceptance, and archived decisions.",
+    "ops.project_retrospective_decision_audit": "Audit a completed project against charter outcome, estimates, assumptions, scope changes, and observed evidence, producing owner-bound process actions."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -3282,6 +3297,156 @@
         "writing/product-microcopy-architect",
         "design/ux-accessibility-auditor"
       ]
+    },
+    "ops/project-charter-writer": {
+      "job_id": "ops.project_charter_authoring",
+      "replaces": [],
+      "complements": [
+        "writing/technical-prd-architect",
+        "ops/stakeholder-and-role-map",
+        "ops/roadmap-milestone-planner",
+        "ops/project-assumption-and-risk-ledger"
+      ]
+    },
+    "ops/stakeholder-and-role-map": {
+      "job_id": "ops.stakeholder_role_mapping",
+      "replaces": [],
+      "complements": [
+        "ops/project-charter-writer",
+        "ops/communication-and-meeting-cadence-planner",
+        "ops/process-handoff-designer",
+        "ops/project-assumption-and-risk-ledger"
+      ]
+    },
+    "ops/roadmap-milestone-planner": {
+      "job_id": "ops.roadmap_milestone_planning",
+      "replaces": [],
+      "complements": [
+        "ops/project-charter-writer",
+        "ops/rapid-project-delivery",
+        "ops/work-breakdown-and-task-graph",
+        "ops/scope-change-impact-assessor"
+      ]
+    },
+    "ops/work-breakdown-and-task-graph": {
+      "job_id": "ops.work_breakdown_task_graph",
+      "replaces": [],
+      "complements": [
+        "ops/roadmap-milestone-planner",
+        "ops/worker-task-delegator",
+        "ops/project-charter-writer",
+        "ops/build-definition-of-done-gate"
+      ]
+    },
+    "ops/effort-estimate-confidence-auditor": {
+      "job_id": "ops.effort_estimate_confidence_audit",
+      "replaces": [],
+      "complements": [
+        "ops/work-breakdown-and-task-graph",
+        "ops/project-assumption-and-risk-ledger",
+        "ops/project-budget-and-resource-plan",
+        "ops/roadmap-milestone-planner"
+      ]
+    },
+    "ops/project-assumption-and-risk-ledger": {
+      "job_id": "ops.project_assumption_risk_ledger",
+      "replaces": [],
+      "complements": [
+        "ops/project-charter-writer",
+        "ops/effort-estimate-confidence-auditor",
+        "ops/scope-change-impact-assessor",
+        "ops/roadmap-milestone-planner"
+      ]
+    },
+    "ops/project-budget-and-resource-plan": {
+      "job_id": "ops.project_budget_resource_plan",
+      "replaces": [],
+      "complements": [
+        "ops/project-charter-writer",
+        "ops/effort-estimate-confidence-auditor",
+        "ops/work-breakdown-and-task-graph",
+        "ops/project-build-progress-reconciler"
+      ]
+    },
+    "ops/communication-and-meeting-cadence-planner": {
+      "job_id": "ops.communication_meeting_cadence",
+      "replaces": [],
+      "complements": [
+        "ops/stakeholder-and-role-map",
+        "ops/project-charter-writer",
+        "ops/project-build-progress-reconciler",
+        "ops/issue-and-blocker-triage"
+      ]
+    },
+    "ops/scope-change-impact-assessor": {
+      "job_id": "ops.scope_change_impact_assessment",
+      "replaces": [],
+      "complements": [
+        "ops/project-charter-writer",
+        "ops/roadmap-milestone-planner",
+        "ops/effort-estimate-confidence-auditor",
+        "ops/project-assumption-and-risk-ledger"
+      ]
+    },
+    "ops/build-definition-of-done-gate": {
+      "job_id": "ops.build_definition_of_done_gate",
+      "replaces": [],
+      "complements": [
+        "ops/work-breakdown-and-task-graph",
+        "code/test-suite-auditor",
+        "code/diff-regression-auditor",
+        "ops/project-build-progress-reconciler"
+      ]
+    },
+    "ops/issue-and-blocker-triage": {
+      "job_id": "ops.issue_blocker_triage",
+      "replaces": [],
+      "complements": [
+        "ops/project-build-progress-reconciler",
+        "ops/communication-and-meeting-cadence-planner",
+        "ops/work-breakdown-and-task-graph",
+        "ops/project-assumption-and-risk-ledger"
+      ]
+    },
+    "ops/project-build-progress-reconciler": {
+      "job_id": "ops.project_build_progress_reconciliation",
+      "replaces": [],
+      "complements": [
+        "ops/rapid-project-delivery",
+        "ops/build-definition-of-done-gate",
+        "ops/issue-and-blocker-triage",
+        "ops/roadmap-milestone-planner"
+      ]
+    },
+    "ops/acceptance-signoff-and-cutover-planner": {
+      "job_id": "ops.acceptance_signoff_cutover_planning",
+      "replaces": [],
+      "complements": [
+        "ops/release-rollback-planner",
+        "ops/deployment-health-verifier",
+        "ops/project-handover-and-closure-packet",
+        "ops/build-definition-of-done-gate"
+      ]
+    },
+    "ops/project-handover-and-closure-packet": {
+      "job_id": "ops.project_handover_closure_packet",
+      "replaces": [],
+      "complements": [
+        "ops/acceptance-signoff-and-cutover-planner",
+        "ops/support-triage-designer",
+        "ops/runbook-readiness-auditor",
+        "ops/project-retrospective-decision-auditor"
+      ]
+    },
+    "ops/project-retrospective-decision-auditor": {
+      "job_id": "ops.project_retrospective_decision_audit",
+      "replaces": [],
+      "complements": [
+        "ops/project-handover-and-closure-packet",
+        "ops/effort-estimate-confidence-auditor",
+        "ops/project-assumption-and-risk-ledger",
+        "ops/scope-change-impact-assessor"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -5546,6 +5711,70 @@
         "ops/rapid-project-delivery"
       ],
       "status": "active"
+    },
+    {
+      "id": "project-initiation-and-charter",
+      "title": "Project Initiation & Charter",
+      "description": "Authorize a project with one accountable owner, a stakeholder and decision-rights map, an engineering-ready PRD, budget and resource baseline, communication cadence, and an assumption and risk ledger.",
+      "skills": [
+        "ops/project-charter-writer",
+        "ops/stakeholder-and-role-map",
+        "writing/technical-prd-architect",
+        "ops/project-budget-and-resource-plan",
+        "ops/communication-and-meeting-cadence-planner",
+        "ops/project-assumption-and-risk-ledger"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "project-planning-and-control",
+      "title": "Project Planning & Control",
+      "description": "Turn an authorized scope into a milestone roadmap, acyclic task graph, calibrated effort ranges, and a risk ledger, then keep it honest with scope-change impact assessment, issue triage, evidence-backed progress reconciliation, delegation, and critical-path delivery.",
+      "skills": [
+        "ops/roadmap-milestone-planner",
+        "ops/work-breakdown-and-task-graph",
+        "ops/effort-estimate-confidence-auditor",
+        "ops/project-assumption-and-risk-ledger",
+        "ops/scope-change-impact-assessor",
+        "ops/issue-and-blocker-triage",
+        "ops/project-build-progress-reconciler",
+        "ops/worker-task-delegator",
+        "ops/rapid-project-delivery"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "project-build-and-delivery",
+      "title": "Project Build & Delivery",
+      "description": "Execute verified slices from spec and architecture decisions through machine-checkable definition-of-done gates, bounded delegation, clean git and PR workflow, test and diff regression checks, and issue triage.",
+      "skills": [
+        "ops/build-definition-of-done-gate",
+        "code/spec-interview-planner",
+        "code/architecture-decision-writer",
+        "ops/rapid-project-delivery",
+        "ops/worker-task-delegator",
+        "ops/git-pr-workflow",
+        "code/test-suite-auditor",
+        "code/diff-regression-auditor",
+        "ops/issue-and-blocker-triage"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "project-signoff-handover-and-retro",
+      "title": "Project Sign-Off, Handover & Retrospective",
+      "description": "Close a project with fail-closed acceptance and cutover sign-off, rollback and deployment health checks, an operations and support handover packet, documentation drift checks, and an evidence-backed retrospective with owner-bound actions.",
+      "skills": [
+        "ops/acceptance-signoff-and-cutover-planner",
+        "ops/project-handover-and-closure-packet",
+        "ops/project-retrospective-decision-auditor",
+        "ops/release-rollback-planner",
+        "ops/runbook-readiness-auditor",
+        "ops/support-triage-designer",
+        "writing/docs-code-drift-auditor",
+        "ops/deployment-health-verifier"
+      ],
+      "status": "active"
     }
   ],
   "themes": [
@@ -5940,6 +6169,15 @@
             "idempotent-payment-retry-contracts",
             "structured-output-contracts",
             "code-review-and-error-reference-docs"
+          ]
+        },
+        {
+          "title": "Planning & Project Build",
+          "pack_ids": [
+            "project-initiation-and-charter",
+            "project-planning-and-control",
+            "project-build-and-delivery",
+            "project-signoff-handover-and-retro"
           ]
         }
       ],

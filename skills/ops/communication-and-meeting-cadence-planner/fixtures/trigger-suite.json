@@ -1,0 +1,49 @@
+{
+  "skill": "communication-and-meeting-cadence-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a weekly status and decision cadence for this project.",
+      "Cut meeting sprawl while keeping blockers visible.",
+      "Set up a decision log format for scope and architecture calls.",
+      "Audit our recurring meetings for unclear purpose and owners.",
+      "Define escalation rules when a blocker sits open for three days.",
+      "Write a status digest template tied to milestone gates.",
+      "Align communication cadence with our stakeholder role map.",
+      "Specify who receives risk alerts and how often.",
+      "Replace duplicate status meetings with a written digest.",
+      "Plan the agenda and output of a milestone gate review."
+    ],
+    "near_miss_negatives": [
+      "Plan an external launch PR and press outreach campaign.",
+      "Design a human handoff between support shifts with entry and exit conditions.",
+      "Map stakeholder influence and decision authority.",
+      "Audit a bloated release checklist for low-signal steps.",
+      "Reconcile reported progress against commits and CI."
+    ],
+    "sibling_distractors": [
+      "Triage issues and blockers with severity and SLA.",
+      "Map stakeholders and their escalation path."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Define a decision log template with supersession fields.",
+      "Remove standing meetings that have no decision owner.",
+      "Set escalation time bounds for open delivery blockers."
+    ],
+    "near_miss_negatives": [
+      "Write an engineering-ready PRD for a new feature.",
+      "Audit a browser extension manifest for host permissions.",
+      "Plan a staged rollout and rollback checklist."
+    ],
+    "sibling_distractors": [
+      "Design a role map with one accountable owner per decision.",
+      "Reconcile status claims against verified delivery evidence."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "project-assumption-and-risk-ledger",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build an assumption and risk ledger for the platform migration.",
+      "Run a pre-mortem on this roadmap before we commit to it.",
+      "Check which assumptions our effort estimate silently depends on.",
+      "Assign expiry dates and falsification signals to our project assumptions.",
+      "Audit this risk register for unnamed owners and missing triggers.",
+      "List concrete failure modes that would make the April launch fail.",
+      "Link our top delivery risks to the milestones they affect.",
+      "Track when a vendor dependency assumption becomes invalid.",
+      "Define mitigation and escalation triggers for shared reviewer capacity.",
+      "Review whether any assumption has expired without verification."
+    ],
+    "near_miss_negatives": [
+      "Review a package lockfile for dependency provenance and known advisories.",
+      "Plan a staged rollout and rollback checklist for a single deploy.",
+      "Assess a vendor's security posture and assurance evidence.",
+      "Write a one-page project charter with decision rights.",
+      "Audit a pull request for silent behavioral regressions."
+    ],
+    "sibling_distractors": [
+      "Audit single-point estimates for false precision.",
+      "Assess the impact of a scope change on budget and milestones."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Give each project assumption an expiry date and falsification signal.",
+      "Run a pre-mortem tied to our actual milestone dependencies.",
+      "Find unowned risks in our delivery ledger."
+    ],
+    "near_miss_negatives": [
+      "Check a PDF for hidden OCR text under redaction overlays.",
+      "Draft a blameless incident postmortem with owner-bound actions.",
+      "Design a customer onboarding journey to first value."
+    ],
+    "sibling_distractors": [
+      "Allocate a project budget and capacity checkpoints.",
+      "Define machine-checkable acceptance gates for task slices."
+    ]
+  }
+}

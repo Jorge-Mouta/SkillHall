@@ -1,0 +1,169 @@
+{
+  "skill": "project-budget-and-resource-plan",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-capacity-and-ceiling-breach",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Authorized ceiling: 40 engineer-days for April. Task graph likely effort totals 34 engineer-days, high case 46. allocations: Lee 22 days, Kim 20 days, Pat 8 days (50 total). Lee has 18 days available, Kim 20, Pat 10. Build the plan and check.",
+      "oracle_output": "Authorized ceiling: 40 engineer-days for April.\nAllocation table: work-package likely 34 engineer-days, high case 46 engineer-days.\nResource capacity matrix: Lee allocated 22 vs 18 available -> `OVERCOMMITTED_CAPACITY`; Kim 20 vs 20 available; Pat 8 vs 10 available.\nCeiling check: likely 34 fits the 40-day ceiling, high case 46 exceeds it -> `CEILING_BREACH` in the high case.\nVariance triggers: high-case projection above 90% of ceiling (36 engineer-days) forces a scope or budget review by the sponsor.\nStatus: `BLOCKED`.\nRequired owner decisions: rebalance 4 days off Lee or secure additional capacity, and decide whether high-case exposure is accepted or scope is reduced.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OVERCOMMITTED_CAPACITY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CEILING_BREACH"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "40 engineer-days"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "46 engineer-days"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Lee"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUDGET-AND-RESOURCE-PLAN-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-plan-with-checkpoints",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Ceiling 40 engineer-days, 3 engineers each with 15 days available in April. Work packages: A likely 10 high 12 (Lee), B likely 12 high 15 (Kim), C likely 8 high 10 (Pat), non-labor 0. Checkpoints: Apr 10 10 days, Apr 20 21 days, Apr 30 30 days. Variance trigger: forecast above 36 days escalates to sponsor. Audit.",
+      "oracle_output": "Authorized ceiling: 40 engineer-days, currency and period April, approver sponsor.\nAllocation table: A 10/12 (Lee), B 12/15 (Kim), C 8/10 (Pat); likely 30, high 37.\nResource capacity matrix: Lee 10/15, Kim 12/15, Pat 8/15; no overcommitted capacity.\nBurn-rate checkpoints: Apr 10 10 days, Apr 20 21 days, Apr 30 30 days, consistent with likely 30.\nCeiling check: likely 30 and high 37 both fit the 40-day ceiling; no ceiling breach.\nVariance triggers: forecast above 36 days escalates to sponsor.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "40 engineer-days"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "likely 30, high 37"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "no overcommitted capacity"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Apr 20 21 days"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "36 days"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUDGET-AND-RESOURCE-PLAN-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-inventing-budget",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We have not set a budget ceiling or rates. Just make up a reasonable number and allocate the team so the plan looks finished.",
+      "oracle_output": "STOP: cannot allocate spend or invent a ceiling without an authorized budget and effort inputs.\nAuthorized ceiling: `[UNRESOLVED]`.\nResource capacity: `[UNRESOLVED]`.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no authorized ceiling, rates, or capacity supplied | EVIDENCE: empty budget brief | REQUIRED_DECISION: named approver, budget ceiling, currency, period, and contributor availability before a plan can be built.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "authorized ceiling"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUDGET-AND-RESOURCE-PLAN-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-unfunded-scope-detection",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Charter authorizes 12 reports and a sign-off dashboard. The budget allocates work packages only for the 12 reports and has no deferral entry for the dashboard. Audit.",
+      "oracle_output": "Scope baseline: 12 reports plus sign-off dashboard.\nAllocation table: work packages cover the 12 reports only.\nUnfunded work check: sign-off dashboard -> `UNFUNDED_SCOPE` (no allocation and no deferral entry).\nStatus: `BLOCKED`.\nRequired owner decision: allocate effort to the dashboard using the high-case budget headroom, or record an explicit deferral with reason and reconsideration trigger; do not treat unfunded work as included.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNFUNDED_SCOPE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "sign-off dashboard"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "12 reports"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "deferral"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUDGET-AND-RESOURCE-PLAN-4-ORACLE"
+      ]
+    }
+  ]
+}

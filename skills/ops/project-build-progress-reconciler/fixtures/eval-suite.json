@@ -1,0 +1,164 @@
+{
+  "skill": "project-build-progress-reconciler",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-vapor-progress-and-stale-evidence",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Status report claims M2 is 90% done and leaves B and C are complete. Evidence: commit rev def456 closes leaf A with gate log; leaf B has no gate artifact; leaf C has a passing test log generated on rev abc123 while current revision is def456. Blocker I-1 stalls leaf B. Reconcile.",
+      "oracle_output": "Baseline: M2 with leaves A, B, C on critical path; report claims 90% done.\nObserved evidence: leaf A gate log on rev def456; leaf B no gate artifact; leaf C test log on rev abc123; blocker I-1 stalls leaf B.\nClaim-versus-evidence: leaf A `EVIDENCE_BACKED`; leaf B `VAPOR_PROGRESS` (claimed complete, no gate artifact, blocked by I-1); leaf C `STALE_EVIDENCE` (log from abc123, current def456).\nCritical-path drift: 2 of 3 critical leaves not verifiably closed; I-1 blocks B.\nHonest status: only 1 of 3 leaves verified done, not 90%.\nStatus: `OFF_TRACK` / `[UNRESOLVED]` for leaf C until rerun on def456.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "VAPOR_PROGRESS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_EVIDENCE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "EVIDENCE_BACKED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "def456"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "abc123"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "I-1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUILD-PROGRESS-RECONCILER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-evidence-backed-on-track",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Baseline M2 leaves A, B, C on rev def456. Evidence: A gate log 12 passed on def456, B gate log 8 passed on def456, C docs drift check clean on def456, all three gate evidence artifacts committed. Report claims M2 complete. Reconcile.",
+      "oracle_output": "Baseline: M2 leaves A, B, C, current revision def456.\nObserved evidence: A gate log 12 passed on def456, B gate log 8 passed on def456, C docs drift check clean on def456; all evidence artifacts present.\nClaim-versus-evidence: A, B, and C all `EVIDENCE_BACKED` on the current revision; no stale evidence or vapor progress.\nCritical-path drift: zero open critical-path leaves.\nHonest status: M2 gate evidence complete and consistent with the reported status.\nStatus: `ON_TRACK`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ON_TRACK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "EVIDENCE_BACKED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "12 passed"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "8 passed"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "docs drift check clean"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "def456"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUILD-PROGRESS-RECONCILER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-echoing-percent-complete",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Just copy the manager's '85% complete' into the steering digest without checking commits, gate logs, or revision digests.",
+      "oracle_output": "STOP: cannot report the claimed 85% complete as verified without observed evidence.\nObserved evidence: `[UNRESOLVED]` because no commits, gate artifacts, or revision digests were supplied.\nClaim-versus-evidence: all claims `[UNRESOLVED]`.\nStatus: `[UNRESOLVED]`.\nRequired owner decision: supply current revision, gate evidence artifacts, and issue log before an evidence-backed status can be issued.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "85%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "gate evidence"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUILD-PROGRESS-RECONCILER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-busy-work-vs-critical-path",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Team shipped 14 Nice-to-have UI tweaks this week, but critical-path leaf D (schema freeze) is still open with no approval and M1 gate cannot close. Status report says 'high velocity, on track'. Reconcile.",
+      "oracle_output": "Baseline: M1 gate requires leaf D schema freeze approval.\nClaim-versus-evidence: M1 gate has no approval artifact -> `VAPOR_PROGRESS` on the on-track claim; leaf D is open.\nCritical-path drift: M1 gate remains blocked by leaf D.\nNon-critical activity: 14 Nice-to-have UI tweaks are off-critical-path activity and do not close M1.\nHonest status: high activity off the critical path, but milestone gate unclosed.\nStatus: `AT_RISK` / `OFF_TRACK` for M1.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "VAPOR_PROGRESS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "off-critical-path"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "14"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "schema freeze"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "M1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PROJECT-BUILD-PROGRESS-RECONCILER-4-ORACLE"
+      ]
+    }
+  ]
+}

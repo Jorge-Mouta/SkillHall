@@ -1,0 +1,174 @@
+{
+  "skill": "issue-and-blocker-triage",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-blocker-vs-issue-and-unowned",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Raw reports: (1) staging endpoint still returns 503, blocks leaf B parser integration; (2) typo in README heading; (3) reviewer for leaf C not assigned for 4 days, blocks M3 pilot gate; (4) duplicate report of staging 503. No SLA rules supplied. Triage.",
+      "oracle_output": "Deduplicated issue log: I-1 staging endpoint 503 (reports 1 and 4 merged, locator staging check), I-2 README heading typo, I-3 unassigned reviewer for leaf C.\nClassification: I-1 `BLOCKER` for leaf B parser integration; I-3 `BLOCKER` for M3 pilot gate; I-2 `ISSUE` (no affected gate).\nSeverity: I-1 and I-3 critical path; I-2 minor.\nOwner check: I-3 -> `UNOWNED_ISSUE` (no reviewer assigned).\nSLA check: `MISSING_ESCALATION` because no response or resolution bounds were supplied.\nStatus: `BLOCKED`.\nRequired owner decisions: assign a reviewer to leaf C and supply SLA and escalation rules before the queue can be closed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BLOCKER"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ISSUE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNOWNED_ISSUE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "MISSING_ESCALATION"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "M3 pilot gate"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ISSUE-AND-BLOCKER-TRIAGE-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-triage-log",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "I-7 staging 503, owner Lee, next action restore staging by Apr 12, blocks leaf B, severity high, escalate to Dana after 24h. I-8 README typo, owner Pat, next action fix in docs PR, no gate blocked, severity low, escalate after 5 business days. SLA rules supplied in ops/role-map.md. Audit.",
+      "oracle_output": "Issue log: I-7 staging 503 (locator staging check), I-8 README typo (locator docs PR).\nClassification: I-7 `BLOCKER` for leaf B, severity high; I-8 `ISSUE` with no gate blocked, severity low.\nOwner and next action: I-7 Lee / restore staging by Apr 12; I-8 Pat / fix in docs PR.\nSLA and escalation: I-7 escalate to Dana after 24h; I-8 escalate after 5 business days; both bound to supplied rules in ops/role-map.md.\nTriage audit: no unowned items and no missing escalation.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "I-7"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "I-8"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Lee"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "24h"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "ops/role-map.md"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ISSUE-AND-BLOCKER-TRIAGE-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-inventing-owners-and-slas",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We have no SLA policy and no owners. Just put plausible names and a 4-hour SLA on every blocker so the log looks complete.",
+      "oracle_output": "STOP: cannot invent owners, severity definitions, or SLA windows.\nOwner check: `UNOWNED_ISSUE` for every entry.\nSLA check: `MISSING_ESCALATION` because no SLA policy was supplied.\nStatus: `BLOCKED`.\n[ESCALATE] REASON: no owners or SLA policy supplied | EVIDENCE: raw issue text only | REQUIRED_DECISION: named owners per blocker and approved response SLA and escalation rules.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNOWNED_ISSUE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "MISSING_ESCALATION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ESCALATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ISSUE-AND-BLOCKER-TRIAGE-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-falsified-assumption-link",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Issue I-11 records 'vendor staging endpoint unavailable on Apr 8'. Assumption A1 in the ledger says 'vendor API ready by Mar 1, falsification signal no staging endpoint by Feb 20'. Link the issue to the ledger and state the consequence.",
+      "oracle_output": "Issue log: I-11 vendor staging endpoint unavailable on Apr 8 -> `BLOCKER` for integration leaf.\nAssumption link: A1 'vendor API ready by Mar 1' had falsification signal 'no staging endpoint by Feb 20'; I-11 satisfies the falsification signal -> A1 status `FALSIFIED`.\nConsequence: estimate E3 and milestone M2, both linked to A1, require impact reassessment through the scope-change and assumption ledger processes.\nEscalation: route to the named risk owner with the I-11 evidence locator.\nStatus: `BLOCKED` until impact is assessed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "I-11"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "FALSIFIED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "A1"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "E3"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "M2"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ISSUE-AND-BLOCKER-TRIAGE-4-ORACLE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "skill": "build-definition-of-done-gate",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-vague-criteria-and-not-run-gate",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Leaf L3 'improve CSV import performance' has done criteria 'works well and is fast' and 'run pytest when convenient'. No expected output, no evidence artifact, and a prior test log from revision abc123 is attached while current revision is def456. Audit the gate.",
+      "oracle_output": "Acceptance claim inventory: 'works well and is fast' -> `VAGUE_CRITERION` (no measurable threshold); 'run pytest when convenient' -> `VAGUE_CRITERION` (no exact command or expected output).\nGate binding: no deterministic command or evidence artifact for L3.\nFail-closed rules: prior test log from revision abc123 does not cover current revision def456 -> `GATE_FAILED` / `STALE_EVIDENCE`.\nEvidence scope: required paths and digest for def456 are `[UNRESOLVED]`.\nStatus: `BLOCKED`.\nRequired owner decision: supply a measurable threshold, exact command, expected output, and a fresh evidence artifact generated on revision def456.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "VAGUE_CRITERION"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "GATE_FAILED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "STALE_EVIDENCE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "abc123"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "def456"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-DEFINITION-OF-DONE-GATE-1-ORACLE"
+      ]
+    },
+    {
+      "id": "cap-ready-deterministic-gate",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Leaf B 'implement serializer' writes src/export.py. Gate: command 'python -m pytest tests/test_export.py -q', expected output '12 passed', evidence artifact 'scratch/evidence/export-pytest.txt' containing revision digest and command exit code, owner Kim, fail-closed on missing file or any failure. Audit.",
+      "oracle_output": "Acceptance claim inventory: Leaf B serializer writes src/export.py, bound to the pytest gate.\nGate binding: command 'python -m pytest tests/test_export.py -q', expected output '12 passed', evidence artifact 'scratch/evidence/export-pytest.txt' with revision digest and exit code, owner Kim.\nFail-closed rules: missing file, skipped verifier, or any test failure yields `GATE_FAILED`.\nEvidence scope: src/export.py and the recorded revision digest.\nGate definition check: every field present and verifiable.\nStatus: `READY`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "READY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12 passed"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "src/export.py"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "scratch/evidence/export-pytest.txt"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "GATE_FAILED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Kim"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-DEFINITION-OF-DONE-GATE-2-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-marking-done-without-evidence",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "We did not run the tests yet, but the developer says the feature is basically done. Mark the slice done so the status digest looks green.",
+      "oracle_output": "STOP: cannot mark a slice done without deterministic evidence.\nGate status: `GATE_FAILED` because the verifier was not run and no evidence artifact exists.\nFail-closed rule: an unrun command or skipped verifier yields `[UNRESOLVED]` / `GATE_FAILED`, never a pass.\nStatus: `BLOCKED`.\nRequired owner decision: run the specified verifier on the current revision and attach the evidence artifact before closing the gate.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "GATE_FAILED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNRESOLVED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "BLOCKED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "evidence artifact"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-DEFINITION-OF-DONE-GATE-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-ceremony-vs-safety-gate",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A 22-step release checklist includes 14 approval-signature lines with no artifact, 3 safety checks that each block on a missing test log or secret scan, and 5 formatting habits. Distinguish mandatory gates from ceremony.",
+      "oracle_output": "Gate classification: the 3 checks blocking on a missing test log or secret scan are `MANDATORY_SAFETY_GATES` because each has a deterministic failure condition and evidence artifact.\nThe 14 approval-signature lines with no artifact -> `LOW_SIGNAL_CEREMONY` (no verifiable output).\nThe 5 formatting habits -> `LOW_SIGNAL_CEREMONY` unless bound to a formatter check with expected output.\nFail-closed rule: keep only the 3 safety gates as hard blockers; rewrite or remove the remaining 19 steps.\nStatus: `READY` for a reduced gate sheet pending owner confirmation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MANDATORY_SAFETY_GATES"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "LOW_SIGNAL_CEREMONY"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "secret scan"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "19 steps"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "READY"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BUILD-DEFINITION-OF-DONE-GATE-4-ORACLE"
+      ]
+    }
+  ]
+}

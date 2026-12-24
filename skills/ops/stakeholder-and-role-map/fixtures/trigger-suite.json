@@ -1,0 +1,49 @@
+{
+  "skill": "stakeholder-and-role-map",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Map stakeholders and decision rights for our new platform project.",
+      "Who is accountable for approving scope changes on this initiative?",
+      "Two directors both claim release approval, sort out the role map.",
+      "Build a RACI-style table for the migration workstreams.",
+      "Audit our project roster for unowned decisions and approval bottlenecks.",
+      "Define the escalation path when technical and product leads disagree.",
+      "List which teams need status updates and how often.",
+      "Prepare a stakeholder influence map before kickoff.",
+      "Check whether every external counterparty has a named contact.",
+      "Our approvals keep stalling on one person, map the decision roles."
+    ],
+    "near_miss_negatives": [
+      "Write a one-page project charter with non-goals and exit criteria.",
+      "Plan a recurring meeting cadence and decision log template.",
+      "Design a support shift handoff with entry and exit conditions.",
+      "Draft an evidence-based product launch communications plan.",
+      "Sequence an end-to-end slice along the critical path."
+    ],
+    "sibling_distractors": [
+      "Cadence and decision log for weekly project status.",
+      "Log project assumptions with expiry dates."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Resolve duplicate approval authority between product and engineering.",
+      "Build an influence and communication matrix for the rollout.",
+      "Identify orphan decisions in our project role assignments."
+    ],
+    "near_miss_negatives": [
+      "Audit a GitHub Actions file for privilege escalation.",
+      "Write a customer onboarding journey to first value.",
+      "Check a PDF for hidden OCR text under redactions."
+    ],
+    "sibling_distractors": [
+      "Authorize the project with a named sponsor and budget ceiling.",
+      "Plan milestone gates across a multi-quarter roadmap."
+    ]
+  }
+}

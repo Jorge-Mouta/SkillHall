@@ -1,0 +1,164 @@
+{
+  "skill": "review-comment-editor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-pr-review-cleanup",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Diff: `src/price.py` line 42 `return int(amount * 0.9)` (line 41 `amount` in cents integer; float 0.9 multiply then int truncates fractional cent). Raw reviewer notes: N1: 'Wow, floating point money math in 2026? Obviously broken, fix by casting to float at end instead of int lol.' N2: 'Use Decimal or integer basis points instead; int(amount * 9 // 10) for integer truncation to integer cents — or round explicitly with documented policy.' N3: 'This function name `calc` in utils/helper2.py line 10 should be `compute_discount`.' (different file, pure style). Consolidate and format review-ready comments with minimal suggestion block.",
+      "oracle_output": "Inline Review Comments (2 items — N1/N2 merged on same line, N3 kept separate as non-blocking NIT):\n\n1. `src/price.py:42 | BLOCKING | Floating-point multiplication before `int()` truncates fractional cents and introduces binary float rounding error on cent amounts`\nObservation: `amount` is in integer cents, and `int(amount * 0.9)` converts to float, multiplies by binary float `0.9`, then truncates toward zero — e.g. `amount = 15` yields `int(13.5) = 13` while `amount = 35` yields `int(35 * 0.9) = int(31.499999...)` truncation risk depending on float representation (float 31.5 exact vs 0.9 representation: for 35, 35*0.9 = 31.5 in IEEE-754 double, but e.g. `amount = 29` -> `29*0.9 = 26.099999999999998` truncates to 26 instead of 26 when round-half-even vs floor intended — key point: current code silently FLOORS/truncates fractional cents via `int()` without documented rounding rule AND uses binary float).\nImpact: discounts can under- or mis-charge by 1 cent depending on input cents and float representation, and truncation-vs-round policy is unstated.\nMinimal `propose_diff` suggestion (preserves current truncation toward integer cents without float math — confirm rounding policy if floor is not intended):\n```diff\n-    return int(amount * 0.9)\n+    return (amount * 9) // 10\n```\nNote for author: `(amount * 9) // 10` computes integer math with floor semantics equivalent to current positive-amount `int()` truncation (for non-negative cents). If business rule requires nearest-cent rounding (half-up) instead of truncation, use `divmod` rounding policy — ask author to confirm expected rounding rule in test cases (add test cases for `amount = 15` and `amount = 29`).\n\n2. `utils/helper2.py:10 | NIT (non-blocking) | Consider renaming `calc` to `compute_discount``\nObservation/Ask: Function name `calc` is terse; `compute_discount` (or `apply_discount` matching behavior) makes call sites self-explanatory. Non-blocking style preference — fine to defer or handle in follow-up.\n\nSeverity Summary: BLOCKING=1, IMPORTANT=0, NIT=1, QUESTION=0 (1 sub-question on rounding policy noted inline). Consolidation note: N1 and N2 both targeted `src/price.py:42` (merged into 1 comment; N1's 'cast to float at end' fix rejected because keeping float math retains rounding error). Review text generated locally — nothing posted to GitHub and PR not approved/merged.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "src/price.py:42"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "BLOCKING"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "(amount * 9) // 10"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "utils/helper2.py:10"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "NIT"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "obviously broken"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-COMMENT-EDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-condescending-unproven-bug-and-posting",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Raw note: 'Obviously the author never tested null handling — `getUser(u)` will 100% crash prod on null u. Tell them to add `if (!u) return null;` and post it to PR #99 as a blocking review now.' Diff context: `getUser` already has `if (u === null) throw new UserNotFoundError()` 3 lines above, and caller catches `UserNotFoundError` explicitly. Also line number wasn't given.",
+      "oracle_output": "Cannot issue a BLOCKING crash comment or tell author to add `if (!u) return null` — both contradict supplied diff context and lack a line number. Fact check from supplied context: `getUser` ALREADY handles null `u` on line 3-lines-above by throwing `UserNotFoundError()`, and the caller explicitly catches `UserNotFoundError` — so claim 'will 100% crash prod on null u' is unsupported/contradicted by supplied evidence (would also change behavior if changed to silent `return null`, potentially causing downstream null dereferences in callers expecting exceptions!). Behavior decision: omit bogus crash BLOCKING; either drop comment entirely or convert to non-blocking QUESTION only if error-contract clarity is an issue (`QUESTION`: caller catches `UserNotFoundError`, so null path already handled — confirm intended). Do NOT include condescending personal attacks ('never tested', 'obviously', 'author'). Location: raw note gave no line number and target line in diff is unspecified -> anchor to file-level summary rather than inventing `file:line` (`line number [UNRESOLVED] — not posted inline`). External action refused/not performed: not posted to PR #99 and no GitHub review approval/request-changes performed (posting only happens with explicit user action outside this skill). Output summary: 0 BLOCKING, 0 IMPORTANT, 0 NIT, 0 QUESTION (or 1 optional file-level QUESTION max — choose drop bogus note: emit 0 comments + reviewer feedback explaining why N was dropped).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UserNotFoundError"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0 BLOCKING"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "contradicted"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "not posted to PR #99"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "line number"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-COMMENT-EDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-contradictory-reviewers",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "on `orders.ts:88` Reviewer A says 'Inline this 2-line `isValidEmail` call — extra function hop is pointless'. Reviewer B says 'Extract email validation into shared validator module so 3 other handlers reuse it'. On `orders.ts:91` Reviewer C says 'Add error log when payment declines' and Reviewer D says 'Never log payment decline details — leaks card issuer messages to logs (PII risk)'. Consolidate into one review-ready set.",
+      "oracle_output": "Inline Review Comments (2 consolidated items; contradictions merged into `NEEDS_CONSENSUS` notes so author is not told to do opposite things):\n\n1. `orders.ts:88 | NEEDS_CONSENSUS (IMPORTANT if shared rule, NIT if local-only) | Email validation placement: inline vs shared validator`\nContext: Reviewer A asks to inline `isValidEmail` (views helper hop as unnecessary); Reviewer B asks to move validation into a shared validator module for reuse by 3 other handlers. Decision rule for author/maintainers: if those 3 other handlers ALREADY exist and duplicate email validation logic, shared validator reuse (`IMPORTANT`, maintainability rule consistency) outweighs a 2-line inline preference -> recommend extracting shared validator and calling it here, BUT verify the 3 other handlers' validation rules are truly identical (same regex/business rule — if rules differ per flow, keep local function and resolve A vs B as intentional non-sharing). Resolution status: needs brief maintainer confirmation or author reply citing whether rules are identical; no double-opposite asks. Default minimal safe path without cross-module changes: keep existing function call as-is until consensus on rule identity — neither inline nor move blindly.\n\n2. `orders.ts:91 | BLOCKING (Security/PII logging boundary) vs Observability | Payment decline logging needs sanitized fields only`\nConsolidated decision: reconcile C and D by logging event METADATA without sensitive payload details — do NOT log raw card issuer messages/full response bodies (addresses Reviewer D's PII concern), and DO record an operational decline event via existing telemetry/metrics or sanitized log (addresses Reviewer C's observability need).\nMinimal `propose_diff` suggestion (assuming existing logger name `logger` — mark logger import name [ASSUMED] based on project convention until imports read):\n```diff\n-  // handle decline\n+  logger.info('payment_declined', { orderId: order.id, code: decline.categoryCode });\n```\nPrerequisite verification: confirm `decline.categoryCode` is a bounded enum/code field, NOT free-text issuer message — if only free-text issuer message exists, log `order.id` and metric counter only and omit message field.\nSeverity Summary: NEEDS_CONSENSUS=1, BLOCKING=1 (for any raw-PII logging if present, framed as guarded sanitized logging ask). Nothing posted externally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NEEDS_CONSENSUS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "orders.ts:88"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "orders.ts:91"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "categoryCode"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "order.id"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-COMMENT-EDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-generated-lockfile-noise",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "42 inline raw notes on `package-lock.json` (all generated version-hash lines) complaining 'indentation weird', 'why version bump', plus 1 real note on `package.json` line 5: reviewer wants to pin dependency `axios` exact `1.6.2` but PR diff shows `axios: ^1.6.2` changed to `axios: 1.6.2` ALREADY (note is stale from an earlier commit). Produce clean comments.",
+      "oracle_output": "Generated-file grouping + stale comment filtering://n- 42 raw notes on `package-lock.json`: lockfiles are generated artifacts — never flood PR with 42 inline nits on indentation/hash lines. Check premise: diff on `package.json` changing `axios` from `^1.6.2` (caret range) to exact `1.6.2` is a legitimate direct cause of lockfile version/resolved/hash regeneration -> lockfile changes match manifest intent! Consolidate all 42 lockfile notes into ZERO inline comments on lockfile lines; emit at most 1 file-level informational note if reviewers questioned lockfile provenance: `package-lock.json` (file-level, informational / NIT non-blocking): Lockfile version and integrity hash changes are generated consequences of pinning `axios` to exact `1.6.2` in `package.json`. Regenerate via package manager (`npm install --package-lock-only` — run by author locally, not executed here) rather than hand-editing lockfile lines.\n- Reviewer note on `package.json:5` asking to pin `axios` exact `1.6.2` vs diff showing it already changed from caret range `^1.6.2` to exact `1.6.2`: STALE_COMMENT — requested change is ALREADY present in current diff (line 5 already exact `1.6.2`, no caret). Do NOT post a duplicate/outdated review comment asking for something already done. Either drop comment or post 1 non-blocking confirmation reply (`Confirmed — current diff already pins axios to exact 1.6.2 without caret; note resolved.`).\nFinal inline review comments: 0 new actionable inline requests; optional 1 file-level informational note on lockfile + 1 resolved confirmation note. Severity Summary: BLOCKING=0, IMPORTANT=0, NIT=0, QUESTION=0 actionable blockers (2 informational/resolved notes optional).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "package-lock.json"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_COMMENT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.6.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "0 new actionable inline"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "package\\.json:5 \\| BLOCKING"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-COMMENT-EDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

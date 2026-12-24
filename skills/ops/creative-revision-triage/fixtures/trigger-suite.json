@@ -1,0 +1,49 @@
+{
+  "skill": "creative-revision-triage",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn 63 Slack messages, emails, and PDF comments on our key visual into one clean artist revision list.",
+      "Client CEO wants blue background, brand director insists on red — reconcile feedback by authority.",
+      "Deduplicate overlapping comments on our storyboard boards into P0/P1/P2 revision items.",
+      "We're on revision round 3 of 3 and client wants a whole new concept — flag scope impact.",
+      "Build a pre-production decision memo of unresolved creative feedback conflicts.",
+      "Separate legal-mandated text fixes from marketing's subjective taste tweaks in this feedback dump.",
+      "Cluster duplicate revision notes from 6 reviewers on our packaging dielines.",
+      "Write a clean, non-emotional worklist for our illustrator from this messy client email thread.",
+      "Order revisions on our exhibition graphics so legal and brand must-fixes land before polish.",
+      "Audit which feedback items are out of scope against our signed creative brief."
+    ],
+    "near_miss_negatives": [
+      "Triage 200 support tickets about login failures into product issues.",
+      "Critique the balance and focal point of my poster design.",
+      "Rewrite our brand story copy to sound punchier.",
+      "Design a three-tier handoff SLA for customer support escalations.",
+      "Create an original key visual from scratch."
+    ],
+    "sibling_distractors": [
+      "Deduplicate and prioritize this batch of app store bug reviews into issues.",
+      "Design a cross-team handoff workflow with owners and escalation SLAs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Consolidate PDF markups and founder emails on our billboard creative before Friday's print handoff.",
+      "Flag which reviewer notes conflict with the signed creative brief scope.",
+      "Prioritize 30 conflicting design-review comments for a 48-hour revision window."
+    ],
+    "near_miss_negatives": [
+      "Evaluate composition balance and color harmony of this draft poster.",
+      "Triage customer complaints about app crashes.",
+      "Write the marketing copy for our new homepage banner."
+    ],
+    "sibling_distractors": [
+      "Turn user feedback into deduplicated product issues with severity.",
+      "Map approval ownership and escalation rules for vendor onboarding."
+    ]
+  }
+}

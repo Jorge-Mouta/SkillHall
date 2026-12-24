@@ -1,0 +1,49 @@
+{
+  "skill": "moodboard-provenance-curator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Organize this 35-image moodboard into a provenance table with creators and URLs we actually have.",
+      "Which images in our reference board are missing source links or artist credits?",
+      "Turn these Pinterest screenshots and links into a clean reference ledger for our art brief.",
+      "Flag if our moodboard is over-relying on one concept artist for 40% of its tiles.",
+      "Separate what to borrow (palette, grain) from what not to copy (exact pose) per reference image.",
+      "Build a reference provenance ledger before we present a client moodboard tomorrow.",
+      "Identify motifs appearing across at least three independent artists in our references.",
+      "Our deck has 20 images from reverse image search without sources — structure their provenance status.",
+      "Tag which reference tiles carry direct composition-copy risk in our film lookbook.",
+      "Write an attribute-borrowing summary from these 12 labeled references for our illustrator brief."
+    ],
+    "near_miss_negatives": [
+      "Write the full illustration brief from this moodboard summary.",
+      "Give a legal opinion on whether this reference infringes copyright.",
+      "Scrape ArtStation automatically to download 500 images.",
+      "Critique the lighting contrast in my finished painting.",
+      "Create an original character design from scratch."
+    ],
+    "sibling_distractors": [
+      "Draft a complete illustration brief with composition and mood notes.",
+      "Verify that a footnote supports the scope of its claim."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit provenance completeness of our 50-pin architecture reference board.",
+      "Build a borrow-vs-avoid map for each reference in our animation lookbook.",
+      "Find unattributed images and single-artist concentration in these reference notes."
+    ],
+    "near_miss_negatives": [
+      "Clear copyright permission for using these photos in our poster.",
+      "Generate the original hero illustration described in the moodboard.",
+      "Plan camera focal lengths and lighting rigs for a shoot."
+    ],
+    "sibling_distractors": [
+      "Write a full visual development brief for environment painters.",
+      "Cross-check citations in our research manuscript for over-extrapolation."
+    ]
+  }
+}

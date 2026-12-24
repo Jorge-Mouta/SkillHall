@@ -1,0 +1,49 @@
+{
+  "skill": "shoot-call-sheet-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit tomorrow's location call sheet — can we really finish 14 setups before sunset at 6:40pm?",
+      "Check if our 20-minute company move between locations covers load-out, drive, and load-in.",
+      "See if crew lunch is scheduled after the 6-hour mark on our 12-hour shoot day.",
+      "Verify our golden-hour hero shot lands inside golden hour on the schedule.",
+      "Build a weather go/no-go trigger table for an outdoor mountain shoot.",
+      "Find overbooked setups on our call sheet and tell me exact minute shortfalls.",
+      "Check whether one camera crew is double-booked at two locations at the same time.",
+      "Does our rainy-day backup plan actually fill the 8 hours allocated to exteriors?",
+      "Audit crew wrap-to-call turnaround on a 3-day commercial shoot schedule.",
+      "Test our call sheet math under a 25% setup-duration overrun."
+    ],
+    "near_miss_negatives": [
+      "Design beautiful compositions for our 5 hero lens setups.",
+      "Book a 40-foot production truck and reserve permits online.",
+      "Advise whether local ordinance 14.2 legally requires a filming permit.",
+      "Critique the color contrast on our location scout photos.",
+      "Write the script for a brand commercial."
+    ],
+    "sibling_distractors": [
+      "Plan lens choices, framing, and camera angles for a product film.",
+      "Plan server capacity and load thresholds for a traffic spike."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Check if our Day 2 schedule in Lisbon fits permit hours and sunset time.",
+      "Audit company move buffers and crew meal timing on this call sheet PDF text.",
+      "Specify rain and wind trigger thresholds plus decision times for our location shoot."
+    ],
+    "near_miss_negatives": [
+      "Give legal advice on permit requirements for filming drones downtown.",
+      "Suggest framing and lighting styles for a moody interview setup.",
+      "Draft a contract addendum for location overtime fees."
+    ],
+    "sibling_distractors": [
+      "Plan focal lengths and shot list visuals for a night scene.",
+      "Compute cloud instance capacity for a flash-sale launch."
+    ]
+  }
+}

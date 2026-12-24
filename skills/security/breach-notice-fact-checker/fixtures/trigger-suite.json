@@ -1,0 +1,49 @@
+{
+  "skill": "breach-notice-fact-checker",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check our draft customer breach email against the IR team's confirmed-facts sheet from 16:00 UTC.",
+      "Our draft says 'no customer data was accessed' — what do the forensics notes actually confirm?",
+      "Verify containment claims in our status-page incident update against live incident log.",
+      "Flag exact user-count numbers in draft notice when IR only has an estimate range.",
+      "Edit a regulator notification draft so hypothesis isn't stated as established fact.",
+      "Audit employee breach notice for statements that overpromise when monitoring will finish.",
+      "Compare two versions of incident timeline facts against the draft customer notice.",
+      "Find where our notice overstates certainty about which fields were encrypted or plaintext.",
+      "Rewrite premature 'fully resolved' language in our incident FAQ.",
+      "Build a claim-by-claim evidence matrix for tomorrow's breach notification call."
+    ],
+    "near_miss_negatives": [
+      "Write a public GitHub advisory for an open-source XSS fix.",
+      "Write our internal engineering postmortem on root cause.",
+      "Advise whether we must notify regulators within 72 hours by law.",
+      "Contain the breached server via firewall isolation now.",
+      "Draft customer marketing apology coupons."
+    ],
+    "sibling_distractors": [
+      "Draft an open-source security advisory for a patched CVE.",
+      "Create a blameless reliability postmortem."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Fact-check a draft incident email before General Counsel reviews it.",
+      "Flag unsupported statements about attacker origin in a draft notice.",
+      "Align status page wording with confirmed incident facts as of last update."
+    ],
+    "near_miss_negatives": [
+      "Give a legal ruling on mandatory notification timelines.",
+      "Write software CVE advisory text.",
+      "Isolate infected laptops via MDM commands."
+    ],
+    "sibling_distractors": [
+      "Write a public vulnerability advisory.",
+      "Draft an incident escalation matrix for on-call teams."
+    ]
+  }
+}

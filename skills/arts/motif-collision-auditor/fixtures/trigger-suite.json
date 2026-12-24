@@ -1,0 +1,49 @@
+{
+  "skill": "motif-collision-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare these 12 new house sigil concepts against our register of 60 existing house emblems.",
+      "Will our new stealth drone boss silhouette be confused with existing boss B-07 and B-12?",
+      "Audit 20 proposed achievement badge icons for accidental duplicate shapes in our catalog.",
+      "Find which existing faction crest our new guild logo accidentally echoes.",
+      "Check these 8 character head-silhouettes for self-collision within our main cast register.",
+      "We reused a wolf-and-crescent idea — see if any older faction in the register already owns it.",
+      "Give structural differentiation moves for the 5 badge concepts that collide with shipped icons.",
+      "Review these mascot emblems for self-duplication before pitching them internally.",
+      "Classify which of these similar sword icons are intentional set family DNA vs accidental copies.",
+      "Build a fingerprint comparison of our new chapter emblems against the franchise motif bible."
+    ],
+    "near_miss_negatives": [
+      "Search USPTO trademark databases for legal clearance on our new logo.",
+      "Critique the focal hierarchy in my digital painting.",
+      "Invent 10 brand-new faction symbols with no reference sheet.",
+      "Design an SVG icon grid system with 2px stroke consistency.",
+      "Audit whether two blog posts stole text from each other."
+    ],
+    "sibling_distractors": [
+      "Draw clean geometric SVG logo geometry with a balanced grid.",
+      "Write a redundancy audit of duplicate paragraphs in a whitepaper."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Cross-check 9 new RPG guild emblems against our existing guild sigil index for look-alike motifs.",
+      "See if our new mascot badge repeats the silhouette and symbol of shipped icon I-44.",
+      "Deduplicate proposed class icons against the studio's icon motif register."
+    ],
+    "near_miss_negatives": [
+      "Give a legal trademark opinion on whether our emblem infringes Nike.",
+      "Write original lore for a brand-new fantasy pantheon.",
+      "Check sentence-level plagiarism across two manuscripts."
+    ],
+    "sibling_distractors": [
+      "Design the SVG path geometry and proportions for a mountain emblem.",
+      "Audit claim redundancy in our annual sustainability report."
+    ]
+  }
+}

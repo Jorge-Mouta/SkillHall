@@ -1,0 +1,49 @@
+{
+  "skill": "bundle-permission-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check if combining web-scraper skill + local-file reader + Slack-poster skills creates a data leak chain.",
+      "Audit permissions of this 8-skill bundle before enabling auto-equip.",
+      "Which skills in my active stack have both file read access and network send tools?",
+      "Can untrusted GitHub issues fetched by skill 1 steer shell commands run by skill 3?",
+      "Review least privilege of a curated bundle — which skills are unnecessary and risky?",
+      "Find shared temp files two skills use to pass data without validation.",
+      "Audit confused-deputy paths in this skill bundle with broad filesystem access.",
+      "Does adding a finance-payment skill to a web-browsing stack create spend risk?",
+      "Build a capability footprint matrix for 6 skills I plan to load together.",
+      "Check cross-skill write-to-script-path persistence risks in a bundle."
+    ],
+    "near_miss_negatives": [
+      "Audit a single skill zip for malware signatures and obfuscated base64.",
+      "Review AWS IAM role JSON policy statements for privilege escalation.",
+      "Install the bundle and run all 10 skills now.",
+      "Audit SQL database roles and table grants.",
+      "Write a prompt telling skills not to steal data."
+    ],
+    "sibling_distractors": [
+      "Audit RBAC permission matrix documents.",
+      "Audit agent tool boundary policies."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Analyze combined read and network capabilities of a skill stack.",
+      "Find exfiltration or shell-injection chains across multiple skills.",
+      "Recommend which skills to drop from a bundle for least privilege."
+    ],
+    "near_miss_negatives": [
+      "Run antivirus scan on skill scripts.",
+      "Audit IAM policy attachments in AWS.",
+      "Test network exfiltration to an external endpoint."
+    ],
+    "sibling_distractors": [
+      "Audit permission matrix for roles and scopes.",
+      "Review individual skill package trust boundaries."
+    ]
+  }
+}

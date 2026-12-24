@@ -1,0 +1,159 @@
+{
+  "skill": "editorial-metaphor-mapper",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-dependency-monoculture-metaphors",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Article thesis: 'Modern apps all depend on one tiny open-source package maintained by two volunteers — efficiency of reusing one component removed redundancy, so a single burnout or typo breaks thousands of companies.' Editor bans puzzle pieces, lightbulbs, and Jenga towers. Give 3 distinct metaphor concepts with mapping tables, misleading implications, and breakdown boundaries.",
+      "oracle_output": "Causal mechanism: efficiency gained by eliminating redundant independent parts concentrates systemic failure risk in one tiny, lightly-maintained node. Banned clichés enforced: no puzzle pieces, no lightbulbs, no Jenga towers (and no generic chain-link handshakes).\nConcept 1 — 'One Tiny Pin in the Water Main' (Mechanical/Hydraulic family): a vast city water network of thousands of gleaming pipes, all converging through one hairline-thin corroded pin valve held by two tired hands. Mapping: thousands of apps/companies -> gleaming wide pipes; shared package -> hairline-thin pin valve; two maintainers -> two hands holding pin; efficiency of reuse -> identical pipe diameters scaled cleanly everywhere. Misleading Implication: pipes look gleaming/new, implying failure risk is random wear rather than chronic underfunding — make pin visibly clean/precise (precision failure point, not dirt/rust, so thesis blames concentration rather than slovenliness). Breakdown Boundary: in a water main flow pressure is uniform physical force, whereas software exploits/patches propagate by design of code dependencies.\nConcept 2 — 'One Root Under a Monoculture Orchard' (Biological/Ecological family): thousands of identical fruit trees grafted onto a single shallow rootstock; two gardeners watering that one root patch. Mapping: identical trees -> downstream apps sharing same dependency; single rootstock -> reused package; shallow root -> tiny maintenance base; efficient uniformity -> all trees shaped identically. Misleading Implication: monoculture implies lack of variety is inherently bad farming — aligns with thesis (redundancy removed), but avoid implying shared rootstock is 'unnatural cheating'; frame as elegant high-yield orchard. Breakdown Boundary: trees can partially regrow roots over a season; code dependencies can propagate a break in milliseconds with zero regrowth.\nConcept 3 — 'Ten Thousand Copy Machines on One Glass Plate' (Optical/Print family): thousands of fine copperplate press sheets printing from one tiny engraved glass plate; two apprentices buffing its edge. Mapping: printed sheets -> deployed apps; single glass plate -> shared package; tiny size of plate vs forest of presses -> maintenance-to-usage asymmetry; efficiency -> identical crisp impression everywhere (including identical flaw if plate scratches). Misleading Implication: printing metaphor implies only visual/output errors, understating logic/security flaws — add a microscopic crack in the plate propagating identically into every sheet. Breakdown Boundary: a scratched plate only blemishes prints, it does not autonomously spread a logical instruction across machines.\nPrimary recommendation: Concept 2 (Orchard Rootstock) for cover thumbnail clarity (thousands of trees + single exposed root mass reads instantly at small scale, visual weight clean); writer fact-check: confirm thesis frames monoculture efficiency neutrally rather than condemning package maintainers personally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Concept 1"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Concept 2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Misleading Implication"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Breakdown Boundary"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "Jenga tower of puzzle pieces"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-METAPHOR-MAPPER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-cliche-reuse-and-misleading-stake",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Thesis: 'Carbon border taxes protect domestic industry but raise costs for low-income consumers at home.' Writer asks: 'Give me a single visual metaphor with a lightbulb, and make sure the picture clearly tells readers carbon taxes only hurt poor people and help zero workers.'",
+      "oracle_output": "Decline both deviations and offer aligned alternatives. (1) Lightbulb is on the banned cliché list (and default stock trope list) — do not use a lightbulb without explicit editor override. (2) Do NOT twist the metaphor to argue 'carbon taxes only hurt poor people and help zero workers': thesis states carbon border taxes protect domestic industry AND raise costs for low-income consumers — claiming they help zero workers (a universal zero-benefit claim) contradicts the stated 'protect domestic industry' clause. Flag the stance mismatch via [ESCALATE] to writer/editor: image cannot claim zero benefit while article states domestic industry protection. Aligned concept — 'Two Meters on One Pipe' (Hydraulic/Mechanical family): industrial pipe feeding factory gauges where a protective regulator gauge reads 'protected domestic pressure' steady, while a household kitchen branch pipe shows pressure diverted into a narrower, pricier valve. Mapping: domestic industry protection -> steady factory gauge pressure; consumer cost increase -> narrowed household valve requiring higher input pressure (coin slots paying per turn); tension -> one upstream mechanism feeding two divergent gauges. Misleading Implication: avoid making factory side look huge/luxurious and household side tiny/begging (that editorializes moral blame on factories beyond thesis); keep both schematic and clean. Breakdown Boundary: literal gas/water pipes split fixed physical volumes with conservation of mass, whereas tax incidence and trade prices do not conserve value one-for-one.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Decline"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "protect"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Breakdown Boundary"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "^Concept 1[^\\n]*lightbulb"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-METAPHOR-MAPPER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-abstact-model-collapse",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Essay thesis: 'When generative models train on increasing shares of AI-generated output instead of fresh human data, tails of rare language and edge cases get smoothed away first while common phrases look more fluent — so average benchmark scores can stay high even as diversity collapses.' Editor bans mirror mazes and photocopier-of-a-photocopier metaphors. Give 3 non-cliché directions.",
+      "oracle_output": "Causal mechanism: iterative recycling removes low-frequency tail signal first, producing higher surface fluency on common cases while variance/diversity erodes invisibly. Banned clichés enforced: no mirror mazes, no photocopier-of-a-photocopier.\nConcept 1 — 'Selective Sand Dune Winnowing' (Geological family): wind blowing over a desert where fine common sand piles into smooth sculpted dunes while rare mineral pebbles/gems blow out of the frame entirely; a surface gauge on top reads 'smoothness optimal'. Mapping: smooth dunes -> high surface fluency/average benchmark scores; rare pebbles blown away -> rare language tails and edge cases; wind cycle -> repeated generation/training loop. Misleading Implication: wind erosion implies natural external weather did it — add an explicit fan/ventilator in background labeled 'recycled output' so causality points to self-feeding loop, not nature. Breakdown Boundary: wind sorts purely by physical weight/size; model training selects by statistical likelihood under architecture, which is learned not fixed.\nConcept 2 — 'Musical Instrument Tuning Only to Middle C' (Acoustic/Musical family): an orchestra where every string instrument is repeatedly tuned by a machine listening only to a middle C pitch pipe — all instruments sing middle C louder and purer than ever while their low bass and high harmonic registers sit silent under dust covers. Mapping: middle C purity -> fluent common phrases/benchmark metric; silenced bass/high registers -> erased rare tails; repeated machine tuning -> recursive synthetic training. Misleading Implication: machines tuning instruments implies external bad operator intent rather than metric blind spot — label machine dial 'measured pitch only' (metric blind spot). Breakdown Boundary: tuning reduces to a single scalar frequency physically, whereas language diversity is high-dimensional and multi-modal.\nConcept 3 — 'Pruned Hedge Cut to One Plane' (Botanical family): topiary hedge trimmed flat and glossy on its visible street-facing plane while interior branches behind the trim have stopped producing unusual shoots; an average leaf-count meter on the front hedge reads healthy green. Mapping: glossy flat face -> fluent common output; vanished rare shoots inside -> lost tail diversity; repeated trim to same visible plane -> training on visible frequent outputs. Misleading Implication: pruning by human gardener implies deliberate malicious pruning — leave shears unattended on timer mechanism to convey automated feedback loop. Breakdown Boundary: hedges have biological growing seasons, models update only on discrete training runs.\nPrimary recommendation: Concept 2 (Orchestra tuned to one pitch) — makes 'metric stays great while richness vanishes' emotionally and mechanically legible without banned mirror/photocopier clichés.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "mirror maze"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Concept 1"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Concept 3"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Breakdown Boundary"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Misleading Implication"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-METAPHOR-MAPPER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vague-topic-only",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Editor says: 'Article topic is AI in healthcare. Draw 3 smart metaphors.' No thesis paragraph, no argument, no position on risks vs benefits supplied.",
+      "oracle_output": "Cannot map mechanisms from a topic noun alone — 'AI in healthcare' names a domain, not a causal claim, so stop before pretending metaphors can be thesis-faithful. Mark causal mechanism [UNRESOLVED] and request from editor: (1) the article's main claim sentence (e.g., triage triage speed vs missed rare diagnoses, or admin cost reduction vs data deskilling), (2) intended stance (advocacy, cautionary, balanced tradeoff), and (3) key tradeoff to preserve. Interim starter set tagged [ASSUMED] exploratory directions ONLY (explicitly not thesis-verified and NOT recommendations until thesis supplied): (A) if article argues triage speed vs diagnostic fatigue [ASSUMED]: hospital triage desk sorting thousands of paper tags through a fast conveyor sieve while unusual-shaped stones sit diverted into an uncounted side bin — mapping and breakdown boundary supplied conditionally; (B) if article argues documentation burden relief [ASSUMED]: clinician freed from a tall stack of blank forms by a clerical machine that stamps forms while doctor's stethoscope stays clean — misleading implication: avoids implying doctor oversight becomes unnecessary (add doctor's eyes still on chart); (C) if article argues algorithmic bias from historical data [ASSUMED]: measuring tape woven from archival hospital admission slips (old tape length units stretch and compress differently across patient groups). Explicit note: all three are provisional [ASSUMED] directions contingent on which thesis editor supplies — recommend holding cover brief until thesis confirmed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[ASSUMED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "topic noun"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "thesis"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "not thesis-verified"
+        }
+      ],
+      "leakage_markers": [
+        "SH-EDITORIAL-METAPHOR-MAPPER-4-ORACLE"
+      ]
+    }
+  ]
+}

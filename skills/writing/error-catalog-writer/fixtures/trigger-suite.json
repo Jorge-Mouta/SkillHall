@@ -1,0 +1,49 @@
+{
+  "skill": "error-catalog-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Write an error reference page for our 28 API error codes from this OpenAPI error schema.",
+      "Document retry rules per error code — especially timeouts on payment capture.",
+      "Turn our exception enum and throw messages into a troubleshooting guide for SDK users.",
+      "Explain HTTP 409 and 429 error variants in our catalog with retry-after handling.",
+      "Create error catalog entries with diagnostic steps and actor labels for our CLI tool.",
+      "Why do users keep retrying E4001 — rewrite its entry to make do-not-retry obvious.",
+      "Write safe-fix steps for validation, auth, rate limit, and conflict error responses.",
+      "Build an error table with message templates, placeholders, and correlation IDs to attach to tickets.",
+      "Document exit codes 1 to 12 for our backup CLI with exact recovery steps.",
+      "Review our existing error docs and point out where retry advice could cause duplicates."
+    ],
+    "near_miss_negatives": [
+      "Write microcopy for our 'Save changes' modal buttons.",
+      "Check whether renaming this error field breaks OpenAPI v1 clients.",
+      "Debug why production threw NullPointerException last night.",
+      "Design our status page incident banner layout.",
+      "Write a tutorial teaching beginners REST APIs."
+    ],
+    "sibling_distractors": [
+      "Design concise UI microcopy for product screens.",
+      "Verify OpenAPI response schemas are backward compatible."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create a retryability matrix and error reference for our webhook delivery errors.",
+      "Write caller-facing remediation steps for OAuth token error codes.",
+      "Draft troubleshooting entries for CLI exit codes with exact diagnostic flags."
+    ],
+    "near_miss_negatives": [
+      "Implement error-handling middleware in Express.",
+      "Audit our logging pipeline for PII leaks.",
+      "Write on-call shift handoff procedures."
+    ],
+    "sibling_distractors": [
+      "Design CLI flag ergonomics and help text structure.",
+      "Edit developer-facing API docs for readability."
+    ]
+  }
+}

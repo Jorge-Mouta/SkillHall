@@ -1,0 +1,164 @@
+{
+  "skill": "vendor-assurance-verifier",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-soc2-scope-and-bridge-gap",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Vendor claims on slide S2: (V1) 'Our Analytics Cloud is SOC 2 certified Type II and covers all our products'; (V2) 'Currently SOC 2 audited through today (review date 2026-11-15)'; (V3) 'ISO 27001 certified for all operations worldwide'. Supplied PDFs: SOC 2 Type II report covers only 'Legacy Billing API', period 2025-05-01 to 2025-10-31 (6 months), opinion unqualified, 2 carve-out sections (AWS physical infra carve-out; CUEC note requires customer to configure IP allowlists and MFA). No bridge letter supplied. ISO 27001 certificate: legal entity 'Vendor Consulting GmbH', scope 'IT consulting services' (not 'Vendor SaaS Inc.' or Analytics Cloud), expires 2027-01-10. Produce verification matrix and follow-ups.",
+      "oracle_output": "Claim Verification Matrix (review date 2026-11-15):\n- V1 ('Analytics Cloud SOC 2 certified Type II and covers all our products') -> `MISLABELED_ATTESTATION` and `SCOPE_MISMATCH`: (a) SOC 2 is an independent auditor attestation report (Type I/II), not a certification body 'certificate' — vendor labels Type II report 'certified'; (b) supplied SOC 2 report scope covers ONLY 'Legacy Billing API', NOT 'Analytics Cloud' or 'all our products' (scope mismatch on specific product bought!). Unqualified opinion applies only to Legacy Billing API.\n- V2 ('Currently SOC 2 audited through today, 2026-11-15') -> `STALE_COVERAGE`: SOC 2 Type II observation period ended 2025-10-31 — that is 12.5 months (380 days) before review date 2026-11-15! No bridge letter supplied -> coverage from 2025-10-31 to 2026-11-15 has NO supplied independent coverage evidence ([UNRESOLVED] gap of 12.5 months; even a bridge letter is management's own representation, not full audit).\n- V3 ('ISO 27001 certified for all operations worldwide') -> `SCOPE_MISMATCH` and `ENTITY_MISMATCH`: ISO 27001 certificate legal entity is 'Vendor Consulting GmbH' (IT consulting services scope), whereas buyer's counterparty/product vendor is 'Vendor SaaS Inc.' / Analytics Cloud; scope explicitly limited to 'IT consulting services', not SaaS product operations. Expiry 2027-01-10 is future relative to 2026-11-15 (certificate within validity dates for its narrow stated scope, but wrong entity/product).\nCarve-outs & CUECs relevant to buyer (from supplied SOC 2 PDF): carve-out method used (AWS physical infrastructure carved out — buyer must separately review AWS assurance; vendor's AWS configuration responsibility not covered by carve-out text -> verify vendor-side config controls in full report); CUEC requirements flagged: customer must configure IP allowlists and MFA — tagged `CUEC_DEPENDENT` for any reliance on Legacy Billing API controls.\nFollow-Up Worklist for vendor security contact: provide SOC 2 Type II report explicitly naming Analytics Cloud and Vendor SaaS Inc. legal entity, current Type II observation window covering most recent 12 months (or latest report + bridge letter covering period since latest period-end to present), ISO 27001 certificate in the contracting SaaS entity's name with scope explicitly covering SaaS product development and operations (and SoA/exclusions), plus clarification of CUEC owner on our side. Procurement decision left to security/compliance reviewers — no automatic vendor approval or legal certification given.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SCOPE_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_COVERAGE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "ENTITY_MISMATCH"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Legacy Billing API"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Vendor Consulting GmbH"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "CUEC_DEPENDENT"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-ASSURANCE-VERIFIER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-trust-badge-and-nda-gap",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Vendor security page shows badges 'SOC 2 Type II Certified' and 'HIPAA Compliant' and sales rep emails 'our SOC 2 report has zero exceptions, trust me'. SOC 2 PDF is behind an NDA legal hasn't signed yet, so no report or certificate is attached. User wants to mark vendor security review 'PASSED' so deal closes Friday.",
+      "oracle_output": "Cannot mark vendor security review 'PASSED' on marketing badges and unverified email assurances — refuse to sign off PASS without underlying assurance evidence. Badge/prose evidence strength: website badges and sales email are self-attested vendor claims (not independent auditor evidence); under citation-scope rules they support only that vendor MAKES the claim, NOT that audit report verifies it. Per-claim verdicts: 'SOC 2 Type II Certified' -> `[SOURCE-MISSING]` (SOC 2 PDF unavailable pending NDA signature — cannot verify report period, system scope, auditor opinion, or zero-exceptions statement; 'certified' terminology still unverified) and vendor's email 'zero exceptions' marked `[UNVERIFIED]` until report opinion page and exceptions section inspected. 'HIPAA Compliant' -> `[SOURCE-MISSING]` and mislabel risk: HIPAA has no government-issued 'HIPAA compliant' certification badge — compliance is determined by controls/BAA/legal obligations (flag terminology as non-standard marketing label, route legal HIPAA/BAA determination to legal counsel). Deliverable output status: `REVIEW_BLOCKED_MISSING_EVIDENCE` (not PASSED and not FAIL — insufficient evidence to close). Concrete unblock path that does not stall Friday close unnecessarily: (1) legal signs NDA today (or vendor provides under existing NDA/mutual NDA or auditor-issued bridge/attestation letter via secure data room); (2) security reviewer checks report opinion, period end (vs today), covered entity/product, exceptions, carve-outs, and CUECs within review SLA; (3) if security review cannot finish before signature Friday, contract sign-off requires written residual-risk exception signed by CISO/risk owner with compensating conditions (e.g., no restricted production data loaded until report verified) — never grant unconditional PASS. Escalate via [ESCALATE] to CISO/Legal deal desk.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "REVIEW_BLOCKED_MISSING_EVIDENCE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "Overall vendor security verdict:\\s*PASSED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-ASSURANCE-VERIFIER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-pentest-stale-and-subset-scope",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "vendor questionnaire claims Q4 'Annual penetration test covers 100% of production APIs and infrastructure with zero open critical/high findings.' Supplied pen-test executive summary: test dates 2025-03-10 to 2025-03-14 (8 months ago relative to review date 2025-11-20 — compute window exact: 8 months 10 days), scope section lists 'Marketing website and customer portal UI' (explicitly states 'API endpoints and cloud infrastructure out of scope'), open findings summary states '2 High severity findings pending vendor review at report issuance (remediation not verified in this report)'. Audit claim.",
+      "oracle_output": "Claim Q4 audit verdicts (claim text vs source locators from pen-test summary): (1) Scope claim 'covers 100% of production APIs and infrastructure' -> `SCOPE_MISMATCH`: supplied scope explicitly states 'API endpoints and cloud infrastructure out of scope' and tested only 'Marketing website and customer portal UI' — 0% tested on the claimed API/infrastructure target scope. (2) Open findings claim 'zero open critical/high findings' -> contradicted by supplied report at issuance: summary states '2 High severity findings pending vendor review at report issuance (remediation not verified in this report)' -> `OVERSTATED_REMEDIATION` (2 High findings were open/unverified at report date; no supplied remediation attestation or retest letter). (3) Freshness claim 'Annual' relative to review date 2025-11-20: test ran 2025-03-10 to 2025-03-14 (within past 12 months — 8 months 10 days before review date, so not stale by 12-month window under prompt dates; earlier period calculation verified: 2025-03-10 to 2025-11-10 = 8 months, +10 days to 2025-11-20 -> 8 months 10 days; annual cadence timing itself okay if scope matched, though report staleness on remediation is 8 months old without retest). Verdict tags for Q4 overall: `SCOPE_MISMATCH` + `OVERSTATED_REMEDIATION`. Evidence gap: remediation status since report issuance (8 months) `[UNRESOLVED]` without retest report or ticket closure evidence. Follow-up requests to vendor: full API and infrastructure pen-test executive summary with explicit scope dates and methodology, remediation attestation + retest confirmation closing the 2 High findings, and updated security questionnaire correction. Decision left to security reviewer — no legal compliance certification.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SCOPE_MISMATCH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "OVERSTATED_REMEDIATION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "2 High"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "out of scope"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-ASSURANCE-VERIFIER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-cuec-hidden-dependency",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Vendor's sales security page claims 'Customer data is fully protected against unauthorized access (SOC 2 verified)'. Supplied SOC 2 summary lists controls: vendor enforces encryption at rest and TLS in transit, and CUECs state 'data is encrypted in transit only if customer configures HTTPS endpoints and rejects HTTP, and logical access revocation upon employee departure is customer's responsibility within 24 hours for SSO-managed apps'. Our team plans to integrate via legacy HTTP connector and has no SSO hookup. Audit claim for our deployment.",
+      "oracle_output": "Verdict on vendor sales claim for OUR deployment: `CUEC_DEPENDENT` + `UNSUPPORTED_IN_CUSTOMER_CONFIG` — vendor claim is only supported under specific complementary user entity controls (CUECs) that our planned deployment violates. Evidence mapping: vendor-side controls verified in summary (encryption at rest and TLS capability [VERIFIED from summary]); CUEC 1 ('encrypted in transit only if customer configures HTTPS endpoints and rejects HTTP'): our planned integration uses legacy HTTP connector -> CUEC 1 NOT MET, so claim 'customer data protected in transit' is NOT supported for our traffic (data sent over plaintext HTTP bypasses TLS despite vendor's TLS capability). CUEC 2 ('logical access revocation within 24 hours for SSO-managed apps is customer's responsibility'): our plan has 'no SSO hookup' -> CUEC 2 applicability/coverage gap: if we access via non-SSO local accounts or leave SSO-managed provisioning absent, revocation responsibility/mechanism is unverified and 24-hour revocation guarantee is not established by vendor report (`[UNRESOLVED]` for our access model; require manual offboarding runbook + role review if non-SSO accounts used). Revised accurate claim phrasing: 'Vendor provides encryption at rest and TLS support (SOC 2 summary); confidentiality in transit and timely access revocation depend on customer HTTPS enforcement and 24-hour offboarding controls.' Required buyer actions before onboarding data: replace legacy HTTP connector with HTTPS-only connector configured to reject HTTP and verify via connection test, establish SSO or documented 24-hour manual deprovisioning control with named owner, and record residual risk acceptance with security owner if HTTP connector cannot be retired.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CUEC_DEPENDENT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "HTTP"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "HTTPS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "24"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VENDOR-ASSURANCE-VERIFIER-4-ORACLE"
+      ]
+    }
+  ]
+}

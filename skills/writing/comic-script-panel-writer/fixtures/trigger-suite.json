@@ -1,0 +1,49 @@
+{
+  "skill": "comic-script-panel-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this 800-word argument scene into a 5-page comic script with tight balloons.",
+      "Write a 3-page mystery opening script where page 1 ends on a revealed handprint.",
+      "Break this fight outline into panels with 25-word balloon limits and page-turn cliffhanger.",
+      "Convert my short story chapter into a 6-page comic script a letterer can use.",
+      "Script a 4-page silent heist sequence with no narration balloons.",
+      "Check my comic script for unphotographable inner thoughts and >35-word balloons.",
+      "Write dialogue and panel action for a two-hander confrontation across 6 pages.",
+      "Adapt this fantasy tavern scene into comic pages with SFX and caption placement.",
+      "Build a comic script with a splash reveal on page 3 and 4 panels per other page.",
+      "Trim an overstuffed 22-page comic outline into a 16-page script with proper page turns."
+    ],
+    "near_miss_negatives": [
+      "Draw the final grid layout and gutter widths for page 2.",
+      "Edit my prose short story for literary voice.",
+      "Create color swatches for the comic cover.",
+      "Storyboard camera lenses and crane moves for a live-action film.",
+      "Write a pitch synopsis paragraph for publishers."
+    ],
+    "sibling_distractors": [
+      "Design page layouts, panel borders, and reading gutters.",
+      "Tighten subtext and pacing in my prose fiction scene."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Adapt this dialogue-heavy breakup scene into 4 comic pages with page-turn tension.",
+      "Write a 5-page sci-fi comic script from bullet beats with clear visual actions.",
+      "Script page-turn reveal and balloon word budgets for a horror anthology page."
+    ],
+    "near_miss_negatives": [
+      "Render inked and colored comic pages as PNG images.",
+      "Design a cover typography lockup and masthead.",
+      "Audit my prose manuscript's chapter cross-references."
+    ],
+    "sibling_distractors": [
+      "Plan page composition and panel arrangement for a fight spread.",
+      "Edit fictional prose narration for flow and style."
+    ]
+  }
+}

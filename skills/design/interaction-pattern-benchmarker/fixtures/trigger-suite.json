@@ -1,0 +1,49 @@
+{
+  "skill": "interaction-pattern-benchmarker",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Compare how 5 SaaS tools handle deleting a project — confirm modal vs undo toast — from our screenshots.",
+      "Benchmark date-range filter clear/apply flows across these 6 screen recordings.",
+      "Build an interaction benchmark for permission priming dialogs before OS prompts.",
+      "How do 4 competitors handle multi-select bulk actions with partial selection? Map from these flows.",
+      "Compare progressive disclosure patterns in these filter drawer screenshots.",
+      "Benchmark inline vs modal editing patterns across these product flows.",
+      "Create a step-by-step matrix of empty-to-first-use onboarding states from supplied captures.",
+      "Compare search autocomplete keyboard navigation evidence in these 4 product walkthroughs.",
+      "Analyze tradeoffs between immediate apply and Apply button in filter panels from evidence.",
+      "Benchmark password creation feedback patterns across supplied signup screenshots."
+    ],
+    "near_miss_negatives": [
+      "Compare Stripe and Paddle transaction fee pricing tiers.",
+      "Design a brand-new navigation pattern for our app.",
+      "Scrape competitor checkout flows automatically with Playwright.",
+      "Create high-fidelity visual mockups of our chosen pattern.",
+      "Audit our form's SQL injection defenses."
+    ],
+    "sibling_distractors": [
+      "Design our multi-step form flow from requirements.",
+      "Compare competitor market positioning and feature sets."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Benchmark destructive-action confirmation patterns from 6 supplied product flows.",
+      "Compare chip/token input editing patterns across screenshots and recordings.",
+      "Make a step and recovery-state matrix for column customization UX."
+    ],
+    "near_miss_negatives": [
+      "Write marketing battlecards on competitor weaknesses.",
+      "Plan server API endpoints for our filter UI.",
+      "Audit WCAG contrast on our color tokens."
+    ],
+    "sibling_distractors": [
+      "Compare product pricing and market positioning.",
+      "Map information architecture for our settings pages."
+    ]
+  }
+}

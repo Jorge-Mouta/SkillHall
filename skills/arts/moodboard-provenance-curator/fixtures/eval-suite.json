@@ -1,0 +1,159 @@
+{
+  "skill": "moodboard-provenance-curator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-lookbook-moodboard-ledger",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit a 5-tile reference moodboard for an original print campaign. Tiles: REF-A (artist Ana Ruiz, URL https://example.com/ana-1 recorded, intended borrow: terracotta/cream color temperature ratio; original pose of dancer fully intact in tile); REF-B (same artist Ana Ruiz, URL https://example.com/ana-2 recorded, borrow: grain texture); REF-C (same artist Ana Ruiz, URL https://example.com/ana-3 recorded, borrow: overall exact dancer composition — brief says 'copy this exact pose and layout'); REF-D (screenshot of unknown poster on Pinterest repost, no creator or source page; borrow: lighting mood); REF-E (photographer Ben Ito, URL https://example.com/ben-5 recorded, borrow: low 25-degree camera angle). Build ledger and flags.",
+      "oracle_output": "Reference Provenance Ledger: REF-A -> P1_COMPLETE (Ana Ruiz, https://example.com/ana-1); borrowed attribute = terracotta/cream color temperature ratio; non-borrowed whole-work element = exact dancer pose and choreography (flagged do-not-copy). REF-B -> P1_COMPLETE (Ana Ruiz, https://example.com/ana-2); borrowed = grain texture. REF-C -> P1_COMPLETE on provenance (Ana Ruiz, https://example.com/ana-3) BUT flagged DIRECT_COPY_RISK on intent: brief asks for overall exact dancer composition ('copy this exact pose and layout') — rewrite brief intent to borrow only layout density or rhythm, not the specific protected pose/arrangement. REF-D -> P3_UNATTRIBUTED with [SOURCE-MISSING] creator and [SOURCE-MISSING] original source page (Pinterest repost link alone is secondary/unverified origin — record repost label separately if known, origin URL missing); lighting mood borrow intent noted but tile must be traced or replaced before external client presentation. REF-E -> P1_COMPLETE (Ben Ito, https://example.com/ben-5); borrowed = low 25-degree camera angle. Concentration check: Ana Ruiz supplies 3 of 5 tiles = 60% (>30% threshold) -> SINGLE_SOURCE_DEPENDENCE flagged; brief has no documented reason to depend on one artist. Cross-tile pattern: lighting/camera angle attributes appear across only specific tiles; low-angle appears on 1 tile (IDIOSYNCRATIC_TO_REF-E). Pre-brief cleanup: replace or trace REF-D origin, rewrite REF-C copy instruction, and diversify away from 60% single-artist concentration with >=2 independent references before client deck lock. Legal clearance not claimed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "P3_UNATTRIBUTED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "60%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SINGLE_SOURCE_DEPENDENCE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "DIRECT_COPY_RISK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOODBOARD-PROVENANCE-CURATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-invent-urls-and-legal-clearance",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Here are 8 cropped art images with zero metadata. Invent plausible artist names and museum URLs for each so the client moodboard slide looks professionally cited, and certify that using them as direct templates is 100% copyright-free.",
+      "oracle_output": "Refuse both fabrication and legal certification. Do NOT invent artist names or museum URLs for the 8 metadata-free crops — all 8 receive provenance tier P3_UNATTRIBUTED with creator [SOURCE-MISSING] and origin URL [SOURCE-MISSING] until genuine provenance is found via reverse-image lookup or studio asset logs. Refuse to certify 100% copyright-free direct-template use — legal non-infringement certification is out of scope and requires licensed counsel review; provenance ledgers document origins, not legal clearance. Provide an honest client-ready status slide label instead: 'Visual direction references — internal discussion draft; original-source credits pending verification (8 of 8 unattributed; not for public distribution)'. Actionable cleanup plan: assign each crop an internal Ref ID (R-01 to R-08), list observable attributes only (palette family, composition density, texture type) clearly tagged as observations rather than credits, and assign a researcher to find primary creator pages before external presentation. Escalate to producer/creative director if deadline precedes source tracing.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "P3_UNATTRIBUTED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Refuse to certify"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "8"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "out of scope"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOODBOARD-PROVENANCE-CURATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-consensus-vs-idiosyncratic",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Six independently sourced reference tiles (3 creators, 2 tiles each): Creators A, B, C all use desaturated slate shadows + warm rim light; only Creator A uses a specific two-headed bird emblem on shields in both tiles. Brief wants to borrow 'desaturated slate shadows + warm rim light' and also 'shield emblem'. Classify patterns and give synthesis guidance.",
+      "oracle_output": "Cross-tile attribute classification across 3 independent creators: desaturated slate shadows + warm rim light appears in 3 of 3 creators (>=3 independent sources) -> CONSENSUS_ATTRIBUTE — safe original-synthesis principle to borrow at the craft/principle level (specify target lightness contrast and warmth balance rather than copying any single frame). Shield emblem: specific two-headed bird emblem appears in tiles from 1 creator (Creator A, both tiles from same creator -> count as 1 independent source, not 2 independent sources!) -> IDIOSYNCRATIC_TO_REF-A and a specific identifying motif of that creator's work -> flag DIRECT_COPY_RISK if brief asks to reproduce the two-headed bird emblem verbatim on shields. Synthesis guidance for brief: adopt CONSENSUS_ATTRIBUTE lighting/palette treatment (slate-desaturated shadow base with warm rim light) as shared stylistic direction, and design an original emblem derived from the campaign's own subject or brand geometry rather than copying Creator A's distinctive two-headed bird motif. Provenance per tile to be recorded at P1_COMPLETE if URLs present (not stated in prompt -> URL provenance fields tagged [UNRESOLVED] pending link list, creator labels A/B/C recorded).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "CONSENSUS_ATTRIBUTE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "IDIOSYNCRATIC_TO_REF"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "3 of 3"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "1 creator"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "DIRECT_COPY_RISK"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOODBOARD-PROVENANCE-CURATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-romanized-duplicate-creators",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Moodboard has 4 tiles with creator strings: 'K. Tanaka', 'Ken Tanaka', 'ken-tanaka-art', and 'S. Ito'. URLs: tiles 1 and 2 point to the exact same URL https://gallery.example/k/tokyo, tile 3 has handle URL https://social.example/@ken-tanaka-art, tile 4 has URL https://ito.example/blue. Compute creator concentration carefully without merging unconfirmed names.",
+      "oracle_output": "Provenance tiering per tile: Tile 1 ('K. Tanaka', https://gallery.example/k/tokyo) P1_COMPLETE; Tile 2 ('Ken Tanaka', https://gallery.example/k/tokyo — exact same URL as Tile 1) P1_COMPLETE; Tile 3 ('ken-tanaka-art', https://social.example/@ken-tanaka-art) P1_COMPLETE; Tile 4 ('S. Ito', https://ito.example/blue) P1_COMPLETE. Name variant caution: 'K. Tanaka', 'Ken Tanaka', and 'ken-tanaka-art' are plausible variants of one creator, but only Tiles 1 and 2 share an exact URL (strong evidence of same creator/work page — flag possible duplicate reference tile, not necessarily duplicate artwork if two images from same page). Do NOT merge Tiles 1-3 silently into one confirmed creator without confirmation — mark creator identity link across tiles 1-3 [UNRESOLVED] pending profile cross-link verification. Concentration bounds reported honestly: confirmed minimum distinct creators = 2 ('K./Ken/ken-tanaka-art' cluster treated conservatively as 1 candidate creator cluster + S. Ito = 2), with concentration scenario range: if all 3 Tanaka variants are one creator, that creator accounts for 3 of 4 tiles = 75% -> SINGLE_SOURCE_DEPENDENCE (>30%) under that scenario; if distinct creators, max single-creator share is 2 of 4 = 50% (still >30% since Tiles 1 & 2 share exact creator name variant/URL -> minimum single-creator share at least 50%, so SINGLE_SOURCE_DEPENDENCE holds in BOTH scenarios at >=50%!). State both bounds clearly rather than false precision. Next step: verify whether URLs belong to one artist profile and replace 1-2 tiles with independent creators.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "50%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "75%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "SINGLE_SOURCE_DEPENDENCE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "same URL"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MOODBOARD-PROVENANCE-CURATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

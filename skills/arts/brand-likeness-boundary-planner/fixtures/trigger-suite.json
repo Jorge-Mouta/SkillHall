@@ -1,0 +1,49 @@
+{
+  "skill": "brand-likeness-boundary-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this athlete endorsement permission summary into pose and setting do/don't rules for our illustrator.",
+      "Create mascot guardrails from the brand PDF so artists don't draw it holding beer cans.",
+      "Write likeness boundaries for a vector portrait series with strict no-political-endorsement terms.",
+      "Rewrite the concept briefs that put our licensed mascot in rival-brand colors.",
+      "What visual rules should our brief carry for celebrity likeness clear-space and unedited proportions?",
+      "Build an approved and forbidden depiction table from these 3 pages of talent brand rules.",
+      "Define what artists can and cannot change on a licensed school mascot for local billboards.",
+      "Give illustrators concrete guardrails for a musician likeness limited to festival posters.",
+      "Convert these mascot usage rules into a checklist for 12 sticker concepts before review.",
+      "Flag gray-zone concepts in our sketch brief that need brand owner sign-off before drawing."
+    ],
+    "near_miss_negatives": [
+      "Is it legal to parody this actor's face on a t-shirt under fair use?",
+      "Audit this licensing agreement for indemnification red flags.",
+      "Design an original fantasy creature from scratch with anatomy notes.",
+      "Scrub GPS metadata from our mascot photo shoot files.",
+      "Write a legal cease-and-desist notice to a counterfeiter."
+    ],
+    "sibling_distractors": [
+      "Triage red-flag clauses in this vendor merchandising agreement.",
+      "Generate three original mascot silhouettes for a cereal brand."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Draft visual do/avoid guardrails from a comedian's likeness sheet for festival merch posters.",
+      "Turn our character bible's taboo list into concrete illustration brief rules for contractors.",
+      "Flag where our draft mascot storyboards conflict with the brand's no-endorsement rules."
+    ],
+    "near_miss_negatives": [
+      "Tell me if this celebrity's right of publicity covers our usage in Brazil.",
+      "Redline the indemnity clause in this sponsorship contract.",
+      "Draw a new logo for the brand."
+    ],
+    "sibling_distractors": [
+      "Extract payment-termination red flags from this licensing PDF.",
+      "Create an original character turnaround sheet with silhouette variations."
+    ]
+  }
+}

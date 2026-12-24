@@ -1,0 +1,49 @@
+{
+  "skill": "field-alias-reconciler",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Table A has amount_cents and created_at in epoch ms; Table B has amount in dollars and created_at in ISO strings — align them.",
+      "Map user_id, uid, and account_id across three analytics exports before joining.",
+      "Why does our join of orders to line_items double-count revenue? Check grain.",
+      "Build a canonical field mapping between our CRM export and billing database schema.",
+      "Reconcile timezone differences between UTC timestamps and local New York naive strings.",
+      "Check if order_id '00123' and integer 123 will collide when we normalize keys.",
+      "Write a field alias registry with explicit unit conversions for finance tables.",
+      "Verify join fan-out and orphan rates between two CSV extracts locally.",
+      "Standardize currency and unit scale fields before cross-system aggregation.",
+      "Document transform rules to merge Stripe-style IDs with internal integer IDs."
+    ],
+    "near_miss_negatives": [
+      "Detect schema version changes between v1 and v2 of one API.",
+      "Write the definition of monthly recurring revenue for our company.",
+      "Execute ALTER TABLE migrations on our production database.",
+      "Optimize a slow SQL join query execution plan.",
+      "Clean missing values in a CSV by imputing means."
+    ],
+    "sibling_distractors": [
+      "Audit schema drift between two schema versions.",
+      "Audit KPI metric definitions across dashboards."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create a canonical column mapping table for merging ERP and warehouse exports.",
+      "Reconcile cents-vs-dollars and string-vs-int IDs across customer tables.",
+      "Prevent double-counting revenue when joining orders to order items."
+    ],
+    "near_miss_negatives": [
+      "Build an Airflow DAG for ETL ingestion.",
+      "Write dbt models for production.",
+      "Run data-quality tests in Great Expectations."
+    ],
+    "sibling_distractors": [
+      "Audit ETL pipeline task dependencies.",
+      "Check schema drift on event tables."
+    ]
+  }
+}

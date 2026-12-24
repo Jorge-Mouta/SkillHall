@@ -1,0 +1,49 @@
+{
+  "skill": "skill-claim-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Our skill description says 'detects all OWASP Top 10' — does its verifier script really check all 10?",
+      "Audit whether SKILL.md promises deterministic verification that scripts only approximate.",
+      "Check if 'benchmark proven' claim on this skill has a matching promotion receipt SHA.",
+      "Find overclaims in my skill summary before publishing to SkillHall.",
+      "Verify whether script checks what docstring claims by reading rule regexes.",
+      "See if fixture assertions only pass generic words instead of testing promised behavior.",
+      "Rewrite skill description to separate deterministic script checks from agent heuristics.",
+      "Audit 10 published skills for mismatch between description and bundled verifiers.",
+      "Does this security skill's claim of 'guaranteed SQLi prevention' exceed its script?",
+      "Compare promotion-receipt.json skill_md_sha256 against current SKILL.md hash."
+    ],
+    "near_miss_negatives": [
+      "Scan this skill for malware and exfiltration payloads before install.",
+      "Write a brand-new skill package with fixtures from scratch.",
+      "Run a 2x2 multi-harness benchmark matrix on cloud APIs.",
+      "Refactor Python script to add SQL AST parsing.",
+      "Approve and merge a skill PR automatically."
+    ],
+    "sibling_distractors": [
+      "Perform pre-install supply-chain audit on third-party skill.",
+      "Author a new skill contract with lint checks."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit semantic alignment between skill description and bundled scripts.",
+      "Find fixture assertions too weak to prove claimed capability.",
+      "Check whether empirical claims cite valid unexpired receipt hashes."
+    ],
+    "near_miss_negatives": [
+      "Design prompt injection defenses for a web app.",
+      "Run docker security benchmarks.",
+      "Write user documentation for my CLI."
+    ],
+    "sibling_distractors": [
+      "Run Gates 0-6 authoring audit on a skill directory.",
+      "Verify citations in a manuscript match source scope."
+    ]
+  }
+}

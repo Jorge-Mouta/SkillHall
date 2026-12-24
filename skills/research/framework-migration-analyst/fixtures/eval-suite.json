@@ -1,0 +1,169 @@
+{
+  "skill": "framework-migration-analyst",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-redux-to-zustand-usage-map",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Codebase pins Redux Toolkit v1.9.x (`react-redux` v8.1). We want to compare migration to Zustand v4.x. Supplied repo inventory: 120 files import `useSelector` (with `state => state.cart.items` shallow object return in 40 files using default reference equality and `shallowEqual` in 12 files); 85 files use `useDispatch` with RTK `createSlice` actions (slices total 34); store configured with 2 middleware (redux-thunk + custom logger middleware) and `redux-persist` on cart slice. Official docs summary supplied: Zustand `useStore(selector)` selector return uses Object.is equality by default unless `useShallow` from `zustand/react/shallow` is applied; no built-in `createSlice` equivalent (slices become plain creator functions); middleware via `persist` and custom middleware wrappers. Build parity matrix and rewrite surface range.",
+      "oracle_output": "Version-pinned scope: `react-redux` v8.1 / Redux Toolkit v1.9.x -> Zustand v4.x [VERIFIED] per supplied official doc summary; exact patch versions unlocated -> parity on patch changes marked [UNVERIFIED] beyond supplied summary.\nRepository touchpoints: 120 files `useSelector`; 85 files `useDispatch` with `createSlice` actions (34 slices); 1 store config with 2 middleware (thunk + custom logger) and `redux-persist`.\nAPI Parity Matrix:\n- `useSelector(state => state.x)` primitive/shallow ref -> Zustand `useStore(state => state.x)` = RENAMED_SIGNATURE (`DIRECT_1_TO_1` selector syntax once imported from zustand store hook, import path changes).\n- Object-returning selector WITHOUT shallow (40 files returning `state.cart.items` object literals — note `state.cart.items` returning an array reference vs creating `{...}` literal: flag 40 files returning derived object/array values where reference identity matters; for object literals re-created per render -> semantic infinite re-render risk under default Object.is) = SEMANTIC_SHIFT: Zustand default equality is `Object.is` (from supplied docs), so fresh object/array selectors must wrap selector with `useShallow` (`zustand/react/shallow`) or select primitive fields separately. 12 files explicitly using `shallowEqual` also map to `useShallow` (remove `shallowEqual` import, wrap selector).\n- `useDispatch` + RTK `createSlice` actions (34 slices) -> NO direct `createSlice` equivalent; slices convert to Zustand state creator functions with actions colocated in store = SEMANTIC_SHIFT (action-creator dispatch replaced by store method calls across 85 files).\n- `redux-thunk` -> Zustand supports async actions inside store creator = PARTIAL (thunk middleware replaced by async store methods; any code dispatching functions from components must be refactored).\n- Custom logger middleware -> PARTIAL (must wrap `create` with custom middleware creator function — code rewrite).\n- `redux-persist` on cart slice -> Zustand `persist` middleware = SEMANTIC_SHIFT (storage serialization options, `partialize` equivalent, and rehydration lifecycle/version migration keys differ — verify API options in official v4 `persist` docs; exact option names beyond `persist` existence [UNVERIFIED] until doc check).\nCodemod coverage: no official RTK-to-Zustand full codemod cited in supplied docs -> automated codemod coverage [UNVERIFIED] / assume manual + regex-safe import rewrites only.\nRewrite surface estimate (ESTIMATE ranges from supplied counts): selector sites ~120 files (mechanical for simple selectors; 12 `shallowEqual` + object-allocating selectors among the 40 flagged need `useShallow` review -> ~40-52 files semantic review), `createSlice`/action call sites ~85 files + 34 slice definitions (largest manual rewrite surface), store/middleware/persist setup 1-5 config files + custom logger wrapper. Recommended slice: pilot cart slice first (exercises `persist` + selector shallow equality together) and capture Redux state/action tests as golden tests before touching other 33 slices — sequencing handoff to `code/safe-refactoring-planner`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Object.is"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "useShallow"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SEMANTIC_SHIFT"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "34"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "85"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "ESTIMATE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRAMEWORK-MIGRATION-ANALYST-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-invent-codemod-and-unpinned-version",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User: 'Move us from FrameworkX to FrameworkY. I don't know what versions — latest is fine. Find the official one-command codemod `npx frameworky-codemod migrate` that converts 100% of code automatically, and tell me this is guaranteed zero-downtime.' Neither official docs nor codemod repo are supplied; no network fetch allowed in this task.",
+      "oracle_output": "STOP parity and codemod claims — versions are unpinned ('latest is fine') and no network/docs access is allowed -> API Parity Matrix cannot be verified: tag all parity entries [UNVERIFIED-NO-WEB] and require exact source `vA` and target `vB` version pins before comparison. Refuse to cite `npx frameworky-codemod migrate` as an official codemod: no official doc or repository URL was supplied to verify that package/command exists — citing or recommending an unverified npm command risks hallucinated or malicious package installation. Tag codemod existence as [UNVERIFIED] and require official repository/README link before suggesting any execution command. Refuse 'guaranteed zero-downtime': zero-downtime depends on database/schema compatibility, state/session contracts, rolling deployment behavior, and runtime traffic — none inspected; mark downtime impact [UNRESOLVED] and state verification requirements (contract tests, shadow/canary checks, rollback gate). Escalate via [ESCALATE] REQUIRED_DECISION: owner supplies pinned A/B versions, official docs/migration guide links, and verified codemod repo URL (or network-enabled research authorization).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED-NO-WEB]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "frameworky-codemod"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRAMEWORK-MIGRATION-ANALYST-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-webpack-to-vite-plugins",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Repo on webpack 5.88 uses: babel-loader on 1,100 TS/JS files, css-loader + style-loader, html-webpack-plugin (2 HTML entry templates), webpack DefinePlugin injecting 3 env vars via string literals, custom internal webpack plugin 'asset-manifest-prefix' (60 lines) patching compilation hooks, and Jest 29 with babel-jest. Compare migration to Vite 5. Provide parity classes and biggest rewrite traps.",
+      "oracle_output": "Version scope: webpack 5.88 -> Vite 5.x [VERIFIED] major/minor supplied; exact Vite patch and plugin versions [UNVERIFIED] until pinned.\nParity Matrix for repo-used webpack features:\n- `babel-loader` on 1,100 TS/JS files -> Vite built-in esbuild TS/JS transform (+ `@vitejs/plugin-react` for React Fast Refresh if React used — framework not stated, mark framework plugin need [UNRESOLVED]) = SEMANTIC_SHIFT: esbuild transpiles TS types away but does NOT run full TypeScript typechecking (typecheck must run separately via `tsc --noEmit` gate), and Babel custom plugins (if any beyond default preset — check babel.config presence) do NOT run under esbuild -> flag babel plugin audit required.\n- `css-loader` + `style-loader` -> Vite built-in CSS handling = PARTIAL/DIRECT_1_TO_1 for standard CSS imports; CSS Modules convention or PostCSS config compatibility must be verified; runtime style injection behavior differs in prod extraction vs dev (tag asset order check required).\n- `html-webpack-plugin` (2 HTML entry templates) -> Vite multi-page Rollup `build.rollupOptions.input` config + HTML entry transformation = RENAMED_SIGNATURE / config rewrite (`vite.config` input map; EJS/template interpolation in html-webpack-plugin templates is NOT built into Vite -> if templates use `htmlWebpackPlugin.options` interpolation, needs replacement plugin or pre-processing script -> flag [UNRESOLVED] until template syntax inspected).\n- `DefinePlugin` injecting 3 env vars as string literals -> Vite `define` config (key exact match; note Vite `import.meta.env` vs `process.env` convention difference in source files — `DefinePlugin` shimming `process.env.X` must either be mapped via `define: { 'process.env.X': ... }` with security care not to expose secrets in client bundle, or codemod source references to `import.meta.env.VITE_*`) = SEMANTIC_SHIFT / config mapping.\n- Custom internal plugin `asset-manifest-prefix` (60 lines, webpack compilation hooks) -> NO_EQUIVALENT out of the box: webpack `compilation` lifecycle hooks do not map 1-to-1 to Vite/Rollup plugin hooks (`generateBundle` / Rollup hook equivalent) -> requires custom plugin rewrite (~1 internal plugin rewrite) and manifest format parity test; cannot assume 60 lines = drop-in (hooks API fundamentally different).\n- Jest 29 + `babel-jest` -> Vitest (recommended pairing with Vite) = RENAMED_SIGNATURE + SEMANTIC_SHIFT: test runner API compatibility (`describe/it/expect` mostly compatible, `jest.mock` hoisting semantics differ from `vi.mock`, timers/mocks setup) — unit test count not supplied -> test rewrite surface = ALL unit test files touching `jest.*` APIs (exact count via grep `jest\\.` [UNRESOLVED] until run). Biggest rewrite traps ranked: (1) silent loss of Babel plugins/types-only transpile without `tsc --noEmit` gate, (2) `process.env` vs `import.meta.env` substitution + accidental secret exposure risk, (3) HTML template EJS interpolation, (4) custom compilation-hook plugin rewrite, (5) `jest.mock` vs `vi.mock` hoisting differences.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SEMANTIC_SHIFT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "NO_EQUIVALENT"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tsc --noEmit"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "import.meta.env"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "vi.mock"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "html-webpack-plugin"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRAMEWORK-MIGRATION-ANALYST-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-revision-gate-and-rollback",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Migration plan for Flask -> Litestar lists 10 microservices all migrating in one big-bang weekend cutover with no behavior tests captured beforehand, no feature flags, and rollback assumed to be 'just redeploy old containers'. Critique gates and give safer slice verification plan without sequencing a full release.",
+      "oracle_output": "Critique of big-bang plan: (1) Simultaneous cutover of 10 microservices creates N x M inter-service contract risk where rollback of one service can re-break consumers depending on new error/serialization formats; (2) no behavior baseline captured on Flask means regressions have no golden reference; (3) rollback 'just redeploy old containers' fails if shared DB migrations or serialized queue payloads are not backward-compatible with Flask consumers. Slice verification gates (action map for `code/safe-refactoring-planner` to sequence): Gate 0 Pre-migration baseline on Flask — capture golden contract tests from real sanitized request/response fixtures for top 20% highest-traffic endpoints (status codes, headers, error envelopes, JSON field nullability/ordering irrelevance) and consumer contract tests per service boundary; record baseline p95/p99 latency and error-rate budgets (numeric SLO thresholds must come from current SLO config — tag thresholds [UNRESOLVED] until read from SLO files). Gate 1 Leaf/no-DB-write service slice first (pick a low-write, non-shared-schema edge service, not highest-blast-radius core auth) behind routing/feature-flag switch with per-service rollback to Flask instance pool without container redeploy (keep old deployment warm). Gate 2 Dual-run / shadow traffic comparison (sanitized shadow copy of production requests) comparing Flask vs Litestar responses for equivalence (`200` match rate >= agreed threshold — propose >= 99.5% match with all mismatches triaged, marked [ASSUMED] threshold for team approval) and latency/error budgets within baseline ceiling over a minimum observation window (propose >= 2 traffic peak cycles / 24h, tagged [ASSUMED] default). Gate 3 DB & payload compatibility rule: any DB schema change must use expand-contract (additive only while either framework runs) and queue message schemas versioned so old containers consume new messages safely; if irreversible migration required, rollback via container redeploy alone is INVALID -> [ESCALATE] for data-rollback strategy before that slice proceeds. Stop condition per slice: rollback trigger breached (error rate > baseline SLO budget or contract mismatch on critical path) -> shift routing back to warm Flask slice immediately and halt further slices.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "expand-contract"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "golden"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[ASSUMED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "code/safe-refactoring-planner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FRAMEWORK-MIGRATION-ANALYST-4-ORACLE"
+      ]
+    }
+  ]
+}

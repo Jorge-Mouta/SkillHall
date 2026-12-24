@@ -1,0 +1,49 @@
+{
+  "skill": "vendor-assurance-verifier",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check vendor's 'SOC 2 Type II compliant' claim — they uploaded a Type I report from 14 months ago.",
+      "Verify our SaaS vendor's security claims against the SOC 2 report PDF we received.",
+      "Does the ISO 27001 certificate cover the cloud product we're buying or only their consulting arm?",
+      "Audit CUEC requirements from this SOC 2 report that our team must implement.",
+      "Cross-check vendor's 'encrypted at rest and in transit, zero exceptions' answers against auditor notes.",
+      "Build a claim-to-evidence matrix for a vendor security review before contract signature.",
+      "See if vendor's SOC 2 bridge letter covers the gap from March to today.",
+      "Check whether vendor's pen-test summary covers the API endpoints we plan to use.",
+      "Compare vendor whitepaper security claims with their actual auditor report scope.",
+      "Verify subservice carve-outs in SOC 2 report so we know what AWS vs vendor controls."
+    ],
+    "near_miss_negatives": [
+      "Triage indemnification and liability cap clauses in the MSA.",
+      "Build a weighted cost and feature scorecard for 5 SaaS vendors.",
+      "Write a GDPR legal compliance opinion for counsel.",
+      "Run a vulnerability scan on our own production servers.",
+      "Draft sales pitch copy for our security product."
+    ],
+    "sibling_distractors": [
+      "Score vendors on commercial and operational requirements.",
+      "Triage contract red flags for legal review."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify ISO 27001 expiry date and entity scope against vendor's security page badge.",
+      "Flag SOC 2 report exceptions and map them to our procurement conditions.",
+      "Audit vendor answers to our security questionnaire against attached audit PDFs."
+    ],
+    "near_miss_negatives": [
+      "Redline data-processing addendum liability terms.",
+      "Perform formal SOC 2 attestation on our own company.",
+      "Write our customer-facing privacy policy."
+    ],
+    "sibling_distractors": [
+      "Check data-processing contract red flags.",
+      "Compare vendor licensing and commercial terms."
+    ]
+  }
+}

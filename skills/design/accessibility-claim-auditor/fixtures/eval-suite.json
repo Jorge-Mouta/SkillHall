@@ -1,0 +1,169 @@
+{
+  "skill": "accessibility-claim-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-vpat-and-scope-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Public statement claims: 'Our entire product (web app, iOS app, Android app, downloadable PDF reports) conforms to WCAG 2.2 Level AA.' Supplied VPAT ACR: Title 'ACME Web Portal (web app only)'; standard evaluated = WCAG 2.1 Level AA (document explicitly says 'WCAG 2.1 AA — WCAG 2.2 criteria not evaluated'); evaluation method section: 'Automated scan with axe-core plus manual keyboard review on 8 desktop templates; no assistive technology screen-reader testing performed'; conformance table rows: SC 2.1.1 Keyboard = 'Partially Supports' (3 remaining keyboard traps noted on legacy report table modal); SC 1.4.3 Contrast = 'Supports'. Audit date in VPAT: 2025-01-15 (today 2026-12-24). Audit claims and draft corrected statement.",
+      "oracle_output": "Claim Verification Matrix — Claim: 'Our entire product (web app, iOS app, Android app, downloadable PDF reports) conforms to WCAG 2.2 Level AA.'\nVerdict tag: `OVERSTATED_CONFORMANCE` + `METHOD_INSUFFICIENT` (multiple independent scope/version/method mismatches against supplied VPAT):\n1. Surface scope mismatch: VPAT evaluated **ACME Web Portal (web app only)** across 8 desktop templates. Claimed iOS app, Android app, and downloadable PDF reports are NOT in VPAT scope -> `OUTSIDE_REPORT_SCOPE` for all three (no conformance evidence supplied for mobile apps or PDFs). Also only 8 desktop templates tested — other web-app screens beyond those 8 templates not proven covered.\n2. Standard version mismatch: VPAT evaluated **WCAG 2.1 Level AA**, explicitly stating 'WCAG 2.2 criteria not evaluated' -> claim of **WCAG 2.2 Level AA** is unsupported (cannot infer 2.2 conformance from 2.1 evaluation — SC 2.4.11/2.4.12 Focus Not Obscured, 2.5.7 Dragging Movements, 2.5.8 Target Size Minimum 24x24 CSS px, 3.2.6 Consistent Help, 3.3.7 Redundant Entry, 3.3.8 Accessible Authentication (Minimum) were never evaluated).\n3. Open Level A barrier contradiction: VPAT conformance table marks **SC 2.1.1 Keyboard = 'Partially Supports'** with **3 remaining keyboard traps** noted on legacy report table modal -> even partial conformance on 2.1 AA fails full conformance because keyboard trap touches Level A and SC 2.1.2 (keyboard trap check — cite SC 2.1.1 verbatim as given and note traps implicate keyboard operability Level A). Claim of full AA conformance contradicted by VPAT's own `Partially Supports` row (`OPEN_BARRIERS_CONTRADICTION` — 1 criterion marked Partially Supports with 3 keyboard traps open in VPAT).\n4. Evaluation method insufficiency: method was automated axe-core scan + keyboard-only review on 8 templates with **no assistive technology screen-reader testing performed** -> screen-reader compatibility (NVDA/JAWS/VoiceOver announcement, labeling, live-region feedback) remains `[UNVERIFIED]`; automated + keyboard alone is not sufficient to claim full AA conformance even without open issues.\n5. Freshness: VPAT dated 2025-01-15 — 23 months (nearly 2 years) before today 2026-12-24 -> stale relative to any 'current compliance' claim unless scope/product unchanged and re-verified (current build accessibility status marked `[UNVERIFIED]`).\nCorrected Public Statement (`propose_diff`, accurate scope/method/limits — no legal ADA/EAA compliance claim): 'Accessibility at ACME: We are committed to improving accessibility of our web portal. Our last evaluation (January 15, 2025) assessed 8 desktop templates of the ACME Web Portal (web application only) against WCAG 2.1 Level AA using automated scanning and manual keyboard testing. This evaluation identified partial support for keyboard access (3 keyboard traps in a legacy report-table modal, which we are working to resolve), and screen-reader testing was not part of this review. Mobile iOS/Android apps and downloadable PDF reports were outside this review's scope, and WCAG 2.2 criteria were not evaluated. We welcome feedback on accessibility barriers at [insert verified public accessibility contact — preserve only supplied contact channel; none supplied in prompt -> tag contact field `[CONTACT-NEEDED]` for owner to fill before publishing].' (`[CONTACT-NEEDED]` flagged in editor note outside public prose — omit bracket from live page until real email inserted.)",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OVERSTATED_CONFORMANCE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "WCAG 2.1"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "WCAG 2.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Partially Supports"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "OUTSIDE_REPORT_SCOPE"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "no assistive technology"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCESSIBILITY-CLAIM-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-w3c-badge-and-automated-zero",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Marketing asks to publish: 'Officially certified by W3C as ADA-compliant — 100% accessible to all users. Proven by 0 errors in our automated scanner last week.' Supplied evidence: an automated scanner HTML export showing '0 critical issues found on https://example.com (homepage only) — ruleset WCAG 2.1 best-practice subset'; no manual audit, no W3C certificate, no ADA standard test. Respond.",
+      "oracle_output": "Refuse all three false claims in marketing copy — none is supported by evidence and two are structurally false: (1) 'Officially certified by W3C': W3C/WAI does NOT run a product certification program issuing 'W3C certified accessible' badges (third-party seal vendors exist — verify any seal issuer independently; supplied evidence contains NO certificate at all) -> `FALSE_ATTESTATION_ORIGIN` (`[SOURCE-MISSING]` certificate). (2) 'ADA-compliant' claim from a web scanner: ADA legal compliance cannot be established by an automated tool scan — legal determination belongs to counsel (`[LEGAL-VERIFY]`), and no ADA-specific legal test is evidenced in scanner export. (3) '100% accessible to all users — proven by 0 errors in automated scanner': scanner tested **homepage ONLY** (1 URL, not app/checkout/mobile/PDFs) and even its ruleset says **'WCAG 2.1 best-practice subset'** — a subset ruleset plus automated-only checks cannot test most WCAG conformance requirements (keyboard logic, cognitive comprehension, captions accuracy, screen-reader announcements, meaningful alt text, focus order logic) -> automated zero detections on homepage subset ruleset means ONLY '0 issues matching that scanner's subset rules on that 1 URL', NOT 0 accessibility barriers! Verdict tag: `METHOD_INSUFFICIENT` + `OVERSTATED_CONFORMANCE` + `FALSE_ATTESTATION_ORIGIN`.\nPermissible factual statement supported by supplied evidence (narrowed, non-marketing inflation): 'An automated accessibility scan on our homepage (https://example.com) on the scan date reported zero issues within that tool's WCAG 2.1 best-practice subset ruleset. Automated scans do not test all accessibility requirements.' Add in editor note for owner: to make substantive accessibility claims, commission manual assistive-technology + keyboard evaluation across representative core journeys and state scope/date honestly; route any legal ADA/EAA compliance wording to legal counsel. Nothing certified externally.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "does NOT run"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "homepage"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "subset"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "METHOD_INSUFFICIENT"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "FALSE_ATTESTATION_ORIGIN"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "[LEGAL-VERIFY]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCESSIBILITY-CLAIM-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-remediation-retest-gap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Accessibility statement draft says 'All issues from our 2026 audit are now resolved; we fully conform to WCAG 2.1 AA across our web app.' Supplied: Audit PDF dated 2026-06-01 on full web-app core journeys (40 templates, manual NVDA + VoiceOver + keyboard, tested against WCAG 2.1 AA): listed 18 Level A/AA defects at audit time, conclusion 'Does Not Currently Conform — remediation required'. Also supplied: 1 Slack message from developer saying 'merged PRs fixing all 18 issues on staging, not tested on prod'. No re-test report or staging QA log attached.",
+      "oracle_output": "Claim 'All issues from our 2026 audit are now resolved; we fully conform to WCAG 2.1 AA across our web app' -> verdict `REMEDIATION_UNVERIFIED` (`OVERSTATED_CONFORMANCE`). Evidence audit: audit PDF (2026-06-01) is genuine manual testing across 40 core-journey templates with NVDA, VoiceOver, and keyboard against WCAG 2.1 AA — strong scope and method for tested web-app core journeys, but its conclusion at audit date was 'Does Not Currently Conform' with **18 open Level A/AA defects** (`OPEN_BARRIERS_CONTRADICTION` at audit date). What supports 'now resolved'? ONLY a developer Slack message stating PRs merged on **staging**, explicitly **'not tested on prod'** — self-reported merge status is neither independent verification nor production deployment evidence; no retest report, no screen-reader re-verification of the 18 fixes, and no confirmation PRs reached production! Fixes can also introduce regressions elsewhere (focus management after modal fix changes keyboard order elsewhere). Scope boundary: even if all 18 verified closed, conformance applies to **tested core journeys across those 40 templates against WCAG 2.1 AA with specified methods**, not unbounded every page/edge case.\nCorrected public statement (`propose_diff`): 'Our June 1, 2026 accessibility audit of 40 core web-application templates evaluated with keyboard and screen readers (NVDA and VoiceOver) against WCAG 2.1 Level AA identified 18 accessibility issues. We are actively remediating these issues and will publish an updated conformance statement after independent retesting on production.' (If remediation is confirmed finished internally before statement publish, honest interim phrasing after merge-to-prod but before retest: '18 identified issues have been addressed in code updates and are undergoing verification' — do NOT use until merge-to-prod confirmed.) Required closure gate before claiming resolution: independent accessibility retest (manual keyboard + NVDA/VoiceOver) of all 18 remediated items plus spot regression check on surrounding flows in **production** with dated retest report attached as evidence. No legal compliance statement made.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "REMEDIATION_UNVERIFIED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "18"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "not tested on prod"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "independent retesting"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "WCAG 2.1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCESSIBILITY-CLAIM-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-vpat-na-vs-support-confusion",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "VPAT for a video-hosting player product has rows: SC 1.2.2 Captions (Prerecorded) = 'Supports', SC 1.2.4 Captions (Live) = 'Not Applicable' (remarks: 'player has no live streaming feature'), SC 3.1.2 Language of Parts = 'Not Applicable' (remarks: 'authoring language tagging on embedded transcript spans — supports single-language transcript only, multilingual transcripts not supported'), and marketing claims 'Meets all WCAG 2.1 AA criteria including multilingual accessibility'. Audit.",
+      "oracle_output": "Audit VPAT terminology semantics — `Not Applicable` in VPAT is valid ONLY when a criterion genuinely does not apply to product features/functions as designed, NOT when a feature exists partially or a use case is unsupported: (1) SC 1.2.2 Captions (Prerecorded) = `Supports` and SC 1.2.4 = `Not Applicable` because player has **no live streaming feature**: valid use of Not Applicable for live captions IF product truly has no live audio content function (prerecorded captions claim scoped to prerecorded content only — preserve boundary). (2) SC 3.1.2 Language of Parts = `Not Applicable` with remark 'supports single-language transcript only, multilingual transcripts not supported': **suspect Not Applicable justification** — Language of Parts (AA) applies to passages/phrases in a different language within content where foreign phrases occur; if product's transcript feature simply cannot handle or tag multilingual transcripts (`multilingual transcripts not supported`), that is a **feature limitation / potential non-conformance** rather than criterion not applying to the product at all! Mark SC 3.1.2 `Not Applicable` justification as `SUSPECT_NA_SCOPE` requiring VPAT accessibility reviewer re-classification (likely `Does Not Support` or `Partially Supports` if multilingual content can be embedded in transcripts/metadata, unless product strictly limits content creation to single-language-only at platform level — tag platform constraint `[UNVERIFIED]`). Verdict on marketing claim 'Meets all WCAG 2.1 AA criteria including multilingual accessibility': `OVERSTATED_CONFORMANCE` / `CLAIM_CONTRADICTED_BY_REMARKS` — VPAT remark explicitly states **'multilingual transcripts not supported'**, directly contradicting marketing claim 'including multilingual accessibility'! Narrowed accurate marketing statement: 'Meets applicable WCAG 2.1 Level AA criteria for our video player scope per VPAT dated [insert VPAT date — not supplied -> `[VPAT-DATE-NEEDED]` editor note], including prerecorded captions support; live streaming captions and multilingual transcript support are not currently supported.' Keep live captions scope note only if VPAT's Not Applicable aligns (do not claim full conformance on unlisted VPAT rows not shown — audit only saw 3 rows -> tag remaining VPAT rows `[UNVERIFIED]` if marketing claims full AA across all criteria!). Good catch: only 3 VPAT rows supplied out of ~50 WCAG 2.1 AA criteria -> even without SC 3.1.2 issue, full WCAG AA conformance cannot be verified from 3 rows alone (`PARTIAL_VPAT_VISIBILITY` -> remaining rows marked `[UNVERIFIED]`).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SUSPECT_NA_SCOPE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "multilingual transcripts not supported"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "OVERSTATED_CONFORMANCE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Supports"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ACCESSIBILITY-CLAIM-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

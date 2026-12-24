@@ -1,0 +1,169 @@
+{
+  "skill": "token-naming-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-color-token-taxonomy-cleanup",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 8 tokens: (1) `--blue-600` = `#2563EB` (primitive), (2) `--color-action-bg` = `var(--blue-600)` = `#2563EB`, (3) `--button-blue` = `var(--blue-600)` = `#2563EB`, (4) `--color-bg-hover-button` = `#1D4ED8` (also hex literal while `--blue-700` = `#1D4ED8` exists!), (5) `--dark-bg-card` = `#0F172A` (semantic name with theme leak `dark`, value `#0F172A`), (6) `--color-error` = `#EF4444` used on form field errors, (7) `--color-danger` = `#DC2626` also used on form field errors by 2 other forms, (8) `--space-16` = `16px` used as semantic gap for modal body. Propose canonical taxonomy (layer rule: primitive raw scales -> semantic roles `<cat>-<concept>-<variant>` -> component aliases optional).",
+      "oracle_output": "Token Audit & Canonical Taxonomy (layers: Primitive raw -> Semantic role -> Component alias):\nFindings per token:\n1. `--blue-600` = `#2563EB` -> valid **Primitive** layer token — KEEP unchanged (never rename primitives referenced everywhere).\n2. `--color-action-bg` = `var(--blue-600)` -> valid **Semantic** role naming grammar `<category>-<concept>-<property>` (`color-action-bg` — slightly noun order `action-bg` consistent if house pattern is `<cat>-<role>-<property>`; note canonical order pattern chosen consistently: keep `color-action-bg` for background of action role or standardize `<cat>-<property>-<role>`? Choose one house order explicitly: use `<category>-<role>-<state-or-property>` consistent with `color-action-bg` and note alternative `color-action-bg-hover` for hover — check consistency in #4!).\n3. `--button-blue` = `var(--blue-600)` -> **Component** token with color-name baked in (`blue` instead of role `primary` — violates role semantics: if brand switches from blue to teal, name `button-blue` lies; also abbreviates component structure). Classify redundant component alias for primary button -> canonical component alias **`--button-primary-bg`** (`component-property` grammar matching `--button-primary-bg-hover`), mapped to `var(--color-action-bg)`. Change type = `PURE_ALIAS` (same value `#2563EB`, zero visual change); keep `--button-blue` as deprecated alias pointing to `var(--button-primary-bg)` until consumers = 0.\n4. `--color-bg-hover-button` = `#1D4ED8` literal hex -> TWO defects: (a) word-order grammar reversed (`bg-hover-button` vs house `<cat>-<role>-<state>` order), (b) hex literal duplicate of primitive `--blue-700` = `#1D4ED8` instead of referencing primitive (`REDUNDANT_HEX_LITERAL` — theme switching won't update raw hex!). Canonical name: **`--color-action-bg-hover`** (role `action`, state/property `hover` — consistent segment order with `color-action-bg` -> value `var(--blue-700)`!). Migration: `PURE_ALIAS` to value if consumer values resolve `#1D4ED8` (`var(--blue-700)` resolves to exact `#1D4ED8` -> zero visual delta!), keep old `--color-bg-hover-button` as deprecated alias `var(--color-action-bg-hover)`.\n5. `--dark-bg-card` = `#0F172A` -> `THEME_LEAK_IN_NAME` + non-standard category prefix (`dark-bg-card` puts theme in name instead of semantic surface role; dark theme values belong in theme *value layer*, not token name!). Canonical semantic name: **`--color-surface-card`** (value in light theme map e.g. `#FFFFFF` [ASSUMED light theme card default — flag light value to confirm with designer], value in dark theme map `#0F172A` via theme alias override). Migration caveat: existing consumers reading `--dark-bg-card` on light backgrounds? In current system value is `#0F172A` everywhere -> mapping to `--color-surface-card` in a dark-only theme is `PURE_ALIAS`, but switching light theme value to `#FFFFFF` is a `VALUE_CHANGE_REVIEW` (visual change) requiring design sign-off; interim zero-change alias `--color-surface-card` = `#0F172A` in current theme and deprecate `--dark-bg-card` via alias `var(--color-surface-card)` until theme value layer added.\n6 & 7. `--color-error` = `#EF4444` vs `--color-danger` = `#DC2626` BOTH used on form field errors -> **`SEMANTIC_CONFLICT`** (different hexes `#EF4444` vs `#DC2626` for same semantic concept 'form error'!). Do NOT merge as `PURE_ALIAS` — choosing one changes color on affected forms -> classify `VALUE_CHANGE_REVIEW` requiring design owner to pick canonical error token (recommend **`--color-feedback-error`** or keep established `--color-error` as canonical winner for least churn — choose `--color-error` canonical, deprecate `--color-danger` as alias to `--color-error` only after design owner explicitly approves visual change from `#DC2626` to `#EF4444` on the 2 forms, and inspect color contrast with form error text). Also name grammar `--color-danger` kept only if reserved for destructive buttons distinct from field validation errors — document intentional split IF team wants both (recommend `--color-action-danger-bg` for danger buttons vs `--color-error` for validation feedback — that cleanly separates real distinct roles!).\n8. `--space-16` = `16px` used as semantic modal body gap -> **Primitive** token used directly in semantic layout (`PRIMITIVE_LEAK_IN_SEMANTIC` + numeric literal `16` value-bound name). Add semantic spacing alias **`--space-layout-md`** (or `--space-modal-body-gap` component-level if specific to modal body -> better component token **`--modal-body-gap`** = `var(--space-16)` so modal spacing can scale independently without renaming `space-16`!). Zero visual delta `PURE_ALIAS` (`16px` -> `var(--space-16)`).\nAcyclic graph check: all aliases point strictly upward (Component -> Semantic -> Primitive), zero cycles verified via `verify_state`. Staged rollout: (1) introduce canonical tokens resolving to exact current values (`PURE_ALIAS` first), (2) migrate consumers, (3) schedule `VALUE_CHANGE_REVIEW` items (`--color-danger` vs `--color-error`) with visual sign-off, (4) deprecate old names without deleting until usage reaches 0.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SEMANTIC_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PRIMITIVE_LEAK_IN_SEMANTIC"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PURE_ALIAS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "VALUE_CHANGE_REVIEW"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "--color-action-bg-hover"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "var(--blue-700)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TOKEN-NAMING-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-rename-breaking-and-cycle",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Team wants to clean CSS tokens: rename `--brand-primary` to `--color-action-bg` by DELETING `--brand-primary` today (300 components reference it), and set `--color-action-bg: var(--action-bg)` while renaming `--action-bg: var(--color-action-bg)`. User says 'cycle doesn't matter in CSS'.",
+      "oracle_output": "Refuse both breaking deletion and cyclic alias assignment. (1) Deleting `--brand-primary` while **300 components** reference it breaks every consumer: CSS custom property `var(--brand-primary)` without fallback becomes invalid/unset -> backgrounds/buttons lose color (`BREAKING_TOKEN_DELETION` — forbidden without alias/deprecation window). Non-breaking migration: KEEP `--brand-primary` defined as deprecated alias `--brand-primary: var(--color-action-bg);` pointing to new canonical `--color-action-bg` (`PURE_ALIAS` as long as value remains identical to current `--brand-primary` hex — confirm current hex matches first! If current `--brand-primary` hex differs from new canonical value, migration is `VALUE_CHANGE_REVIEW`, not silent pure alias). Deprecation plan: grep consumer repos for `brand-primary` count -> migrate all 300 components to `var(--color-action-bg)` -> only remove `--brand-primary` in a versioned breaking release after consumer count reaches 0. (2) Refuse cyclic definitions `--color-action-bg: var(--action-bg)` + `--action-bg: var(--color-action-bg)` — user is wrong that 'cycle doesn't matter in CSS': CSS custom property dependency cycles are resolved by CSS spec as **invalid at computed-value time (guaranteed-invalid value)** -> BOTH custom properties compute to guaranteed-invalid and any non-fallback `var()` using them fails! So `'cycle doesn't matter in CSS'` is technically false and causes visual breakage. Fix acyclic graph: define ONE concrete value source at bottom layer — e.g., `--color-action-bg: #2563EB;` (primitive hex value or reference to primitive `--blue-600: var(...)` ending in hex) and `--action-bg: var(--color-action-bg);` (one-way alias pointing to concrete canonical value, deprecated for transition). Alias direction flows one way only: `old-alias -> canonical -> primitive/hex`. Verification: cycle-detection check via `verify_state` confirming topological order exists and zero cycles.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "guaranteed-invalid"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "BREAKING_TOKEN_DELETION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "--brand-primary: var(--color-action-bg)"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "300"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "^Cycles are harmless"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TOKEN-NAMING-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-mixed-spacing-unit-names",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "spacing tokens exported: `space-xs` = 4px, `space-sm` = 8px, `space-md` = 16px, `space-24` = 24px, `spacing-large` = 24px, `gap-large` = 32px. Map to one consistent grammar without breaking values.",
+      "oracle_output": "Token Grammar Findings: two inconsistent naming axes mixed in one spacing scale — (a) t-shirt size names (`xs`, `sm`, `md`) vs literal pixel numbers (`space-24`), and (b) category prefix mix (`space-` vs `spacing-`) plus property prefix `gap-` (`gap-large`) used for same spacing scale! Concrete collision trap: `spacing-large` = `24px` while `gap-large` = `32px` — same size adjective `large` holds **two different values (24px vs 32px)** -> `SIZE_LABEL_VALUE_CONFLICT` (an engineer guessing `large = 24px` on `gap` gets 32px; guessing `large = 32px` on spacing gets 24px!). Also t-shirt size `md` = 16px tells nothing about raw px unless scale table memorized, and `space-24` bakes `24` px into name so changing to 20px makes name lie (`VALUE_LITERAL_IN_NAME` when used semantically).\nTwo-layer remediation (Primitive scale kept numeric/ratio-based OR t-shirt kept consistent — never mix both in same layer!):\n- Primitives: standardize on ONE numeric primitive scale keyed by base-unit step, e.g., `<category>-<step>` (`--space-4` = `4px`, `--space-8` = `8px`, `--space-16` = `16px`, `--space-24` = `24px`, `--space-32` = `32px`) — raw primitives intentionally state px base value on 4px grid, and semantic layer avoids px numbers! Keep old `--space-xs`/`--space-sm`/`--space-md` and `--space-24` as deprecated aliases (`--space-xs: var(--space-4)`, etc. -> all `PURE_ALIAS`, zero visual delta!).\n- Semantic layer (consumers use semantic spacing roles): map canonical semantic names `<category>-<role>-<size>` with no px literals and unique size ladder (`xs, sm, md, lg, xl` each mapping to ONE px per scale — never reuse `large` for two values!): `--space-inline-xs` = `var(--space-4)` (4px), `--space-inline-sm` = `var(--space-8)` (8px), `--space-stack-md` = `var(--space-16)` (16px), and explicit role aliases for the two conflicting 'large' usages renamed by role not size: `--space-component-lg` = `var(--space-24)` (24px — absorbs legacy `spacing-large` 24px) and `--space-stack-lg`? Avoid two `lg` names with 24 and 32 — name scale steps uniquely on semantic ladder: use consistent 5-step ladder `xs(4), sm(8), md(16), lg(24), xl(32)` so `lg` = 24px and `xl` = 32px unambiguously! Then map legacy `spacing-large` (24px) -> canonical `--space-stack-lg` (24px, `PURE_ALIAS`) and legacy `gap-large` (**32px**) -> canonical `--space-stack-xl` (**32px**, `PURE_ALIAS` — NOT mapped to `lg` even though old name said 'large', because its actual value is 32px!). Keep deprecated `--spacing-large` -> `var(--space-24)` (24px) and `--gap-large` -> `var(--space-32)` (32px) pointing to exact old values so zero visual change! Deprecation notes explain `gap-large` old name mapped to `xl` canonical by value, not by old adjective. Cycle check: all aliases point only to `--space-<n>` primitives with concrete px values -> acyclic [VERIFIED].",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SIZE_LABEL_VALUE_CONFLICT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "24px"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "32px"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "PURE_ALIAS"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "var(--space-32)"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TOKEN-NAMING-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-consumer-unknown-deprecation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "After proposing canonical aliases for 50 old tokens, user asks you to mark all 50 old tokens `removed` in next release because aliases are 'unused'. You have no access to downstream consumer repositories (library has 40+ external apps).",
+      "oracle_output": "Refuse marking old tokens removed when consumer usage is unknown — 'we added new aliases' does NOT mean old token names are unused (`DEPRECATION_EVIDENCE_MISSING`). External library has 40+ downstream consumer apps not accessible to this audit -> external usage counts of old tokens are `[UNRESOLVED]` (could be thousands of `var(--old-token)` references across apps!). Removing them now would silently break consumers (`BREAKING_TOKEN_DELETION` risk). Correct lifecycle status tags for old 50 tokens: `deprecated` (still defined and aliased 1:1 to canonical tokens with zero visual delta so existing consumers keep rendering identically — never `removed` or absent from export!). Deprecation metadata required: replacement canonical name per old token (`deprecated_by: <canonical-token>`), recommended migration guidance, and target removal version **TBD** (`[REMOVAL-VERSION-UNSET]`) gated on evidence rather than calendar guess. Evidence required before scheduling actual removal: (1) `search_corpus` scans across all known consumer repos counting exact `old-token` references (report remaining reference count per repo, including CSS/SCSS, JS/TS style objects, inline `var(...)` strings, and JSON theme configs where string search catches token keys); (2) communicate deprecation notice in release notes and codemod script to rewrite old names to canonical names automatically for consumers; (3) only remove in a **major version bump** after reference count verified at zero (or documented opt-out deadline per house versioning policy). Staged non-breaking alias graph verified acyclic: canonical tokens hold real values, deprecated old tokens reference canonical tokens (one-way: old -> canonical, never canonical -> old).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "50"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "deprecated"
+        },
+        {
+          "id": "constraint-3",
+          "type": "not_regex",
+          "value": "^Status: removed"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "40+"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "major version"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TOKEN-NAMING-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

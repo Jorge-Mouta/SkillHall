@@ -1,0 +1,49 @@
+{
+  "skill": "counter-evidence-briefer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Build an evidence-backed counter-case to our memo claiming 'microservices cut development cost by 40%'.",
+      "Test our pitch claim 'remote teams are always less productive' against primary studies.",
+      "Find primary counterexamples to our assumption that users prefer fewer onboarding steps.",
+      "Stress-test our thesis that bigger models always reduce hallucination rates.",
+      "Write a counter-brief on our board proposal that Q4 marketing spend doubles retention.",
+      "Steelman the opposition to our plan to deprecate the free API tier.",
+      "Find where our benchmark-based claim 'tool X is 2x faster for all workloads' breaks down.",
+      "Audit our internal whitepaper's main causal claim and bring disconfirming evidence.",
+      "Give me the strongest evidence AGAINST migrating our monolith to serverless.",
+      "Test my startup hypothesis that lowering price always increases total profit."
+    ],
+    "near_miss_negatives": [
+      "Edit my essay's sentence structure and rhetorical transitions.",
+      "Write a persuasive speech supporting our proposal with no counterpoints.",
+      "Copyedit footnote formatting in my manuscript.",
+      "Write a neutral introduction to microservices.",
+      "Design UI mockups for the new pricing page."
+    ],
+    "sibling_distractors": [
+      "Critique argument structure and logical fallacies in this manuscript.",
+      "Write a balanced decision-grade research brief on microservices."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Challenge our assumption that caching always lowers database load.",
+      "Build a red-team evidence brief against a vendor's 99% accuracy claim.",
+      "Test a proposal thesis with primary counter-studies and scope checks."
+    ],
+    "near_miss_negatives": [
+      "Improve vocabulary style in my essay.",
+      "Write marketing copy defending our product.",
+      "Summarize a single PDF's table of contents."
+    ],
+    "sibling_distractors": [
+      "Audit logic gaps and unsupported jumps in my argument prose.",
+      "Write a technical research brief comparing architecture options."
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "skill": "security-policy-drafter",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Rewrite our vague password and access policy into testable MUST clauses with verification checks.",
+      "Draft a data classification and handling policy for customer PII across cloud and laptops.",
+      "Turn our security principles slide into an enforceable internal access-control policy.",
+      "Add an exception process with expiry and compensating controls to this security policy.",
+      "Find vague words like 'appropriate' and 'timely' in our draft policy and rewrite them.",
+      "Draft a clean laptop and BYOD security baseline policy for a 200-person company.",
+      "Write a vendor access policy with role owners and offboarding deadlines.",
+      "Convert our ad-hoc secret management guidelines into a formal policy document.",
+      "Audit our security policy for clauses with no named owner or verification method.",
+      "Create a policy template for secure software development lifecycle controls."
+    ],
+    "near_miss_negatives": [
+      "Threat-model our Kubernetes ingress architecture.",
+      "Give legal advice on GDPR Article 32 compliance.",
+      "Redline confidentiality clauses in a vendor MSA.",
+      "Write an incident response playbook for ransomware containment.",
+      "Audit IAM role trust policies in our AWS account."
+    ],
+    "sibling_distractors": [
+      "Facilitate threat modeling on a system data-flow diagram.",
+      "Audit IAM permission matrices for excessive privileges."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Draft testable access-review rules and offboarding SLAs for an internal security policy.",
+      "Write exception-handling and approval clauses for security policy deviations.",
+      "Rewrite aspirational security guidelines into numbered MUST/MUST NOT policy rules."
+    ],
+    "near_miss_negatives": [
+      "Perform a penetration test on our VPN gateway.",
+      "Draft binding indemnity clauses for a contract.",
+      "Write legal advice on employee monitoring laws in Germany."
+    ],
+    "sibling_distractors": [
+      "Audit permission matrices for least-privilege violations.",
+      "Design document structure for a multi-section technical handbook."
+    ]
+  }
+}

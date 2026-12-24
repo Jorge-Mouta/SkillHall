@@ -1,0 +1,49 @@
+{
+  "skill": "table-context-packet-builder",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this 2GB CSV of orders into a 4000-token context packet so I can ask questions about it.",
+      "Give me a safe table packet with exact full-table aggregates plus 100 random sample rows under 6000 tokens.",
+      "Agents keep summing 50 sample rows as total sales — build a packet with guardrails.",
+      "Sample this 500,000-row CSV without leaking customer emails or phone numbers into context.",
+      "Build a stratified table context packet covering rare plan tiers and common tiers.",
+      "Create a token-budgeted CSV context packet with exact group counts computed by Python.",
+      "Package this 80-column wide table into 5000 tokens without dropping key columns.",
+      "Prepare a table packet for an agent to analyze churn patterns from 1 million rows.",
+      "Make a seeded random sample and exact population summary for a transaction table.",
+      "Show me how to feed a large JSONL dataset to an LLM without sample-to-population confusion."
+    ],
+    "near_miss_negatives": [
+      "Profile every column distribution across this dataset without a token limit.",
+      "Write a SQL query for a production PostgreSQL warehouse.",
+      "Clean duplicate customer rows in place in my CSV.",
+      "Design a data warehouse star schema.",
+      "Optimize slow SQL queries with indexes."
+    ],
+    "sibling_distractors": [
+      "Profile tabular datasets for null rates and distributions.",
+      "Save prompt tokens on long text inputs."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create a token-bounded CSV packet with exact precomputed group sums and labeled sample rows.",
+      "Help me give an agent safe access to a 10-million-row table summary under 3000 tokens.",
+      "Build a redacted table sample packet with full-table row counts verified."
+    ],
+    "near_miss_negatives": [
+      "Run live analytics queries on Snowflake.",
+      "Deduplicate my spreadsheet rows.",
+      "Audit metric definitions for finance KPIs."
+    ],
+    "sibling_distractors": [
+      "Run a full dataset profile on column distributions.",
+      "Reduce system prompt token usage."
+    ]
+  }
+}

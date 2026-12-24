@@ -1,0 +1,49 @@
+{
+  "skill": "dataset-snapshot-pin-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our model training data loader — it runs SELECT * FROM prod.events with CURRENT_DATE.",
+      "Check if our analysis notebook's CSV URLs have content hashes or just 'latest.csv'.",
+      "Why can't we reproduce last month's report numbers even though the code didn't change?",
+      "Verify SHA-256 of our local training CSVs against snapshot manifest entries.",
+      "Audit our ETL configs for backfillable date partitions assumed immutable.",
+      "Replace SELECT * inputs with pinned column projections and snapshot versions.",
+      "Check warehouse time-travel snapshot clauses and their retention expiry in our SQL.",
+      "Build a snapshot-manifest template for our research dataset build pipeline.",
+      "Find runtime date macros in our SQL files that make reruns non-reproducible.",
+      "Audit whether data/raw/latest.csv is gitignored and unpinned in our repo."
+    ],
+    "near_miss_negatives": [
+      "Audit Python virtualenv lockfiles and random seeds in training script.",
+      "Schedule DAG retries and task dependencies in Airflow.",
+      "Verify code signing certificates on Docker images.",
+      "Clean null values in a dataset.",
+      "Design a database schema migration."
+    ],
+    "sibling_distractors": [
+      "Audit reproducibility package environment versions and seeds.",
+      "Audit ETL pipeline data quality stages."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Pin training data inputs to immutable snapshot IDs and SHA-256 digests.",
+      "Find unpinned live-table queries in our analytics SQL repo.",
+      "Check consistency of local data snapshot hashes with our data lockfile."
+    ],
+    "near_miss_negatives": [
+      "Audit Docker base image digests for build reproducibility.",
+      "Optimize Spark shuffle partitions.",
+      "Run data backfill jobs."
+    ],
+    "sibling_distractors": [
+      "Audit data provenance metadata on artifacts.",
+      "Check ETL pipeline reliability."
+    ]
+  }
+}

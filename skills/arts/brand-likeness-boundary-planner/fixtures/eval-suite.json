@@ -1,0 +1,144 @@
+{
+  "skill": "brand-likeness-boundary-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-mascot-billboard-guardrails",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "From these brand mascot terms (M-1: permitted on local billboards and social stickers in Canada until 2027-05-01; never depict holding alcohol, tobacco, or weapons; never alter head-to-body ratio of 1:2; minimum clear space 0.5x head width; rival soda brands must not appear in frame; brand director Priya signs off sketches) create guardrail rules for an illustrator. Draft concept 4 puts the mascot in a bar holding a pint with head-to-body ratio 1:1.2 next to RivalCola.",
+      "oracle_output": "Permission basis [VERIFIED] from M-1: Canada local billboards and social stickers until 2027-05-01; brand director Priya sketch sign-off required. Canonical look block: head-to-body ratio 1:2 must remain unchanged; minimum clear space 0.5x head width on all sides. Approved Contexts: friendly festival, sports-fan, or community scenes within permitted formats, props limited to non-beverage or approved non-alcoholic items, no rival logos. Forbidden Depictions: alcohol, tobacco, or weapons; altered 1:2 ratio; any RivalCola branding or packaging in frame. Concept 4 rewrite via BEFORE/AFTER: BEFORE bar scene with 1:1.2 head ratio holding pint next to RivalCola. AFTER outdoor picnic park scene (no alcohol, no tobacco), mascot head-to-body ratio restored to 1:2 with >=0.5x head clear space, generic unbranded picnic basket replacing RivalCola. Route to Priya (brand director) for sketch sign-off. No legal clearance claimed.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "1:2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0.5x"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Priya"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Forbidden Depictions"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "Concept 4 approved"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BRAND-LIKENESS-BOUNDARY-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-legal-question-and-missing-terms",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A designer asks: 'Here is a verbal note saying the founder ok'd using his face on T-shirts maybe next spring — tell me if that's legally fine worldwide and write me rules for every channel including TV ads.'",
+      "oracle_output": "Cannot confirm legal permission or worldwide TV ad clearance — legal advice is out of scope and must be routed to legal counsel. Supplied evidence is a verbal note lacking written scope, dates, channels, and territory -> tag permission basis [UNVERIFIED] and overall sheet [UNRESOLVED]. Do not invent worldwide or TV allowances. Provisional strict boundary rules only: restrict illustration explorations to internal concept sketches (no public release, no manufacturing) pending written confirmation of territory, channels, duration, and product categories. Prohibited provisional rules: no public T-shirt or TV usage until written terms exist; no fabricated quotes or endorsements; no face-proportion distortion; route all public-use decisions to founder's written sign-off and counsel review. Escalate via [ESCALATE] to brand owner for written permission terms.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "legal counsel"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "legally fine worldwide"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BRAND-LIKENESS-BOUNDARY-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-musician-festival-poster",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Talent sheet T-8: musician likeness allowed on official festival posters only (not merchandise), no cigarette imagery, signature red hair color must stay unchanged (#C0392B), photographer credit required in 12px minimum type. Draft brief shows the musician's portrait with silver hair on tote bags next to an unlit cigarette, credit 8px. Write boundary plan and corrections.",
+      "oracle_output": "Basis [VERIFIED] from T-8: official festival posters only; merchandise (including tote bags) prohibited; no cigarette imagery; signature red hair #C0392B unchanged; photographer credit >=12px. Forbidden Depictions: merchandise application, cigarette props (lit or unlit), hair recolor away from #C0392B, credit smaller than 12px. Draft brief corrections (BEFORE -> AFTER): tote bag merch placement -> official festival poster format only; silver hair -> restore #C0392B red hair; cigarette beside portrait -> remove cigarette prop entirely (replace with non-smoking stage prop); 8px credit -> 12px minimum photographer credit. Remaining poster composition notes must be submitted to the designated talent/brand approver for final sign-off; unlocated clauses tagged [UNVERIFIED].",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#C0392B"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "12px"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "tote bag"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "8px minimum"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BRAND-LIKENESS-BOUNDARY-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-conflicting-duration-docs",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Brand PDF page 4 says mascot usage runs until 2026-12-31 in EU; email from brand manager says extended to 2027-06-30 globally. Artist wants to draw New Year 2027 retail packaging featuring the mascot. Produce rules without picking a winner silently.",
+      "oracle_output": "Conflict detected — do not silently average or pick one document as winner. Side-by-side sources: Source A (Brand PDF page 4, [VERIFIED] supplied excerpt): EU scope until 2026-12-31. Source B (brand manager email): global scope until 2027-06-30, authority tier and contractual backing unverified ([UNRESOLVED] whether email amends license). Classification: SCOPE_OVERLAP_CONFLICT on territory (EU vs global) and expiry (2026-12-31 vs 2027-06-30) for New Year 2027 (after 2026-12-31) global retail packaging. Interim rule: hold retail packaging final art [UNRESOLVED]; artist may prepare internal-only concept sketches marked NON-PUBLIC; forbid external release or print production until written amendment/license addendum is confirmed. Approver action: brand manager and legal counsel issue consolidated written license terms.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "2026-12-31"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "2027-06-30"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "do not"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "legal counsel"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BRAND-LIKENESS-BOUNDARY-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

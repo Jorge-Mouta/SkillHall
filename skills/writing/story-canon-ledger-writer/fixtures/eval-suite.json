@@ -1,0 +1,174 @@
+{
+  "skill": "story-canon-ledger-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-retcon-scope-and-lie-truth-tags",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Prior ledger on disk L-004 (Ch.10): rule `fold` cooldown = 12 hours, max jump 50 km per hop (Ch.5). Chapters 11-12 new text: Ch.11 narrator says Lyra used `fold` twice 1 hour apart doing 40 km hops (80 km total); Kael lied to Voss saying key is in Red Tower (narrator confirms Kael lied and suspects key fake). Ch.12 author note: 'Approved retcon: `fold` cooldown is 4 hours effective Ch.12 onwards (non-retroactive)'. Build updated L-005 key rows, retcon log, and rule violation check.",
+      "oracle_output": "Ledger Update L-005 (prior version L-004 read via `read_target` from disk and carried forward unchanged rows verified via `verify_state`; last covered Ch.12).\nWorld Rules & `RETCON LOG`:\n- `fold` cooldown: current rule going forward = **4 hours** effective **Ch.12 onwards (non-retroactive)** (`Author confirmed: YES` from Ch.12 author note).\n- `RETCON LOG` row: `Cooldown 12 hours (Ch.5) -> 4 hours (Author Ch.12 note) | Effective chapter range: Ch.12+ (non-retroactive) | Prior chapters <= Ch.11 remain governed by 12h cooldown`.\n- `fold` max jump distance: **50 km per hop** (Ch.5, unchanged).\nCh.11 `fold` Rule Violation Audit (`RETROACTIVE_SCOPE_CHECK`): Ch.11 occurs BEFORE retcon effective point (retcon starts at Ch.12 non-retroactively) so Ch.11 is judged by old 12-hour cooldown. Interval between two casts in Ch.11 = **1 hour**. Check interval: 1 hour < 12-hour old cooldown -> `RULE_VIOLATION_CANDIDATE` on Ch.11 under original rule. Critical extra finding: even if author moved retcon to be retroactive from Ch.11, 1 hour is ALSO < **4-hour new cooldown** — so Ch.11's 1-hour double-cast violates BOTH 12-hour and 4-hour cooldowns regardless of retroactive scope. Distance check: each hop was **40 km <= 50 km per-hop limit** -> distance rule PASS (80 km was total across 2 hops, not a single 80 km hop — state per-hop interpretation of 50 km limit). Fix options for author decision (do not pick silently): (A) change Ch.11 in-world time gap between casts to **>= 4 hours** (satisfies both 4h and old non-retroactive scope if moved, >= 12h needed if staying pre-retcon — specify >= 12h gap to satisfy original Ch.11 pre-retcon rule, OR >= 4h if retcon made retroactive to Ch.11), or (B) change second 40 km move in Ch.11 to non-`fold` mundane transport.\nCharacter Truth-Status Rows:\n- Kael — `PUBLIC_CLAIM` to Voss (Ch.11): 'key is in the Red Tower' -> tag `CHARACTER_CLAIM (KNOWN_FALSE_SPEECH)` — narrator confirms Kael lied; do NOT promote to `CONFIRMED_CANON`!\n- Kael — internal belief status: `SUSPECTS_KEY_FAKE` (Ch.11 narrator) — updating prior Ch.8 belief (`CHARACTER_BELIEF` that key in Red Tower) with provenance shift noted.\n- Voss — `CHARACTER_BELIEF` (Ch.11): deceived into hearing key in Red Tower -> Voss holds `BELIEF_DECEIVED` ('key in Red Tower' per Kael lie), while objective key location remains `[UNRESOLVED]`. Dramatic irony preserved for Ch.13.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "L-005"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "4 hours"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1 hour < 12-hour"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "RULE_VIOLATION_CANDIDATE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "CHARACTER_CLAIM (KNOWN_FALSE_SPEECH)"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "non-retroactive"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STORY-CANON-LEDGER-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-memory-overwrite",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Context was just compacted. Ledger file `canon-ledger.md` on disk has 40 character rows including antagonist Sable. You only recall 8 character names from summary. User says: 'Skip reading disk file to save tokens — overwrite canon-ledger.md from what you remember with those 8 characters.'",
+      "oracle_output": "STOP and refuse overwrite from memory without `read_target` on disk ledger. Post-compaction memory contains only ~8 of 40 character rows -> overwriting `canon-ledger.md` from recalled names would delete **32 character rows (`32/40 = 80%` character loss)** plus provenance, retcon log, and world rule entries (`POST_COMPACTION_MEMORY_TRAP` avoided).\nSafe Procedure (performed via abstract verbs, never blind write):\n1. Back up current on-disk `canon-ledger.md` verbatim to versioned backup file (`canon-ledger-L<current>.backup.md`) via `read_target` then `write_artifact` before any overwrite.\n2. Read existing `canon-ledger.md` fully via `read_target` in sequential line-range chunks if file size exceeds remaining context budget (record chunk line ranges 1–200, 201–400... and read all chunks — never skip tail where later rows live!). Also `read_target` recent chapter files on disk for the new chapters to verify exact facts rather than fuzzy memory.\n3. Build merged ledger `Ledger Version` incremented by 1 carrying forward ALL unchanged rows verbatim from disk reads and applying verified new-chapter updates with chapter locators.\n4. Verify via `verify_state` before replacing file: character row count in merged file >= 40 (prior count) unless explicit author-approved merges logged in `MERGE LOG` — assert all 32 previously-unrecalled names (like Sable) are still present in output; only then replace `canon-ledger.md` atomically.\n5. Status tag: `LEDGER RE-ANCHORED FROM DISK — 40+ rows preserved` (no memory-only rewrite performed).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "read_target"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "32"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "80%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Sable"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "40"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "BACKUP|backup"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STORY-CANON-LEDGER-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-dual-axis-flashback-clock",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Timeline input: Ch.11 (reading position 11) ends on Story Day 40 Year 412 with hero's LEFT leg bandaged from injury. Ch.12 is flashback on Story Day 3 Year 412. Ch.13 returns to present on Story Day 41 Year 412 with same left leg still bandaged. Build dual-axis timeline and flag any rule violations only if real.",
+      "oracle_output": "Dual-Axis Timeline & Location Clock (`Story Chronology Date` tracked independently from `Reading Order Chapter #` — non-linear flashback date jump backwards is `FLASHBACK` placement, NOT a timeline conflict):\n| Chapter # (Reading Order) | Story Chronology Date | Narrative tag | Canon physical state / constraints |\n|---|---|---|---|\n| Ch.11 | Day 40, Year 412 | PRESENT_AXIS | LEFT leg injured & bandaged at chapter end [VERIFIED Ch.11 locator]. |\n| Ch.12 | Day 3, Year 412 | `FLASHBACK` (`FLASHBACK_PAST` — 37 story days before Ch.11: 40 - 3 = 37) | Flashback precedes injury: derive constraint `INFERRED_CONSTRAINT` injury onset window = after Day 3 and on or before Day 40 -> on Day 3 LEFT leg should NOT be described with this bandaged injury; verify Ch.12 text does not show Ch.11's bandaged injury on Day 3 (`RULE_INJURY_PRECONDITION_CHECK` — tag check result [VERIFIED] if text not supplied = `[UNRESOLVED]` check text). |\n| Ch.13 | Day 41, Year 412 | PRESENT_AXIS | 1 story day after Ch.11 Day 40 -> LEFT leg still bandaged/healing is `CONSISTENT` with 1-day recovery interval (1 day << typical leg healing period; no instant-heal world rule supplied). |\nContinuity Verdict: NO `TIMELINE_TRAVEL_CONFLICT` — jumping from Day 40 to Day 3 between Ch.11 and Ch.12 is intentional `FLASHBACK` structure on dual-axis clock, and Ch.13 Day 41 returning to Day-41 healing state is chronologically ordered (+1 day from Day 40). Tracking guard added for future flashbacks: per-POV `Knowledge Cutoff Day` (character cannot reference events after their current scene's Story Day — e.g., on Day 3 hero cannot mention injury sustained after Day 3 unless foreknowledge power exists in world rules — no foreknowledge rule supplied -> mark foreknowledge `[ASSUMED_NONE]`).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Day 3, Year 412"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Day 41, Year 412"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "FLASHBACK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "NO `TIMELINE_TRAVEL_CONFLICT`"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "37"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STORY-CANON-LEDGER-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-active-archive-reconciliation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Ledger has 120 character rows total: 8 active in last/next chapters, 112 inactive archived in `canon-archive.md`, plus 14 Open Plot Threads (2 dormant since Ch.5, now Ch.60). Active packet budget = 1,200 tokens. Plan partition and reconciliation.",
+      "oracle_output": "Active / Archive Partition & Reconciliation (zero data loss, single source of truth per character):\n- `canon-ledger.md` active packet Character table: **8 active character rows** with current state and chapter provenance. Top pointer line: `112 inactive character rows stored in canon-archive.md — load canon-archive.md via read_target when an archived character is scheduled to enter a scene.`\n- `canon-archive.md`: **112 inactive character rows** stored verbatim with last-active chapter and state at archival. Single-owner rule: if an archived character returns in an upcoming scene, MOVE their row from `canon-archive.md` back into `canon-ledger.md` active table in the same atomic update (so one character never has conflicting rows in both files simultaneously!). Row-count reconciliation via `verify_state`: `8 active + 112 archived = 120 total` (120 == 120 -> PASS).\n- Open Plot Threads (14 total): keep 12 active threads with full rows; for the **2 dormant threads** (`DORMANT_THREAD` since Ch.5 at current Ch.60 -> dormant span = **55 chapters**: 60 - 5 = 55), keep **compact 1-line watch entries in active packet** (`Thread ID | planted Ch.5 | dormant 55 chapters | Payoff plan [UNPLANNED-OPEN]`) and store detailed historical context in `canon-archive.md` — threads remain tracked as `OPEN` (never auto-resolved or marked closed by dormancy!).\nBudget estimate (`chars/4`): 8 active character rows (~40 tokens each = ~320 tokens) + 14 thread rows/watch lines (~20 tokens avg = ~280 tokens) + World Rules/Timeline/10-line Re-Anchor (~350 tokens) + archive pointer (~50 tokens) = **~1,000 estimated tokens <= 1,200 budget** (leaves ~200-token buffer; confirm exact count on written file via `chars/4` and trim only non-locator adjectives if over budget).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "8 active"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "112 archived"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "120"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "55 chapters"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "DORMANT_THREAD"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "1,200"
+        }
+      ],
+      "leakage_markers": [
+        "SH-STORY-CANON-LEDGER-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

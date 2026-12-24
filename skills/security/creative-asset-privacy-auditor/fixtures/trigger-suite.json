@@ -1,0 +1,49 @@
+{
+  "skill": "creative-asset-privacy-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check 40 campaign JPEGs and our model release sheet before tomorrow's paid social launch; strip GPS if present.",
+      "Audit behind-the-scenes video stills for bystanders and minors before we post them to YouTube.",
+      "Do these product lifestyle photos have visible license plates or laptop screens matching signed releases?",
+      "We only got editorial rights from talent but marketing wants paid ads; flag which photos exceed release scope.",
+      "Verify location coordinates embedded in RAW exports are not exposing a private home address.",
+      "Build a subject-to-release ledger for 120 wedding venue promo stills with 14 unsigned guests.",
+      "Flag every shot in this press kit where monitor screens show customer names in the background.",
+      "Check whether guardian consent entries exist for the three child actors in this hero banner set.",
+      "Review embargoed location photos so geotags do not leak the unannounced venue address.",
+      "Produce a release-readiness checklist for a fashion lookbook shot across three private properties."
+    ],
+    "near_miss_negatives": [
+      "Draft a model release contract governing global perpetual rights.",
+      "Scan our Git commit history for leaked cloud access keys.",
+      "Scrub customer email addresses from a CSV analytics export.",
+      "Run a DPIA for our production analytics pipeline data retention.",
+      "Crop and color-grade all 40 RAW files for final print delivery."
+    ],
+    "sibling_distractors": [
+      "Check every screenshot and fixture in this repo for personal data before open-sourcing it.",
+      "Plan focal lengths and shot coverage for a sunrise architecture shoot."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Before publishing our street-cast lookbook, confirm faces and storefront signage match signed releases.",
+      "Inspect drone still metadata so embargoed facility coordinates are not embedded in press JPEGs.",
+      "Audit testimonial video thumbnails for patients whose clinic release excludes commercial ads."
+    ],
+    "near_miss_negatives": [
+      "Give me a legal opinion on whether this release clause is enforceable in court.",
+      "Rewrite all model release clauses into plain English.",
+      "Remove metadata from the RAW files automatically and overwrite the originals."
+    ],
+    "sibling_distractors": [
+      "Audit our website's data retention policy for unnecessary tracking identifiers.",
+      "Design a shot list for a golden-hour portrait session with two subjects."
+    ]
+  }
+}

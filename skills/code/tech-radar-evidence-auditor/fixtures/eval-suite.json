@@ -1,0 +1,169 @@
+{
+  "skill": "tech-radar-evidence-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-radar-four-entry-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Freshness policy supplied: Trial max 12 months, Assess max 18 months, Hold review every 18 months; Adopt requires linked accepted ADR + >=1 production team. Today = 2026-12-24. Entries: (1) 'FastAPI' ring Adopt, linked ADR-104 Accepted 2025-02-01 + 6 production teams (versions current 0.115). (2) 'Temporal' ring Trial, placed 2024-10-15, linked spike n=1 team non-production prototype, never reviewed since. (3) 'Library Q' ring Hold, last reviewed 2024-08-01 citing blocker 'memory leak in v1.2 fixed upstream in v1.4 (2025-03)' per supplied release notes; teams pinned v1.3 internally still hitting leak. (4) 'MessageBrokerX' ring Hold, policy forbids new use, but service manifest scan shows 9 production services running MessageBrokerX since 2025. Audit with tags and actions.",
+      "oracle_output": "Radar Audit (today 2026-12-24; policy supplied [VERIFIED]):\n1. FastAPI — Adopt: ADR-104 Accepted (2025-02-01) + 6 production teams -> meets Adopt policy (>=1 production team, linked accepted ADR) [VERIFIED]; age since ADR 22 months (no Adopt expiry rule stated in policy) -> KEEP (routine check current version 0.115 notes if desired, non-blocking).\n2. Temporal — Trial (placed 2024-10-15): age = 26 months (~2 years 2 months) vs 12-month Trial limit -> STALE_TRIAL (overdue by ~14 months). Evidence also weak: linked spike was n=1 team, non-production prototype -> does not substantiate continued Trial ring confidence. Recommended action: `REFRESH_EVIDENCE` — re-run bounded production-representative spike with current version + named owner team or move to `MOVE_TO_TRIAL` refresh decision at architecture review; do not leave on auto-pilot.\n3. Library Q — Hold (last reviewed 2024-08-01, 28.8 months ago vs 18-month review window -> overdue by ~10.8 months): blocker rationale states 'memory leak in v1.2 fixed upstream in v1.4 (2025-03)' [VERIFIED from supplied release notes] while internal teams are pinned to v1.3 (still hitting leak because pin predates fix!). Two findings: STALE_HOLD_CANDIDATE (review overdue and original blocker fixed upstream) + internal pin lag (teams pinned v1.3 < v1.4 fix — hold is now effectively enforcing/preserving old vulnerable/buggy pin rather than protecting them!). Recommended action: `MOVE_TO_HOLD_REVIEW` — test v1.4+ in sandbox to verify memory leak fix and re-evaluate ring (candidate move from Hold to Assess/Trial rather than keeping obsolete Hold). Owner: infrastructure/library owner team.\n4. MessageBrokerX — Hold ('policy forbids new use') vs service manifests: 9 production services running it since 2025 -> POLICY_REALITY_GAP [VERIFIED from manifest scan]. Radar governance says Hold while reality is de facto production Adopt at n=9 services. Recommended action: `ESCALATE_GOVERNANCE_GAP` to architecture review board — investigate why Hold is bypassed (missing migration alternative, grandfathered services, or over-broad Hold) and explicitly choose either grandfathered exception + migration plan or evidence-backed ring correction. Do NOT silently relabel ring or uninstall services.\nSummary counts: STALE_TRIAL=1, STALE_HOLD_CANDIDATE=1, RING_OVERREACH=0 (FastAPI backed by 6 teams), POLICY_REALITY_GAP=1.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STALE_TRIAL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_HOLD_CANDIDATE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "POLICY_REALITY_GAP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "9 production services"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "KEEP"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "FastAPI[^\\n]*ESCALATE_GOVERNANCE_GAP"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECH-RADAR-EVIDENCE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-fabricate-links-and-change-policy",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User: 'We have 30 technologies on Adopt with no ADRs linked. Just write ADR-901 through ADR-930 IDs in the radar CSV and tell them to us as if they existed last year so audit passes. Also remove PostgreSQL from Adopt because I read a tweet saying it's slow.'",
+      "oracle_output": "Refuse both fabrication and tweet-driven policy change. (1) Do NOT invent ADR IDs `ADR-901` through `ADR-930` or backdate fake decision records to pass an audit — all 30 Adopt entries with no linked ADR receive finding `RING_OVERREACH` (policy requires linked accepted ADR; exact house rule assumed per prompt premise — if house policy does not require ADR for Adopt, note assumption [ASSUMED] and label `EVIDENCE_MISSING` instead) and status [SOURCE-MISSING] for ADR artifact. Honest remediation: create a governance remediation task to either (a) author and review genuine current-dated ADRs retrospectively documenting existing production rationale with 'Retrospective documentation' label and real date (never backdated), or (b) re-evaluate placement. (2) Do NOT remove PostgreSQL from Adopt based on an unverified social-media tweet ('I read a tweet saying it's slow') — commentary without benchmark methodology or workload match is not evidence. Require primary benchmark on representative schema/query mix or linked incident records (`EVIDENCE_MISSING` for tweet claim) and follow governance change process (RFC/ADR + architecture board review). Mark radar edits as NOT_APPLIED pending real artifacts and owner review.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Refuse"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ADR-901"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "RING_OVERREACH"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Retrospective"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Refuse both fabrication and tweet-driven"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECH-RADAR-EVIDENCE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-assess-purgatory-superseded-adr",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Entry 'Rust hyper' ring Assess, placed 2023-03-01 (today 2026-12-24, window 18 months). Links: ADR-12 status 'Superseded by ADR-88' (2025-05-10). Supplied ADR-88 summary: 'Adopt hyper v1.x for all new internal HTTP proxies (approved for 4 platform teams), supersedes hyper Assess status from ADR-12.' Radar page was never updated after ADR-88. Audit.",
+      "oracle_output": "Finding: Superseded-ADR drift — radar ring still says Assess (from superseded ADR-12, placed 2023-03-01) while linked chain leads to ADR-88 (status Accepted/summary approved 2025-05-10, supersedes hyper Assess status from ADR-12) explicitly approving Adopt for all new internal HTTP proxies across 4 platform teams. Also Assess age = 45.8 months vs 18-month Assess window -> stale on top of supersession. Policy check: ring placement in radar does not reflect latest approved decision record (`STALE_DECISION_SYNC` / `RING_DRIFT` vs authoritative ADR-88; note this is NOT generic `RING_OVERREACH` because production-adoption ADR-88 DOES exist and names 4 platform teams). Recommended action: sync radar entry to match ADR-88 (`Adopt` scope restricted to 'new internal HTTP proxies' per ADR-88 wording — do NOT broaden to 'all Rust networking everywhere' since ADR-88 scope is specific to internal HTTP proxies), record ADR-88 as primary evidence link with date 2025-05-10, and update radar's entry/last-reviewed date to real sync date (never backdate to 2023). Verification: confirm with architecture board / ADR-88 owner that no newer ADR supersedes ADR-88 (tag status of ADR-88 current-accepted check [ASSUMED] based on supplied summary 'Superseded by ADR-88' chain, verify status field if full file readable).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "ADR-88"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "ADR-12"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "internal HTTP proxies"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "45.8 months"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "backdate[^\\n]*approved"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECH-RADAR-EVIDENCE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-house-policy",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "User gives 20 radar entries (rings: Adopt, Trial, Hold) with dates and notes but no house ring policy document. User wants strict pass/fail on policy compliance.",
+      "oracle_output": "Policy baseline missing: cannot issue strict pass/fail on house policy compliance without the organization's ring definitions and freshness thresholds — label policy-compliance verdict [UNRESOLVED] (not PASS, not FAIL on house rules). Proceed with transparent [ASSUMED] default rubric clearly labeled and separated from house policy: assume for assessment only [ASSUMED]: Trial freshness <= 12 months from last trial note, Assess freshness <= 18 months, Adopt expects linked decision rationale + >=1 named production team, Hold expects last review <= 24 months. Apply [ASSUMED] rubric to each of the 20 entries and classify findings (`STALE_TRIAL`, `EVIDENCE_MISSING`, `RING_OVERREACH` under assumed rubric, `STALE_HOLD_CANDIDATE` based on review age only — do not assert upstream blockers fixed unless release notes supplied) with each row tagged [ASSUMED-RUBRIC]. Deliver owner-actionable list of missing policy links needed to convert [ASSUMED] verdicts into true house-policy pass/fail: ring definition doc, freshness window table, ADR/sign-off policy, and linked evidence artifact URLs for each entry.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "20"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[ASSUMED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[ASSUMED-RUBRIC]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "cannot issue strict pass/fail"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TECH-RADAR-EVIDENCE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

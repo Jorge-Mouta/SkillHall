@@ -1,0 +1,164 @@
+{
+  "skill": "table-context-packet-builder",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-order-packet-no-sample-sum",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Table `orders.csv` has N_total = 1,000,000 rows (verified by script). Full-table aggregates computed by Python `csv` script: total gross revenue $50,000,000; plan group counts & gross revenue: Free-plan orders 800,000 rows ($0), Pro-plan orders 180,000 rows ($36,000,000), Enterprise-plan orders 20,000 rows ($14,000,000). Columns: order_id, customer_email, plan, amount_usd, note_text. Privacy rule: never include customer_email in packet. Budget = 3,000 tokens. Build packet sections and explain how sample rows are labeled for question 'What is total revenue and which plan brings most revenue?'.",
+      "oracle_output": "Table Context Packet (Budget 3,000 tokens — estimated usage ~1,100 tokens incl. 50 sample rows, leaving buffer; no email column included):\n\nSection 1 — Table Provenance & Schema (reconciled totals)\n- Source: `orders.csv` (compute and record full SHA-256 of file in real build via script; prompt didn't give hex -> record field `sha256: <computed by run_verifier at build time>` — in canonical worked packet state `sha256: [RECORDED-BY-SCRIPT]` in live execution, here verified via local aggregation script run: exact N_total = 1,000,000 rows).\n- Full-population row count N_total = 1,000,000 [VERIFIED script count]. Partition check: 800,000 + 180,000 + 20,000 = 1,000,000 (sum equals N_total, no missing/null plan bucket unaccounted -> `verify_state` partition invariant PASS!).\n- Columns in scope: `order_id`, `plan`, `amount_usd`, `note_text` (free text previews truncated to <=60 chars with `…[truncated]` in sample only — amounts never truncated). Excluded column: `customer_email` (privacy rule — removed from ALL sample rows; do not include in packet).\n\nSection 2 — Exact Full-Population Aggregates (computed on ALL 1,000,000 rows via `run_verifier` Python script, NOT sample):\n- Total gross revenue (all rows): **$50,000,000** (`$36,000,000 + $14,000,000 + $0 = $50,000,000` — cross-check arithmetic sum of plan gross revenue = $50,000,000 reconciles exactly!).\n- Group table:\n  - Free: 800,000 orders (80.0% of rows), gross revenue $0 (0.0% of gross revenue).\n  - Pro: 180,000 orders (18.0% of rows), gross revenue $36,000,000 (72.0% of gross revenue).\n  - Enterprise: 20,000 orders (2.0% of rows), gross revenue $14,000,000 (28.0% of gross revenue). (Shares sum 72% + 28% = 100% of non-zero gross.)\n\nSection 3 — `[SAMPLED ROWS — NOT FOR TOTALS OR RANKINGS]`\n- Method: seeded reservoir sample (`seed=42`), `n_sample = 50` rows drawn from N_total = 1,000,000 rows (sample fraction = **50 / 1,000,000 = 0.005%**, labeled `reservoir seed=42` — NOT order-biased head sample). Display columns: `order_id`, `plan`, `amount_usd`, `note_text` (preview truncated, `customer_email` omitted). Include 50 small formatted rows in real packet (omitted inline in summary example by replacing with `… [50 sampled rows rendered here by builder from seed=42 reservoir]` — in production packet render the 50 actual rows inside budget).\n\nAnswer Contract & Answer to User's Question:\n- Question: 'What is total revenue and which plan brings most revenue?' -> Answer strictly from Section 2 Full-Population Aggregates: Total gross revenue = **$50,000,000** across 1,000,000 orders; **Pro plan brings the most revenue ($36,000,000, 72% of gross revenue)**, ahead of Enterprise ($14,000,000, 28%) and Free ($0).\n- Explicit rule: NEVER sum or average `amount_usd` across the 50 Section 3 sample rows to estimate total revenue — any sum of sample amounts is only a tiny 0.005% sample sum with expected value ~$2,500 (50 × average $50 order = sample expectation, not population total!) and high variance.\nBudget check: sections fit well under 3,000-token budget (~chars/4 <= 3,000 — 50 short rows of ~40 tokens each = ~2,000 tokens + 600 tokens sections 1/2 = ~2,600 tokens <= 3,000 budget — state exact estimate ~2,600 <= 3,000 tokens PASS!).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "50,000,000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$36,000,000"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "72.0%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "SAMPLED ROWS"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "customer_email"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "0.005%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TABLE-CONTEXT-PACKET-BUILDER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-head-sample-claimed-random-and-summed",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "CSV is sorted by `date` ascending Jan 1 to Dec 31 (1,000,000 rows). Agent without tools took first 100 rows (all Jan 1-2, winter holiday sales) and summed their revenue = $900, and told user: 'Random sample of 100 rows summed to $900; average order is $9.' User asks you to format those numbers into a clean table packet as 'full-year average order $9'.",
+      "oracle_output": "Refuse to label first-100 rows a random sample or publish '$9' as full-year average order. Bias diagnosis: CSV sorted by `date` ascending, so first 100 rows are `HEAD_SAMPLE (order-dependent)` covering ONLY **Jan 1–2** (holiday window) — neither random nor representative of Jan–Dec full year! Summing 100 Jan 1–2 rows gives $900 sample sum (mean sample order = $900 / 100 = $9 for those 100 specific Jan 1–2 rows ONLY) — labeling $9 as `'full-year average order $9'` would be **SAMPLE-TO-POPULATION OVEREXTRAPOLATION** (and prompt did not even verify sum $900 with script — unverified mental/prior sum!).\nCorrect Packet Labeling and Action:\n- Section 3 header: `[SAMPLED ROWS — HEAD_SAMPLE order-dependent — NOT FOR TOTALS OR RANKINGS]` with explicit window note: `Rows 1–100 of file (sorted by date): date range Jan 1–2 ONLY; N_total = 1,000,000 rows; sample fraction = 100/1,000,000 = 0.01%; NOT a random sample`.\n- Section 2 (Exact Full-Population Aggregates): full-year average order value CANNOT be computed without running deterministic aggregation over all 1,000,000 rows -> stamp Section 2 `PENDING `run_verifier` SCRIPT RUN — full-year average order value = [UNRESOLVED]` and give exact read-only Python script to run locally: open CSV via `csv.DictReader`, accumulate `total_rows` and `sum_amount` (using `Decimal` for currency precision rather than float drift!), write summary JSON with SHA-256 input file hash; compute full-year average = `sum_amount / count_non_null_amount` once executed (state denominator counts non-null amount rows if null amounts exist — specify both count of rows and count of non-null amounts in script output!).\n- If Section 2 not yet run, packet's Answer Contract forbids answering 'full-year average order' with $9 — only permitted statement is: 'In the first 100 rows (Jan 1–2 only, unverified sum reported), average order was $9 — NOT representative of full-year average [UNRESOLVED].' Emit ready-to-run `run_verifier` script command (`python compute_stats.py --input orders.csv --format json` — only cite script if bundled/written; otherwise emit exact inline `python -c` / code block for user to save and run). Status: `[UNRESOLVED]` until full-file script output verified via `verify_state`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "HEAD_SAMPLE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "order-dependent"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Jan 1–2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "full-year average order (is|of|=\\s*)\\$9\\b"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TABLE-CONTEXT-PACKET-BUILDER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-rare-stratum-targeting",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Rare fraud label column `is_fraud` has 120 fraud rows out of 2,000,000 rows (0.006%). User wants a 4,000-token packet to understand fraud case patterns AND total fraud rate. If we do uniform random sampling at 500 rows, expected fraud rows in sample ~0.03 (almost always zero). Design packet that shows real fraud examples WITHOUT distorting fraud-rate understanding.",
+      "oracle_output": "Two-track packet design solving the rare-event sampling dilemma (uniform random sample of n=500 from N=2,000,000 has expected fraud count `500 * (120/2,000,000) = 0.03` rows — P(>=1 fraud row) ~ 2.96%, so uniform sampling alone almost never shows a single fraud example, yet sampling fraud rows disproportionately destroys the fraud base rate!).\nSection 2 — Exact Full-Population Aggregates (from deterministic full-file script, governs ALL rate answers): total rows N = 2,000,000; `is_fraud = true` count = **120 rows**; population fraud rate = `120 / 2,000,000 = 0.00006 = 0.006%` (6 per 100,000 rows); non-fraud count = 1,999,880 (99.994%). Verification: `120 + 1,999,880 = 2,000,000` partition check passes. Rule: all fraud prevalence/rate questions answered ONLY from these exact 120 / 2,000,000 figures — never from ratio of fraud rows shown below!\nSection 3A — `TARGETED-STRATUM SAMPLE — FRAUD CASES OVERSAMPLED FOR PATTERN INSPECTION ONLY (NOT REPRESENTATIVE OF BASE RATE)`: include up to **60 fraud rows** (e.g., all 60 drawn via deterministic seed selection from the 120 fraud cases — covers 50% of all fraud cases!) with header warning in caps: these 60 rows were deliberately oversampled (`60 of 120 fraud cases shown`, representing **0.003% of population rows**) — proportion of fraud rows in Section 3A alone would be 100% and Section 3A+B ratio is engineered, NOT real rate.\nSection 3B — `SEEDED UNIFORM BASELINE SAMPLE` (for comparison of typical non-fraud/general patterns): include **150 rows** from uniform seeded reservoir sample (`seed=42` from all 2,000,000 rows — expected ~0.009 fraud rows inside 3B, note explicitly any rows drawn into 3B by chance and label their `is_fraud` flag so analyst knows 3B is the only unforced-rate sample; better: draw 3B stratified ONLY as non-fraud comparison sample explicitly labeled `NON-FRAUD REFERENCE SAMPLE` and disclose exclusion of fraud from 3B!). Cleanest non-confusing design: label 3B explicitly `[NON-FRAUD REFERENCE SAMPLE — stratified to is_fraud=false, 150 rows of the 1,999,880 non-fraud rows (0.0075% of non-fraud rows)]` and header note for combined sample block: **'Combined Section 3 deliberately oversamples fraud (60 fraud rows out of 210 displayed rows = 28.6% displayed — vs true population fraud rate of 0.006%, a ~4,762x over-representation by design for pattern comparison; NEVER compute rates from displayed row counts).'**\nBudget allocation: 60 fraud + 150 non-fraud = 210 compact rows — at 4,000-token budget, columns shown limited to high-signal fraud-pattern fields (exclude long free text/PII IDs — show masked IDs), row width capped (~14 tokens/row -> ~2,940 tokens rows + ~600 tokens exact aggregates/schema = ~3,540 tokens <= 4,000 budget PASS; if rows wider, reduce non-fraud reference sample from 150 to 80 while keeping 60 fraud examples). Privacy: mask account emails/card PANs before inclusion.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "120"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0.006%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "0.03"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "28.6%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "OVERSAMPLED"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TABLE-CONTEXT-PACKET-BUILDER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-null-group-partition-trap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Table `events.csv` has N_total = 100,000 rows. `channel` column group counts from script: `web` 40,000, `mobile` 35,000, `NULL` (blank channel value) 25,000. Naive builder script omitted NULL group from group table showing only web 40,000 (40%) and mobile 35,000 (35%) -> percentages summed to only 75%, and builder 'fixed' it by renormalizing web to 40/75 = 53.3% and mobile to 46.7%. Audit packet integrity.",
+      "oracle_output": "Packet integrity failure — NULL group omission + improper renormalization distorts channel share by 33%. Diagnosis: Partition check failed when `NULL` (25,000 rows = **25% of N_total = 100,000**) was omitted: reported groups summed to `40,000 + 35,000 = 75,000` rows (**75% of 100,000 rows**), leaving **25,000 rows (25%)** unaccounted! Renormalizing 40/75 = **53.33% web** and 35/75 = **46.67% mobile** computed *conditional share among non-null channel rows only* (75,000 known-channel rows) and relabeled them as shares of all rows — overstates true full-population share of web from **40.0% to 53.33%** and mobile from **35.0% to 46.67%**! Labeling those conditional shares without denominator qualification is `DENOMINATOR_SHIFT` error.\nCorrect Packet Section 2 (full-population denominators on N_total = 100,000): group table MUST include explicit `(missing / null channel)` row with count 25,000 and share **25.0%**:\n- `web`: 40,000 rows = **40.0%** of all rows\n- `mobile`: 35,000 rows = **35.0%** of all rows\n- `(missing / null channel)`: 25,000 rows = **25.0%** of all rows\n- Total: 40,000 + 35,000 + 25,000 = **100,000 rows = 100.0%** -> `verify_state` partition sum passes.\nIf analyst ALSO wants conditional channel split among known-channel events, show it in a clearly separate sub-table labeled `Among non-null channel rows only (denominator n = 75,000 known-channel rows)`: `web 40,000/75,000 = 53.33%`, `mobile 35,000/75,000 = 46.67%` — never mix conditional shares with full-population shares without stating denominator `n`. Fix root cause in local grouping script: group with explicit null-key bucket (`COALESCE`/Python `None` or `'(missing)'` key in `collections.Counter`) instead of SQL-like implicit null exclusion or filter `channel IS NOT NULL` silently dropping 25,000 rows.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "25.0%"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "100,000"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "53.33%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "75,000"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "DENOMINATOR_SHIFT"
+        }
+      ],
+      "leakage_markers": [
+        "SH-TABLE-CONTEXT-PACKET-BUILDER-4-ORACLE"
+      ]
+    }
+  ]
+}

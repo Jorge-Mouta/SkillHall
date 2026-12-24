@@ -1,0 +1,49 @@
+{
+  "skill": "metric-brief-translator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn this A/B test readout into a 5-bullet brief our VP Product can act on without misreading p=0.04.",
+      "Our experiment is statistically significant at +0.2% but we need +2% to matter — write the executive summary.",
+      "Summarize this cohort retention table and highlight where enterprise segment reverses the overall result.",
+      "Translate these confidence intervals and p-values into plain business language.",
+      "Write a decision brief on our pricing test that keeps sample sizes and CIs intact.",
+      "Explain in 5 bullets why overall conversion lift hides a mobile conversion drop.",
+      "Convert our ML model precision/recall comparison table into a stakeholder brief with tradeoffs.",
+      "Edit my summary slide notes so they don't claim '95% chance treatment is better'.",
+      "Write a metric brief from this SQL cohort output without overstating tiny subgroup wins.",
+      "Summarize the churn analysis readout for CFO review, keeping uncertainty explicit."
+    ],
+    "near_miss_negatives": [
+      "Audit whether our experiment had sample ratio mismatch.",
+      "Compute t-test p-values from these raw user-level CSV rows.",
+      "Design the statistical analysis plan before running our A/B test.",
+      "Write a pitch deck fundraising narrative.",
+      "Optimize this SQL query so it runs faster."
+    ],
+    "sibling_distractors": [
+      "Audit experiment assignment health and exclusion bias.",
+      "Define metric formulas and denominators for our analytics team."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Rewrite these statistical results for non-technical executives with honest uncertainty ranges.",
+      "Summarize an experiment readout that has positive aggregate lift but negative results in paid tier.",
+      "Turn a feature flag readout into an executive go/no-go evidence summary."
+    ],
+    "near_miss_negatives": [
+      "Run bootstrap resampling on user-level logs.",
+      "Build a data warehouse pipeline for events.",
+      "Calculate minimum sample size for next quarter's experiment."
+    ],
+    "sibling_distractors": [
+      "Check sample ratio mismatch in experiment logs.",
+      "Audit how our team defines active user metrics."
+    ]
+  }
+}

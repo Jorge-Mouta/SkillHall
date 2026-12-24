@@ -1,0 +1,49 @@
+{
+  "skill": "agent-config-integrity-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our repo's AGENTS.md imports and skill lockfile before letting agents run in CI.",
+      "Check CI scripts for curl-piped remote prompts or unpinned agent config URLs.",
+      "Verify installed SKILL.md hashes against our lockfile without modifying lockfile.",
+      "Find auto-approve flags in our agent configuration files.",
+      "Are there nested agent instruction files inside our vendor/ submodules?",
+      "Check symlinks on skill instruction directories pointing outside repo.",
+      "Audit whether our lockfile uses branch names or commit SHAs for git sources.",
+      "Detect CI flags that skip skill hash verification.",
+      "Build an instruction chain graph of all files steering our coding agent.",
+      "Check if truncated short hashes are used in our skill lockfile."
+    ],
+    "near_miss_negatives": [
+      "Audit SQL queries in our user controller for SQL injection.",
+      "Review a third-party skill zip for hidden malicious Python payloads only.",
+      "Overwrite our lockfile with current hashes so mismatch goes away.",
+      "Optimize our agent's system prompt persona.",
+      "Run our agent in production with auto-merge enabled."
+    ],
+    "sibling_distractors": [
+      "Perform supply-chain security audit on one skill package.",
+      "Check application code trust boundaries for injection."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify lockfile skill_md_sha256 pins match local installed skill files.",
+      "Find unpinned branch URLs in agent instruction import config.",
+      "Audit CI agent invocation for disabled approval gates."
+    ],
+    "near_miss_negatives": [
+      "Rewrite team coding style rules for brevity.",
+      "Audit REST API authentication middleware.",
+      "Delete nested markdown files across the repo."
+    ],
+    "sibling_distractors": [
+      "Review prompt injection sanitization in ingestion code.",
+      "Audit third-party skill packages pre-install."
+    ]
+  }
+}

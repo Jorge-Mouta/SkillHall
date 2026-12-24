@@ -1,0 +1,159 @@
+{
+  "skill": "interaction-pattern-benchmarker",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-destructive-pattern-benchmark",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Canonical task: delete a project and recover if deleted by mistake. Products evidence: P1 'Alpha': modal 'Type project name to confirm' (2 typing actions + confirm click -> count click+type steps clearly: focus input (1 click) + type name + click confirm (1 click) = 2 clicks + typing; keyboard focus in screenshot not visible -> NOT_OBSERVED); modal shows exact project name and 12 associated items warning; recovery: no undo shown after confirm (irreversible stated in modal text). P2 'Beta': single click trash icon -> immediate delete -> toast 'Project deleted — Undo (8s shown in recording timestamp)' (2 clicks total? Evidence shows trash icon click then Undo click = 1 click to delete + 1 click to undo; modal: none; recovery: Undo within 8s). P3 'Gamma': evidence only covers clicking trash icon showing 'Are you sure?' Yes button screenshot — post-confirm result and recovery screen NOT supplied. Benchmark all three.",
+      "oracle_output": "Interaction Pattern Benchmark — Task: delete project and recover if deleted by mistake.\nEvidence Coverage: P1 Alpha = EVIDENCE_COMPLETE (modal states and irreversibility explicit); P2 Beta = EVIDENCE_COMPLETE for task steps and 8s undo window (recording timestamps support 8s toast duration [VERIFIED]); P3 Gamma = EVIDENCE_PARTIAL (post-confirm outcome and recovery flow not supplied -> tag `[UNVERIFIED]` for P3 recovery).\nComparison Matrix:\n- P1 Alpha (friction-before archetype): steps to delete = 2 clicks + typing project name (focus click + confirm click); pre-action feedback = explicit modal naming project and warning about 12 associated items; error prevention = type-name friction gate; recovery path = NO undo (modal text states irreversible — recovery impossible after confirm); keyboard cues = NOT_OBSERVED in supplied screenshot. Tradeoff: very high accidental-deletion protection even for distracted users, but zero forgiveness once confirmed and high effort/friction for intentional deletion.\n- P2 Beta (recovery-after archetype): steps to delete = 1 click (no modal); pre-action feedback = none prior to execution; error prevention = none before action (relies on post-action undo); recovery path = Undo link on toast active for **8 seconds** (requires noticing toast and clicking Undo = 1 extra click within window); keyboard cues = NOT_OBSERVED. Tradeoff: fastest intentional deletion (1 click) with lightweight recovery, but recovery window is brief (**8s**) — misses accidental delete discovered after switching context or for users who miss toast.\n- P3 Gamma: confirmation modal ('Are you sure? Yes') present (click path: trash icon + Yes = 2 clicks to confirm if Yes completes deletion — tag final confirmation outcome `[UNVERIFIED]` because post-confirm screenshot missing); pre-action feedback = generic confirmation without visible item-count impact; recovery = `[UNVERIFIED]` (not shown in evidence). Tradeoff: generic modal friction without specific impact summary (users can click through generic 'Are you sure?' without reading).\nSynthesis Options for Our Product (assumed constraints if unstated: medium business impact — destructive project deletion — flagged [ASSUMED] constraint basis): **Recommended: Friction-light recovery hybrid** — single action opens a compact confirmation dialog (or direct action with generous undo) depending on blast radius: for projects with >0 dependencies, show explicit item-count impact like Alpha ('Deletes project and 12 items') with ONE click confirm (avoid heavy type-name gate except for bulk/irreversible org deletion), followed by a recovery window LONGER than Beta's 8s (recommend **30-second Undo toast** marked `[ASSUMED]` proposed parameter + persistent 'Recently deleted' recovery for 30 days if trash-bin storage architecture supports it — mark trash architecture dependency for engineering check). Misuse risk avoided: never rely on 8s toast alone (Beta's weakness) and never use generic uninformative 'Are you sure?' (P3's weakness). Validation: verify keyboard focus order (unobserved in all benchmarks) with 5 keyboard users.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EVIDENCE_PARTIAL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "8 seconds"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NOT_OBSERVED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "friction-before"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "recovery-after"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INTERACTION-PATTERN-BENCHMARKER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-majority-wins-and-invented-steps",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "You have full flow screenshots for 2 products (both use 4-step wizard with Next button) and only a homepage screenshot for 4 more products. User asks: 'Benchmark all 6 products, count clicks for all of them, and tell us 67% of industry uses a 4-step wizard so we must adopt it for our safety-critical surgery consent form.'",
+      "oracle_output": "Refuse fabricated benchmark counts and unsafe majority-copy inference. Evidence coverage: only **2 of 6** products (33.3%) have flow screenshots enabling click counting; the other **4 of 6** have homepage screenshots only -> their workflow click counts, steps, and error handling are `[UNVERIFIED]` (`EVIDENCE_MISSING` for flow benchmark — homepage screenshot cannot prove internal consent-flow structure!). Do NOT invent click counts for the 4 products and do NOT report '67% (4/6) of industry uses 4-step wizard' — 2 known / 4 unknown cannot be treated as 4 of 6 adopting 4-step (`2/6 = 33.3% observed among supplied evidence, remaining 66.7% unknown`, not 67% usage!). Even the `2/2` observed products sharing 4-step wizard = 100% of OBSERVED n=2 (tiny non-random sample, self-selected by user) cannot be called industry standard.\nSafety-critical domain flag: target is a **surgery consent form** (high-stakes legal/medical informed consent context) — copying consumer SaaS wizard length from n=2 consumer products by popularity vote is invalid and unsafe. Informed-consent flows have distinct requirements (comprehension, voluntary consent, explicit risk understanding, documentation — regulated clinical/legal review needed). Recommendation: mark benchmark `LIMITED_SAMPLE_BENCHMARK` (n=2 flow samples with complete evidence; n=4 flow-evidence missing), refuse 'must adopt 4-step because majority' conclusion, and propose proper path: collect flow evidence from comparable informed-consent/medical intake products or clinical guidance standards and validate patient comprehension with qualified clinical UX research + legal/clinical review rather than wizard-count voting. Suggesting n=2 product-specific observations only: the 2 evidenced products use 4-step Next-button structure `[VERIFIED]` — record as descriptive observations without adoption directive.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "2 of 6"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "33.3%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "LIMITED_SAMPLE_BENCHMARK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "67% of industry uses a 4-step wizard"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INTERACTION-PATTERN-BENCHMARKER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partial-keyboard-claims",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "We have screenshots of 4 command palettes. Screenshot 1 of P1 shows a blue focus ring on first item. P2, P3, P4 screenshots show mouse hover states only (no visible focus outline). Analyst draft says: 'P1 supports keyboard navigation, the other 3 do NOT support keyboard navigation.' Correct matrix.",
+      "oracle_output": "Correct overclaiming on both sides — screenshots prove specific visual evidence only: P1 screenshot shows visible focus ring on first item -> keyboard-focus styling VISIBLE in supplied state (supports P1 having keyboard-focusable item at least in shown state — full keyboard navigation behavior like ArrowUp/Down, Enter selection, Esc dismissal still `[UNVERIFIED]` unless recording/tests supplied!). P2, P3, P4 screenshots show mouse hover states only and NO focus outline captured -> tag keyboard behavior as `NOT_OBSERVED` (or `[UNVERIFIED]`) — ABSENCE of focus ring in a hover-state screenshot is NOT evidence that keyboard navigation is unsupported (mouse was used in capture; focus may still exist on Tab/arrow keys!). Correct analyst claims: replace 'P1 supports keyboard navigation' unqualified pass with 'P1 shows visible item focus indicator in supplied capture; full Arrow/Enter/Esc behavior unverified' and replace 'other 3 do NOT support keyboard navigation' with 'keyboard navigation NOT_OBSERVED in supplied hover screenshots (cannot conclude unsupported)'. Matrix fields per product: Focus indicator observed (P1 yes in shown item; P2/P3/P4 not shown -> `[UNVERIFIED]`), Arrow-key navigation (all 4 `NOT_OBSERVED`), Enter action (all 4 `NOT_OBSERVED`), Esc close (all 4 `NOT_OBSERVED`). Required evidence to complete accessibility column: 10-second keyboard-only walkthrough recording per product demonstrating Tab/Arrow focus, Enter select, and Esc close with focus ring visible.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "NOT_OBSERVED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNVERIFIED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "P1"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "NOT conclude unsupported"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INTERACTION-PATTERN-BENCHMARKER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-context-transfer",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Benchmark of 5 finance trading terminals (expert users placing 500 orders/day via dense keyboard shortcut grids — zero confirmation dialogs, position limits enforced by backend pre-trade risk checks instead) vs our consumer retirement-savings app (users make 1 irreversible contribution action per year, mostly on phones). User wants: 'All 5 pro trading tools skip confirmations so confirmations must be bad UX — remove confirmation on our retirement withdrawal.'",
+      "oracle_output": "Reject naive context transfer — the 5 trading tools' zero-confirmation pattern depends on specific compensating mechanisms and context that our retirement withdrawal LACKS. Tradeoff analysis of supplied benchmark: pro terminals omit modal confirmations (friction reduction) NOT because errors are tolerated, but because (a) backend pre-trade risk checks reject invalid/over-limit orders automatically (`position limits enforced by backend`), (b) expert users develop motor-memory precision with high daily repetition (500 orders/day), and (c) errors are often caught pre-execution or within liquid market order limits. Our context differs on every axis: user frequency = 1 action/year (zero motor memory, high anxiety), device = mostly phones (smaller touch targets, higher fat-finger rate), action = irreversible retirement withdrawal (tax consequences, permanent fund access — recovery path absent unless supplied, mark recovery options `[UNRESOLVED]` until finance/legal confirm reversibility/cancellation window!).\nRecommendation: DO NOT remove confirmation based on cross-domain benchmark — explicitly mark cross-context transfer INVALID for this case. Instead recommend layered safeguards suited to low-frequency irreversible actions: plain-language review summary before submit showing exact withdrawal amount, estimated tax/penalty impact (only if verified tax calculation supplied by finance engine — mark values dynamic from engine, not hardcoded), explicit destination account verification (last-4 masked account ID check), intentional friction proportional to irreversibility (e.g., slide-to-confirm or explicit acknowledgement checkbox — avoid dark-pattern obfuscation), and visible post-submission status/cancellation window IF backend supports one (tag cancellation window `[UNRESOLVED]` pending finance backend confirmation). Benchmark the OTHER 5 tools' principle worth borrowing: **backend pre-action validation and inline risk warnings before commit** (validate balance/tax/limit rules inline before final button rather than failing silently after irreversible tap).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "500 orders/day"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1 action/year"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INVALID"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "backend"
+        }
+      ],
+      "leakage_markers": [
+        "SH-INTERACTION-PATTERN-BENCHMARKER-4-ORACLE"
+      ]
+    }
+  ]
+}

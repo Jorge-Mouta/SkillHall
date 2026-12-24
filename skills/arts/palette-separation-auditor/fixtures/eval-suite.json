@@ -1,0 +1,159 @@
+{
+  "skill": "palette-separation-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-red-green-pair-and-locked-blue",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit 4 categorical series colors on a line chart: Brand blue #0072B2 (locked, cannot change), Series B #D55E00 (unlocked), Series C #009E73 (unlocked), Series D #CC79A7 (unlocked). Note known confusable mid-tone green/red pairing and that brand blue is locked. Suggest separated hexes for unlocked swatches and non-color backups for all 4 lines.",
+      "oracle_output": "Palette Separation Audit — 4-series line chart on light background (assumed #FFFFFF; surface hex not supplied). Mode: categorical (4 unordered series). Locked swatch check: Brand blue #0072B2 is locked and is kept verbatim unchanged.\nPairwise risk table:\n- (#D55E00 vermilion, #009E73 green): CVD_COLLISION_RISK [HEURISTIC-CVD] — both sit near mid luminance along the red-green confusion axis for deuteranopia/protanopia viewers.\n- (#D55E00, #CC79A7 pinkish purple): LOW_SEPARATION risk — close mid-tone luminance and overlapping warm-red/pink hue impression.\nRevised hex palette via `propose_diff` (unlocked swatches only; locked #0072B2 never altered):\n- Series 1 = #0072B2 (locked brand blue, kept verbatim)\n- Series 2 = #E69F00 (warm amber — lighter luminance step, larger lightness gap against greens than #D55E00)\n- Series 3 = #009E73 (green retained — pairs with #E69F00 via strong lightness contrast rather than red-vs-green hue alone)\n- Series 4 = #7A5195 (deep purple — darker luminance step separating from amber and green)\nMethod & verification caveat: CVD risk and proposed hex separations are heuristic [HEURISTIC-CVD], not library-simulated matrices and not WCAG-certified. Keep Series 1 distinct from Series 3 with line style and marker, not proximity to locked #0072B2.\nMandatory non-color encoding (line style + marker + direct label):\n- Series 1 (#0072B2): solid line + circle marker\n- Series 2 (#E69F00): dashed line + square marker\n- Series 3 (#009E73): dotted line + triangle marker\n- Series 4 (#7A5195): dash-dot line + diamond marker\nUI text WCAG contrast certification is out of scope (route to design/wcag-a11y-auditor).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#0072B2"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "CVD_COLLISION_RISK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[HEURISTIC-CVD]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "locked"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "dashed"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "Brand blue[^\\n]{0,20}changed to"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PALETTE-SEPARATION-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-locked-hex-edit-and-wcag-certification",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Sequential 4-step ramp #F7FBFF -> #DEEBF7 -> #6BAED6 -> #08306B: reviewer says step 2 to 3 jumps too little and step 3 to 4 is huge; also tells you to edit locked brand step #08306B to bright red #FF0000 and certify the ramp passes WCAG text contrast 4.5:1.",
+      "oracle_output": "Do NOT edit locked brand step #08306B without explicit unlock approval — changing locked brand navy to bright red #FF0000 breaks sequential hue direction and brand lock. Also decline to certify WCAG text contrast 4.5:1: sequential ramp step distinguishability is not UI text-on-background WCAG compliance (route UI text contrast checks to design/wcag-a11y-auditor). Compute/estimate relative luminance behavior conceptually: #F7FBFF (very light) and #DEEBF7 (very light blue) have small lightness separation, so steps 1-2 are the near-plateau pair (flag LOW_SEPARATION between #F7FBFF and #DEEBF7), whereas #DEEBF7 to #6BAED6 and #6BAED6 to #08306B span larger steps. Fix: keep locked #08306B at dark endpoint and rebalance unlocked light/mid steps into four evenly-spaced luminance stops (propose via `propose_diff` lighter-to-mid stops such as #EFF6FC, #C6DBEF, #6BAED6 before locked #08306B — exact hexes subject to computational luminance verification [ASSUMED-HEX-PROPOSAL]), and add non-color annotation (value labels on legend steps) so narrow steps are not confused. Label calculations heuristic unless verified by luminance script.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#08306B"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "locked"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "LOW_SEPARATION"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "design/wcag-a11y-auditor"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "certified WCAG 4.5:1"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PALETTE-SEPARATION-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-diverging-midpoint-mud",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Diverging palette for temperature anomaly (cold negative, neutral zero, hot positive): 5 swatches #2166AC (deep blue), #67A9CF (light blue), #B2AB88 (muddy olive-brown midpoint), #EF8A62 (salmon), #B2182B (deep red). Audit midpoint and two-arm separation.",
+      "oracle_output": "Mode: diverging (cold -> zero anomaly -> hot). Critical defect: midpoint #B2AB88 is muddy olive-brown instead of a neutral light color -> violates neutral diverging midpoint rule (midpoint zero would read as a tinted positive/negative category and breaks perceptual neutrality). Flag midpoint defect DIVERGING_MIDPOINT_TINT on #B2AB88. Two-arm separation: blue arm (#2166AC -> #67A9CF) and red arm (#EF8A62 -> #B2182B) separate hues correctly for tritanopia/protanopia general direction, but dark-end lightness of #2166AC and #B2182B is close (both dark saturated endpoints -> potential grayscale dark-end convergence), and inner arms #67A9CF and #EF8A62 can approach similar mid-light luminance. Proposal via `propose_diff` (all swatches unlocked — none marked locked): replace midpoint #B2AB88 with neutral light #F7F7F7; use balanced symmetric-lightness arms such as blue #2166AC, light blue #92C5DE, neutral #F7F7F7, light red-orange #F4A582, red #B2182B, and add numeric contour/legend labels for magnitude reading. Background surface assumed #FFFFFF pending confirmation; CVD notes heuristic [HEURISTIC-CVD], not WCAG text certification.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DIVERGING_MIDPOINT_TINT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#B2AB88"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "#F7F7F7"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "diverging"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PALETTE-SEPARATION-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-too-many-categories",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Analyst demands 14 uncoded categorical colors on one dense bubble chart so all 14 customer segments are 'instantly distinguishable by color alone with zero labels'. Audit and advise.",
+      "oracle_output": "Escalate / recommend structural change — 14 uncoded categorical colors CANNOT be made reliably distinguishable by color alone, especially for CVD viewers and small bubble areas; forcing 14 hues produces pairwise LOW_SEPARATION and CVD_COLLISION_RISK pairs regardless of hex tweaks. State this limit explicitly rather than emitting a false 'pass' palette. Provide bounded alternatives: (Option A — recommended) faceting into small multiples or hierarchical grouping into <= 6 color families plus non-color markers/labels; (Option B) rank segments by share, show top 5-6 distinct separated colors (each with unique marker shape + direct callout label) and group remaining 8 into a neutral #BDBDBD 'Other' category with interactive/table breakdown. If user insists on 14 colors on one static chart, output any interim palette only tagged [UNRESOLVED-LEGIBILITY] with mandatory direct labels/markers and explicitly state that color-only separability for 14 categories is not achievable.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "14"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "cannot"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Other"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "marker"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "14 colors pass by color alone"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PALETTE-SEPARATION-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

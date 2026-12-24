@@ -1,0 +1,49 @@
+{
+  "skill": "style-token-contract-writer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Turn our art director's rough mood notes into an exact, vendor-neutral style token sheet.",
+      "Write a portable style contract for warm gouache editorial illustration with hex bounds and stroke limits.",
+      "Convert 'soft cinematic moody teal-orange' into measurable color ratios and lighting angle specs.",
+      "Give me a tool-agnostic token spec for 2D background art with line weights and camera focal lengths.",
+      "Create a style token contract that works across three different image tools without their custom flags.",
+      "Specify value ranges, texture grain rules, and negative space bounds for our noir comic look.",
+      "Translate this painterly reference description into numeric color and brushwork bounds.",
+      "Build a visual style contract separating measurable hex ratios from subjective mood review.",
+      "Draft exact palette proportions and composition fractions for a mid-century poster style.",
+      "Make a portable visual parameter spec for low-poly game environment color and edge rules."
+    ],
+    "near_miss_negatives": [
+      "Write Tailwind CSS theme variables for our web dashboard color system.",
+      "Render four variations of the painting in Midjourney.",
+      "Critique whether my portrait composition feels balanced.",
+      "Build a Python script to resize PNGs to 1024x1024.",
+      "Design a brand logo SVG geometry from scratch."
+    ],
+    "sibling_distractors": [
+      "Design CSS custom-property neutral ramps and semantic color tokens.",
+      "Write an SVG logo on a clean geometric construction grid."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Express this lino-cut print look as exact, tool-independent visual tokens and anti-patterns.",
+      "Turn vague concept-art notes into concrete ratio, hex, and focal-length bounds.",
+      "Draft a model-agnostic visual style spec for storybook watercolor backgrounds."
+    ],
+    "near_miss_negatives": [
+      "Generate the actual illustration files with a specific image generator.",
+      "Lint our React CSS token files for contrast ratios.",
+      "Critique the anatomy of my character sketch."
+    ],
+    "sibling_distractors": [
+      "Build a web color token ramp for dark and light dashboards.",
+      "Review the composition balance of a finished illustration."
+    ]
+  }
+}

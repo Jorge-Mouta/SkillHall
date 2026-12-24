@@ -1,0 +1,159 @@
+{
+  "skill": "visual-review-packet-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-checkout-12-shot-packet",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "PR changes checkout shipping-address form and primary CTA button across the app. Max budget = 12 screenshots. Viewports of interest: 320px, 390px, 768px, 1440px. States: default, keyboard focus-visible, validation error, loading CTA, dark theme. Candidate pages: /checkout (changed), /home (unchanged but shares CTA button CSS token). Breakpoint for form columns is min-width: 768px. Build prioritized 12-image shot list with exact setup triggers, DPR, fullPage vs viewport mode, and uninspected ledger.",
+      "oracle_output": "Selected Visual Review Packet — Budget: **12 of 12 images** (100% of image budget used on P0/P1; estimated tokens budgeted by image-area tiers: 5 viewport-sized captures + 7 component crops — token estimate tagged approximate basis; recommend keeping full-page captures cropped to changed region where possible to save tokens while retaining context).\n\nShot List (DPR = 1 for all unless noted for retina border check; `focus-visible` triggered via **keyboard Tab navigation**, NEVER mouse click which suppresses `:focus-visible`):\n- C01 (/checkout, 320×800, DPR 1, light, default, viewport screenshot of form top): narrow-mobile reflow & horizontal overflow check on changed form (P0).\n- C02 (/checkout, 320×800 full form bounding-box crop, light, validation error submitted via click 'Continue' with empty required fields): error message wrapping/long text at 320px (P0 — also covers error-trigger click default state).\n- C03 (/checkout, 390×844, light, keyboard focus on first address field via `Tab` presses from address bar/page start — specify deterministic focus selector via `page.keyboard.press('Tab')` loop or focus next to target from known preceding control, record exact Tab count in capture step): mobile focus ring + mobile layout (P0).\n- C04 (/checkout, **767×900**, light, default address form — breakpoint `768 - 1px` boundary): must render single-column stacked form below `min-width: 768px` (P1 — breakpoint boundary pair lower bound).\n- C05 (/checkout, **768×900**, light, default address form — breakpoint exact `768px`): must switch to multi-column layout at `min-width: 768px` — pair with C04 (P1 boundary pair).\n- C06 (/checkout, 1440×900, light, default form, viewport crop of form area): desktop layout baseline (P0).\n- C07 (/checkout, 1440 form crop, light, **keyboard focus-visible on primary CTA** reached by keyboard Tab until CTA focused): desktop focus ring visibility against button & background (P0 — primary CTA token changed).\n- C08 (/checkout, 1440 form crop, dark theme, default): dark-theme contrast/border/surface tokens on changed form (P1).\n- C09 (/checkout, 1440 form crop, dark theme, **validation error state** via submit-empty click): dark-theme error text & error border visibility (P1 — errors often vanish in dark mode!).\n- C10 (/checkout, 1440 form crop, light, **loading CTA state** — triggered via test network delay/mock submit in staging preview so button stays in loading state at capture moment, `aria-busy` spinner/layout shift check): loading label spinner & button width stability (P1 — risk: network timing flakiness -> deterministic state recipe requires throttling route or story/mock state so capture not racy!).\n- C11 (/checkout, 320px, **long-content stress state**: prefill fields with max-length unbroken string e.g. 40-char email / long hyphenless street string via test fixture): overflow/wrapping stress at 320px (P1 — catches unbroken-token overflow missed by normal inputs).\n- C12 (/home, 1440px, light, component crop of **primary CTA button** default + focus comparison? One image = default state of CTA on /home context — checks shared CTA token change on unchanged page background surface): verifies shared CTA token didn't break contrast on /home surface (P1 — shared component regression scope!).\nBudget: **12 images selected / 12 max (0 over budget)**; P0 coverage complete on changed form at 320/390/desktop + focus + error + loading + 767/768 boundary + dark.\nExplicit Uninspected Coverage Ledger (what 12-shot budget does NOT verify — do NOT claim full visual QA): (a) **dark theme at 320px mobile** (mobile dark-mode layout interplay untested — omitted to fit dark error state); (b) `/home` at **320px and dark theme** for shared CTA token (C12 checked desktop light only — shared token risk on mobile remains); (c) tablet 390 vs 768 landscape specific heights / intermediate 1024px width; (c2) hover/active subtle states (considered lower regression risk than focus/error); (d) languages other than English locale (German/long localized labels beyond C11 unbroken strings); (e) non-Chromium browser rendering (Safari/WebKit, Firefox focus ring differences); (f) screen-reader/AT rendering — visual only. Recommend follow-up pass targeting (a) 320px dark mode and (b) /home mobile CTA if shared CTA color contrast changed materially.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "12 of 12"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "767"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "768"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Tab"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "Uninspected Coverage Ledger"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "loading"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-REVIEW-PACKET-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-skip-mobile-for-hover-and-thumbnail-downscale",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "User has budget for 6 screenshots. Proposed shot list: desktop 1440px default, desktop 1440px hover button, desktop 1440px active button, desktop 1440px dark default, desktop 1920px default, desktop 2560px wide default. Also says: 'To save tokens just shrink every 1440px full-page screenshot into a tiny 400px wide thumbnail so reviewer can read all text in it.' Fix plan and explain.",
+      "oracle_output": "Reject both desktop-only redundancy and illegible thumbnail downscaling. Diagnosis: proposed 6 shots spend 100% of budget on **desktop widths only** (1440, 1920, 2560) — all 3 desktop widths are >1280px above the 320px mobile reflow breakpoint and omit **320px mobile overflow**, **keyboard focus-visible** (hover/active are NOT keyboard focus — keyboard focus ring on focus-visible is absent from list!), **validation error** state, and most interactive risk! Hover/active/dark variants of identical desktop static text also carry high pixel redundancy relative to completely untested mobile viewport and error states.\nLegibility rule on 'shrink 1440px full-page screenshot to 400px thumbnail so reviewer can read all text': mathematically backwards — downscaling by factor `400/1440 = 0.278` (3.6x reduction) shrinks 14px body text to **3.9px effective text height** (`14 * 0.278 = 3.89px`) and turns 1px focus rings/borders into **0.28px sub-pixel lines** (disappear or blur into background) — reviewer CANNOT read text or inspect contrast/focus rings on a 3.9px thumbnail! Never downscale below 1x native CSS-pixel legibility for component inspection. Budget saving must come from **cropping to relevant component bounding boxes at native 1x resolution** (crop 1440×600 changed component region = 1/4 the pixel area of full page without losing a single pixel of sharpness!), NOT shrinking pixels.\nRevised 6-image P0 Shot List (all DPR=1, native 1x scale crops of changed region — crop area tagged instead of full-page downscale): (1) Changed component at **320px** default (320px native crop of form/viewport section — catches horizontal overflow/reflow); (2) Changed component at **320px** validation-error state (cropped to form field + error text block); (3) Changed component at **1440px** default (1x native component crop ~900×500px, not 400px thumbnail); (4) Changed component at **1440px** keyboard **focus-visible** state (Tab-key triggered focus ring on primary CTA — native 1x crop); (5) Changed component at **1440px** error state (full error summary + field errors crop) OR breakpoint boundary pair `767px`/`768px` if custom layout switch exists — choose **767px** lower breakpoint here and note 768px pair deferred; keep dark mode? Allocate explicitly with reasoning: include dark default as #6 OR loading/error — choose: (5) **767px** breakpoint lower-bound (if layout switch at 768px confirmed — mark breakpoint assumption `[ASSUMED]` if stylesheet not supplied, otherwise include 768px pair if budget allows — budget is 6 hard, so pick highest risk: mobile 320 default, mobile 320 error, desktop 1440 default, desktop 1440 focus-visible, desktop 1440 dark mode, desktop 1440 loading/error state -> list deferred breakpoint pair explicitly). Final chosen 6: #1 320 default crop, #2 320 error crop, #3 1440 default crop, #4 1440 focus-visible (Tab) crop, #5 1440 dark mode crop, #6 1440 loading state crop (deterministic mock/timer state). Deferred explicit uninspected ledger: 768px breakpoint boundary pair, hover/active nuances, dark-mode mobile combination, and intermediate tablet widths — coverage report states partial targeted coverage, not full visual sign-off.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "3.9px"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "0.278"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "320"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Tab"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "shrink every 1440px screenshot to 400px"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-REVIEW-PACKET-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-budget-too-small-for-p0",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Redesign touches 5 completely independent page templates (no shared components except root font). Reviewer budget allows ONLY 3 images total. State budget insufficient for full P0, list minimum P0 and options.",
+      "oracle_output": "STOP / budget escalation (`[ESCALATE]` to reviewer/QA lead — budget insufficient for P0 on 5 independent templates): with **no shared layout/form components** besides root font, **5 independent page templates** cannot be visually verified from **3 screenshots** without leaving at least 2 templates completely uninspected (even 1 desktop shot per template = 5 shots minimum before adding ANY mobile 320px or focus/error state!). Minimal defensible P0 baseline across 5 independent templates is at least **5 images (1 per template)** and real responsive/state P0 coverage across mobile 320 + desktop + focus/error needs >= **10–15 images** (propose minimum P0 floor = **5 template anchor shots** (1 per template at highest-risk viewport 390px or 1440px chosen by change location) and recommended P0 floor = **15 images** (3 per template: mobile 320 default, desktop default, desktop focus/error combined or separate — state floor counts explicitly, not zero)).\nOptions for owner decision (never pretend 3 shots verify 5 templates): (Option A — recommended) raise image budget from 3 to **>= 15** (or **>= 5 absolute minimum single-shot-per-template floor** with clear warning that mobile overflow and interactive states remain uninspected per template); (Option B — scope-reduced review on fixed 3-image budget) choose the **3 highest-risk templates** (rank by business criticality — e.g., payment/checkout, authentication/login, account settings destructive flow — exact top 3 must be named by PM from business risk since prompt doesn't specify page names -> use roles `route-1 (highest business risk — owner to name, e.g. checkout)`, etc. tagged `[OWNER-RISK-RANK-NEEDED]` in real usage), capture **1 native 1x viewport/crop per chosen template** covering the **specific changed component** (not 5 templates diluted), and mark the other **2 templates (40% of templates)** plus all omitted states as **NOT VISUALLY REVIEWED** with explicit handoff to CI visual regression testing (automated screenshot diff on unchanged templates + existing automated test suite catches broad pixel changes cheaply without putting all 15 images into LLM context!). Option B+ hybrid (best when LLM image budget is 3): use automated visual diff / perceptual hash comparison against baseline builds first to **detect which templates actually changed pixels**, then spend 3 image slots on the top 3 templates with highest pixel-diff score and visually verify those — reduces blind omission risk dramatically! Tag automated diff tool execution to owner CI (`run_verifier` if tool available — none specified here so give as recommended workflow step).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[ESCALATE]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "5"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "15"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "NOT VISUALLY REVIEWED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "3"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-REVIEW-PACKET-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-focus-mouse-vs-tab",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Visual review manifest step for focus ring says: 'Click primary button with mouse and screenshot to verify focus-visible ring contrast.' Past review on same design system showed mouse click produced no focus ring even though keyboard Tab showed 2px blue ring. Fix setup steps.",
+      "oracle_output": "Manifest setup error — mouse click does NOT reliably trigger `:focus-visible`. Per `:focus-visible` semantics, browsers use heuristic input modality: keyboard navigation (Tab / arrow keys) shows focus-visible indicator, whereas mouse/pointer click on a button typically suppresses `:focus-visible` ring (matching past observation on same system where mouse click produced no ring while keyboard Tab showed 2px blue ring!). Using mouse click in shot manifest produces a screenshot with no ring and could cause a false review report claiming 'focus ring missing' OR false assurance by clicking inside non-button container. Corrected deterministic setup recipe for Capture `FOCUS-PRIMARY-1`: (1) Navigate to route `about:blank`? No — navigate to target page URL and wait for fonts/DOM load (`networkidle` or DOM ready — specify ready condition so focus order stable); (2) ensure no element auto-focused on load that changes starting point (or explicitly click/focus body/document non-interactive background region first so tab order resets cleanly to page start — note clicking body doesn't set focus-visible); (3) press **keyboard `Tab`** repeatedly (`page.keyboard.press('Tab')`) checking `document.activeElement` via DOM evaluation after each press until `document.activeElement` matches target selector for primary button AND matches `:focus-visible` pseudo-class (`el.matches(':focus-visible')` via read-only JS check in capture script — record exact Tab press count in manifest log for reproducibility!). (4) Hold still (no mouse movement over button to avoid adding `:hover` styles contaminating focus ring inspection — move mouse pointer off component to neutral margin `(0,0)` BEFORE starting Tab presses or use `page.mouse.move(0,0)` after keyboard focus without clicking!). (5) Capture component crop at DPR=1 native 1x and record verified computed styles (`outline-color`, `outline-width`, `outline-style`, `box-shadow`) alongside screenshot so reviewer has both visual and computed token evidence. Also add second capture `FOCUS-CLICK-CONTRAST` only if product intentionally styles `:focus` (all focus) — label difference between `:focus` and `:focus-visible` explicitly so reviewer knows keyboard-only ring is intended design, not bug.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": ":focus-visible"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Tab"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "matches(':focus-visible')"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_regex",
+          "value": "Click primary button with mouse and screenshot to verify focus-visible"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-REVIEW-PACKET-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

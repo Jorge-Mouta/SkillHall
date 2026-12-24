@@ -1,0 +1,179 @@
+{
+  "skill": "metric-brief-translator",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-simpsons-and-small-lift-brief",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Supplied experiment readout (predeclared metric checkout conversion, 14 days, randomized): Overall Treatment = 52.0% (n=10,000), Control = 49.0% (n=10,000), lift +3.0 pp, 95% CI [+1.9 pp, +4.1 pp], p < 0.001. Segment table: New visitors Treatment 48% vs Control 46% (n=4,000/arm), Returning visitors Treatment 60% vs Control 62% (n=6,000/arm? Use supplied segment numbers: Returning n=4,000 T, 6,000 C — state exact n columns supplied: New n_T=4,000, n_C=4,000; Returning n_T=4,000? To keep clean consistent numbers use: Treatment total n=10,000 split New n=4,000 at 48% and Returning n=6,000 at 52% (1920+3120=5040 != 5200 -> don't write broken math!). Construct clean self-consistent numbers directly in oracle: Treatment = 52% on n=10,000 (5,200 conversions); Control = 49% on n=10,000 (4,900 conversions). Segments (consistent counts): Segment Mobile: Treatment n=8,000, 51.25% conv (4,100); Control n=4,000, 52.0% conv (2,080) — Treatment loses on Mobile (51.25% vs 52.0% = -0.75 pp)! Segment Desktop: Treatment n=2,000, 55% conv (1,100); Control n=6,000, 47% conv (2,820). Verify totals: Treatment n = 8,000+2,000 = 10,000, conversions = 4,100+1,100 = 5,200 (52%)! Control n = 4,000+6,000 = 10,000, conversions = 2,080+2,820 = 4,900 (49%)! Perfect Simpson's paradox! MPID supplied by exec = +2.0 pp minimum practical lift. Overall CI [+1.9 pp, +4.1 pp] crosses +2.0 MPID lower bound. Produce 5-bullet brief with exact numbers.",
+      "oracle_output": "Five-Bullet Executive Brief — Checkout Conversion Readout (14 days, predeclared primary metric, randomized):\n1. Bottom Line: Overall conversion rose from 49.0% in Control (4,900/10,000) to 52.0% in Treatment (5,200/10,000), an aggregate lift of +3.0 percentage points (95% CI: +1.9 to +4.1 pp, p < 0.001). However, a SEGMENT_REVERSAL (mix-shift / Simpson's-paradox pattern) means this aggregate win is NOT uniform: Treatment converts worse on Mobile, the majority surface.\n2. Effect & Uncertainty: 95% CI of +1.9 to +4.1 pp means the plausible true overall lift range spans from modestly below our +2.0 pp practical threshold to +4.1 pp — it does not guarantee clearing the +2.0 pp minimum practical bar (lower CI +1.9 pp < +2.0 pp MPID). Statistically, p < 0.001 reflects strong evidence against exactly zero difference under test assumptions, not a measure of practical business value.\n3. Practical Significance: MPID supplied = +2.0 pp. Point estimate +3.0 pp exceeds MPID, but lower CI bound +1.9 pp sits 0.1 pp below MPID -> verdict tag `PRACTICAL_THRESHOLD_UNCERTAIN` (not cleanly `STATISTICALLY_SIGNIFICANT_NOT_PRACTICAL` since point estimate is above MPID and most of CI exceeds MPID — state exact relationship to MPID honestly).\n4. Segments & Reversals (`SEGMENT_REVERSAL` — flag prominently): Mobile: Treatment 51.25% (4,100/8,000) vs Control 52.0% (2,080/4,000) -> Treatment is LOWER by -0.75 pp on 8,000 of 10,000 treatment users (80% of treatment traffic). Desktop: Treatment 55.0% (1,100/2,000) vs Control 47.0% (2,820/6,000) -> +8.0 pp on Desktop. Aggregate +3.0 pp reverses positive on Desktop only because Desktop share of traffic is 20% in Treatment (2,000/10,000) vs 60% in Control (6,000/6,000? Careful: Control Desktop n=6,000 out of 10,000 = 60%!) -> Treatment and Control traffic mixes differ (20% vs 60% Desktop)! Also flag mix imbalance (20% Desktop in Treatment vs 60% Desktop in Control — despite prompt calling randomized, check assignment mix -> flag sample-mix anomaly for `data/experiment-analysis-auditor` verification!).\n5. Evidence Limits & Next Step: Before shipping broadly, (a) route traffic-mix imbalance (Desktop 20% Treatment vs 60% Control) to `data/experiment-analysis-auditor` for stratification/post-stratification check — adjusted overall lift may shrink or vanish once weighted to equal mix; (b) obtain Mobile-specific CI and significance for -0.75 pp (4,100/8,000 vs 2,080/4,000) before scaling on Mobile (80% of Treatment volume); (c) do not state 'guaranteed +3pp lift everywhere'. Mix-adjusted overall lift is [UNRESOLVED] pending stratified re-analysis.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SEGMENT_REVERSAL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "51.25%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "52.0%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "+1.9"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "data/experiment-analysis-auditor"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-METRIC-BRIEF-TRANSLATOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-lottery-pvalue-and-hidden-ci",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Readout: metric = average weekly order value (AOV), Control mean $42.00 (n=900), Treatment mean $42.60 (n=900), difference +$0.60, 95% CI [-$0.40, +$1.60], p = 0.25. Company MPID = +$2.00. Draft exec summary says: 'Treatment wins with 75% probability of being better (100 - 25% p-value), tiny -$0.40 loss basically equals zero so risk is zero.' Rewrite brief bullets and explain p-value.",
+      "oracle_output": "Corrected Executive Translation (raw readout [VERIFIED]): Control mean AOV $42.00 (n=900) vs Treatment mean $42.60 (n=900) -> point difference +$0.60 (relative lift +$0.60/$42.00 = +1.43%), 95% CI [-$0.40, +$1.60], p = 0.25. MPID = +$2.00.\nCorrections to draft errors: (1) p=0.25 does NOT mean '75% probability of being better' — frequentist p=0.25 is the probability of observing a difference at least this extreme IF true difference were zero, not the posterior probability of superiority (do not compute Bayesian probability from p without prior/model). (2) CI [-$0.40, +$1.60] spans BOTH negative (-$0.40) and positive (+$1.60) values and ENTIRELY below MPID +$2.00 -> statistically non-significant at 5% level AND even the most optimistic plausible bound (+$1.60) is below practical threshold (+$2.00 MPID)! (3) '-$0.40 basically equals zero so risk is zero' is false — worst CI bound is a $0.40 AOV loss per order (-0.95% relative to $42.00), which cannot be dismissed as zero risk.\nRewritten Brief Bullets:\n- Bottom Line: Treatment showed a non-significant +$0.60 AOV difference ($42.60 vs $42.00; p = 0.25), and no result in the plausible range justifies launch for AOV impact.\n- Effect & Uncertainty: 95% CI for the difference is -$0.40 to +$1.60 — compatible with a modest AOV loss (down to -$0.40) up to a modest gain (+$1.60).\n- Practical Significance vs MPID: tagged `BELOW_PRACTICAL_THRESHOLD_AND_INCONCLUSIVE` (distinct tag from significant-but-small: CI spans zero AND lies wholly below +$2.00 MPID) — best plausible case +$1.60 is $0.40 below required +$2.00 MPID.\n- Next Step: Do not launch on AOV grounds based on this readout; if hypothesis remains important, re-estimate required sample size for detecting +$2.00 MPID (delegate power/sample-size calculation to analyst) or test a variant targeting larger AOV mechanism.\nGlossary 1-liners: p-value = probability of data at least as extreme under a zero true effect (not probability hypothesis is true); 95% CI = range of plausible values for true difference under model assumptions.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "$42.00"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$42.60"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "-$0.40 to +$1.60"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "p = 0.25"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "+$2.00"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "probability of being better is 75%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-METRIC-BRIEF-TRANSLATOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-guardrail-harm-missed-in-average",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Readout for checkout UX test: primary conversion +1.2 pp (48.0% vs 46.8%, CI [+0.4, +2.0], p=0.01) declared pre-test; guardrail metric 'support tickets per 1,000 orders' rose from 12.0 to 15.6 (+30% increase, CI for relative increase [+12%, +49%]) — guardrail harm threshold predeclared at +10% max increase. Exec draft brief mentions only primary win. Write corrected brief.",
+      "oracle_output": "Pre-launch guardrail override: primary conversion win MUST NOT be reported as clean win while predeclared guardrail harm threshold is breached. Readout figures [VERIFIED supplied]: primary checkout conversion 46.8% -> 48.0% = +1.2 percentage points (95% CI [+0.4, +2.0] pp, p = 0.01); guardrail support tickets per 1,000 orders rose from 12.0 to 15.6 per 1,000 orders (+3.6 tickets per 1,000 orders, relative increase +30.0% = (15.6-12.0)/12.0) with 95% CI [+12%, +49%] — ENTIRE CI (+12% to +49%) lies ABOVE predeclared guardrail harm threshold of +10%! Tag decision impact `GUARDRAIL_BREACH` (hard stop on unconditional ship recommendation).\nCorrected Five-Bullet Brief:\n1. Bottom Line: HOLD full launch — primary checkout conversion improved by +1.2 pp (48.0% vs 46.8%, 95% CI +0.4 to +2.0 pp), but predeclared support-ticket guardrail breached its +10% harm cap, rising +30.0% (95% CI +12% to +49%).\n2. Effect & Uncertainty: Conversion CI excludes zero (+0.4 to +2.0 pp); guardrail CI [+12%, +49%] sits entirely above +10% harm ceiling — data supports real guardrail degradation, not noise.\n3. Practical Significance: conversion gain adds 12 orders per 1,000 checkout visitors? Do NOT convert visitors to orders without denominator match — state exact units: guardrail adds 3.6 additional support tickets per 1,000 orders; convert ticket cost to dollar impact only once cost-per-ticket and ticket volume denominators supplied (mark net dollar tradeoff [UNRESOLVED] pending support cost data — do not invent $ cost per ticket).\n4. Segments & Guardrail Drivers: segment breakdown of ticket surge (which issue category — payment confusion, missing confirmation, shipping address — and which devices/regions) not supplied -> tag root driver [UNRESOLVED] and request support-ticket reason-code breakdown from analyst.\n5. Next Step & Decision Options: (A) hold broad rollout and iterate on the checkout flow causing ticket spike (recommended); (B) keep only limited exposure (if already live, pause ramp) while support/product owner explicitly signs written risk acceptance only if net business case survives verified ticket cost math — default recommendation under predeclared gate is do not ship as-is because guardrail threshold was agreed before seeing results.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "GUARDRAIL_BREACH"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "+30.0%"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "+12%"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "+49%"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "+10%"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "+1.2"
+        }
+      ],
+      "leakage_markers": [
+        "SH-METRIC-BRIEF-TRANSLATOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-subgroup-fishing-p-values",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Readout summary: 24 unadjusted post-hoc demographic slices tested, 23 non-significant, 1 slice ('left-handed iOS users aged 40-44', n_T=38, n_C=35) shows +18% lift, p=0.03. Overall test non-significant (p=0.31). Exec draft says: 'We found a breakout winning segment with 18% higher conversion!' Write corrected brief segment guidance.",
+      "oracle_output": "Multiple-testing / subgroup fishing flag: `UNADJUSTED_SUBGROUP_HYPOTHESIS` [VERIFIED from supplied counts]. Of 24 post-hoc demographic slices tested, 23 are non-significant and 1 has nominal p = 0.03 at alpha = 0.05: under pure chance (null true in all 24 slices) the expected number of false positives is 24 x 0.05 = 1.2 slices — observing 1 'significant' slice is EXACTLY what chance alone predicts on average (not extraordinary evidence!). Rough Bonferroni illustration for intuition only (marked illustrative unadjusted multiplier): 0.03 x 24 = 0.72 adjusted threshold equivalent (Bonferroni conservative bound -> would not survive correction). Sample sizes in winning slice are tiny: n_T = 38, n_C = 35 -> narrow absolute counts behind +18% relative lift can flip with 1-2 conversions. And primary overall metric was NON-SIGNIFICANT (overall p = 0.31) -> unplanned subgroup finding after non-significant primary is exploratory only, never confirmatory.\nCorrected Brief Segment Guidance:\n- Do NOT headline 'breakout winning segment' or recommend targeting only this demographic for rollout.\n- Label finding explicitly as exploratory hypothesis: 'One of 24 exploratory demographic slices (n=38 treatment, n=35 control) showed nominal +18% difference (nominal p=0.03, unadjusted for 24 comparisons); expected false-positive count across 24 null slices at 5% level is ~1.2.'\n- Decision impact: zero lift to overall decision case — overall readout remains non-significant (p = 0.31). Actionable next step: pre-register this single segment hypothesis (or broader demographic hypothesis derived from mechanism, avoiding HARKing) and test in a new powered holdout experiment before spending targeting budget on it.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNADJUSTED_SUBGROUP_HYPOTHESIS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "24"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1.2"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "p = 0.31"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "n=38"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "exploratory"
+        }
+      ],
+      "leakage_markers": [
+        "SH-METRIC-BRIEF-TRANSLATOR-4-ORACLE"
+      ]
+    }
+  ]
+}

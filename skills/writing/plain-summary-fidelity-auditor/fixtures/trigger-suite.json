@@ -1,0 +1,49 @@
+{
+  "skill": "plain-summary-fidelity-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check our plain-English refund FAQ against section 4 of our terms of service.",
+      "Does our easy insurance summary drop deductible or annual claim cap conditions?",
+      "Compare simplified warranty guide with formal warranty text for dropped conditions.",
+      "Audit plain-language privacy summary for modal changes between may and will.",
+      "Rewrite simplified terms so plain sentences keep all deadlines and caps.",
+      "Check if summary says $100 credit when source says up to $100 per year.",
+      "Verify summary of benefits policy didn't flip exception meaning.",
+      "Audit summary deadline 30 days of order vs source 30 days of delivery.",
+      "Compare plain open-source license explainer against license text conditions.",
+      "Audit a two-tier cap ($250 per claim, $1,000 per year) in a simplified summary."
+    ],
+    "near_miss_negatives": [
+      "Find red-flag indemnity clauses in this vendor contract.",
+      "Draft new binding contract clauses for counsel.",
+      "Write a sales landing page about product benefits.",
+      "Format citations in APA style.",
+      "Give legal advice on whether I should sign this agreement."
+    ],
+    "sibling_distractors": [
+      "Triage contract red flags for counsel review.",
+      "Edit a manuscript paragraph to be shorter."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify simplified policy summary preserves exceptions and caps from source.",
+      "Check plain-language summary deadlines and modal verbs against formal clauses.",
+      "Compare simplified warranty bullets with original warranty conditions."
+    ],
+    "near_miss_negatives": [
+      "Write my terms of service from scratch.",
+      "Give legal strategy for suing a vendor.",
+      "Write marketing slogans for our brand."
+    ],
+    "sibling_distractors": [
+      "Triage MSA clauses for red flags.",
+      "Verify footnotes in a paper match source claims."
+    ]
+  }
+}

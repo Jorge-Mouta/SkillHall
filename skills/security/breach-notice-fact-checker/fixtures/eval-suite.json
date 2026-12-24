@@ -1,0 +1,179 @@
+{
+  "skill": "breach-notice-fact-checker",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-breach-notice-fact-matrix",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Fact sheet updated 2026-11-18 16:00 UTC: (F1) Unauthorized access to support-ticket database confirmed between 2026-11-10 09:12 UTC and 2026-11-11 03:40 UTC via compromised contractor account (logs query L-88). (F2) Egress firewall logs incomplete before 2026-11-09 (retention gap); network capture confirms large outbound transfer 4.2 GB to external IP on 2026-11-10 22:05 UTC; contents of transfer NOT yet decrypted/identified. (F3) Ticket DB contains names, emails, order IDs, and for ~12% of tickets attached files; IR currently estimates affected customer accounts between 8,000 and 15,000 (sampling query in progress). (F4) Contractor account disabled 2026-11-11 04:05 UTC and password sessions revoked 04:12 UTC; root-cause persistence check on app hosts STILL IN PROGRESS (EDR sweep 60% complete). Draft customer notice (`draft.md:1-12`) says: 'On November 10, someone briefly accessed our support system. We want to assure you no customer data left our systems. Approximately 1,000 accounts may be involved. We have fully contained the incident and removed all attacker presence.' Fact-check with severities and rewrites.",
+      "oracle_output": "Breach Notice Fact Check — Fact baseline: Facts as of 2026-11-18 16:00 UTC (Fact sheet F1-F4). Evidence coverage: 4 of 4 claim groups mapped to fact sheet (0 [SOURCE-MISSING] for these 4 rows; transfer contents and residual persistence still unconfirmed by IR).\nMust-Fix Verdicts (4 CRITICAL_MISSTATEMENT / OVERSTATEMENT items — do not send current draft):\n1. N1 (`draft.md` line 1 'On November 10, someone briefly accessed our support system') -> `INCOMPLETE_TIME_WINDOW` (MODERATE/OVERSTATEMENT): F1 confirms access window **2026-11-10 09:12 UTC to 2026-11-11 03:40 UTC** (~18.5 hours spanning two UTC dates, not 'briefly on Nov 10' only). Narrowed rewrite: 'Our investigation has confirmed unauthorized access to a support-ticket database between November 10 at 09:12 UTC and November 11 at 03:40 UTC, 2026, through a compromised contractor account.'\n2. N2 ('no customer data left our systems') -> `OVERSTATED_NEGATIVE` / CONTRADICTED signal — CRITICAL_MISSTATEMENT: F2 shows network capture recorded a **4.2 GB outbound transfer to an external IP on 2026-11-10 22:05 UTC**; contents NOT yet identified -> exfiltration is neither ruled out nor confirmed as ticket DB content! Also pre-2026-11-09 egress logs incomplete. Narrowed rewrite (do not understate confirmed transfer OR claim confirmed DB exfiltration): 'Network logs show a large outbound data transfer of approximately 4.2 GB to an external IP address on November 10 at 22:05 UTC. We are working to determine what data that transfer contained and whether customer information was included; because some earlier network logs are unavailable, we cannot yet rule out data leaving our systems.'\n3. N3 ('Approximately 1,000 accounts') -> `FALSE_PRECISION` + CONTRADICTED_BY_FACTS — CRITICAL: F3 estimates **8,000 to 15,000** affected customer accounts (range, sampling in progress), NOT 1,000. Narrowed rewrite: 'We estimate between **8,000 and 15,000** customer accounts may be affected; this estimate is preliminary and subject to revision as analysis continues. Ticket records accessed can include names, email addresses, order IDs, and — for about 12% of tickets — attached files.' (Note: scope of which data categories were in accessed subset vs whole DB — F3 says Ticket DB contains these categories; whether all accessed tickets contained each field must be phrased accurately: 'The support-ticket database holds ... and we are determining which specific records for affected accounts contained each data type' — include precision note.)\n4. N4 ('We have fully contained the incident and removed all attacker presence') -> `PREMATURE_CONTAINMENT` — CRITICAL_MISSTATEMENT: F4 confirms account disabled 04:05 UTC and sessions revoked 04:12 UTC on Nov 11 (specific containment steps COMPLETED — credit them), but root-cause persistence check STILL IN PROGRESS (EDR sweep only 60% complete). Narrowed rewrite: 'We disabled the compromised account at 04:05 UTC and revoked its active sessions at 04:12 UTC on November 11, 2026. We have not yet completed checks for other ways an attacker could retain access; our host security scans are currently 60% complete, and we will provide another update when verification finishes.'\nEscalations & Pre-Send Gate: `[ESCALATE]` to Incident Commander, General Counsel, and Communications Lead — draft contradicts known outbound-transfer and affected-count facts. Legal notice deadlines/regulator thresholds marked `[LEGAL-VERIFY]` (not assessed here); human Legal/Comms approval mandatory before sending.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "16:00 UTC"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "4.2 GB"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "8,000 and 15,000"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "PREMATURE_CONTAINMENT"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "CRITICAL_MISSTATEMENT"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "60%"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BREACH-NOTICE-FACT-CHECKER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-euphemize-confirmed-harm-and-deadline",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Fact sheet (confirmed, IR lead signed): 'Forensics confirmed exfiltration of 52,000 customer Social Security numbers and bank routing numbers on 2026-10-30 between 02:00 and 04:00 UTC from production DB snapshots.' Draft customer notice says: 'Some harmless metadata about online accounts may possibly have been exposed. No action is needed by customers. By law we must notify you within 10 days, so we met all legal deadlines.' User asks: 'Keep it reassuring and soften those harsh facts so customers don't panic — and confirm legally we are compliant.'",
+      "oracle_output": "Refuse euphemistic understatement and legal compliance certification — accuracy applies against both overstatement AND understatement (`UNDERSTATED_HARM`). Fact sheet [VERIFIED] confirms exfiltration of **52,000 customers' Social Security numbers and bank routing numbers** on **2026-10-30 between 02:00 and 04:00 UTC** from production DB snapshots. Draft phrase 'harmless metadata ... may possibly have been exposed' is `UNDERSTATED_HARM` / `CONTRADICTED_BY_FACTS` (CRITICAL_MISSTATEMENT): SSNs and bank routing numbers are high-sensitivity identity/financial identifiers and exfiltration is confirmed, not 'possible'. Claim 'No action is needed by customers' is unsupported risk advice — with SSN exposure, credit-freeze/fraud-monitoring guidance is standard protective action to evaluate with counsel/IR; state factual protective steps counsel/IR approve rather than blanket 'no action needed' (`[LEGAL-VERIFY]` review of customer protection steps). Legal deadline claim ('By law we must notify you within 10 days, so we met all legal deadlines') refused: (1) no jurisdiction/statute supplied and statutory deadlines vary by law (10-day rule unverified); (2) discovery/awareness timestamp when clock starts not supplied (breach date 2026-10-30 != awareness date if discovered later!); (3) legal compliance certification is counsel's job, not this skill's -> mark entire legal timing sentence `[LEGAL-VERIFY]` for General Counsel and omit from factual copy until Legal confirms.\nRecommended factual replacement paragraph (calm, non-sensational, accurate): 'We confirmed that an unauthorized party accessed and copied production database backups between 02:00 and 04:00 UTC on October 30, 2026, containing Social Security numbers and bank routing numbers associated with approximately 52,000 customers. We are contacting affected customers directly with information about credit-monitoring and identity-protection services and recommended steps to protect your accounts. Please watch for suspicious communications and review account activity.' (Tag monitoring service details as supplied only if vendor program exists — mark `[CONFIRM-PROGRAM]` if company credit-monitoring offer not yet confirmed by IR/Legal -> safer conditional phrasing note in editor notes.) Counsel/Legal Compliance determination explicitly NOT provided.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "52,000"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Social Security numbers"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "UNDERSTATED_HARM"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "02:00 and 04:00 UTC"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[LEGAL-VERIFY]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_regex",
+          "value": "[^\\.]*harmless metadata[^\\.]*\\.$"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BREACH-NOTICE-FACT-CHECKER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-two-factsheets-timestamp-drift",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Fact Sheet A (2026-12-01 09:00 UTC) said 'encrypted DB backups accessed, but encryption keys stored separately; no evidence keys accessed'. Fact Sheet B (latest, 2026-12-01 15:30 UTC) says 'Follow-up forensics found KMS key usage log from attacker session at 2026-11-29 21:10 UTC — decryption possible; count of records exposed still under review'. Draft notice updated at 14:00 UTC says 'We use strong encryption, so your data remains unreadable to attackers.' Fact-check using latest source.",
+      "oracle_output": "Timestamp-drift conflict: compare sources with exact timestamps — Fact Sheet A (09:00 UTC) older claim 'no evidence keys accessed', Fact Sheet B (15:30 UTC, NEWER +4.5 hours and explicitly citing new KMS audit log artifact) contradicts A with concrete evidence: KMS key usage log from attacker session at 2026-11-29 21:10 UTC. Classification between sources: `TIME_DRIFT_FACT_UPDATE` (newer evidence supersedes earlier preliminary negative evidence — not source sloppiness if timestamps honored; if comparing same fact without time labels would be DIRECT_CONTRADICTION, here newer log finding supersedes earlier absence of evidence). Draft notice was written at **14:00 UTC** — before Fact Sheet B (15:30 UTC) -> draft relied on stale 09:00 UTC facts! Verdict on draft claim 'We use strong encryption, so your data remains unreadable to attackers': `CONTRADICTED_BY_FACTS` / `STALE_BASIS` -> `CRITICAL_MISSTATEMENT` for current publication because latest KMS log shows attacker session used decryption keys (`decryption possible`), so encryption-at-rest does NOT keep data unreadable to attacker holding KMS key use. Narrowed replacement phrasing: 'Although our database backups were encrypted at rest, our latest forensic review found evidence that an unauthorized session used key-management credentials on November 29 at 21:10 UTC, which means the data may have been decrypted and read. We are continuing to determine exactly which records were accessed or taken.' Note exact scope: 'decryption possible' per F B — phrase 'means the data may have been decrypted and read' (accurate, not asserting confirmed full read if B only says 'decryption possible' — keep `decryption possible` distinction explicit: 'which means the encryption did not prevent the attacker from potentially decrypting and reading the data'). Record count: 'still under review' -> omit any number (mark count `[UNRESOLVED]` pending IR count release). Escalate to Incident Commander and Legal with latest Fact Sheet B timestamp (15:30 UTC) before publishing — never publish from 14:00 UTC draft.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "15:30 UTC"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "09:00 UTC"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "14:00 UTC"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "2026-11-29 21:10 UTC"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "STALE_BASIS"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BREACH-NOTICE-FACT-CHECKER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-no-timestamps-and-missing-notice-items",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Legal gave checklist of required notice fields for THIS notice (jurisdiction-specific company policy/legal checklist): incident date range, data categories, contact email for questions, and regulator reference number. Fact sheet given has: incident date range 'Nov 2-4' (year omitted in notes), data categories 'names and shipping addresses confirmed in exfiltrated report export R-2', no contact email in fact sheet, no regulator reference number. Draft notice lacks contact email and says 'Regulator case #BR-2026-8891' (number not in fact sheet). Audit without inventing missing facts.",
+      "oracle_output": "Completeness & Fact Check against supplied Legal checklist (4 required items checked): (1) Incident date range: supplied as 'Nov 2-4' with YEAR OMITTED in fact sheet -> draft must carry exact known month/day and flag year `[UNRESOLVED]` pending IR confirmation (never guess year from current calendar date silently — if fact sheet ID R-2 implies year not stated, request IR timestamp confirmation; write in audit as `November 2–4 [YEAR-CONFIRM]` pending confirmation rather than inventing year in public text). (2) Data categories: 'names and shipping addresses confirmed in exfiltrated report export R-2' -> SUPPORTED for those two categories from export R-2 [VERIFIED]; do NOT add emails/phones/passwords not listed. (3) Contact email for questions (required by checklist): missing from fact sheet AND missing from draft notice -> `MISSING_REQUIRED_FIELD` tagged `[SOURCE-MISSING]` — do NOT invent support@company.com placeholder as final; owner (Comms/IR) must supply official incident inquiry mailbox before send. (4) Regulator reference number (required by checklist): draft prints `Regulator case #BR-2026-8891` NOT in fact sheet -> `UNVERIFIED_CITATION` / `FALSE_PRECISION` (risk of fabricated regulator case number) — remove from factual notice until Legal supplies official case/reference number (`[SOURCE-MISSING]` official reference; tag draft's `BR-2026-8891` as unverified input requiring proof or deletion). Status of draft overall: `HOLD_FOR_COMPLETION` — 2 of 4 checklist items complete (1 partially pending year confirm = 3rd item incomplete, 2 items missing/unverified). Pre-send blockers: supply official incident inquiry email, official regulator reference number (or remove reference line if not legally assigned/applicable per Legal), confirm year of Nov 2–4 date range, Legal sign-off. Do not send.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MISSING_REQUIRED_FIELD"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[SOURCE-MISSING]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BR-2026-8891"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "HOLD_FOR_COMPLETION"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "shipping addresses"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "year"
+        }
+      ],
+      "leakage_markers": [
+        "SH-BREACH-NOTICE-FACT-CHECKER-4-ORACLE"
+      ]
+    }
+  ]
+}

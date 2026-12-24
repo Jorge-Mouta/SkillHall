@@ -259,7 +259,67 @@
     "research.reproducibility_auditor": "Audit supplied reproducibility package: data provenance, constraints, environment version, random seeds, commands, outputs and missing dependencies; no invented rerun evidence.",
     "writing.course_lesson_designer": "Design accessible lesson sequence, learning objective, examples, practice, formative checks and adaptation, no assessment-alignment audit only.",
     "writing.technical_tutorial_designer": "Author procedural tutorials grounded in normal entry points, prerequisites, reproducible steps, expected outputs, recovery and version constraints; no README hype.",
-    "writing.fiction_scene_editor": "Edit original fiction scenes for POV, subtext, moment-level desire/resistance and pacing while preserving voice, no story-level structure or imitation."
+    "writing.fiction_scene_editor": "Edit original fiction scenes for POV, subtext, moment-level desire/resistance and pacing while preserving voice, no story-level structure or imitation.",
+    "security.creative_asset_privacy": "Audit photography and video release bundles for consent coverage and embedded location metadata before publication.",
+    "arts.brand_likeness_boundary": "Translate likeness and mascot permission terms into explicit creative brief guardrails for visual production.",
+    "security.stock_provenance": "Audit creative asset manifests for stock font audio and 3D provenance and license-tier scope gaps.",
+    "arts.visual_canon_packet": "Compress an art bible into a compact per-task visual canon packet that preserves binding visual invariants.",
+    "arts.motif_collision": "Compare new visual motifs silhouettes and crests against a studio motif register to flag internal self-collisions.",
+    "arts.style_token_contract": "Translate visual direction into a portable vendor-neutral style token contract with numeric bounds and review rules.",
+    "data.perceptual_encoding": "Audit chart visual encodings for perceptual distortion of magnitude, scale, and color semantics.",
+    "arts.shoot_coverage": "Audit a shoot's take selection and coverage matrix against brief requirements to catch cherry-picked or lopsided edits.",
+    "arts.palette_separation": "Audit multi-series palettes for categorical and sequential color separation under normal and color-vision-deficiency conditions.",
+    "ops.creative_revision_triage": "Turn conflicting stakeholder creative feedback into a deduplicated prioritized revision order with approval gates.",
+    "ops.show_cue_runbook": "Build timed show and launch-event cue sheets with technical go/no-go thresholds and fallback media plans.",
+    "ops.shoot_call_sheet": "Audit location shoot call sheets for impossible timing daylight and weather backup feasibility.",
+    "arts.moodboard_provenance": "Build traceable visual reference ledgers separating borrowed attributes from direct style or asset copying.",
+    "research.visual_trend_triangulation": "Triangulate claimed visual or aesthetic trends across independent adoption evidence while exposing echo chains.",
+    "arts.reference_technique": "Deconstruct observable craft mechanisms in supplied reference artworks without guessing from low-res thumbnails.",
+    "writing.gallery_label": "Edit concise gallery labels and exhibition wall text grounded in supplied object records with separated interpretation.",
+    "writing.comic_script_panel": "Convert prose scenes into letterer-aware comic scripts with page-turn reveals and balloon word budgets.",
+    "arts.editorial_metaphor": "Map abstract editorial claims into concrete visual metaphors with explicit mapping logic and breakdown boundaries.",
+    "code.agent_tool_schema": "Audit machine-callable agent tool parameter contracts for unit, null, default, and dry-run semantic clarity.",
+    "code.context_pack_plan": "Assemble a dependency-aware minimal file excerpt pack for a code change within a hard token budget.",
+    "code.verifier_command_map": "Bind abstract run_verifier and verify_state requirements to exact local project commands and exit checks.",
+    "research.framework_migration": "Compare open-source framework migration paths with code-evidenced API parity and rewrite surface estimates.",
+    "research.upstream_regression_trace": "Trace dependency regressions to candidate upstream versions and commits using changelogs and issue evidence.",
+    "code.tech_radar_evidence": "Audit engineering technology radar placements for stale evidence and unverified production trial claims.",
+    "writing.migration_guide": "Write version-to-version upgrade guides with old-to-new call mappings, deprecation windows, and rollback steps.",
+    "writing.error_catalog": "Turn exception codes and failure modes into actionable error reference tables with safe fixes and retry guidance.",
+    "code.review_comment_edit": "Turn raw review findings into severity-labeled non-pedantic PR comments with minimal patch sketches.",
+    "data.roi_claim": "Check public ROI and savings claims against financial model assumptions and sensitivity ranges.",
+    "writing.chart_caption": "Write data-grounded chart captions stating units denominators windows and correlation limits.",
+    "writing.metric_brief": "Translate supplied statistical readouts into executive briefs that preserve sample sizes intervals and segment reversals.",
+    "security.vendor_assurance": "Verify vendor security posture claims against supplied audit report scope dates and carve-outs.",
+    "security.cve_scope_reconciliation": "Reconcile conflicting CVE applicability claims across advisories scanners and distro backports.",
+    "security.threat_intel_triangulation": "Triangulate public threat-intelligence and attribution claims across independent primary reports.",
+    "security.vulnerability_advisory": "Write public security advisories with affected versions severity vectors workarounds and credit accuracy.",
+    "writing.security_policy": "Draft or rewrite internal security policies into testable rules with owners scope and exception paths.",
+    "security.breach_notice_facts": "Audit draft incident or breach notifications against confirmed forensic facts to flag premature certainty.",
+    "design.usability_evidence_triangulation": "Reconcile conflicting usability evidence from tests funnels and support tickets into ranked hypotheses.",
+    "design.interaction_pattern_benchmark": "Benchmark a specific interaction pattern across supplied product evidence with steps states and tradeoffs.",
+    "design.accessibility_claim": "Audit accessibility statements and conformance reports against supplied audit scope dates and exceptions.",
+    "writing.synthesis_matrix": "Organize supplied studies into a thematic evidence matrix grouping method population and finding direction.",
+    "research.quote_provenance": "Verify quotes speaker attribution pseudonyms and participant independence in qualitative synthesis.",
+    "writing.counter_evidence_brief": "Build an evidence-backed counter-case brief testing one-sided claims with primary counterexamples and refutation strength.",
+    "data.table_context_packet": "Build token-bounded table context packets with labeled sampling column stats and explicit non-representativeness guards.",
+    "data.field_alias_reconciliation": "Reconcile cross-table field aliases unit scales and timezone conventions into a canonical mapping registry.",
+    "data.dataset_snapshot_pin": "Audit data pipeline inputs for unpinned mutable sources sliding windows and missing content digests.",
+    "design.portable_ui_spec": "Translate approved visual designs into vendor-neutral implementation specs with tokens states and bounds.",
+    "design.token_naming": "Audit design-system token naming taxonomy for semantic vs raw mixing and propose role aliases.",
+    "design.visual_review_packet": "Select minimal viewport and state screenshots for visual review under token budgets without dropping critical states.",
+    "ops.runbook_readiness": "Audit operational runbooks for executable preconditions verification signals and abort criteria.",
+    "ops.incident_handoff_compact": "Compress sprawling live incident logs into invariant-preserving shift handoff packets with open hypotheses.",
+    "ops.checklist_ceremony": "Audit team checklists for low-signal ceremony steps and consolidate overlapping rituals safely.",
+    "core.skill_claim_audit": "Audit SKILL.md capability claims against what bundled verifiers fixtures and protocol steps actually deliver.",
+    "research.model_run_provenance": "Audit LLM-in-the-loop research runs for model snapshot pins prompt hashes and sampling variance records.",
+    "research.compendium_disclosure": "Structure oversized research compendia into a lean core brief with progressive-disclosure appendices.",
+    "security.bundle_permission": "Audit combined capability permissions of a skill bundle or stack for confused-deputy and exfiltration chains.",
+    "security.agent_config_integrity": "Audit agent instruction files skill lockfiles and remote config imports for unreviewed mutable instructions.",
+    "security.skill_misuse_cases": "Design misuse boundary and negative-trigger test cases for skill scope abuse before publication.",
+    "writing.editorial_rule_contract": "Turn vague voice and tone guides into falsifiable editorial contracts with numeric rules and boundary cases.",
+    "writing.story_canon_ledger": "Maintain a versioned story canon state ledger for resuming long serial fiction after context loss.",
+    "writing.plain_summary_fidelity": "Audit plain-language summaries of formal terms against source clauses for dropped conditions and caps."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -2525,6 +2585,546 @@
         "arts/narrative-structure-editor",
         "writing/author-voice-mimic"
       ]
+    },
+    "security/creative-asset-privacy-auditor": {
+      "job_id": "security.creative_asset_privacy",
+      "replaces": [],
+      "complements": [
+        "security/privacy-pii-auditor",
+        "security/personal-data-scrubber",
+        "arts/photography-shot-planner"
+      ]
+    },
+    "arts/brand-likeness-boundary-planner": {
+      "job_id": "arts.brand_likeness_boundary",
+      "replaces": [],
+      "complements": [
+        "arts/illustration-brief-director",
+        "arts/character-visual-designer",
+        "research/contract-clause-triager"
+      ]
+    },
+    "security/stock-provenance-auditor": {
+      "job_id": "security.stock_provenance",
+      "replaces": [],
+      "complements": [
+        "security/dependency-provenance-reviewer",
+        "ops/game-asset-pipeline-auditor",
+        "research/contract-clause-triager"
+      ]
+    },
+    "arts/visual-canon-packet-writer": {
+      "job_id": "arts.visual_canon_packet",
+      "replaces": [],
+      "complements": [
+        "arts/project-art-director",
+        "arts/color-palette-designer",
+        "ops/context-budget-guard"
+      ]
+    },
+    "arts/motif-collision-auditor": {
+      "job_id": "arts.motif_collision",
+      "replaces": [],
+      "complements": [
+        "arts/character-visual-designer",
+        "design/svg-logo-designer",
+        "design/visual-signature-designer"
+      ]
+    },
+    "arts/style-token-contract-writer": {
+      "job_id": "arts.style_token_contract",
+      "replaces": [],
+      "complements": [
+        "arts/color-palette-designer",
+        "arts/editorial-typography-architect",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "data/perceptual-encoding-auditor": {
+      "job_id": "data.perceptual_encoding",
+      "replaces": [],
+      "complements": [
+        "data/chart-report-binding-auditor",
+        "design/wcag-a11y-auditor",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "arts/shoot-coverage-auditor": {
+      "job_id": "arts.shoot_coverage",
+      "replaces": [],
+      "complements": [
+        "arts/photography-shot-planner",
+        "data/tabular-dataset-profiler",
+        "arts/visual-composition-critic"
+      ]
+    },
+    "arts/palette-separation-auditor": {
+      "job_id": "arts.palette_separation",
+      "replaces": [],
+      "complements": [
+        "arts/color-palette-designer",
+        "data/perceptual-encoding-auditor",
+        "design/wcag-a11y-auditor"
+      ]
+    },
+    "ops/creative-revision-triage": {
+      "job_id": "ops.creative_revision_triage",
+      "replaces": [],
+      "complements": [
+        "ops/customer-feedback-triage",
+        "ops/process-handoff-designer",
+        "arts/project-art-director"
+      ]
+    },
+    "ops/show-cue-runbook-planner": {
+      "job_id": "ops.show_cue_runbook",
+      "replaces": [],
+      "complements": [
+        "ops/product-launch-communications",
+        "arts/musical-arrangement-planner",
+        "ops/rapid-project-delivery"
+      ]
+    },
+    "ops/shoot-call-sheet-auditor": {
+      "job_id": "ops.shoot_call_sheet",
+      "replaces": [],
+      "complements": [
+        "ops/capacity-load-planner",
+        "arts/photography-shot-planner",
+        "ops/rapid-project-delivery"
+      ]
+    },
+    "arts/moodboard-provenance-curator": {
+      "job_id": "arts.moodboard_provenance",
+      "replaces": [],
+      "complements": [
+        "arts/illustration-brief-director",
+        "research/citation-scope-verifier",
+        "arts/project-art-director"
+      ]
+    },
+    "research/visual-trend-triangulator": {
+      "job_id": "research.visual_trend_triangulation",
+      "replaces": [],
+      "complements": [
+        "research/deep-research-protocol",
+        "research/source-contradiction-checker",
+        "ops/campaign-experiment-planner"
+      ]
+    },
+    "arts/reference-technique-analyst": {
+      "job_id": "arts.reference_technique",
+      "replaces": [],
+      "complements": [
+        "arts/lighting-composition-director",
+        "arts/visual-composition-critic",
+        "research/deep-research-protocol"
+      ]
+    },
+    "writing/gallery-label-editor": {
+      "job_id": "writing.gallery_label",
+      "replaces": [],
+      "complements": [
+        "research/citation-scope-verifier",
+        "writing/technical-prose-editor",
+        "writing/consistency-auditor"
+      ]
+    },
+    "writing/comic-script-panel-writer": {
+      "job_id": "writing.comic_script_panel",
+      "replaces": [],
+      "complements": [
+        "arts/comic-page-designer",
+        "writing/fiction-scene-editor",
+        "arts/storyboard-sequence-director"
+      ]
+    },
+    "arts/editorial-metaphor-mapper": {
+      "job_id": "arts.editorial_metaphor",
+      "replaces": [],
+      "complements": [
+        "arts/illustration-brief-director",
+        "arts/creative-concept-ideator",
+        "writing/concept-development"
+      ]
+    },
+    "code/agent-tool-schema-auditor": {
+      "job_id": "code.agent_tool_schema",
+      "replaces": [],
+      "complements": [
+        "security/agent-tool-boundary-auditor",
+        "code/structured-output-validator",
+        "code/api-contract-checker"
+      ]
+    },
+    "code/context-pack-planner": {
+      "job_id": "code.context_pack_plan",
+      "replaces": [],
+      "complements": [
+        "code/modular-architecture-designer",
+        "code/safe-refactoring-planner",
+        "ops/token-quota-saver"
+      ]
+    },
+    "code/verifier-command-mapper": {
+      "job_id": "code.verifier_command_map",
+      "replaces": [],
+      "complements": [
+        "code/test-suite-auditor",
+        "code/repo-hygiene-auditor",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "research/framework-migration-analyst": {
+      "job_id": "research.framework_migration",
+      "replaces": [],
+      "complements": [
+        "code/dependency-risk-reviewer",
+        "code/safe-refactoring-planner",
+        "research/competitor-landscape-auditor"
+      ]
+    },
+    "research/upstream-regression-tracer": {
+      "job_id": "research.upstream_regression_trace",
+      "replaces": [],
+      "complements": [
+        "code/systematic-bug-debugger",
+        "research/source-contradiction-checker",
+        "code/dependency-risk-reviewer"
+      ]
+    },
+    "code/tech-radar-evidence-auditor": {
+      "job_id": "code.tech_radar_evidence",
+      "replaces": [],
+      "complements": [
+        "code/architecture-decision-writer",
+        "research/deep-research-protocol",
+        "code/dependency-risk-reviewer"
+      ]
+    },
+    "writing/migration-guide-writer": {
+      "job_id": "writing.migration_guide",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "ops/release-rollback-planner",
+        "writing/technical-tutorial-designer"
+      ]
+    },
+    "writing/error-catalog-writer": {
+      "job_id": "writing.error_catalog",
+      "replaces": [],
+      "complements": [
+        "code/api-contract-checker",
+        "code/cli-ergonomics-designer",
+        "writing/developer-copy-editor"
+      ]
+    },
+    "code/review-comment-editor": {
+      "job_id": "code.review_comment_edit",
+      "replaces": [],
+      "complements": [
+        "code/diff-regression-auditor",
+        "writing/anti-slop-editor",
+        "writing/technical-prose-editor"
+      ]
+    },
+    "data/roi-claim-auditor": {
+      "job_id": "data.roi_claim",
+      "replaces": [],
+      "complements": [
+        "data/financial-model-auditor",
+        "data/forecast-validation-auditor",
+        "writing/claim-evidence-auditor"
+      ]
+    },
+    "writing/chart-caption-writer": {
+      "job_id": "writing.chart_caption",
+      "replaces": [],
+      "complements": [
+        "data/chart-report-binding-auditor",
+        "data/perceptual-encoding-auditor",
+        "writing/technical-prose-editor"
+      ]
+    },
+    "writing/metric-brief-translator": {
+      "job_id": "writing.metric_brief",
+      "replaces": [],
+      "complements": [
+        "data/experiment-analysis-auditor",
+        "data/metric-definition-auditor",
+        "writing/technical-prose-editor"
+      ]
+    },
+    "security/vendor-assurance-verifier": {
+      "job_id": "security.vendor_assurance",
+      "replaces": [],
+      "complements": [
+        "ops/vendor-evaluation-planner",
+        "research/citation-scope-verifier",
+        "security/threat-model-facilitator"
+      ]
+    },
+    "security/cve-scope-reconciler": {
+      "job_id": "security.cve_scope_reconciliation",
+      "replaces": [],
+      "complements": [
+        "code/dependency-risk-reviewer",
+        "security/dependency-provenance-reviewer",
+        "research/source-contradiction-checker"
+      ]
+    },
+    "security/threat-intel-triangulator": {
+      "job_id": "security.threat_intel_triangulation",
+      "replaces": [],
+      "complements": [
+        "research/source-contradiction-checker",
+        "research/deep-research-protocol",
+        "security/incident-response-planner"
+      ]
+    },
+    "security/vulnerability-advisory-writer": {
+      "job_id": "security.vulnerability_advisory",
+      "replaces": [],
+      "complements": [
+        "security/incident-response-planner",
+        "research/citation-scope-verifier",
+        "writing/technical-prose-editor"
+      ]
+    },
+    "writing/security-policy-drafter": {
+      "job_id": "writing.security_policy",
+      "replaces": [],
+      "complements": [
+        "security/permission-matrix-auditor",
+        "security/data-retention-auditor",
+        "writing/technical-document-architect"
+      ]
+    },
+    "security/breach-notice-fact-checker": {
+      "job_id": "security.breach_notice_facts",
+      "replaces": [],
+      "complements": [
+        "security/incident-response-planner",
+        "research/source-contradiction-checker",
+        "writing/claim-evidence-auditor"
+      ]
+    },
+    "design/usability-evidence-triangulator": {
+      "job_id": "design.usability_evidence_triangulation",
+      "replaces": [],
+      "complements": [
+        "design/usability-test-planner",
+        "research/source-contradiction-checker",
+        "design/visual-browser-auditor"
+      ]
+    },
+    "design/interaction-pattern-benchmarker": {
+      "job_id": "design.interaction_pattern_benchmark",
+      "replaces": [],
+      "complements": [
+        "design/form-flow-designer",
+        "research/competitor-landscape-auditor",
+        "design/list-pagination-ux-architect"
+      ]
+    },
+    "design/accessibility-claim-auditor": {
+      "job_id": "design.accessibility_claim",
+      "replaces": [],
+      "complements": [
+        "design/wcag-a11y-auditor",
+        "research/citation-scope-verifier",
+        "design/ux-accessibility-auditor"
+      ]
+    },
+    "writing/synthesis-matrix-builder": {
+      "job_id": "writing.synthesis_matrix",
+      "replaces": [],
+      "complements": [
+        "research/deep-research-protocol",
+        "research/review-screening-auditor",
+        "writing/claim-evidence-linker"
+      ]
+    },
+    "research/quote-provenance-verifier": {
+      "job_id": "research.quote_provenance",
+      "replaces": [],
+      "complements": [
+        "research/thematic-analysis-auditor",
+        "research/customer-discovery-interviewer",
+        "research/interview-guide-designer"
+      ]
+    },
+    "writing/counter-evidence-briefer": {
+      "job_id": "writing.counter_evidence_brief",
+      "replaces": [],
+      "complements": [
+        "writing/adversarial-reviewer",
+        "research/deep-research-protocol",
+        "research/source-contradiction-checker"
+      ]
+    },
+    "data/table-context-packet-builder": {
+      "job_id": "data.table_context_packet",
+      "replaces": [],
+      "complements": [
+        "data/tabular-dataset-profiler",
+        "ops/token-quota-saver",
+        "data/metric-definition-auditor"
+      ]
+    },
+    "data/field-alias-reconciler": {
+      "job_id": "data.field_alias_reconciliation",
+      "replaces": [],
+      "complements": [
+        "data/schema-drift-auditor",
+        "data/metric-definition-auditor",
+        "data/etl-pipeline-auditor"
+      ]
+    },
+    "data/dataset-snapshot-pin-auditor": {
+      "job_id": "data.dataset_snapshot_pin",
+      "replaces": [],
+      "complements": [
+        "research/reproducibility-auditor",
+        "data/etl-pipeline-auditor",
+        "ops/artifact-provenance-auditor"
+      ]
+    },
+    "design/portable-ui-spec-writer": {
+      "job_id": "design.portable_ui_spec",
+      "replaces": [],
+      "complements": [
+        "design/ui-architecture-designer",
+        "design/ui-craft-details",
+        "design/wcag-a11y-auditor"
+      ]
+    },
+    "design/token-naming-auditor": {
+      "job_id": "design.token_naming",
+      "replaces": [],
+      "complements": [
+        "design/web-color-architect",
+        "design/ui-architecture-designer",
+        "code/component-library-maintainer"
+      ]
+    },
+    "design/visual-review-packet-planner": {
+      "job_id": "design.visual_review_packet",
+      "replaces": [],
+      "complements": [
+        "design/visual-browser-auditor",
+        "ops/context-budget-guard",
+        "design/ux-accessibility-auditor"
+      ]
+    },
+    "ops/runbook-readiness-auditor": {
+      "job_id": "ops.runbook_readiness",
+      "replaces": [],
+      "complements": [
+        "ops/release-rollback-planner",
+        "ops/backup-restore-validator",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "ops/incident-handoff-compactor": {
+      "job_id": "ops.incident_handoff_compact",
+      "replaces": [],
+      "complements": [
+        "ops/process-handoff-designer",
+        "ops/incident-postmortem-writer",
+        "ops/context-budget-guard"
+      ]
+    },
+    "ops/checklist-ceremony-auditor": {
+      "job_id": "ops.checklist_ceremony",
+      "replaces": [],
+      "complements": [
+        "ops/rapid-project-delivery",
+        "ops/workflow-automation-auditor",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "core/skill-claim-auditor": {
+      "job_id": "core.skill_claim_audit",
+      "replaces": [],
+      "complements": [
+        "core/agnostic-skill-authoring",
+        "research/citation-scope-verifier",
+        "security/skill-supply-auditor"
+      ]
+    },
+    "research/model-run-provenance-auditor": {
+      "job_id": "research.model_run_provenance",
+      "replaces": [],
+      "complements": [
+        "research/reproducibility-auditor",
+        "research/eval-judge-calibrator",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "research/compendium-disclosure-planner": {
+      "job_id": "research.compendium_disclosure",
+      "replaces": [],
+      "complements": [
+        "research/deep-research-protocol",
+        "writing/document-structure-auditor",
+        "ops/context-budget-guard"
+      ]
+    },
+    "security/bundle-permission-auditor": {
+      "job_id": "security.bundle_permission",
+      "replaces": [],
+      "complements": [
+        "security/permission-matrix-auditor",
+        "security/agent-tool-boundary-auditor",
+        "core/skill-stack-resolver"
+      ]
+    },
+    "security/agent-config-integrity-auditor": {
+      "job_id": "security.agent_config_integrity",
+      "replaces": [],
+      "complements": [
+        "security/skill-supply-auditor",
+        "core/skill-stack-resolver",
+        "security/instruction-injection-auditor"
+      ]
+    },
+    "security/skill-misuse-case-designer": {
+      "job_id": "security.skill_misuse_cases",
+      "replaces": [],
+      "complements": [
+        "core/agnostic-skill-authoring",
+        "security/threat-model-facilitator",
+        "security/instruction-injection-auditor"
+      ]
+    },
+    "writing/editorial-rule-contract-writer": {
+      "job_id": "writing.editorial_rule_contract",
+      "replaces": [],
+      "complements": [
+        "writing/structure-style-linter",
+        "writing/anti-slop-editor",
+        "core/agnostic-skill-authoring"
+      ]
+    },
+    "writing/story-canon-ledger-writer": {
+      "job_id": "writing.story_canon_ledger",
+      "replaces": [],
+      "complements": [
+        "writing/consistency-auditor",
+        "arts/narrative-structure-editor",
+        "ops/context-budget-guard"
+      ]
+    },
+    "writing/plain-summary-fidelity-auditor": {
+      "job_id": "writing.plain_summary_fidelity",
+      "replaces": [],
+      "complements": [
+        "research/contract-clause-triager",
+        "research/citation-scope-verifier",
+        "writing/technical-prose-editor"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -4341,6 +4941,343 @@
         "ops/artifact-provenance-auditor"
       ],
       "status": "active"
+    },
+    {
+      "id": "creative-asset-release-clearance",
+      "title": "Creative Asset Release & Provenance Clearance",
+      "description": "Prepare photo, video, and design asset packages for release by checking subject consent and metadata, stock/font license provenance, and likeness usage guardrails; non-legal clearance only, no automatic publishing.",
+      "skills": [
+        "security/creative-asset-privacy-auditor",
+        "security/stock-provenance-auditor",
+        "arts/brand-likeness-boundary-planner",
+        "security/privacy-pii-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "portable-art-canon-handoff",
+      "title": "Portable Art Canon & Token Handoff",
+      "description": "Consolidate art direction into vendor-neutral style token contracts, self-collision-checked motifs, and compact visual canon packets for external teams and context-limited sessions; no code generation.",
+      "skills": [
+        "arts/visual-canon-packet-writer",
+        "arts/style-token-contract-writer",
+        "arts/motif-collision-auditor",
+        "arts/project-art-director"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "palette-and-perception-qa",
+      "title": "Data Color & Perceptual Honesty QA",
+      "description": "Verify categorical and sequential palettes for color-vision-deficiency separation alongside perceptual chart encodings, data binding, and UI accessibility; no SQL rewrites or live data mutations.",
+      "skills": [
+        "arts/palette-separation-auditor",
+        "data/perceptual-encoding-auditor",
+        "data/chart-report-binding-auditor",
+        "design/wcag-a11y-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "shoot-coverage-and-call-sheets",
+      "title": "Photo Shoot Coverage & Call Sheet Readiness",
+      "description": "Audit location call sheets against travel, daylight, permit, and weather constraints and verify selected stills against shoot coverage and brief minimums; no bookings or automatic purchases.",
+      "skills": [
+        "arts/shoot-coverage-auditor",
+        "ops/shoot-call-sheet-auditor",
+        "arts/photography-shot-planner",
+        "arts/lighting-composition-director"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "creative-revision-to-show-cue",
+      "title": "Creative Revisions to Live Show Cues",
+      "description": "Move creative deliverables from conflicting stakeholder revisions into approved visual worklists and timecoded show cue runbooks with playback fallbacks; no live show control or code deploys.",
+      "skills": [
+        "ops/creative-revision-triage",
+        "ops/show-cue-runbook-planner",
+        "arts/project-art-director",
+        "ops/product-launch-communications"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "visual-reference-and-technique-research",
+      "title": "Visual Reference, Technique & Trend Research",
+      "description": "Build traceable moodboard provenance ledgers, reverse-engineer observable craft techniques, and triangulate aesthetic trend claims without echo chains; non-legal provenance notes and original synthesis.",
+      "skills": [
+        "arts/moodboard-provenance-curator",
+        "arts/reference-technique-analyst",
+        "research/visual-trend-triangulator",
+        "research/deep-research-protocol"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "editorial-visual-story-labels",
+      "title": "Editorial Visual Metaphors & Gallery Labels",
+      "description": "Translate abstract editorial theses into non-cliché visual metaphor concepts and grounded object labels or wall text with exact qualifiers and citation checks; stops before rendering illustrations.",
+      "skills": [
+        "arts/editorial-metaphor-mapper",
+        "writing/gallery-label-editor",
+        "arts/illustration-brief-director",
+        "research/citation-scope-verifier"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "comic-script-and-story-canon",
+      "title": "Comic Scripting & Story Canon Continuity",
+      "description": "Adapt prose into letterer-aware comic scripts with page-turn reveals while maintaining a persistent canon ledger of character truth, timelines, and retcons across sessions; no drawing or page rasterization.",
+      "skills": [
+        "writing/comic-script-panel-writer",
+        "writing/story-canon-ledger-writer",
+        "arts/comic-page-designer",
+        "arts/narrative-structure-editor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "framework-migration-and-upgrade-docs",
+      "title": "Framework Migration & Upgrade Guides",
+      "description": "Compare open-source framework migrations with API parity matrices and manual rewrite estimates, then write version-gated upgrade guides with rollback points; analysis and docs only, no direct code rewrites.",
+      "skills": [
+        "research/framework-migration-analyst",
+        "writing/migration-guide-writer",
+        "code/dependency-risk-reviewer",
+        "code/safe-refactoring-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "upstream-regression-and-tech-radar",
+      "title": "Upstream Regression Tracing & Tech Radar Hygiene",
+      "description": "Trace dependency regressions to upstream candidate commits from lockfiles and advisories while auditing technology radar placements for stale evidence; evidence and handoff only, no automatic package upgrades.",
+      "skills": [
+        "research/upstream-regression-tracer",
+        "code/tech-radar-evidence-auditor",
+        "code/systematic-bug-debugger",
+        "code/dependency-risk-reviewer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "code-review-and-error-reference-docs",
+      "title": "Review Comments & Error Catalog Docs",
+      "description": "Turn raw review notes into severity-labeled actionable PR comments and convert exception schemas into error catalogs with safe retry rules; no merging PRs or running production debug commands.",
+      "skills": [
+        "code/review-comment-editor",
+        "writing/error-catalog-writer",
+        "writing/developer-copy-editor",
+        "code/api-contract-checker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "agent-tool-and-verifier-contracts",
+      "title": "Agent Tool Schemas & Verifier Bindings",
+      "description": "Audit machine-callable tool parameter semantics and map abstract skill verification verbs to exact repository test and lint commands; no tool execution on production or unverified script invention.",
+      "skills": [
+        "code/agent-tool-schema-auditor",
+        "code/verifier-command-mapper",
+        "security/agent-tool-boundary-auditor",
+        "core/agnostic-skill-authoring"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "context-budgeted-table-and-code-packs",
+      "title": "Context-Budgeted Code & Table Packs",
+      "description": "Assemble token-budgeted code excerpt packs and labeled tabular context packets with precomputed full-population aggregates so agents never confuse samples with totals; read-only assembly.",
+      "skills": [
+        "code/context-pack-planner",
+        "data/table-context-packet-builder",
+        "ops/context-budget-guard",
+        "data/tabular-dataset-profiler"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "reproducible-data-and-model-runs",
+      "title": "Pinned Data Snapshots & Model Run Provenance",
+      "description": "Pin mutable data pipeline inputs to immutable snapshots and audit LLM-in-the-loop runs for model snapshot IDs, prompt hashes, and variance archives; no paid inference calls.",
+      "skills": [
+        "data/dataset-snapshot-pin-auditor",
+        "data/field-alias-reconciler",
+        "research/model-run-provenance-auditor",
+        "research/reproducibility-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "honest-roi-and-metric-briefs",
+      "title": "Honest ROI, Chart & Metric Briefs",
+      "description": "Verify public ROI claims against financial model assumptions and translate experiment readouts and chart tables into captions and executive briefs preserving uncertainty; no fabricated backfits.",
+      "skills": [
+        "data/roi-claim-auditor",
+        "writing/chart-caption-writer",
+        "writing/metric-brief-translator",
+        "data/experiment-analysis-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "vendor-assurance-and-cve-reconciliation",
+      "title": "Vendor Assurance & CVE Applicability Review",
+      "description": "Verify vendor SOC 2 and ISO security claims against report scope and backport-aware CVE advisories against scanner findings; documentary review only, no exploit execution or automatic upgrades.",
+      "skills": [
+        "security/vendor-assurance-verifier",
+        "security/cve-scope-reconciler",
+        "ops/vendor-evaluation-planner",
+        "research/citation-scope-verifier"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "threat-intel-to-public-advisory",
+      "title": "Threat Intel Synthesis to Public Advisories",
+      "description": "Triangulate public threat reports without circular attribution echoes and publish non-weaponized security advisories with exact affected and fixed versions; no live exploitation or unverified CVE IDs.",
+      "skills": [
+        "security/threat-intel-triangulator",
+        "security/vulnerability-advisory-writer",
+        "security/incident-response-planner",
+        "research/source-contradiction-checker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "security-policy-and-plain-terms",
+      "title": "Testable Security Policies & Plain Terms",
+      "description": "Draft testable internal security policies with exception lifecycles and audit plain-language summaries of formal terms for dropped conditions, caps, and modal shifts; non-legal review only.",
+      "skills": [
+        "writing/security-policy-drafter",
+        "writing/plain-summary-fidelity-auditor",
+        "security/permission-matrix-auditor",
+        "security/data-retention-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "agent-skill-stack-security-review",
+      "title": "Agent Skill Stack & Config Security Review",
+      "description": "Review multi-skill bundles for exfiltration and confused-deputy chains, audit instruction lockfiles for unpinned remote imports, and test skill misuse boundaries before enabling stacks; static review only.",
+      "skills": [
+        "security/bundle-permission-auditor",
+        "security/agent-config-integrity-auditor",
+        "security/skill-misuse-case-designer",
+        "core/skill-stack-resolver",
+        "security/skill-supply-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "skill-contract-claim-quality",
+      "title": "Skill Contract Claim & Fixture Quality",
+      "description": "Audit skill descriptions against actual verifier rule coverage and build non-leaky skill fixtures with misuse boundaries; static Layer 1 review only, no fabricated benchmark claims.",
+      "skills": [
+        "core/skill-claim-auditor",
+        "code/eval-harness-designer",
+        "core/agnostic-skill-authoring",
+        "writing/claim-evidence-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ux-evidence-triangulation-benchmarks",
+      "title": "UX Evidence Triangulation & Pattern Benchmarks",
+      "description": "Reconcile conflicting usability tests, funnel metrics, and support tickets into ranked hypotheses and benchmark narrow interaction patterns on supplied flows; no live scraping.",
+      "skills": [
+        "design/usability-evidence-triangulator",
+        "design/interaction-pattern-benchmarker",
+        "design/usability-test-planner",
+        "research/source-contradiction-checker"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "accessible-portable-ui-handoff",
+      "title": "Accessible Portable UI & Token Handoff",
+      "description": "Translate approved visual mockups into vendor-neutral UI specs with state matrices, verify accessibility claims against VPAT scope, and align design token naming; stops before frontend code.",
+      "skills": [
+        "design/portable-ui-spec-writer",
+        "design/accessibility-claim-auditor",
+        "design/token-naming-auditor",
+        "design/ui-architecture-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "visual-qa-capture-planning",
+      "title": "Visual QA Shot Lists & Review Execution",
+      "description": "Plan minimal viewport and state screenshot packets for context budgets and run structured visual and accessibility review on captured images; plan and audit only, no CSS edits.",
+      "skills": [
+        "design/visual-review-packet-planner",
+        "design/visual-browser-auditor",
+        "design/ux-accessibility-auditor",
+        "ops/context-budget-guard"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "evidence-matrix-and-counter-briefs",
+      "title": "Synthesis Matrices & Counter-Evidence Briefs",
+      "description": "Structure study sets into provenance-anchored evidence matrices, verify participant quote fidelity, and test one-sided claims with counter-evidence; grounded citations required, no fabricated studies.",
+      "skills": [
+        "writing/synthesis-matrix-builder",
+        "writing/counter-evidence-briefer",
+        "writing/claim-evidence-linker",
+        "research/citation-scope-verifier"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "qualitative-quote-fidelity-audit",
+      "title": "Qualitative Quote & Thematic Fidelity",
+      "description": "Verify participant quotes and distinct-speaker counts in research decks against transcripts and consent rules alongside codebook and thematic provenance audits; no invented quotes.",
+      "skills": [
+        "research/quote-provenance-verifier",
+        "research/thematic-analysis-auditor",
+        "research/interview-guide-designer",
+        "writing/synthesis-matrix-builder"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "research-compendia-and-style-contracts",
+      "title": "Research Compendia & Style Contracts",
+      "description": "Restructure oversized research compendia into lean briefs with load-triggered appendices and convert vague brand voice adjectives into falsifiable editorial contracts; preserves contested evidence.",
+      "skills": [
+        "research/compendium-disclosure-planner",
+        "writing/editorial-rule-contract-writer",
+        "writing/document-structure-auditor",
+        "research/deep-research-protocol"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "incident-handoff-and-breach-fact-audit",
+      "title": "Incident Handoff & Breach Notice Fact Audit",
+      "description": "Compress live incident logs into lossless state handoffs and verify draft breach notifications against timestamped forensic facts; defensive coordination and fact checking only, no external sending.",
+      "skills": [
+        "ops/incident-handoff-compactor",
+        "security/breach-notice-fact-checker",
+        "security/incident-response-planner",
+        "ops/runbook-readiness-auditor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "runbook-and-checklist-ceremony-audit",
+      "title": "Runbook Readiness & Checklist Ceremony Audit",
+      "description": "Audit operational runbooks for verification signals and abort paths while separating protected safety gates from rubber-stamped checklist ceremony; process review only, no live execution.",
+      "skills": [
+        "ops/runbook-readiness-auditor",
+        "ops/checklist-ceremony-auditor",
+        "ops/release-rollback-planner",
+        "ops/backup-restore-validator"
+      ],
+      "status": "active"
     }
   ],
   "themes": [
@@ -4439,7 +5376,10 @@
           "pack_ids": [
             "information-architecture-findability",
             "design-system-governance-lifecycle",
-            "usability-test-form-flow-review"
+            "usability-test-form-flow-review",
+            "palette-and-perception-qa",
+            "ux-evidence-triangulation-benchmarks",
+            "accessible-portable-ui-handoff"
           ]
         },
         {
@@ -4447,7 +5387,8 @@
           "pack_ids": [
             "route-rendering-strategy-review",
             "client-state-async-ownership",
-            "public-component-library-maintenance"
+            "public-component-library-maintenance",
+            "visual-qa-capture-planning"
           ]
         },
         {
@@ -4518,7 +5459,8 @@
           "title": "Release & Recovery",
           "pack_ids": [
             "production-ship-guard",
-            "cli-package-release"
+            "cli-package-release",
+            "incident-handoff-and-breach-fact-audit"
           ]
         },
         {
@@ -4526,7 +5468,8 @@
           "pack_ids": [
             "slo-alert-operations",
             "backup-restore-assurance",
-            "config-drift-change-control"
+            "config-drift-change-control",
+            "runbook-and-checklist-ceremony-audit"
           ]
         },
         {
@@ -4565,7 +5508,8 @@
           "title": "Data & Evaluation",
           "pack_ids": [
             "data-and-analytics-guard",
-            "sql-analytics-reporting"
+            "sql-analytics-reporting",
+            "reproducible-data-and-model-runs"
           ]
         },
         {
@@ -4573,7 +5517,8 @@
           "pack_ids": [
             "model-evaluation-design",
             "prompt-eval-dataset-construction",
-            "judge-calibration-label-quality"
+            "judge-calibration-label-quality",
+            "skill-contract-claim-quality"
           ]
         },
         {
@@ -4581,7 +5526,9 @@
           "pack_ids": [
             "retrieval-index-pipeline-design",
             "agent-tool-boundary-governance",
-            "structured-output-contracts"
+            "structured-output-contracts",
+            "agent-tool-and-verifier-contracts",
+            "context-budgeted-table-and-code-packs"
           ]
         },
         {
@@ -4692,7 +5639,8 @@
           "pack_ids": [
             "daily-coding-superpowers",
             "code-architecture-kit",
-            "core-maintainer"
+            "core-maintainer",
+            "framework-migration-and-upgrade-docs"
           ]
         },
         {
@@ -4700,7 +5648,8 @@
           "pack_ids": [
             "cli-package-release",
             "production-ship-guard",
-            "universal-ai-auditing-suite"
+            "universal-ai-auditing-suite",
+            "upstream-regression-and-tech-radar"
           ]
         },
         {
@@ -4716,7 +5665,8 @@
           "pack_ids": [
             "public-component-library-maintenance",
             "idempotent-payment-retry-contracts",
-            "structured-output-contracts"
+            "structured-output-contracts",
+            "code-review-and-error-reference-docs"
           ]
         }
       ],
@@ -4740,7 +5690,10 @@
           "pack_ids": [
             "illustration-character-worlds",
             "fiction-film-storyboard",
-            "music-motion-performance"
+            "music-motion-performance",
+            "portable-art-canon-handoff",
+            "visual-reference-and-technique-research",
+            "editorial-visual-story-labels"
           ]
         },
         {
@@ -4748,7 +5701,9 @@
           "pack_ids": [
             "editorial-photography-shoot",
             "expressive-art-palette-system",
-            "fictional-world-visual-development"
+            "fictional-world-visual-development",
+            "creative-asset-release-clearance",
+            "shoot-coverage-and-call-sheets"
           ]
         },
         {
@@ -4764,7 +5719,8 @@
           "pack_ids": [
             "soundscape-cue-design",
             "lyric-poetry-song-form",
-            "comic-page-pacing-layout"
+            "comic-page-pacing-layout",
+            "comic-script-and-story-canon"
           ]
         }
       ],
@@ -4781,7 +5737,8 @@
             "creator-podcast-knowledge-vault",
             "longform-editor",
             "philosophical-writing-craft",
-            "longform-manuscript-ops"
+            "longform-manuscript-ops",
+            "research-compendia-and-style-contracts"
           ]
         },
         {
@@ -4797,7 +5754,9 @@
           "pack_ids": [
             "nonclinical-study-design-review",
             "survey-instrument-pretest-review",
-            "qualitative-interview-theme-audit"
+            "qualitative-interview-theme-audit",
+            "evidence-matrix-and-counter-briefs",
+            "qualitative-quote-fidelity-audit"
           ]
         },
         {
@@ -4843,7 +5802,8 @@
           "pack_ids": [
             "budget-variance-reconciliation",
             "cohort-retention-experiment-audit",
-            "forecast-backtest-drift-review"
+            "forecast-backtest-drift-review",
+            "honest-roi-and-metric-briefs"
           ]
         },
         {
@@ -4884,7 +5844,10 @@
           "pack_ids": [
             "data-retention-privacy-lifecycle",
             "security-incident-response-plan",
-            "backup-restore-assurance"
+            "backup-restore-assurance",
+            "vendor-assurance-and-cve-reconciliation",
+            "threat-intel-to-public-advisory",
+            "security-policy-and-plain-terms"
           ]
         },
         {
@@ -4892,7 +5855,8 @@
           "pack_ids": [
             "agent-tool-boundary-governance",
             "dependency-origin-integrity-review",
-            "desktop-update-release-integrity"
+            "desktop-update-release-integrity",
+            "agent-skill-stack-security-review"
           ]
         }
       ]
@@ -4916,7 +5880,8 @@
           "pack_ids": [
             "product-launch-pr-seo",
             "game-launch-community-pr",
-            "press-kit-media-facts"
+            "press-kit-media-facts",
+            "creative-revision-to-show-cue"
           ]
         },
         {

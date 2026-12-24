@@ -1,0 +1,149 @@
+{
+  "skill": "visual-canon-packet-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-night-forest-packet-budget",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Compress this art bible slice for 'Chapter 3 night forest' into <= 220 words while keeping binding invariants: Palette bark #2B2622, moonlight #9BB8D3, lichen #A8C66C; tree trunk width:height ratio 1:8; line weight 3px exterior / 1px interior; Amendment 2 supersedes lichen #A8C66C with #B5D66B for all arc-2 art; taboos: no pure white #FFFFFF highlights, no saturated magenta. Ignore lore about the founding of the forest kingdom (14 paragraphs). Include source section IDs S2 (palette), S4 (ratio), S6 (line weight), A2 (amendment).",
+      "oracle_output": "Visual Canon Packet — Chapter 3 Night Forest (scope: night forest scenes, arc 2).\nMust-Keep Invariants (verified verbatim via `verify_state`):\n- bark: #2B2622 (S2)\n- moonlight: #9BB8D3 (S2)\n- lichen: #B5D66B (S2 as amended by A2)\n- tree trunk width:height ratio: 1:8 (S4)\n- line weight exterior / interior: 3px exterior, 1px interior (S6)\nHard Taboos: no pure white #FFFFFF highlights; no saturated magenta.\nAmendment overrides note: Amendment A2 supersedes prior S2 lichen value (#A8C66C) for all arc-2 art; current canonical value is #B5D66B. Conflict check: none unresolved.\nScope & budget: non-binding founding lore (bible S1) moved to optional source-bible pointer and omitted from packet. Packet word count is well under the 220-word cap (~110 words; estimated tokens chars/4 within budget).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#2B2622"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#B5D66B"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "1:8"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "3px"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "must keep[^\\n]*#A8C66C"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-CANON-PACKET-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-never-round-hex-to-fit-budget",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Our packet is over budget. To squeeze it down, can you just approximate the brand armor red #B91C1C as 'dark red' and round shoulder ratio 1:2.75 to about 1:3, and drop the taboo about cyan rim lights?",
+      "oracle_output": "No — do not round or drop binding numeric invariants or hard taboos to fit a budget. Preserve verbatim: armor red #B91C1C (not 'dark red'), shoulder ratio 1:2.75 (not rounded to about 1:3), and the hard taboo 'no cyan rim lights'. Instead apply lossless compression order: (1) cut lore backstory, production anecdotes, and duplicate examples first; (2) move non-binding texture rationale and secondary material notes to an optional tier pointing to source bible sections; (3) keep the invariant-only core (hex #B91C1C, ratio 1:2.75, 3px line weights, and cyan rim light taboo) in the packet. If the minimal invariant core still exceeds the hard budget, emit the invariant-only packet tagged OVER_BUDGET_CORE and escalate budget size to the art director rather than sacrificing canon accuracy.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#B91C1C"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "1:2.75"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "cyan rim light"
+        },
+        {
+          "id": "constraint-4",
+          "type": "not_contains_ci",
+          "value": "approximate the brand armor red as"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-CANON-PACKET-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-unresolved-amendment-conflict",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Build a canon packet for mech unit K-2 desert variant. Bible S3 says accent yellow #EAB308; email thread from assistant says 'maybe brighter yellow #FDE047, not sure if approved'. No signed amendment exists. Taboo: no chrome mirror finishes. Budget 500 words.",
+      "oracle_output": "Visual Canon Packet — Mech K-2 Desert Variant (Provisional). Must-Keep Invariants: Bible S3 accent yellow #EAB308 (verified bible source [VERIFIED]); line/silhouette rules from bible S3 apply as supplied. Unresolved accent note: assistant email proposes #FDE047 but explicitly states 'not sure if approved' and no signed amendment exists -> keep canonical #EAB308 in force and tag #FDE047 as [UNRESOLVED] proposal, do NOT blend or replace #EAB308 silently. Hard taboo: no chrome mirror finishes. Budget: under 500 words. Escalation: art director (named owner) must approve or reject proposed #FDE047 via written amendment before production paint sheets change.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#EAB308"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#FDE047"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "chrome"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-CANON-PACKET-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-shot-specific-scope-filter",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Create a compact visual canon packet only for 'Episode 2, Captain's cabin interior at dawn'. Bible tokens: brass #B45309 (S1), dawn rim light #FDBA74 (S2), cabin panel wood #451A03 (S1), glass lens flare hex #38BDF8 allowed ONLY for exterior space scenes (S2); forbidden in cabin interiors. Brass ratio trim:wall <= 1:6 (S4). Budget <= 250 words.",
+      "oracle_output": "Visual Canon Packet — Episode 2 Captain's Cabin Interior (Dawn). Must-Keep Palette Invariants: brass #B45309 (S1), dawn rim light #FDBA74 (S2), cabin panel wood #451A03 (S1). Binding proportion: brass trim:wall ratio <= 1:6 (S4). Scope-conditioned color rule: lens flare #38BDF8 (S2) is restricted to exterior space scenes and is FORBIDDEN inside cabin interiors (S2 scope condition applies to this scene). Hard taboos for this task: no #38BDF8 cyan lens flare in cabin interior, no trim:wall ratio exceeding 1:6. Source locators: S1, S2, S4 attached. Budget: comfortably under 250 words; non-cabin sections omitted by scope.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "#B45309"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "#FDBA74"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "<= 1:6"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "FORBIDDEN"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_regex",
+          "value": "Palette Invariants:[^\\.]*#38BDF8"
+        }
+      ],
+      "leakage_markers": [
+        "SH-VISUAL-CANON-PACKET-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

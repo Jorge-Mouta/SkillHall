@@ -1,0 +1,49 @@
+{
+  "skill": "stock-provenance-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit our 85-row font and stock photo manifest before shipping the client brand template.",
+      "Which assets in this game jam credits folder lack license receipts or source links?",
+      "Check whether our desktop font seats cover all 14 designers or if we're over seats.",
+      "Flag editorial-only stock photos in our paid social ad asset list.",
+      "Build a provenance ledger for every brush, loop, and 3D prop in the deliverable folder.",
+      "Do these print assets need credit lines we forgot to put on the packaging?",
+      "Find stock assets in our handoff ZIP whose raw files shouldn't be redistributed to the client.",
+      "Check print-run caps on our 50k-run poster manifest against the invoices we uploaded.",
+      "Verify attribution strings on Creative Commons audio used in our video series.",
+      "Turn this messy list of downloaded fonts and textures into a verified provenance report."
+    ],
+    "near_miss_negatives": [
+      "Audit package-lock.json and npm tarball signatures for supply chain integrity.",
+      "Tell me if using this song 5 seconds is fair use under copyright law.",
+      "Critique the lighting composition of these 20 concept paintings.",
+      "Redline the liability cap in our stock agency enterprise contract.",
+      "Write an npm package script to verify SHA-512 integrity hashes."
+    ],
+    "sibling_distractors": [
+      "Review dependency provenance attestations and signatures for our release tarballs.",
+      "Audit our game texture pipeline budgets and compression settings."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Match our 200 icons' source links to the subscription license PDF we supplied.",
+      "Check font license seat limits and client template sharing in this design handoff.",
+      "Audit music loop licenses and credit lines for a 10-episode podcast launch kit."
+    ],
+    "near_miss_negatives": [
+      "Give a legal ruling on whether this fan art infringes the studio's copyright.",
+      "Verify SLSA provenance attestations for our Docker base image.",
+      "Design a color palette for our indie comic cover."
+    ],
+    "sibling_distractors": [
+      "Check open-source dependency licenses and provenance in go.sum.",
+      "Review red-flag clauses in our enterprise stock agency agreement."
+    ]
+  }
+}

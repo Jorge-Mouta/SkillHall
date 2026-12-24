@@ -1,0 +1,49 @@
+{
+  "skill": "pdf-table-extraction-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit this PDF table extraction for misaligned rows and merged cells.",
+      "Check whether footnotes got mixed into the numbers in my extracted table.",
+      "Verify extracted rows have page numbers for citation.",
+      "Our PDF table has wrapped rows split across pages; check the CSV.",
+      "Compare extracted PDF financial figures against the source totals.",
+      "Check reading order of a two-column PDF converted to text.",
+      "Audit OCR table extraction of a scanned report for dropped rows.",
+      "Make sure parenthesized negatives and percent signs survived PDF extraction.",
+      "Validate a PDF-to-CSV conversion before loading it into analysis.",
+      "Check that multi-row table headers expanded correctly in the extracted data."
+    ],
+    "near_miss_negatives": [
+      "Audit my Excel formulas for circular references.",
+      "Check this Word report for skipped heading levels and tracked changes.",
+      "Verify the redactions in this PDF are not extractable.",
+      "Profile this CSV dataset for missing values and class imbalance.",
+      "Write a summary of this PDF report for executives."
+    ],
+    "sibling_distractors": [
+      "Audit a spreadsheet for PII exposure and schema drift.",
+      "Check whether a PDF hidden metadata leaks names."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit a PDF annual report table extraction for row alignment and totals.",
+      "Verify page locators and footnote separation on extracted PDF tables.",
+      "Check a scanned PDF table extraction for OCR numeric errors."
+    ],
+    "near_miss_negatives": [
+      "Check cross-references in my manuscript.",
+      "Audit my dataset splits for leakage.",
+      "Redact account numbers from this PDF before release."
+    ],
+    "sibling_distractors": [
+      "Extract a PDF table for a data pipeline and validate its schema.",
+      "Check document structure of a Markdown report."
+    ]
+  }
+}

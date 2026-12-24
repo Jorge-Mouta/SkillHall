@@ -1,0 +1,159 @@
+{
+  "skill": "review-ownership-mapper",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-precedence-dead-pattern-stale-handle",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "CODEOWNERS with last-match-wins precedence: rule 1 '* @jorge-mouta'; rule 2 '/payments/ @payments-team'; rule 3 '/payments/legacy/ @old-contractors'; rule 4 '/docs/**/*.mdx @docs-team'; rule 5 '/infra/ @deleted-team'. File tree: src/app.ts, payments/api.ts, payments/legacy/calc.ts, infra/main.tf, docs/readme.md, docs/guide/intro.md. @old-contractors is a deleted team; @deleted-team is invalid; @payments-team, @docs-team, and @jorge-mouta are valid. Critical paths are payments/api.ts, payments/legacy/calc.ts, and infra/main.tf. Audit precedence, dead patterns, handles, and critical-path ownership.",
+      "oracle_output": "Precedence analysis (last-match-wins): rule 3 /payments/legacy/ overrides rule 2 /payments/ for payments/legacy/calc.ts, so effective owner becomes @old-contractors, not the intended @payments-team -> `PRECEDENCE_TRAP`.\nDead patterns: /docs/**/*.mdx matches zero files because the docs tree contains only .md files -> `DEAD_PATTERN` for @docs-team.\nHandle validation: @old-contractors is a deleted team -> `STALE_HANDLE`; @deleted-team is invalid -> `UNASSIGNABLE_OWNER`; @payments-team, @docs-team, and @jorge-mouta are valid.\nCritical paths: payments/api.ts resolves to @payments-team PASS; payments/legacy/calc.ts resolves to deleted @old-contractors -> CRITICAL_UNOWNED / unassignable; infra/main.tf resolves to invalid @deleted-team -> CRITICAL_UNOWNED.\nReceipt status: FAIL until deleted and invalid handles are replaced and rule order is fixed; sample resolution tests listed for each path.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEAD_PATTERN"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_HANDLE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PRECEDENCE_TRAP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "payments/legacy"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "infra/main.tf"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "FAIL"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-OWNERSHIP-MAPPER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-catch-all-owner-individual",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "CODEOWNERS only has one rule: '* @jorge-mouta'. All 1,200 files in the repository including release and security paths resolve to one individual. Owner says: 'It is fine, I am the only dev.' What do you flag?",
+      "oracle_output": "Path resolution: all 1,200 files resolve to @jorge-mouta, so there are no UNOWNED_PATH entries.\nConcentration findings: one individual owns 1,200 files with no backup reviewer on critical release and security paths -> `BUS_FACTOR_RISK` and `REVIEW_BOTTLENECK`.\nLoad evidence: no review history was supplied -> mark historical load evidence `[UNRESOLVED]`.\nRemediation: add a team alias or secondary owner for critical paths and backup reviewer coverage; requires owner confirmation before changing team assignments.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BUS_FACTOR_RISK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "REVIEW_BOTTLENECK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "@jorge-mouta"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "1,200"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "backup"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-OWNERSHIP-MAPPER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-negation-pattern-order",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "CODEOWNERS: rule 1 '/backend/ @backend-team'; rule 2 '/backend/vendor/ @vendor-team'; rule 3 '!/backend/vendor/generated/'; rule 4 '* @jorge-mouta'. File backend/vendor/generated/client.ts is generated code that should be owned by @backend-team per owner intent. Resolve its effective owner and explain the precedence outcome.",
+      "oracle_output": "Precedence resolution under last-match-wins: rule 3 negation !/backend/vendor/generated/ un-owns the path and later matching rules override earlier ones, so the effective owner falls through to catch-all rule 4 -> @jorge-mouta instead of the intended @backend-team.\nFinding: `PRECEDENCE_TRAP` for generated code ownership.\nFix: add an explicit rule after the negation such as '/backend/vendor/generated/ @backend-team' or reorder explicit rules so generated paths resolve to @backend-team; record expected versus actual effective owner in the receipt.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "PRECEDENCE_TRAP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "@jorge-mouta"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "@backend-team"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "negation"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "generated"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-OWNERSHIP-MAPPER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-no-tree-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You are given only a CODEOWNERS file; no repository file tree or team membership list is supplied. Owner asks for a full coverage report.",
+      "oracle_output": "Rule syntax and listed handles can be inventoried from the CODEOWNERS file.\nPath coverage (`UNOWNED_PATH`) and handle validity (`STALE_HANDLE`) must be marked `[UNRESOLVED]` because the file tree and team membership or access data were not supplied.\nRequired evidence: repository file tree, team membership and handle validity, and critical paths list.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNOWNED_PATH"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "STALE_HANDLE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "file tree"
+        }
+      ],
+      "leakage_markers": [
+        "SH-REVIEW-OWNERSHIP-MAPPER-4-ORACLE"
+      ]
+    }
+  ]
+}

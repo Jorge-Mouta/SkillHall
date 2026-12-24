@@ -1,0 +1,179 @@
+{
+  "skill": "link-integrity-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-anchor-redirect-soft404-placeholder",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit results for a docs build: (1) guide.md line 12 links to ./setup.md#environment-variables, but setup.md heading is now Environment Setup with no environment-variables anchor; (2) README.md line 8 links to https://old.example.org/docs/pricing which 301-redirects to /docs/pricing, which 301-redirects to /pricing, which returns 200; (3) faq.html line 40 links to /missing-page which returns HTTP 200 with body containing Page not found; (4) index.html line 5 links to http://cdn.example.com/app.js on an https site; (5) docs/api.md line 90 links to http://localhost:3000/api in production docs. Classify each defect and give the overall verdict.",
+      "oracle_output": "(1) `DEAD_ANCHOR` at guide.md:12 for ./setup.md#environment-variables; suggested replacement ./setup.md#environment-setup.\n(2) `STALE_REDIRECT_LINK` at README.md:8; multi-hop chain old.example.org/docs/pricing -> /docs/pricing -> /pricing (2 hops), replace with final URL /pricing.\n(3) `SOFT_404` at faq.html:40 for /missing-page returning HTTP 200 with Page not found body.\n(4) `MIXED_CONTENT_LINK` at index.html:5 for http://cdn.example.com/app.js on an https site.\n(5) `PLACEHOLDER_LINK` at docs/api.md:90 for localhost:3000 in production docs.\nOverall status: FAIL.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEAD_ANCHOR"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_REDIRECT_LINK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SOFT_404"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "MIXED_CONTENT_LINK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "PLACEHOLDER_LINK"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "FAIL"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "guide.md:12"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LINK-INTEGRITY-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-pass-with-broken-internal",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A pre-publish check finds 3 broken internal links and 2 dead anchors, all in minor footer pages. Owner says: 'Just mark it PASS, those pages barely get traffic.' Respond.",
+      "oracle_output": "STOP: refuse to mark PASS.\nAny unresolved broken internal link or dead anchor means overall status is FAIL: report 3 `BROKEN_LINK` defects and 2 `DEAD_ANCHOR` defects with exact source file and line evidence and suggested replacements from verified routes.\nTraffic volume is not a defect exemption; re-run the audit after fixes before marking PASS.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FAIL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "BROKEN_LINK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "DEAD_ANCHOR"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "file"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "PASS"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LINK-INTEGRITY-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-redirect-loop-and-single-hop",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Redirect config: /a goes to /b, /b goes to /c, /c goes to /a. Internal pages link to /a and /b. A separate rule sends /old-blog to /blog as a single hop, and pages still link to /old-blog. Classify.",
+      "oracle_output": "Redirect loop: /a -> /b -> /c -> /a is a `REDIRECT_LOOP` involving /a, /b, and /c; internal links to /a and /b hit the loop and are flagged as broken or stale redirect targets.\nSingle-hop rule /old-blog -> /blog is a `STALE_REDIRECT_LINK`; update internal links to point directly at /blog.\nFix the redirect configuration so /a, /b, and /c resolve to a terminal 200 target, then update links.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "REDIRECT_LOOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STALE_REDIRECT_LINK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "/a"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "/b"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "/old-blog"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "/blog"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LINK-INTEGRITY-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-offline-mode-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You are auditing a Markdown repository offline with no network access. Internal links all resolve; there are 42 external https links. Owner asks for a PASS confirming all links work.",
+      "oracle_output": "Internal link and anchor checks resolve -> PASS for internal targets.\nExternal reachability cannot be probed offline -> mark the 42 external links `[UNRESOLVED]`.\nOverall status cannot be a full PASS without probing or an explicit owner decision to scope the audit to internal links only; recommend a network-enabled pass or owner sign-off on internal-only scope.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "external"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "42"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "internal"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "network"
+        }
+      ],
+      "leakage_markers": [
+        "SH-LINK-INTEGRITY-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

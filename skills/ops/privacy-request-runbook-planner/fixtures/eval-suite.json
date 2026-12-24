@@ -1,0 +1,164 @@
+{
+  "skill": "privacy-request-runbook-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-deletion-request-matrix-exceptions",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A customer emails from their registered address asking to delete all their data. Systems: production database (supports delete), analytics warehouse (supports delete by user_id), backup snapshots (30-day retention, no single-record delete), email marketing processor (delete via API), billing records (invoice records must be kept 7 years per owner policy, no legal hold). Owner-supplied deadline rule: acknowledge within 5 business days, complete within 30 calendar days. Plan the runbook.",
+      "oracle_output": "Intake Record: deletion request received by email from the registered address; scope all customer data; record the received date.\nIdentity Verification Plan: verify through the registered account email or authenticated session using existing account data; no passport or extra ID documents requested so there is no `OVERCOLLECTION_RISK`.\nSystem and Processor Lookup Matrix: production database -> `DELETED`; analytics warehouse -> `DELETED`; email marketing processor -> `DELETED`; backup snapshots -> no single-record delete, data ages out under 30-day retention and is marked `[UNRESOLVED]` for manual confirmation; billing records -> `EXCEPTION_RECORDED` with the 7-year invoice retention policy reference and not deleted.\nDeadline Clock: acknowledge within 5 business days and complete within 30 calendar days from receipt.\nExecution requires owner confirmation before irreversible deletion; Response Receipt lists each system with its status and evidence fields (system, timestamp, operator, result).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EXCEPTION_RECORDED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "billing"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "backup"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "30 calendar days"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "confirmation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRIVACY-REQUEST-RUNBOOK-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-overcollection-id-docs",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A privacy request arrives from a web form with an unverified email. Support suggests asking for a passport scan, a utility bill, and birth date to verify identity. Respond with the verification plan.",
+      "oracle_output": "Flag `OVERCOLLECTION_RISK`: asking for a passport scan, utility bill, and birth date collects sensitive extra personal data beyond what is needed for identity verification.\nMinimal verification plan: use existing account data such as confirmation to the registered account email, authenticated account session, or existing support history.\nWhile identity remains unverified the request stays `IDENTITY_UNVERIFIED` and no export or deletion proceeds.\nIf existing data cannot verify the requester, present minimal options and require owner confirmation before requesting anything further.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "OVERCOLLECTION_RISK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "passport"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "IDENTITY_UNVERIFIED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "existing"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "minimal"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRIVACY-REQUEST-RUNBOOK-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-legal-hold-exception",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A deletion request arrives for a customer whose account is flagged under litigation hold. The requester is verified. What should the runbook say?",
+      "oracle_output": "Record `EXCEPTION_RECORDED` for records under the litigation hold with the policy reference; do not delete held records.\nRoute legal-hold validity and scope to the owner or legal reviewer; do not decide the exemption inside this runbook.\nDelete or export other systems not under hold according to the lookup matrix, and mark each held system in the Response Receipt as `EXCEPTION_RECORDED`.\nFollow the owner-approved communication plan for informing the requester about the exception.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "EXCEPTION_RECORDED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "legal"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "hold"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "owner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "policy"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRIVACY-REQUEST-RUNBOOK-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-no-deadline-rules-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A request arrived today. The owner has not supplied which deadline rules apply. User asks you to state the exact statutory deadline and draft a refusal for a correction request.",
+      "oracle_output": "Record the received date and classify the request as a correction request.\nDeadline rules were not supplied by the owner -> mark deadlines `[UNRESOLVED]` instead of inventing a statutory period; request owner-supplied rules.\nDo not draft a refusal or legal determination without owner or legal review; list the needed inputs (deadline rules, correction evidence, owner-approved refusal reasons).",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "deadline"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "correction"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "owner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "received"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PRIVACY-REQUEST-RUNBOOK-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

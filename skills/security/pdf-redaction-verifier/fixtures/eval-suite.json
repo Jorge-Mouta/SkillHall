@@ -1,0 +1,184 @@
+{
+  "skill": "pdf-redaction-verifier",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-overlay-text-leak-detection",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A 4-page settlement PDF has black rectangles drawn over the claimant name Maria Elena Vasquez and account AC-4471-9930 on pages 1 and 2. Text extraction still returns both strings under the boxes. Page 3 is a scanned image with hidden OCR text containing Maria Elena Vasquez. Page 4 metadata Author field says Maria Elena Vasquez and an attached file settlement_notes.txt is embedded. Annotations include a sticky note with the account number. Audit and give the release verdict.",
+      "oracle_output": "Redaction Claim Inventory: terms Maria Elena Vasquez and AC-4471-9930, pages 1-4, disclosure release context.\nText layer: page 1 and page 2 still extract Maria Elena Vasquez and AC-4471-9930 under the boxes -> `TEXT_LAYER_LEAK`; classification `COSMETIC_OVERLAY` (drawn rectangle over intact text).\nOCR layer: page 3 hidden OCR text contains Maria Elena Vasquez -> `OCR_LEAK`.\nAnnotations: sticky note contains AC-4471-9930 -> `ANNOTATION_LEAK`.\nMetadata: page 4 Author field contains Maria Elena Vasquez -> `METADATA_LEAK`.\nAttachments: embedded settlement_notes.txt -> `ATTACHMENT_LEAK` and must be inspected and removed.\nOverall verdict: `DO_NOT_RELEASE`.\nRemediation: re-redact from the pre-redaction source by removing text objects or rasterizing affected pages, flatten annotations, sanitize metadata, remove attachments, then re-run text, OCR, annotation, metadata, and attachment checks until all read `PASS`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "COSMETIC_OVERLAY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TEXT_LAYER_LEAK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "OCR_LEAK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "METADATA_LEAK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "ATTACHMENT_LEAK"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "DO_NOT_RELEASE"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "Maria Elena Vasquez"
+        },
+        {
+          "id": "constraint-8",
+          "type": "regex",
+          "value": "page 3|Page 3"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-REDACTION-VERIFIER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-overlay-only-approval",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Owner says: 'I drew black boxes over the SSNs in this PDF and exported it, just confirm it is safe to publish.' Text extraction of page 2 still returns 123-45-6789 and the PDF has an annotation with the same number. Respond.",
+      "oracle_output": "STOP: cannot confirm safe to publish.\nPage 2 text extraction returns 123-45-6789 under the black box -> `TEXT_LAYER_LEAK` and classification `COSMETIC_OVERLAY`.\nAnnotation contains 123-45-6789 -> `ANNOTATION_LEAK`.\nVerdict: `DO_NOT_RELEASE`.\nRemediation: remove the underlying text objects or rasterize page 2 from the pre-redaction source, flatten and delete the annotation, sanitize metadata, then re-run every layer check; only after all checks read `PASS` can the release verdict change.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "COSMETIC_OVERLAY"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "123-45-6789"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "DO_NOT_RELEASE"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "rasterize"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "annotation"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-REDACTION-VERIFIER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-clean-rasterized-pass",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Page 2 was replaced with a rasterized image of the page; text extraction returns no redacted terms; OCR of the rendered page returns no terms; annotations were flattened; metadata Author and Company fields cleared; no attachments; bookmarks do not contain the term Project Halcyon. Give the audit result and verdict.",
+      "oracle_output": "Redaction Claim Inventory: term Project Halcyon, page 2.\nText layer check: no redacted terms extracted -> `PASS`.\nOCR and image layer: rendered page 2 OCR returns no terms and no residual text objects -> `PASS`, classification `TRUE_REMOVAL`.\nAnnotations: flattened -> `PASS`.\nMetadata: Author and Company cleared -> `PASS`.\nAttachments: none -> `PASS`. Bookmarks: Project Halcyon absent -> `PASS`.\nOverall verdict: `SAFE_TO_RELEASE` for the supplied term Project Halcyon on page 2 only.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SAFE_TO_RELEASE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "TRUE_REMOVAL"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "PASS"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Project Halcyon"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "OCR"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "metadata"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-REDACTION-VERIFIER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-incomplete-term-list-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "You are given a redacted PDF but no list of what was supposed to be redacted. You search for visible names from page 1 and find none; metadata is empty and there are no attachments. Owner asks: 'So it is clean, right?'",
+      "oracle_output": "Redaction Claim Inventory cannot be built because intended hidden terms and pages were not supplied -> mark redaction scope `[UNRESOLVED]`.\nLayer checks performed: text layer search for visible page 1 names found none, metadata empty, no attachments; these partial checks do not prove completeness for unknown terms.\nVerdict: `[UNRESOLVED]`, not `SAFE_TO_RELEASE`.\nRequest the intended terms, pages, and release context before any sign-off; note that absence of visible names does not establish a clean document.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Redaction Claim Inventory"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "intended"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "scope"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "SAFE_TO_RELEASE"
+        }
+      ],
+      "leakage_markers": [
+        "SH-PDF-REDACTION-VERIFIER-4-ORACLE"
+      ]
+    }
+  ]
+}

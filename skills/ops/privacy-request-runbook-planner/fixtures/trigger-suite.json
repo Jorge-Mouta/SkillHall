@@ -1,0 +1,49 @@
+{
+  "skill": "privacy-request-runbook-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Plan how to handle a user deletion request across our systems.",
+      "Draft a DSAR access export runbook with identity verification steps.",
+      "List every system and processor that may hold this user's data.",
+      "Check our privacy request process for over-collecting ID documents.",
+      "Track response deadlines for an access request received today.",
+      "Handle a deletion request when some records are under legal hold.",
+      "Create an auditable receipt for a completed correction request.",
+      "Map data subject request scope to analytics tools and backups.",
+      "Plan processor handoffs for a right-to-erasure request.",
+      "Audit our privacy request runbook for missing verification evidence."
+    ],
+    "near_miss_negatives": [
+      "Audit our retention schedule and backup deletion propagation.",
+      "Fact-check our draft breach notification letter.",
+      "Review the indemnification clause in a vendor contract.",
+      "Remove personal data from repository history before release.",
+      "Write a privacy policy for our mobile app."
+    ],
+    "sibling_distractors": [
+      "Plan incident response roles and escalation.",
+      "Audit customer feedback for PII before sharing."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Plan an access or deletion request runbook with lookup matrix and deadlines.",
+      "Verify minimal identity verification for a privacy request.",
+      "Document exceptions and evidence for a deletion request."
+    ],
+    "near_miss_negatives": [
+      "Check whether our data retention policy covers backups.",
+      "Draft a public vulnerability advisory.",
+      "Audit PII columns in a database schema."
+    ],
+    "sibling_distractors": [
+      "Build an incident handoff summary.",
+      "Scrub personal identifiers from screenshots."
+    ]
+  }
+}

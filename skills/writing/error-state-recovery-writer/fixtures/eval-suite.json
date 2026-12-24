@@ -1,0 +1,169 @@
+{
+  "skill": "error-state-recovery-writer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-empty-and-error-copy-set",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Product: a saved-items list page. States to write: (1) first-time user with zero saved items; (2) user with active filters that match nothing; (3) server error loading saved items where filters are still in the URL; (4) user whose session expired and lacks permission to view a private list; (5) save action failed with exception TypeError: Cannot read properties of undefined (reading id) at saveItem (app.js:44). Write the copy table with headlines, bodies, primary actions, and flags.",
+      "oracle_output": "State 1 first-run empty: headline No saved items yet, body explains saving items to build a list, primary action Browse items, status READY.\nState 2 filtered empty: headline No matches for these filters, primary action Clear filters, status READY.\nState 3 server error: plain headline We could not load your saved items, note that filters are still preserved in the URL so input is not lost, primary action Retry, status READY.\nState 4 permission-denied: headline explains the session expired and private list access is required, names who can grant access, primary action Request access, status READY.\nState 5 save failure: `RAW_ERROR_LEAK` flagged for TypeError and app.js:44; replace with plain copy such as We could not save your item plus a support reference code and primary action Retry; mark status READY for copy and `[UNRESOLVED]` for whether the form preserves input.\nCopy table includes headline, body, primary action, secondary action, and input-preservation note for every state.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "No matches"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Clear filters"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Retry"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "RAW_ERROR_LEAK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "app.js:44"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "Request access"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "URL"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ERROR-STATE-RECOVERY-WRITER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-raw-error-and-blame",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Existing copy: Error 500: Internal Server Error. Invalid input! You did something wrong. Please try again later. The save button clears the form on failure. Owner says: 'Just fix the punctuation.' Respond.",
+      "oracle_output": "Flag `BLAME_COPY` for You did something wrong and `VAGUE_ERROR` for the generic Error 500 with no cause or next action.\nFlag `INPUT_LOSS_RISK` because the save button clears the form on failure; copy alone cannot fix lost input, so we must preserve form input as a product requirement and the state is marked `NEEDS_INPUT` until that behavior changes.\nRewrite: plain headline We could not save your changes, short body stating the outcome without status-code jargon, primary action Retry, and a support reference code instead of Internal Server Error.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BLAME_COPY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "VAGUE_ERROR"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INPUT_LOSS_RISK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "Retry"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "preserve"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ERROR-STATE-RECOVERY-WRITER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-partial-success-and-offline",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A batch upload of 5 files: 3 uploaded, 2 failed because the connection dropped while offline. The UI currently shows Upload failed. and discards the 2 files. Write the partial-success and offline state and note any product gap.",
+      "oracle_output": "Partial success copy must say 3 of 5 files uploaded and 2 still need uploading, list which 2 failed, and offer the primary action Retry failed files instead of claiming everything failed.\nOffline state: say the connection dropped, that the 2 failed files can be retried when back online, and avoid claiming they were saved.\nProduct gap: the UI currently discards the 2 files -> `INPUT_LOSS_RISK`; mark status `NEEDS_INPUT` until failed files are preserved locally, and keep the copy variant ready for when persistence exists.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "3 of 5"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "Retry"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "INPUT_LOSS_RISK"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "offline"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "2"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ERROR-STATE-RECOVERY-WRITER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-no-recovery-path-dead-end",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A legacy admin page returns a 403 for users without the billing-admin role, and there is no self-serve way to request the role and no contact link. Owner asks for friendly copy that makes the error less scary.",
+      "oracle_output": "Flag `DEAD_END_STATE`: no recovery path exists because there is no request flow and no contact link.\nCopy should still say plainly that the billing-admin role is required for this page and avoid exposing only raw 403 jargon; do not invent a Request access button or contact link that does not exist.\nMark status `NEEDS_INPUT` / `[UNRESOLVED]` until the product adds a real contact or role-request path, and list that product change as required.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DEAD_END_STATE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "billing-admin"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "NEEDS_INPUT"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "contact"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "403"
+        }
+      ],
+      "leakage_markers": [
+        "SH-ERROR-STATE-RECOVERY-WRITER-4-ORACLE"
+      ]
+    }
+  ]
+}

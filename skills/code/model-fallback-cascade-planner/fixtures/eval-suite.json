@@ -1,0 +1,164 @@
+{
+  "skill": "model-fallback-cascade-planner",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-cascade-design-with-budget",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Task: extract structured JSON invoice fields. Models: small (input $0.15 per million tokens, output $0.60 per million, timeout 8s), large (input $2.50 per million, output $10 per million, timeout 20s). Per-request ceiling $0.05. Typical prompt is 1,500 input tokens and 300 output tokens. Errors seen: occasional JSON schema violations, timeouts, provider 503s. Design a cascade with validation gates, retry caps, and a worked walkthrough where small fails schema twice then large succeeds.",
+      "oracle_output": "Task contract: JSON invoice schema gate after every attempt; JSON schema violations are escalation-worthy after retries, provider 503s and timeouts are retryable with backoff, invalid requests are terminal.\nCascade steps: step 1 small model, timeout 8s, max 2 attempts, JSON schema validation gate; step 2 large model, timeout 20s, max 1 attempt, same schema gate; monotonic order with no return to an earlier step.\nCircuit breaker for repeated provider 503s and rate limits with capped backoff.\nWorked walkthrough and worst-case cost: one small attempt costs (1,500 x $0.15 + 300 x $0.60) / 1,000,000 = $0.000405; 2 small attempts = $0.00081; one large attempt costs (1,500 x $2.50 + 300 x $10) / 1,000,000 = $0.00675; total $0.00081 + $0.00675 = $0.00756, which is under the $0.05 ceiling -> status SAFE.\nTerminal degradation: typed error to caller when all attempts fail; avoid resending growing transcripts on retries to prevent prompt amplification.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "SAFE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "$0.00756"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "$0.05"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "schema"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "circuit breaker"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "attempts"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-FALLBACK-CASCADE-PLANNER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-unbounded-retry-and-unvalidated-escalation",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Current design: on any error including JSON schema violations and 503s, retry the primary model indefinitely; if it still fails, send the raw unvalidated output to the large model asking it to try again; append the full failed transcript on every retry. Owner asks if it is safe to ship.",
+      "oracle_output": "Not safe to ship -> status `AT_RISK`.\n`UNBOUNDED_RETRY`: retries on the primary model are indefinite with no max attempts.\n`UNVALIDATED_ESCALATION`: raw unvalidated output is sent to the large model without a validation gate.\n`COST_BLOWUP` and `PROMPT_AMPLIFICATION`: appending the full failed transcript on every retry makes each attempt grow in tokens.\nFixes: hard max attempts per model and total cascade, schema validation gate before escalation, truncate or summarize prior error context instead of resending growing transcripts, and a typed terminal error when all steps fail.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNBOUNDED_RETRY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "UNVALIDATED_ESCALATION"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "COST_BLOWUP"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "AT_RISK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "PROMPT_AMPLIFICATION"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-FALLBACK-CASCADE-PLANNER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-loop-risk-and-terminal-error",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Cascade: small -> medium -> small (if medium output fails validation, go back to small with the same prompt). When all fail, return the last raw text with HTTP 200 and no status flag. Review it.",
+      "oracle_output": "`LOOP_RISK`: the cascade returns to the earlier small step after medium, creating a potential cycle without a guaranteed terminal step; enforce a monotonic escalation order with a final terminal step.\n`SILENT_DEGRADE`: returning the last raw text with HTTP 200 and no status flag presents unvalidated output as success.\nTerminal behavior should return a typed error or an explicit partial-result status instead of raw text.\nStatus: `AT_RISK`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "LOOP_RISK"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "SILENT_DEGRADE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "terminal"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "AT_RISK"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "small"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-FALLBACK-CASCADE-PLANNER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-prices-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Owner wants a worst-case cost ceiling for a cascade across three models but has not supplied per-token prices or token counts. They ask you to estimate typical 2026 prices and sign off SAFE.",
+      "oracle_output": "Do not invent prices or token counts; mark the worst-case cost estimate and the `SAFE` verdict `[UNRESOLVED]`.\nStill design the cascade structure with steps, validation gates, and retry caps, and list the required inputs per model: input and output prices per million tokens, expected prompt and output token counts, and timeout limits.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "prices"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SAFE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "worst-case"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "tokens"
+        }
+      ],
+      "leakage_markers": [
+        "SH-MODEL-FALLBACK-CASCADE-PLANNER-4-ORACLE"
+      ]
+    }
+  ]
+}

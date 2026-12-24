@@ -1,0 +1,49 @@
+{
+  "skill": "pdf-redaction-verifier",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Check whether the black boxes in this redacted PDF are actually removable text.",
+      "Verify a redacted PDF has no extractable names or account numbers left.",
+      "Audit a filing PDF for hidden OCR layers under redactions.",
+      "Search PDF metadata and annotations for leaked redacted content.",
+      "Confirm the redaction is flattened and not just a drawn rectangle.",
+      "Check embedded attachments and bookmarks in a redacted PDF for leaks.",
+      "Test whether selecting text under black bars in our PDF exposes it.",
+      "Audit a scanned PDF whose redactions may only be rasterized images.",
+      "Verify form field values and comments are removed from a redacted PDF.",
+      "Before publishing this PDF, prove the redactions removed the underlying text."
+    ],
+    "near_miss_negatives": [
+      "Remove my email address from the git repository history and screenshots.",
+      "Build a data inventory of personal information we store.",
+      "Check whether our breach notice overstates containment.",
+      "Review our privacy policy for retention schedule gaps.",
+      "Convert this Word document to PDF and check heading hierarchy."
+    ],
+    "sibling_distractors": [
+      "Audit this PDF table extraction for misaligned rows.",
+      "Check document metadata on our public website pages."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Verify that redactions in a released PDF cannot be reversed.",
+      "Audit PDF object layers for hidden text behind black boxes.",
+      "Check OCR text, annotations, and metadata of a redacted report before disclosure."
+    ],
+    "near_miss_negatives": [
+      "Review a vendor contract for indemnification clauses.",
+      "Audit a spreadsheet for PII columns.",
+      "Write a privacy notice for our app."
+    ],
+    "sibling_distractors": [
+      "Extract tables from a PDF annual report into CSV.",
+      "Audit public-release artifacts for personal identifiers."
+    ]
+  }
+}

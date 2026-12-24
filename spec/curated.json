@@ -322,7 +322,17 @@
     "writing.plain_summary_fidelity": "Audit plain-language summaries of formal terms against source clauses for dropped conditions and caps.",
     "new.ops.github_release_publishing": "Prepare, publish, verify, and correct GitHub Releases with version parity, reproducible asset digests, direct-download checks, and superseded-release hygiene.",
     "new.ops.license_selection": "Select a project license from owner constraints and audit license parity across repo, manifests, listings, and release assets.",
-    "new.code.host_feedback_animation": "Detect and animate transient host-owned feedback UI from a content script with theme-aware motion, non-mutating WAAPI, and safe cleanup."
+    "new.code.host_feedback_animation": "Detect and animate transient host-owned feedback UI from a content script with theme-aware motion, non-mutating WAAPI, and safe cleanup.",
+    "security.pdf_redaction_verification": "Verify that PDF redactions are real object removals rather than cosmetic overlays, checking text, OCR, annotations, metadata, and attachments.",
+    "data.pdf_table_extraction_audit": "Audit extracted PDF tables and paragraphs for reading-order errors, merged-cell misalignment, footnote contamination, and missing page locators.",
+    "ops.feature_flag_lifecycle": "Audit feature flags for unsafe defaults, broken kill switches, dead or stale toggles, and cleanup blockers across code and config.",
+    "code.build_cache_graph_audit": "Audit monorepo build graphs and incremental caches for missing transitive inputs, stale restore keys, cycles, and affected-only test selection gaps.",
+    "code.review_ownership_routing": "Audit CODEOWNERS and review-routing maps for precedence traps, unowned paths, dead patterns, stale handles, and reviewer bottlenecks.",
+    "ops.privacy_request_runbook": "Plan and audit privacy access, deletion, or correction requests with minimal identity verification, system lookup matrices, exceptions, and deadline tracking.",
+    "code.model_fallback_cascade": "Design bounded multi-model fallback cascades with validation gates, retry caps, cost ceilings, and predictable degradation.",
+    "design.screen_reader_state_audit": "Audit dynamic UI state changes for screen-reader live-region timing, announcement flooding, and focus preservation after DOM updates.",
+    "ops.link_integrity_audit": "Audit Markdown and HTML link graphs for broken targets, dead anchor fragments, redirect chains, soft-404s, and placeholder links.",
+    "writing.error_state_recovery_copy": "Write user-facing error, empty, permission, offline, and partial-failure UI copy with plain causes, preserved input notes, and one clear recovery action."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -3163,6 +3173,115 @@
         "design/ui-craft-details",
         "code/browser-extension-auditor"
       ]
+    },
+    "security/pdf-redaction-verifier": {
+      "job_id": "security.pdf_redaction_verification",
+      "replaces": [],
+      "complements": [
+        "security/personal-data-scrubber",
+        "security/privacy-pii-auditor",
+        "writing/document-structure-auditor",
+        "data/pdf-table-extraction-auditor",
+        "security/breach-notice-fact-checker"
+      ]
+    },
+    "data/pdf-table-extraction-auditor": {
+      "job_id": "data.pdf_table_extraction_audit",
+      "replaces": [],
+      "complements": [
+        "data/tabular-dataset-profiler",
+        "writing/document-structure-auditor",
+        "research/citation-scope-verifier",
+        "security/pdf-redaction-verifier",
+        "data/spreadsheet-formula-auditor"
+      ]
+    },
+    "ops/feature-flag-lifecycle-auditor": {
+      "job_id": "ops.feature_flag_lifecycle",
+      "replaces": [],
+      "complements": [
+        "ops/config-drift-auditor",
+        "ops/release-rollback-planner",
+        "code/test-suite-auditor",
+        "ops/observability-logging-auditor"
+      ]
+    },
+    "code/build-cache-graph-auditor": {
+      "job_id": "code.build_cache_graph_audit",
+      "replaces": [],
+      "complements": [
+        "ops/infra-ci-auditor",
+        "ops/ci-flakiness-triage",
+        "code/test-suite-auditor",
+        "ops/release-rollback-planner",
+        "code/modular-architecture-designer"
+      ]
+    },
+    "code/review-ownership-mapper": {
+      "job_id": "code.review_ownership_routing",
+      "replaces": [],
+      "complements": [
+        "ops/git-pr-workflow",
+        "ops/rapid-project-delivery",
+        "ops/worker-task-delegator",
+        "code/modular-architecture-designer",
+        "code/diff-regression-auditor"
+      ]
+    },
+    "ops/privacy-request-runbook-planner": {
+      "job_id": "ops.privacy_request_runbook",
+      "replaces": [],
+      "complements": [
+        "security/data-retention-auditor",
+        "security/privacy-pii-auditor",
+        "security/breach-notice-fact-checker",
+        "security/incident-response-planner",
+        "security/personal-data-scrubber"
+      ]
+    },
+    "code/model-fallback-cascade-planner": {
+      "job_id": "code.model_fallback_cascade",
+      "replaces": [],
+      "complements": [
+        "ops/inference-budget-planner",
+        "code/model-serving-interface-designer",
+        "code/structured-output-validator",
+        "code/eval-harness-designer",
+        "ops/token-quota-saver"
+      ]
+    },
+    "design/screen-reader-state-auditor": {
+      "job_id": "design.screen_reader_state_audit",
+      "replaces": [],
+      "complements": [
+        "design/wcag-a11y-auditor",
+        "design/ux-accessibility-auditor",
+        "design/keyboard-navigation-architect",
+        "code/host-feedback-animator",
+        "design/form-flow-designer"
+      ]
+    },
+    "ops/link-integrity-auditor": {
+      "job_id": "ops.link_integrity_audit",
+      "replaces": [],
+      "complements": [
+        "design/technical-seo-auditor",
+        "ops/programmatic-seo-architect",
+        "writing/cross-reference-integrity",
+        "ops/static-api-publisher",
+        "ops/github-release-publisher"
+      ]
+    },
+    "writing/error-state-recovery-writer": {
+      "job_id": "writing.error_state_recovery_copy",
+      "replaces": [],
+      "complements": [
+        "writing/error-catalog-writer",
+        "writing/developer-copy-editor",
+        "design/form-flow-designer",
+        "writing/product-microcopy-architect",
+        "design/ux-accessibility-auditor"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -5319,6 +5438,114 @@
         "ops/backup-restore-validator"
       ],
       "status": "active"
+    },
+    {
+      "id": "browser-extension-ship-and-store-release",
+      "title": "Browser Extension Ship & Store Release",
+      "description": "Take a browser extension from tested build to GitHub Release and store submission: manifest parity, release assets with verified digests, host-feedback polish, secret checks, and rollback readiness.",
+      "skills": [
+        "ops/github-release-publisher",
+        "ops/extension-store-publisher",
+        "code/browser-manifest-adapter",
+        "code/host-feedback-animator",
+        "security/secret-leak-scanner",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "pdf-evidence-intake-and-redaction",
+      "title": "PDF Evidence Intake & Redaction",
+      "description": "Audit PDFs before and after extraction: verify redactions are true object removals, validate table alignment and page provenance, scrub identifiers, and keep citations traceable.",
+      "skills": [
+        "security/pdf-redaction-verifier",
+        "data/pdf-table-extraction-auditor",
+        "security/personal-data-scrubber",
+        "writing/document-structure-auditor",
+        "research/citation-scope-verifier"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "privacy-rights-and-incident-response",
+      "title": "Privacy Rights & Incident Response",
+      "description": "Handle privacy access, deletion, and correction requests with minimal identity verification, system lookup matrices, legal-hold exceptions, and fact-checked incident communications.",
+      "skills": [
+        "ops/privacy-request-runbook-planner",
+        "security/data-retention-auditor",
+        "security/breach-notice-fact-checker",
+        "security/privacy-pii-auditor",
+        "security/incident-response-planner",
+        "ops/incident-handoff-compactor"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ci-cache-and-flag-discipline",
+      "title": "CI Cache, Flags & Build Discipline",
+      "description": "Keep monorepo builds and rollouts trustworthy: audit build graphs and cache keys, feature-flag lifecycle and kill switches, flaky tests, and release rollback readiness.",
+      "skills": [
+        "code/build-cache-graph-auditor",
+        "ops/feature-flag-lifecycle-auditor",
+        "ops/ci-flakiness-triage",
+        "code/test-suite-auditor",
+        "ops/release-rollback-planner"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "accessible-dynamic-feedback-and-errors",
+      "title": "Accessible Dynamic Feedback & Error Recovery",
+      "description": "Ship async UI states that work for everyone: screen-reader live-region timing and focus recovery, plain-language error and empty-state copy, WCAG structure, keyboard paths, and form recovery.",
+      "skills": [
+        "design/screen-reader-state-auditor",
+        "writing/error-state-recovery-writer",
+        "design/wcag-a11y-auditor",
+        "design/keyboard-navigation-architect",
+        "design/form-flow-designer"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model-serving-and-fallback-reliability",
+      "title": "Model Serving & Fallback Reliability",
+      "description": "Keep multi-model features predictable: versioned serving contracts, bounded fallback cascades with validation gates, cost and latency budgets, schema checks, and eval harnesses.",
+      "skills": [
+        "code/model-fallback-cascade-planner",
+        "ops/inference-budget-planner",
+        "code/model-serving-interface-designer",
+        "code/structured-output-validator",
+        "code/eval-harness-designer",
+        "ops/token-quota-saver"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "docs-site-health-and-migration",
+      "title": "Docs Site Health & Migration",
+      "description": "Keep published docs and sites navigable after migrations: link and anchor integrity, redirect maps, technical SEO metadata, cross-reference checks, and static publishing.",
+      "skills": [
+        "ops/link-integrity-auditor",
+        "design/technical-seo-auditor",
+        "ops/programmatic-seo-architect",
+        "writing/cross-reference-integrity",
+        "ops/static-api-publisher",
+        "ops/github-release-publisher"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "review-routing-and-pr-hygiene",
+      "title": "Review Routing & PR Hygiene",
+      "description": "Route pull requests to real owners and review them cleanly: ownership maps and CODEOWNERS precedence, PR workflow, diff regression checks, task delegation, and delivery sequencing.",
+      "skills": [
+        "code/review-ownership-mapper",
+        "ops/git-pr-workflow",
+        "code/diff-regression-auditor",
+        "ops/worker-task-delegator",
+        "ops/rapid-project-delivery"
+      ],
+      "status": "active"
     }
   ],
   "themes": [
@@ -5420,7 +5647,8 @@
             "usability-test-form-flow-review",
             "palette-and-perception-qa",
             "ux-evidence-triangulation-benchmarks",
-            "accessible-portable-ui-handoff"
+            "accessible-portable-ui-handoff",
+            "accessible-dynamic-feedback-and-errors"
           ]
         },
         {
@@ -5577,7 +5805,8 @@
           "pack_ids": [
             "inference-cost-latency-budget",
             "model-monitoring-drift-alerts",
-            "serving-contracts-output-review"
+            "serving-contracts-output-review",
+            "model-serving-and-fallback-reliability"
           ]
         }
       ],
@@ -5648,7 +5877,8 @@
           "title": "Launch & Maintenance",
           "pack_ids": [
             "production-ship-guard",
-            "product-launch-pr-seo"
+            "product-launch-pr-seo",
+            "browser-extension-ship-and-store-release"
           ]
         },
         {
@@ -5681,7 +5911,8 @@
             "daily-coding-superpowers",
             "code-architecture-kit",
             "core-maintainer",
-            "framework-migration-and-upgrade-docs"
+            "framework-migration-and-upgrade-docs",
+            "review-routing-and-pr-hygiene"
           ]
         },
         {
@@ -5690,7 +5921,8 @@
             "cli-package-release",
             "production-ship-guard",
             "universal-ai-auditing-suite",
-            "upstream-regression-and-tech-radar"
+            "upstream-regression-and-tech-radar",
+            "ci-cache-and-flag-discipline"
           ]
         },
         {
@@ -5820,7 +6052,8 @@
           "title": "Finance & Office",
           "pack_ids": [
             "finance-bookkeeping-quant",
-            "office-docs-spreadsheets-decks"
+            "office-docs-spreadsheets-decks",
+            "pdf-evidence-intake-and-redaction"
           ]
         },
         {
@@ -5888,7 +6121,8 @@
             "backup-restore-assurance",
             "vendor-assurance-and-cve-reconciliation",
             "threat-intel-to-public-advisory",
-            "security-policy-and-plain-terms"
+            "security-policy-and-plain-terms",
+            "privacy-rights-and-incident-response"
           ]
         },
         {
@@ -5931,7 +6165,8 @@
             "web-discovery-seo",
             "game-web-discovery-seo",
             "search-intent-editorial-calendar",
-            "acquisition-experiment-planning"
+            "acquisition-experiment-planning",
+            "docs-site-health-and-migration"
           ]
         },
         {

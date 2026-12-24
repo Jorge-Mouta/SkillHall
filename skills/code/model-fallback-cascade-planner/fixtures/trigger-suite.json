@@ -1,0 +1,49 @@
+{
+  "skill": "model-fallback-cascade-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design a fallback cascade from a cheap model to a stronger one when JSON validation fails.",
+      "Audit our multi-model retry chain for runaway costs and infinite loops.",
+      "Set validation gates and escalation triggers between model tiers.",
+      "Calculate worst-case token spend across our fallback attempts.",
+      "Define when to retry the same model versus escalate to a bigger model.",
+      "Add a circuit breaker for provider rate limits and 5xx errors.",
+      "Check our agent model fallback for silent degradation on total failure.",
+      "Design predictable degradation when all models in the cascade fail.",
+      "Review a cascade that resends growing transcripts on every retry.",
+      "Cap total attempts and spend per request in our model routing."
+    ],
+    "near_miss_negatives": [
+      "Build a static token and latency cost budget from our provider price sheet.",
+      "Design request and response schema for one inference endpoint.",
+      "Audit tool parameter schemas for ambiguous units.",
+      "Design an evaluation dataset and rubric for our model.",
+      "Reduce token usage in our prompts with quota-saving tactics."
+    ],
+    "sibling_distractors": [
+      "Audit structured output validation for our JSON responses.",
+      "Review our model serving API for timeout and batching semantics."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Design a bounded model fallback cascade with validation gates and cost ceiling.",
+      "Audit a model retry chain for unbounded retries and prompt amplification.",
+      "Define escalation triggers and degradation behavior for multi-model routing."
+    ],
+    "near_miss_negatives": [
+      "Compare pricing of three model providers for our workload.",
+      "Design a versioned inference API contract.",
+      "Evaluate two models on our golden dataset."
+    ],
+    "sibling_distractors": [
+      "Validate JSON schema compliance of model outputs.",
+      "Plan our inference budget for next quarter."
+    ]
+  }
+}

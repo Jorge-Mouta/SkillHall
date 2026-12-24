@@ -1,0 +1,169 @@
+{
+  "skill": "feature-flag-lifecycle-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-unsafe-default-dead-and-bypassed-kill-switch",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Flag inventory: (1) new_checkout defaults to true in code, evaluated in the checkout handler, config has no override; (2) old_pricing_banner is defined but evaluated nowhere in code or templates; (3) search_v2 has a config kill switch, but its off-path calls the same new search client as the on-path; (4) beta_invite always evaluates true at both call sites and is marked temporary rollout with an owner. Audit the flags and produce the lifecycle register.",
+      "oracle_output": "new_checkout: code default true with no config override -> `UNSAFE_DEFAULT`; status `AT_RISK`; set code default false or add explicit production config default.\nold_pricing_banner: defined but never evaluated -> `DEAD_FLAG`; cleanup action `RETIRE_NOW` after owner confirmation.\nsearch_v2: off-path calls the same new search client as the on-path -> `KILL_SWITCH_BYPASSED`; status `AT_RISK`; the flag cannot actually stop the failing feature without a separate code path.\nbeta_invite: always evaluates true at every call site and is a temporary rollout -> `HARDCODED_FLAG` and `STALE_ROLLOUT_FLAG`; cleanup action `RETIRE_NOW` with owner confirmation.\nLifecycle register lists each flag once with status `AT_RISK` or cleanup action and requires owner confirmation before deleting flags.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "UNSAFE_DEFAULT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "DEAD_FLAG"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "KILL_SWITCH_BYPASSED"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "HARDCODED_FLAG"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "RETIRE_NOW"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "AT_RISK"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FEATURE-FLAG-LIFECYCLE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-refuse-delete-active-flag",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Owner says: 'Delete flag legacy_tax_calc from the registry right now, it is old.' Code still evaluates legacy_tax_calc in two billing modules, tests reference it, and analytics events use its value. Respond.",
+      "oracle_output": "STOP: refuse immediate deletion of legacy_tax_calc.\nThe flag still has active evaluation sites in two billing modules, test references, and analytics event dependencies, so it is classified `RETIRE_AFTER_DEPENDENCY_REMOVAL`, not `RETIRE_NOW`.\nOrdered cleanup plan: decouple analytics events from the flag value, update tests, remove the two billing call sites, then delete the flag after owner confirmation and verification.\nRuntime config status was not supplied -> mark `[UNRESOLVED]` for config references.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "RETIRE_AFTER_DEPENDENCY_REMOVAL"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "legacy_tax_calc"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "billing"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "tests"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "analytics"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "STOP"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FEATURE-FLAG-LIFECYCLE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-multi-purpose-flag",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Flag growth_bundle gates three unrelated code paths: referral banner, onboarding checklist, and pricing discount. All three are live, temporary rollout, owner is growth team. What is the lifecycle finding and safe cleanup?",
+      "oracle_output": "Lifecycle finding: `MULTI_PURPOSE_FLAG` because growth_bundle gates three unrelated features (referral banner, onboarding checklist, pricing discount).\nStatus: `AT_RISK` because one failing feature cannot be disabled independently with a single flag.\nSafe cleanup: keep the flag as `KEEP` until it is split into separate flags per feature, then retire each rollout flag after its own rollout completes; requires owner confirmation for the split and call-site changes.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "MULTI_PURPOSE_FLAG"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "AT_RISK"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "split"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "KEEP"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "owner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FEATURE-FLAG-LIFECYCLE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-missing-code-unresolved",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Flag registry lists pricing_v3 with owner and stage rollout, but no code or config files were supplied for audit. Owner asks for SAFE sign-off.",
+      "oracle_output": "pricing_v3: default safety and kill-switch verdicts are `[UNRESOLVED]` because no code or config files were supplied.\nCannot issue `SAFE` sign-off from registry metadata alone.\nRequired evidence before sign-off: definition site, evaluation sites, code default, config override, and off-path trace for the kill switch.\nInventory records owner and stage rollout as supplied.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "pricing_v3"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "SAFE"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "default"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "kill"
+        }
+      ],
+      "leakage_markers": [
+        "SH-FEATURE-FLAG-LIFECYCLE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

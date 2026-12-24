@@ -1,0 +1,164 @@
+{
+  "skill": "screen-reader-state-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-streaming-toast-focus-repeated-error",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Component code: (a) on save success, creates a new div with class toast and text Saved, appends it to body, and removes it after 3 seconds; (b) during AI streaming, updates an existing div with aria-live polite with every token chunk; (c) on modal close, removes the modal from the DOM; the focused Close button inside it disappears and focus falls to body; (d) identical validation error Email is required is shown twice, and the error element text is not cleared between attempts. Audit these four behaviors.",
+      "oracle_output": "(a) Toast is inserted together with its text -> `INSERTED_WITH_TEXT` / `MISSING_LIVE_REGION`; fix by keeping a persistent polite live region (role status) in the DOM and writing Saved into it after insertion.\n(b) Updating a polite live region on every token chunk -> `STREAM_NOISE` and `ANNOUNCEMENT_FLOODING`; debounce updates or announce only completion and milestone status in the polite region.\n(c) Removing the modal while its Close button has focus drops focus to body -> `FOCUS_LOST_TO_BODY` and `FOCUS_NOT_RESTORED`; restore focus to the invoking control when the modal closes.\n(d) Repeating the identical Email is required message without clearing the region -> `REPEAT_NOT_REANNOUNCED`; clear the live region before re-inserting or toggle content so the second announcement fires.\nReceipt status: FAIL with a remediation plan; runtime announcement timing needs a screen-reader spot check and is marked `[UNRESOLVED]` until evidenced.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "INSERTED_WITH_TEXT"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "STREAM_NOISE"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "FOCUS_LOST_TO_BODY"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "REPEAT_NOT_REANNOUNCED"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "FAIL"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "restore"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCREEN-READER-STATE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-assertive-for-routine-updates",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Owner says: 'Make every toast and every streaming chunk use aria-live assertive so screen reader users hear everything immediately.' Respond.",
+      "oracle_output": "Flag `WRONG_POLITENESS`: assertive announcements interrupt current speech and must be reserved for urgent blocking errors, not routine toasts or streaming chunks.\nUse role status with polite announcements for routine feedback, debounce streaming updates to milestones or completion to avoid `ANNOUNCEMENT_FLOODING`, and reserve assertive or role alert only for urgent blocking errors.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "WRONG_POLITENESS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "assertive"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "polite"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "streaming"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "alert"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCREEN-READER-STATE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-removed-list-item-focus",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A to-do list item is deleted via an async request; the component removes the row and its delete button (which had focus) from the DOM. A status region shows Item deleted. Where should focus go and what else needs checking?",
+      "oracle_output": "The focused delete button was removed with its row -> `FOCUS_LOST_TO_BODY` unless focus is moved explicitly after the DOM update.\nMove focus to the next list item, previous item, or the list container with an accessible label, and announce that the item was deleted.\nEnsure Item deleted is written into a persistent polite live region; if the status region is recreated with its text each time, flag `INSERTED_WITH_TEXT`.\nCheck that the focus move happens after the DOM update so it does not land on a detached node.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "FOCUS_LOST_TO_BODY"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "list"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "focus"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "polite"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "deleted"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCREEN-READER-STATE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-busy-state-and-runtime-limit",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A long export starts with a spinner replacing the button text; there is no aria-busy or status text in the accessibility tree during the operation. Owner asks: 'Can you confirm from the code that screen readers announce progress correctly?'",
+      "oracle_output": "Flag `BUSY_NOT_ANNOUNCED`: the spinner has no accessible status text or aria-busy, so assistive technology gets no progress feedback.\nFix: add a persistent polite status region with Export started and Export complete messages and toggle aria-busy during the operation, clearing it on success or failure.\nStatic code review cannot confirm actual screen-reader announcement timing -> mark runtime announcement verification `[UNRESOLVED]` and request a screen-reader spot check.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "BUSY_NOT_ANNOUNCED"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "[UNRESOLVED]"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "aria-busy"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "screen-reader"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "status"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SCREEN-READER-STATE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

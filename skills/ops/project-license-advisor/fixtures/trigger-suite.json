@@ -1,0 +1,49 @@
+{
+  "skill": "project-license-advisor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Choose a license that allows free use and forks but no commercial use.",
+      "Audit license wording across LICENSE, README, package.json, and release assets.",
+      "Our README still says MIT while LICENSE is PolyForm; find every stale surface.",
+      "Compare PolyForm Strict, PolyForm Noncommercial, BSL, and Commons Clause for our project.",
+      "Recommend a source-available license for a public repo where forks are allowed.",
+      "Check whether our extension store listing matches the repository license.",
+      "Map our commercial-use and modification constraints to an SPDX license.",
+      "We changed licenses; check manifests, README, and old release zips for leftovers.",
+      "Explain the trade-offs between MIT, Apache-2.0, and PolyForm Noncommercial.",
+      "Decide whether PolyForm Strict conflicts with allowing public forks."
+    ],
+    "near_miss_negatives": [
+      "Audit third-party dependency licenses in our lockfile for conflicts.",
+      "Review the indemnification clause in our SaaS vendor contract.",
+      "Design a sponsorship and monetization strategy for our OSS project.",
+      "Draft terms of service and privacy policy for our app.",
+      "File a trademark application for our project name."
+    ],
+    "sibling_distractors": [
+      "Plan the public launch and announcement for our open-source project.",
+      "Publish a GitHub Release with verified asset digests."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Select a license from constraints on commercial use, modification, and redistribution.",
+      "Audit every surface for stale license wording after a license change.",
+      "Compare BSL 1.1 and Apache-2.0 with Commons Clause for selling restrictions."
+    ],
+    "near_miss_negatives": [
+      "Review a commercial software license agreement from a vendor.",
+      "Compare open-source dependency licenses for compatibility.",
+      "Set up a paid subscription plan for our app."
+    ],
+    "sibling_distractors": [
+      "Plan an open-source launch announcement.",
+      "Verify release asset SHA-256 digests before publishing."
+    ]
+  }
+}

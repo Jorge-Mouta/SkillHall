@@ -319,7 +319,10 @@
     "security.skill_misuse_cases": "Design misuse boundary and negative-trigger test cases for skill scope abuse before publication.",
     "writing.editorial_rule_contract": "Turn vague voice and tone guides into falsifiable editorial contracts with numeric rules and boundary cases.",
     "writing.story_canon_ledger": "Maintain a versioned story canon state ledger for resuming long serial fiction after context loss.",
-    "writing.plain_summary_fidelity": "Audit plain-language summaries of formal terms against source clauses for dropped conditions and caps."
+    "writing.plain_summary_fidelity": "Audit plain-language summaries of formal terms against source clauses for dropped conditions and caps.",
+    "new.ops.github_release_publishing": "Prepare, publish, verify, and correct GitHub Releases with version parity, reproducible asset digests, direct-download checks, and superseded-release hygiene.",
+    "new.ops.license_selection": "Select a project license from owner constraints and audit license parity across repo, manifests, listings, and release assets.",
+    "new.code.host_feedback_animation": "Detect and animate transient host-owned feedback UI from a content script with theme-aware motion, non-mutating WAAPI, and safe cleanup."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -3125,6 +3128,41 @@
         "research/citation-scope-verifier",
         "writing/technical-prose-editor"
       ]
+    },
+    "ops/github-release-publisher": {
+      "job_id": "new.ops.github_release_publishing",
+      "replaces": [],
+      "complements": [
+        "ops/git-pr-workflow",
+        "ops/extension-store-publisher",
+        "writing/changelog-release-notes",
+        "ops/package-artifact-auditor",
+        "ops/project-license-advisor",
+        "ops/artifact-provenance-auditor"
+      ]
+    },
+    "ops/project-license-advisor": {
+      "job_id": "new.ops.license_selection",
+      "replaces": [],
+      "complements": [
+        "code/dependency-risk-reviewer",
+        "research/contract-clause-triager",
+        "research/oss-monetization-strategist",
+        "ops/github-release-publisher",
+        "ops/oss-launch-planner"
+      ]
+    },
+    "code/host-feedback-animator": {
+      "job_id": "new.code.host_feedback_animation",
+      "replaces": [],
+      "complements": [
+        "code/dynamic-host-dom-adapter",
+        "arts/motion-graphics-director",
+        "design/visual-signature-designer",
+        "code/browser-manifest-adapter",
+        "design/ui-craft-details",
+        "code/browser-extension-auditor"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -3626,7 +3664,8 @@
         "research/citation-scope-verifier",
         "research/competitor-landscape-auditor",
         "research/oss-monetization-strategist",
-        "ops/oss-launch-planner"
+        "ops/oss-launch-planner",
+        "ops/project-license-advisor"
       ],
       "status": "active"
     },
@@ -3703,7 +3742,8 @@
         "security/secret-leak-scanner",
         "writing/docs-code-drift-auditor",
         "writing/changelog-release-notes",
-        "ops/release-rollback-planner"
+        "ops/release-rollback-planner",
+        "ops/github-release-publisher"
       ],
       "status": "active"
     },
@@ -3773,7 +3813,8 @@
         "code/browser-extension-auditor",
         "security/secret-leak-scanner",
         "security/personal-data-scrubber",
-        "ops/extension-store-publisher"
+        "ops/extension-store-publisher",
+        "code/host-feedback-animator"
       ],
       "status": "active"
     },

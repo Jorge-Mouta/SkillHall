@@ -1,0 +1,49 @@
+{
+  "skill": "host-feedback-animator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Animate the host toast that appears after my extension clicks Not interested.",
+      "Detect a reused live-region toast whose text updates in place after injection.",
+      "Match both Show fewer posts and This post is irrelevant feedback prompts.",
+      "Make the follow-up toast animation respect light, dim, and black themes.",
+      "Animate injected action feedback without mutating React className attributes.",
+      "Handle host feedback dialogs and option chips with Web Animations API.",
+      "Skip toast animation when prefers-reduced-motion is set.",
+      "Clean up animation and observers when the host toast is dismissed.",
+      "Content script needs theme-aware entrance animation for transient host feedback.",
+      "Support localized wording variants for the host confirmation follow-up."
+    ],
+    "near_miss_negatives": [
+      "Design a full CSS motion system for our marketing website.",
+      "Recover selectors and make content-script injection idempotent on host SPA.",
+      "Audit browser extension manifest permissions for host access.",
+      "Plan a storyboard and motion graphics sequence for a product launch video.",
+      "Scrape post text from the host timeline into our extension database."
+    ],
+    "sibling_distractors": [
+      "Audit the extension content script for framework conflicts.",
+      "Design a visual signature and brand motion language for our app."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Animate a host-owned confirmation toast after an injected extension action across themes.",
+      "Handle reused toast nodes and multiple label variants in a content script.",
+      "Ensure transient host feedback animation respects reduced-motion and cleans up."
+    ],
+    "near_miss_negatives": [
+      "Build a page transition animation for our standalone web app.",
+      "Check extension manifest host permissions and CSP settings.",
+      "Create a brand illustration brief for our product launch."
+    ],
+    "sibling_distractors": [
+      "Plan motion graphics direction for a launch video.",
+      "Harden host DOM selector recovery after site redesign."
+    ]
+  }
+}

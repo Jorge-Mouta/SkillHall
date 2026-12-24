@@ -1,0 +1,49 @@
+{
+  "skill": "github-release-publisher",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Prepare a GitHub Release for tag v0.2.2 with a zip asset and checksums.",
+      "Verify uploaded release asset SHA-256 digests and direct download URLs.",
+      "Our last GitHub Release shipped a stale LICENSE file; plan a corrected release.",
+      "Check version parity across package manifests, tag, and release title.",
+      "Create release notes from commits since the previous tag.",
+      "Audit old GitHub Releases that are still downloadable after a newer release.",
+      "Set the Latest label on the new release and unmark the superseded one.",
+      "Build release assets from the tagged commit and compute their digests.",
+      "Check that the release target branch and tag point at the intended commit.",
+      "Draft the release, upload assets, verify them, then publish."
+    ],
+    "near_miss_negatives": [
+      "Write a conventional commit message and open a pull request.",
+      "Submit the extension package to Chrome Web Store and AMO.",
+      "Rewrite the CHANGELOG entries in SemVer style.",
+      "Choose an open-source license for our repository.",
+      "Sign the release tag with a GPG key and manage key custody."
+    ],
+    "sibling_distractors": [
+      "Plan rollback steps before deploying the service.",
+      "Audit package artifacts for unintended files."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Publish a GitHub Release with verified asset digests and correct Latest flag.",
+      "Correct a GitHub Release whose zip asset carried outdated license text.",
+      "Audit superseded GitHub Releases for stale downloadable assets."
+    ],
+    "near_miss_negatives": [
+      "Configure branch protection rules for the main branch.",
+      "Compare dependency licenses in our lockfile.",
+      "Draft a product launch blog post about the release."
+    ],
+    "sibling_distractors": [
+      "Audit CLI packaging and entrypoint ergonomics.",
+      "Plan a canary deployment and rollback verification."
+    ]
+  }
+}

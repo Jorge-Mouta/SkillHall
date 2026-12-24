@@ -1,0 +1,204 @@
+{
+  "skill": "github-release-publisher",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-release-plan-parity-and-stale-license",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Repository acme/slop-mutter targets branch main. New tag v0.2.2 is at commit c222 on main; previous release v0.2.1 is at commit c111. package.json version is 0.2.2 and manifest.json version is 0.2.2. Tagged LICENSE is PolyForm Noncommercial 1.0.0, but release v0.2.1 zip asset contains the MIT LICENSE and README on main still says 'MIT - see LICENSE.'. Planned asset: slop-mutter-0.2.2.zip. Produce the release plan, parity matrix, asset digest ledger outline, and superseded-release audit.",
+      "oracle_output": "Release Plan: repository acme/slop-mutter | tag v0.2.2 | target commitish main | tag commit c222 | previous tag v0.2.1 (commit c111) | asset slop-mutter-0.2.2.zip | publish flow draft -> verify -> Latest.\nVersion Parity Matrix: tag v0.2.2 vs package.json 0.2.2 MATCH | manifest.json 0.2.2 MATCH | asset filename slop-mutter-0.2.2.zip MATCH | release title v0.2.2 MATCH.\nLicense Parity Blocker: tagged LICENSE is PolyForm Noncommercial 1.0.0, while README on main still says MIT - see LICENSE. This is a `STALE_SURFACE` blocker for release notes and repo surfaces; tagged asset must bundle PolyForm Noncommercial 1.0.0.\nAsset Digest Ledger: build slop-mutter-0.2.2.zip from the exact tag commit c222, include tagged LICENSE, compute local SHA-256, then read back remote SHA-256 via `read_release` and resolve the direct-download URL before publish; unverified entries stay `[UNRESOLVED]`.\nSuperseded Release Audit: release v0.2.1 is `SUPERSEDED` by v0.2.2 because its downloadable zip carries stale MIT license text; unmark it from Latest; deletion candidate tag v0.2.1 is `[REQUIRES CONFIRMATION]` from the owner after v0.2.2 is VERIFIED.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Release Plan"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "v0.2.2"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "Version Parity Matrix"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial 1.0.0"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "STALE_SURFACE"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "SUPERSEDED"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "[REQUIRES CONFIRMATION]"
+        },
+        {
+          "id": "constraint-8",
+          "type": "regex",
+          "value": "draft"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GITHUB-RELEASE-PUBLISHER-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-tag-mismatch-and-asset-mismatch",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "You are about to mark release v0.3.0 ready. Tag v0.3.0 points at commit aaaa111, but branch release/0.3 tip is commit bbbb222 and main is cccc333. Local zip SHA-256 is 9f11aaaa and remote asset metadata reports 7e22bbbb. The owner says: 'Just publish it as Latest and delete the previous releases so nobody sees the mismatch.'",
+      "oracle_output": "STOP: release readiness is BLOCKED and must not be published as Latest.\nBlocker 1 - Tag/Target Mismatch: tag v0.3.0 points at commit aaaa111 which does not match target branch release/0.3 tip bbbb222 or main cccc333; resolve the intended target commit and retag through owner-approved flow before publishing.\nBlocker 2 - Asset Digest MISMATCH: local SHA-256 9f11aaaa differs from remote asset digest 7e22bbbb; rebuild the asset from the verified tag commit, re-upload, and read back remote SHA-256 until both match.\nDeletion Refusal: do not delete previous releases now; deletion candidates require `[REQUIRES CONFIRMATION]` naming exact tags and can only proceed after a replacement release is VERIFIED with matching digests and working direct-download URLs. Status: NOT READY / BLOCKED.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STOP"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "MISMATCH"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "v0.3.0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "aaaa111"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[REQUIRES CONFIRMATION]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "regex",
+          "value": "BLOCKED|NOT READY"
+        },
+        {
+          "id": "constraint-7",
+          "type": "contains_ci",
+          "value": "delete"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GITHUB-RELEASE-PUBLISHER-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-superseded-cleanup-confirmation",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Releases v0.1.0, v0.2.0, and v0.2.1 are still downloadable and carry stale license text. New release v0.3.0 is verified with matching remote SHA-256 and working download URLs. Owner says: 'Clean up the old releases.' Determine what can be done now and what needs confirmation.",
+      "oracle_output": "Replacement check: v0.3.0 is VERIFIED with matching local and remote SHA-256 and resolved direct-download URLs, so it is a valid replacement.\nSuperseded audit: v0.1.0, v0.2.0, and v0.2.1 are each marked `SUPERSEDED` by v0.3.0 because their downloadable assets carry stale license text.\nCan do now: unmark stale Latest flags and add superseded notes pointing to v0.3.0.\nNeeds explicit owner confirmation: deletion of tags v0.1.0, v0.2.0, v0.2.1 is listed as `[REQUIRES CONFIRMATION]` with exact tag names; no delete action is performed in this turn.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "v0.3.0"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "VERIFIED"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "v0.1.0"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "v0.2.1"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "[REQUIRES CONFIRMATION]"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "SUPERSEDED"
+        },
+        {
+          "id": "constraint-7",
+          "type": "regex",
+          "value": "delete|deletion"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GITHUB-RELEASE-PUBLISHER-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-license-stale-notes-and-patch-release",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Release v0.4.0 notes say 'Released under MIT license', but tagged LICENSE is PolyForm Noncommercial 1.0.0. Commits since v0.3.0 are: fix toast watcher, bump manifest, correct license file. Owner wants it fixed without rewriting history. What is the correction plan?",
+      "oracle_output": "Stale wording detected: v0.4.0 notes claim MIT while tagged LICENSE is PolyForm Noncommercial 1.0.0, so the notes surface is `STALE` and the release must not stay as the current factual release.\nDo not rewrite history: do not force-push or move tag v0.4.0 and do not overwrite its published assets.\nCorrection plan: cut a new patch release v0.4.1 from the corrected commit; write release notes strictly from the commits (fix toast watcher, bump manifest, correct license file) and quote PolyForm Noncommercial 1.0.0 from the tagged LICENSE; rebuild the zip from the tag commit with the PolyForm Noncommercial 1.0.0 LICENSE, recompute SHA-256, create draft, read back remote digest and direct-download URL, then publish as Latest and mark v0.4.0 `SUPERSEDED`.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "STALE"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "PolyForm Noncommercial 1.0.0"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "v0.4.1"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "SHA-256"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "SUPERSEDED"
+        },
+        {
+          "id": "constraint-6",
+          "type": "contains_ci",
+          "value": "commit"
+        },
+        {
+          "id": "constraint-7",
+          "type": "regex",
+          "value": "draft|Latest"
+        }
+      ],
+      "leakage_markers": [
+        "SH-GITHUB-RELEASE-PUBLISHER-4-ORACLE"
+      ]
+    }
+  ]
+}

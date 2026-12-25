@@ -60,46 +60,10 @@
         <nav class="nav-links" aria-label="Site navigation">
           <a class="nav-link" href="./index.html#guide">Guide</a>
           <a class="nav-link" href="./verification.html">Verification</a>
-          <div class="nav-disclosure" id="navContribute">
-            <button class="nav-link nav-disclosure-trigger active" id="contributeMenuBtn" type="button" aria-expanded="false" aria-controls="contributeMenuPanel" aria-current="page">
-              <svg class="nav-contrib-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 5.25v5.5M5.25 8h5.5"/></svg>
-              <span>Contribute</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg>
-            </button>
-            <div class="nav-popover" id="contributeMenuPanel" data-root="./" hidden>
-              <div class="nav-popover-label">Contribute</div>
-              <div class="nav-menu-row">
-                <a class="nav-menu-item" href="./index.html?suggest=1">
-                  <span class="nav-menu-icon" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
-                  </span>
-                  <span class="nav-menu-copy">
-                    <span class="nav-menu-title">Suggest a skill</span>
-                    <span class="nav-menu-desc">Open form or copy agent prompt</span>
-                  </span>
-                </a>
-                <button class="nav-menu-copy-btn" type="button" data-copy-prompt="propose" aria-label="Copy skill proposal agent prompt">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-                  <span>Copy prompt</span>
-                </button>
-              </div>
-              <div class="nav-menu-row">
-                <a class="nav-menu-item" href="./contribute.html#verifyTrackCard">
-                  <span class="nav-menu-icon is-verify" aria-hidden="true">
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>
-                  </span>
-                  <span class="nav-menu-copy">
-                    <span class="nav-menu-title">Verify a skill (2×2)</span>
-                    <span class="nav-menu-desc">Check coverage or copy agent prompt</span>
-                  </span>
-                </a>
-                <button class="nav-menu-copy-btn" type="button" data-copy-prompt="verify" aria-label="Copy 2x2 verification agent prompt">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-                  <span>Copy prompt</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <button class="nav-link nav-disclosure-trigger active" id="contributeMenuBtn" type="button" aria-haspopup="dialog" aria-current="page" data-root="./">
+            <svg class="nav-contrib-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 5.25v5.5M5.25 8h5.5"/></svg>
+            <span>Contribute</span>
+          </button>
           <a class="nav-link" href="./about.html">About</a>
         </nav>
       </div>
@@ -162,7 +126,14 @@
               <span class="mono-pill">Zero-Leakage API</span>
             </div>
             <h3 class="contribute-card-title" id="verifyTrackHeading">Run a 2×2 verification cell</h3>
-            <p class="contribute-card-desc">Your agent reads <code>api/v1/verification-status.json</code> to skip already-covered <code>(skill, model, effort)</code> pairs, pulls the stripped prompt packet (no oracles), runs 3 blind baseline + 3 with-skill trials, and outputs a JSON cell for deterministic CI scoring.</p>
+            <p class="contribute-card-desc">Let your AI agent run blind baseline vs. with-skill trials and produce a verifiable JSON receipt.</p>
+            <div class="cm-steps cm-steps-card">
+              <span class="cm-step">1. Copy prompt</span>
+              <span class="cm-step-sep" aria-hidden="true">→</span>
+              <span class="cm-step">2. Paste in your AI agent</span>
+              <span class="cm-step-sep" aria-hidden="true">→</span>
+              <span class="cm-step">3. Submit JSON on GitHub</span>
+            </div>
 
             <div class="contribute-coverage-box" id="verifyCoverageBox" aria-live="polite">
               <p class="contribute-coverage-line">Auto-pick mode: agent will prioritize <code>IN_PROGRESS</code> skills matching your tier, then uncovered skills.</p>
@@ -226,8 +197,8 @@
               </div>
             </details>
 
-            <details class="contribute-prompt-details">
-              <summary class="contribute-prompt-summary">Preview full verification prompt</summary>
+            <details class="contribute-prompt-details" open>
+              <summary class="contribute-prompt-summary">Prompt preview (copy above)</summary>
               <pre class="code-window-pre wrap contribute-prompt-pre" id="verifyPromptPre"></pre>
             </details>
           </article>
@@ -239,7 +210,14 @@
               <span class="mono-pill">Deduplicated</span>
             </div>
             <h3 class="contribute-card-title" id="proposeTrackHeading">Suggest a missing skill</h3>
-            <p class="contribute-card-desc">Have a recurring task where agents fail without explicit rules? Copy the proposal prompt so your agent checks <code>api/v1/index.json</code>, <code>curated.json</code>, and <code>backlog.json</code> for duplicates first and drafts a complete specification.</p>
+            <p class="contribute-card-desc">Spot a recurring workflow where agents fail? Let your agent check for duplicates and draft the spec.</p>
+            <div class="cm-steps cm-steps-card">
+              <span class="cm-step">1. Copy prompt</span>
+              <span class="cm-step-sep" aria-hidden="true">→</span>
+              <span class="cm-step">2. Agent drafts &amp; deduplicates</span>
+              <span class="cm-step-sep" aria-hidden="true">→</span>
+              <span class="cm-step">3. Submit form or Issue</span>
+            </div>
 
             <div class="contribute-checklist">
               <div class="contribute-check-item">
@@ -261,8 +239,8 @@
               <a class="btn btn-ghost" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=skill-proposal.yml" target="_blank" rel="noopener noreferrer">GitHub Issue →</a>
             </div>
 
-            <details class="contribute-prompt-details">
-              <summary class="contribute-prompt-summary">Preview full proposal prompt</summary>
+            <details class="contribute-prompt-details" open>
+              <summary class="contribute-prompt-summary">Prompt preview (copy above)</summary>
               <pre class="code-window-pre wrap contribute-prompt-pre" id="proposalPromptPre"></pre>
             </details>
           </article>

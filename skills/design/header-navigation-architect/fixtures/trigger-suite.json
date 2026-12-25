@@ -1,0 +1,48 @@
+{
+  "skill": "header-navigation-architect",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Redesign our top navigation bar and Contribute dropdown menu so it stops looking double-boxed and cluttered.",
+      "Replace our header <details> dropdown with a W3C APG disclosure button using aria-expanded, aria-controls, and an SVG chevron.",
+      "Our header dropdown menu clips off the left edge on a 390px mobile viewport; fix the positioning and popover craft.",
+      "Audit our navbar for having too many top-level links and two colliding dropdowns on the right utility bar.",
+      "Refactor our header dropdown rows to match Linear/Stripe borderless concentric-radius icon-tile popover craft."
+    ],
+    "near_miss_negatives": [
+      "Collapse the 10 search filter dropdowns inside the catalog toolbar below the hero.",
+      "Add a Show 24 more button and progress bar at the bottom of our 300-card product grid.",
+      "Design a dark and light OKLCH color token palette with 4.5:1 contrast ratios.",
+      "Draw a geometric inline SVG favicon and monogram mark crisp at 16px.",
+      "Audit our static sitemap.xml and JSON-LD BreadcrumbList schema."
+    ],
+    "sibling_distractors": [
+      "Keep active search filter chips visible outside a collapsed Tools & Filters panel.",
+      "Specify roving tabindex arrow navigation for a desktop file-tree pane and modal dialog."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Audit our <header> navigation bar where role='menu' was used on site links and aria-controls points to a missing ID.",
+      "Make our Contribute top-bar menu feel like Vercel or Stripe instead of boxed buttons stacked inside a border.",
+      "How should we separate primary site nav links from utility action buttons in our header so mobile 390px never wraps awkwardly?",
+      "Replace CSS Unicode triangle carets in our top-bar dropdowns with smoothly rotating SVG chevrons and Escape focus restoration.",
+      "Review our navbar dropdown popover for concentric border-radius alignment, icon tiles, and mutual exclusion."
+    ],
+    "near_miss_negatives": [
+      "Implement a Load More button with tabindex=-1 focus handoff on a table of 200 items.",
+      "Rewrite our landing hero copy to remove filler words like seamless and unlock.",
+      "Check whether our mobile checkout form inputs are at least 16px to prevent iOS zoom.",
+      "Audit our React App Router components for useEffect fetch waterfalls.",
+      "Generate a robots.txt and pre-rendered domain hub pages."
+    ],
+    "sibling_distractors": [
+      "Simplify a crowded catalog filter toolbar into Essential and On-Demand collapsible layers.",
+      "Refine primary vs secondary button hover and active scale micro-interactions across cards."
+    ]
+  }
+}

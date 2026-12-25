@@ -439,6 +439,8 @@ function renderCoverageTable() {
         onClick: () => {
           cState.selectedSkillId = sk.id;
           if (cEls.verifySkillSelect) cEls.verifySkillSelect.value = sk.id;
+          const cust = document.getElementById("verifyCustomizeDetails");
+          if (cust) cust.open = true;
           renderPrompts();
           const card = document.getElementById("verifyTrackCard");
           if (card) {
@@ -507,21 +509,6 @@ function handleCoverageLoadMore(showAll) {
 }
 
 function setupThemeToggle() {
-  const navContribute = document.getElementById("navContribute");
-  if (navContribute) {
-    navContribute.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape" || !navContribute.open) return;
-      ev.stopPropagation();
-      navContribute.open = false;
-      navContribute.querySelector("summary")?.focus();
-    });
-    navContribute.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
-      if (ev.target.closest("a, button")) navContribute.open = false;
-    });
-    document.addEventListener("click", (ev) => {
-      if (navContribute.open && !navContribute.contains(ev.target)) navContribute.open = false;
-    });
-  }
   if (!cEls.themeToggle) return;
   cEls.themeToggle.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -587,6 +574,8 @@ async function init() {
   if (preSkill && cState.skillMap.has(preSkill)) {
     cState.selectedSkillId = preSkill;
     if (cEls.verifySkillSelect) cEls.verifySkillSelect.value = preSkill;
+    const cust = document.getElementById("verifyCustomizeDetails");
+    if (cust) cust.open = true;
   }
 
   renderTelemetry();

@@ -60,6 +60,35 @@
         <nav class="nav-links" aria-label="Site navigation">
           <a class="nav-link" href="./index.html#guide">Guide</a>
           <a class="nav-link" href="./verification.html">Verification</a>
+          <div class="nav-disclosure" id="navContribute">
+            <button class="nav-link nav-disclosure-trigger active" id="contributeMenuBtn" type="button" aria-expanded="false" aria-controls="contributeMenuPanel" aria-current="page">
+              <span>Contribute</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg>
+            </button>
+            <div class="nav-popover" id="contributeMenuPanel" hidden>
+              <div class="nav-popover-label">Contribute</div>
+              <a class="nav-menu-item" href="./index.html?suggest=1">
+                <span class="nav-menu-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+                </span>
+                <span class="nav-menu-copy">
+                  <span class="nav-menu-title">Suggest a skill</span>
+                  <span class="nav-menu-desc">Propose a missing skill with duplicate checks</span>
+                </span>
+                <span class="nav-menu-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="nav-menu-item" href="./contribute.html#verifyTrackCard">
+                <span class="nav-menu-icon is-verify" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>
+                </span>
+                <span class="nav-menu-copy">
+                  <span class="nav-menu-title">Verify a skill (2×2)</span>
+                  <span class="nav-menu-desc">Copy blind agent prompt &amp; check coverage</span>
+                </span>
+                <span class="nav-menu-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
           <a class="nav-link" href="./about.html">About</a>
         </nav>
       </div>
@@ -74,28 +103,6 @@
           <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
           <span class="nav-label">Support</span>
         </a>
-
-        <details class="nav-more nav-contribute" id="navContribute">
-          <summary class="nav-btn nav-btn-accent nav-contribute-trigger">
-            <span class="nav-label">Contribute</span>
-          </summary>
-          <div class="nav-more-panel nav-contribute-panel" role="group" aria-label="Contribute to SkillHall">
-            <a class="nav-btn nav-contribute-item" href="./index.html?suggest=1">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
-              <span class="nav-contribute-text">
-                <strong>Suggest a skill</strong>
-                <small>Propose a missing skill</small>
-              </span>
-            </a>
-            <a class="nav-btn nav-contribute-item" href="./contribute.html#verifyTrackCard">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>
-              <span class="nav-contribute-text">
-                <strong>Verify a skill (2×2)</strong>
-                <small>Agent prompt &amp; coverage</small>
-              </span>
-            </a>
-          </div>
-        </details>
 
         <a class="nav-btn nav-btn-ghost ver-back-nav" href="./index.html">
           <span aria-hidden="true">←</span>
@@ -146,54 +153,6 @@
             <h3 class="contribute-card-title" id="verifyTrackHeading">Run a 2×2 verification cell</h3>
             <p class="contribute-card-desc">Your agent reads <code>api/v1/verification-status.json</code> to skip already-covered <code>(skill, model, effort)</code> pairs, pulls the stripped prompt packet (no oracles), runs 3 blind baseline + 3 with-skill trials, and outputs a JSON cell for deterministic CI scoring.</p>
 
-            <div class="contribute-form-grid">
-              <div class="contribute-field contribute-field-full">
-                <label class="contribute-label" for="verifySkillSelect">Target skill</label>
-                <input class="contribute-input" id="verifySkillSelect" list="verifySkillOptions" placeholder="auto (next uncovered skill) or e.g. security/secret-leak-scanner" autocomplete="off">
-                <datalist id="verifySkillOptions"></datalist>
-              </div>
-
-              <div class="contribute-field">
-                <label class="contribute-label" for="verifyHarness">Your agent harness</label>
-                <select class="contribute-select" id="verifyHarness">
-                  <option value="auto-detect">Let agent declare</option>
-                  <option value="claude-code">claude-code</option>
-                  <option value="cursor">cursor</option>
-                  <option value="codex">codex</option>
-                  <option value="windsurf">windsurf</option>
-                  <option value="gemini-cli">gemini-cli</option>
-                  <option value="opencode">opencode</option>
-                  <option value="antigravity">antigravity</option>
-                </select>
-              </div>
-
-              <div class="contribute-field">
-                <label class="contribute-label" for="verifyModel">Model (optional)</label>
-                <input class="contribute-input" id="verifyModel" type="text" placeholder="e.g. claude-sonnet-4-5" autocomplete="off">
-              </div>
-
-              <div class="contribute-field">
-                <label class="contribute-label" for="verifyTier">Model tier</label>
-                <select class="contribute-select" id="verifyTier">
-                  <option value="frontier">frontier / flagship</option>
-                  <option value="small">small / quantized</option>
-                </select>
-              </div>
-
-              <div class="contribute-field">
-                <label class="contribute-label" for="verifyEffort">Reasoning effort</label>
-                <select class="contribute-select" id="verifyEffort">
-                  <option value="default">default</option>
-                  <option value="none">none</option>
-                  <option value="low">low</option>
-                  <option value="medium">medium</option>
-                  <option value="high">high</option>
-                  <option value="xhigh">xhigh</option>
-                  <option value="unknown">unknown</option>
-                </select>
-              </div>
-            </div>
-
             <div class="contribute-coverage-box" id="verifyCoverageBox" aria-live="polite">
               <p class="contribute-coverage-line">Auto-pick mode: agent will prioritize <code>IN_PROGRESS</code> skills matching your tier, then uncovered skills.</p>
             </div>
@@ -204,6 +163,57 @@
               </button>
               <a class="btn btn-secondary" id="openBenchmarkIssueBtn" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=benchmark-cell.yml" target="_blank" rel="noopener noreferrer">Submit cell on GitHub →</a>
             </div>
+
+            <details class="contribute-customize-details" id="verifyCustomizeDetails">
+              <summary class="contribute-prompt-summary">Target a specific skill, model, or reasoning effort (optional)</summary>
+              <div class="contribute-form-grid">
+                <div class="contribute-field contribute-field-full">
+                  <label class="contribute-label" for="verifySkillSelect">Target skill</label>
+                  <input class="contribute-input" id="verifySkillSelect" list="verifySkillOptions" placeholder="auto (next uncovered skill) or e.g. security/secret-leak-scanner" autocomplete="off">
+                  <datalist id="verifySkillOptions"></datalist>
+                </div>
+
+                <div class="contribute-field">
+                  <label class="contribute-label" for="verifyHarness">Your agent harness</label>
+                  <select class="contribute-select" id="verifyHarness">
+                    <option value="auto-detect">Let agent declare</option>
+                    <option value="claude-code">claude-code</option>
+                    <option value="cursor">cursor</option>
+                    <option value="codex">codex</option>
+                    <option value="windsurf">windsurf</option>
+                    <option value="gemini-cli">gemini-cli</option>
+                    <option value="opencode">opencode</option>
+                    <option value="antigravity">antigravity</option>
+                  </select>
+                </div>
+
+                <div class="contribute-field">
+                  <label class="contribute-label" for="verifyModel">Model (optional)</label>
+                  <input class="contribute-input" id="verifyModel" type="text" placeholder="e.g. claude-sonnet-4-5" autocomplete="off">
+                </div>
+
+                <div class="contribute-field">
+                  <label class="contribute-label" for="verifyTier">Model tier</label>
+                  <select class="contribute-select" id="verifyTier">
+                    <option value="frontier">frontier / flagship</option>
+                    <option value="small">small / quantized</option>
+                  </select>
+                </div>
+
+                <div class="contribute-field">
+                  <label class="contribute-label" for="verifyEffort">Reasoning effort</label>
+                  <select class="contribute-select" id="verifyEffort">
+                    <option value="default">default</option>
+                    <option value="none">none</option>
+                    <option value="low">low</option>
+                    <option value="medium">medium</option>
+                    <option value="high">high</option>
+                    <option value="xhigh">xhigh</option>
+                    <option value="unknown">unknown</option>
+                  </select>
+                </div>
+              </div>
+            </details>
 
             <details class="contribute-prompt-details">
               <summary class="contribute-prompt-summary">Preview full verification prompt</summary>
@@ -356,6 +366,7 @@
   <noscript>
     <div class="container ver-container"><p>Enable JavaScript to use the interactive prompt builder, or read <a href="./api/v1/verification-status.json">api/v1/verification-status.json</a> and <a href="./api/v1/contribute.json">api/v1/contribute.json</a> directly.</p></div>
   </noscript>
+  <script src="./nav-menu.js" defer></script>
   <script src="./contribute.js" defer></script>
 </body>
 </html>

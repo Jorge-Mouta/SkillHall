@@ -3455,8 +3455,10 @@ function renderModalPanels() {
 function closeNavMore() {
   const navMore = document.getElementById("navMore");
   if (navMore && navMore.open) navMore.open = false;
-  const navContribute = document.getElementById("navContribute");
-  if (navContribute && navContribute.open) navContribute.open = false;
+  const contribBtn = document.getElementById("contributeMenuBtn");
+  const contribPanel = document.getElementById("contributeMenuPanel");
+  if (contribBtn) contribBtn.setAttribute("aria-expanded", "false");
+  if (contribPanel) contribPanel.hidden = true;
 }
 
 async function openModal(id) {
@@ -3731,6 +3733,7 @@ function openApiDrawer() {
   state.lastDrawerFocus = document.activeElement;
   renderApiDrawerContent();
   els.apiDrawerBackdrop.classList.add("open");
+  if (els.navApiBtn) els.navApiBtn.setAttribute("aria-expanded", "true");
   els.apiDrawerBackdrop.setAttribute("aria-hidden", "false");
   syncBodyOverlayClass();
   els.apiDrawer.focus();
@@ -3741,6 +3744,7 @@ function closeApiDrawer(options = {}) {
   if (!els.apiDrawerBackdrop.classList.contains("open")) return;
   els.apiDrawerBackdrop.classList.remove("open");
   els.apiDrawerBackdrop.setAttribute("aria-hidden", "true");
+  if (els.navApiBtn) els.navApiBtn.setAttribute("aria-expanded", "false");
   syncBodyOverlayClass();
   if (restoreFocus && state.lastDrawerFocus && typeof state.lastDrawerFocus.focus === "function") {
     state.lastDrawerFocus.focus();
@@ -4277,9 +4281,15 @@ function openSuggestModal() {
 
   if (!els.suggestBackdrop.classList.contains("open")) {
     const active = document.activeElement;
-    const more = active?.closest?.("#navMore, #navContribute");
-    state.lastSuggestFocus = more ? more.querySelector("summary") : active;
+    const more = active?.closest?.("#navMore");
+    const contrib = active?.closest?.("#navContribute");
+    state.lastSuggestFocus = more
+      ? more.querySelector("summary")
+      : contrib
+        ? contrib.querySelector(".nav-disclosure-trigger")
+        : active;
   }
+  if (els.suggestSkillBtn) els.suggestSkillBtn.setAttribute("aria-expanded", "true");
   populateSuggestOptions();
   renderSuggestDedup();
   updateSuggestLinksAndState();
@@ -4296,6 +4306,7 @@ function closeSuggestModal(options = {}) {
   if (!els.suggestBackdrop.classList.contains("open")) return;
   els.suggestBackdrop.classList.remove("open");
   els.suggestBackdrop.setAttribute("aria-hidden", "true");
+  if (els.suggestSkillBtn) els.suggestSkillBtn.setAttribute("aria-expanded", "false");
   syncBodyOverlayClass();
   syncUrlState();
   if (restoreFocus && state.lastSuggestFocus && typeof state.lastSuggestFocus.focus === "function") {
@@ -4328,27 +4339,27 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   const navMore = document.getElementById("navMore");
-  const navContribute = document.getElementById("navContribute");
-  for (const menu of [navMore, navContribute].filter(Boolean)) {
-    menu.addEventListener("toggle", () => {
-      if (!menu.open) return;
-      for (const other of [navMore, navContribute].filter(Boolean)) {
-        if (other !== menu && other.open) other.open = false;
-      }
+  if (navMore) {
+    navMore.addEventListener("toggle", () => {
+      if (!navMore.open) return;
+      const contribBtn = document.getElementById("contributeMenuBtn");
+      const contribPanel = document.getElementById("contributeMenuPanel");
+      if (contribBtn) contribBtn.setAttribute("aria-expanded", "false");
+      if (contribPanel) contribPanel.hidden = true;
     });
-    menu.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape" || !menu.open) return;
+    navMore.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !navMore.open) return;
       ev.stopPropagation();
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
+      navMore.open = false;
+      navMore.querySelector("summary")?.focus();
     });
-    menu.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
+    navMore.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
       if (ev.target.closest("a, button")) {
-        menu.open = false;
+        navMore.open = false;
       }
     });
     document.addEventListener("click", (ev) => {
-      if (menu.open && !menu.contains(ev.target)) menu.open = false;
+      if (navMore.open && !navMore.contains(ev.target)) navMore.open = false;
     });
   }
   els.downloadAll.addEventListener("click", (ev) => {
@@ -4721,10 +4732,15 @@ function bindEvents() {
         closeApiDrawer();
         return;
       }
-      if (navContribute && navContribute.open) {
+      const contribPanel = document.getElementById("contributeMenuPanel");
+      const contribBtn = document.getElementById("contributeMenuBtn");
+      if (contribPanel && !contribPanel.hidden) {
         ev.preventDefault();
-        navContribute.open = false;
-        navContribute.querySelector("summary")?.focus();
+        contribPanel.hidden = true;
+        if (contribBtn) {
+          contribBtn.setAttribute("aria-expanded", "false");
+          contribBtn.focus();
+        }
         return;
       }
       if (navMore && navMore.open) {

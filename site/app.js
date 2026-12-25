@@ -16,16 +16,17 @@ const EXPLORATION_SOURCE_RULES = {
     "web-sourced - External sources and web research are allowed during exploration input phases via search_corpus or research skills, with exact source locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions into my positions without my explicit adoption, never fabricate citations, URLs, or data, and tag unverifiable claims explicitly.",
 };
 const EXPLORATION_SOURCE_HELP = {
-  "closed-book": "Closed-book: no web fetches or external citations. Candidates come from reasoning and the files you supply.",
-  foils: "Rival viewpoints: alternatives from model knowledge labeled as candidates only, with no web fetches. Nothing becomes your position until you adopt it.",
-  "web-sourced": "Web & sources: external research is allowed as exploration input with locators, but nothing external enters your manuscript without your explicit adoption.",
+  "bundle-default": "Auto: each bundle uses its recommended sources; choose a policy here to apply one to all of them.",
+  "closed-book": "Uses only your notes and supplied files — no web research.",
+  foils: "Compares rival views from the model's knowledge — no web research, and nothing becomes your position until you adopt it.",
+  "web-sourced": "Web and external sources are allowed as input with citations, and nothing is adopted until you approve it.",
 };
 const EXPLORATION_SOURCE_LABEL = {
-  "closed-book": "Closed-book",
-  foils: "Rival viewpoints",
-  "web-sourced": "Web & sources",
+  "bundle-default": "Auto (recommended)",
+  "closed-book": "My notes only (no web)",
+  foils: "Rival views (no web)",
+  "web-sourced": "Web & sources allowed",
 };
-const EXPLORATION_PANEL_STORAGE_KEY = "skillhall-exploration-panel-open";
 const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/pipeline-foundry/SkillHall.git";
 
 const THEME_STORAGE_KEY = "skillhall-theme";
@@ -233,7 +234,6 @@ const state = {
   curatedFilter: "all",
   catalogTab: "skills",
   explorationMode: false,
-  explorationPanelOpen: false,
   explorationSources: "bundle-default",
   expandedBundleIds: new Set(),
   expandedTagCardIds: new Set(),
@@ -304,16 +304,12 @@ const els = {
   advancedActiveCount: document.getElementById("advancedActiveCount"),
   advancedToolbar: document.getElementById("advancedToolbar"),
   bundlesSection: document.getElementById("bundlesSection"),
-  explorationPanel: document.getElementById("explorationPanel"),
-  explorationDisclosureBtn: document.getElementById("explorationDisclosureBtn"),
-  explorationDisclosureState: document.getElementById("explorationDisclosureState"),
-  explorationPanelCloseBtn: document.getElementById("explorationPanelCloseBtn"),
-  explorationActiveBar: document.getElementById("explorationActiveBar"),
-  explorationActiveText: document.getElementById("explorationActiveText"),
-  explorationExitBtn: document.getElementById("explorationExitBtn"),
   explorationModeToggle: document.getElementById("explorationModeToggle"),
-  explorationCostBadge: document.getElementById("explorationCostBadge"),
-  explorationSettings: document.getElementById("explorationSettings"),
+  explorationCountPill: document.getElementById("explorationCountPill"),
+  explorationBar: document.getElementById("explorationBar"),
+  explorationBarSummary: document.getElementById("explorationBarSummary"),
+  explorationBarBackBtn: document.getElementById("explorationBarBackBtn"),
+  explorationExitBtn: document.getElementById("explorationExitBtn"),
   explorationSourcesSelect: document.getElementById("explorationSourcesSelect"),
   explorationSourcesHelp: document.getElementById("explorationSourcesHelp"),
   bundlesGrid: document.getElementById("bundlesGrid"),
@@ -1106,7 +1102,6 @@ function syncUrlState(options = {}) {
   setOrDel("curated", state.curatedFilter, "all");
   setOrDel("explore", state.catalogTab === "bundles" && state.explorationMode ? "1" : "", "");
   setOrDel("expsrc", state.catalogTab === "bundles" && state.explorationMode ? state.explorationSources : "", "bundle-default");
-  setOrDel("expPanel", state.catalogTab === "bundles" && state.explorationPanelOpen && !state.explorationMode ? "1" : "", "");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
   setOrDel("suggest", els.suggestBackdrop?.classList.contains("open") ? "1" : "", "");
@@ -1122,42 +1117,36 @@ function restoreStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
 
   const tabParam = params.get("tab");
-  state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
+  const exploreParam = params.get("explore") === "1";
+  state.catalogTab =
+    tabParam === "bundles" || (exploreParam && tabParam !== "skills") ? "bundles" : "skills";
+  state.explorationMode = exploreParam && state.catalogTab === "bundles";
+  state.bundlesVisibleCount = null;
+  state.bundlesFilterKey = "";
 
   const themeParam = params.get("theme");
   state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
 
-  state.explorationMode = params.get("explore") === "1";
   const expSrcParam = params.get("expsrc");
   state.explorationSources = expSrcParam && EXPLORATION_SOURCE_CHOICES.has(expSrcParam) ? expSrcParam : "bundle-default";
-  let savedPanelOpen = false;
-  try {
-    savedPanelOpen = localStorage.getItem(EXPLORATION_PANEL_STORAGE_KEY) === "1";
-  } catch {
-    savedPanelOpen = false;
-  }
-  // Explicit URL parameters override a saved closed preference.
-  state.explorationPanelOpen = savedPanelOpen || state.explorationMode || params.get("expPanel") === "1";
 
   const q = params.get("q");
-  if (q !== null) {
-    state.query = q;
-    els.search.value = q;
-  }
+  state.query = q !== null ? q : "";
+  if (els.search) els.search.value = state.query;
 
   const domain = params.get("domain");
-  if (domain) state.domain = domain;
+  state.domain = domain || "all";
 
   const tag = params.get("tag");
-  if (tag) state.tag = tag;
+  state.tag = tag || "all";
 
   const view = params.get("view");
-  if (view === "table" || view === "grid") state.view = view;
+  state.view = view === "table" ? "table" : "grid";
 
   // Legacy ?verified=1 parameter is ignored gracefully.
 
   const curatedParam = params.get("curated");
-  if (curatedParam) state.curatedFilter = curatedParam.trim();
+  state.curatedFilter = curatedParam && curatedParam.trim() ? curatedParam.trim() : "all";
 
   const copyParam = params.get("copy");
   let savedCopy = null;
@@ -1191,6 +1180,7 @@ function restoreStateFromUrl() {
     state.advancedOpen = false;
   }
 
+  state.pendingPackFromUrl = [];
   const packParam = params.get("pack");
   if (packParam) {
     state.pendingPackFromUrl = packParam
@@ -1199,11 +1189,13 @@ function restoreStateFromUrl() {
       .filter(Boolean);
   }
 
+  state.pendingSkillFromUrl = null;
   const skillParam = params.get("skill");
   if (skillParam) {
     state.pendingSkillFromUrl = skillParam.trim();
   }
 
+  state.pendingSuggestFromUrl = false;
   const suggestParam = params.get("suggest");
   if (suggestParam === "1" || suggestParam === "true") {
     state.pendingSuggestFromUrl = true;
@@ -1416,29 +1408,36 @@ function renderControlStates() {
   els.viewTableBtn.classList.toggle("active", isTable);
   els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
 
-  if (els.explorationPanel) {
-    els.explorationDisclosureBtn.hidden = !isBundles;
-    els.explorationDisclosureBtn.setAttribute("aria-expanded", String(isBundles && state.explorationPanelOpen));
-    els.explorationDisclosureBtn.classList.toggle("is-on", state.explorationMode);
-    els.explorationDisclosureState.hidden = !state.explorationMode;
-    els.explorationPanel.hidden = !isBundles || !state.explorationPanelOpen;
-    els.explorationPanel.classList.toggle("is-on", state.explorationMode);
+  if (els.explorationModeToggle) {
+    els.explorationModeToggle.hidden = !isBundles;
     els.explorationModeToggle.setAttribute("aria-checked", String(state.explorationMode));
     els.explorationModeToggle.classList.toggle("is-on", state.explorationMode);
-    els.explorationCostBadge.classList.toggle("is-on", state.explorationMode);
-    els.explorationSettings.hidden = !state.explorationMode;
-    if (els.explorationSourcesSelect.value !== state.explorationSources) {
+  }
+  if (els.explorationCountPill) {
+    els.explorationCountPill.textContent = String(state.curatedPacks.filter(isExplorationCapable).length);
+  }
+  if (els.explorationBar) {
+    els.explorationBar.hidden = !isBundles || !state.explorationMode;
+    if (els.explorationBarBackBtn) {
+      els.explorationBarBackBtn.hidden = !(isBundles && state.explorationMode && activeBundleTheme());
+    }
+    if (els.explorationSourcesSelect && els.explorationSourcesSelect.value !== state.explorationSources) {
       els.explorationSourcesSelect.value = state.explorationSources;
     }
-    els.explorationSourcesHelp.textContent = state.explorationSources === "bundle-default"
-      ? "Auto: each exploration-capable bundle uses its own recommended source policy (philosophy bundles default to rival viewpoints; customer discovery defaults to web & sources). Override here to apply one policy to all bundles."
-      : EXPLORATION_SOURCE_HELP[state.explorationSources];
-    els.explorationActiveBar.hidden = !isBundles || !state.explorationMode;
-    if (els.bundlesIntro) {
-      els.bundlesIntro.textContent = state.explorationMode
-        ? "Exploration-ready project bundles (opt-in higher-cost mode)."
-        : "Project bundles grouped by theme.";
+    if (els.explorationSourcesHelp) {
+      els.explorationSourcesHelp.textContent =
+        EXPLORATION_SOURCE_HELP[state.explorationSources] || EXPLORATION_SOURCE_HELP["bundle-default"];
     }
+    if (els.explorationExitBtn) {
+      els.explorationExitBtn.textContent = state.curatedPacks.length
+        ? `Show all ${state.curatedPacks.length}`
+        : "Show all bundles";
+    }
+  }
+  if (els.bundlesIntro) {
+    els.bundlesIntro.textContent = state.explorationMode
+      ? "Exploration-ready bundles with multi-stage prompting."
+      : "Project bundles grouped by theme.";
   }
 
   renderCopyModeControl();
@@ -1713,41 +1712,6 @@ function filteredBundles(source = state.curatedPacks) {
   return scoped.filter((pack) => bundleMatchesQuery(pack, q));
 }
 
-function makeExplorationBundlesHeader(count, activeTheme) {
-  const titleText = activeTheme
-    ? `Exploration-ready in ${activeTheme.title}`
-    : "Exploration-ready bundles across all themes";
-  return h(
-    "div",
-    { class: "bundles-theme-bar exploration-bundles-bar" },
-    h(
-      "div",
-      { class: "bundles-view-heading" },
-      h("h2", { class: "bundles-view-title", tabindex: "-1", text: titleText }),
-      h("p", {
-        class: "bundles-view-sub",
-        text: `${count} exploration-capable bundle${count === 1 ? "" : "s"} · phase-rotating prompts, source-mode rules, and opt-in higher token/turn budget.`,
-      })
-    ),
-    activeTheme
-      ? h(
-          "button",
-          {
-            class: "btn btn-sm bundles-back-btn",
-            type: "button",
-            text: "All themes",
-            onClick: () => {
-              state.bundleTheme = "";
-              state.bundlesVisibleCount = null;
-              state.bundlesFilterKey = "";
-              syncUrlState();
-              renderBundlesView();
-            },
-          }
-        )
-      : null
-  );
-}
 
 function activeBundleTheme() {
   if (!state.curatedThemes.length || !state.bundleTheme || state.bundleTheme === "all") return null;
@@ -1940,11 +1904,30 @@ function navigateBundleTheme(themeId, focusMode = "", focusThemeId = "", options
   }
 }
 
+function setExplorationMode(enabled) {
+  state.explorationMode = Boolean(enabled);
+  state.bundlesVisibleCount = null;
+  state.bundlesFilterKey = "";
+  syncUrlState();
+  renderBundlesView();
+}
+
+function focusExplorationBar() {
+  if (!els.explorationBar || els.explorationBar.hidden) return;
+  els.explorationBar.focus({ preventScroll: true });
+  const reduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.explorationBar.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+}
+
 function switchCatalogTab(tab, options = {}) {
   const nextTab = tab === "bundles" ? "bundles" : "skills";
   const { scroll = false, focusTab = false } = options;
   closeTagsPopover();
   state.highlightedIndex = -1;
+  if (nextTab === "skills") {
+    state.explorationMode = false;
+  }
   if (nextTab === "bundles" && state.catalogTab !== "bundles") {
     state.bundleTheme = "";
     state.bundlesVisibleCount = null;
@@ -2098,13 +2081,18 @@ function renderBundlesView() {
     els.resultCount.textContent = items.length === capPool
       ? `${capPool} exploration-ready bundle${capPool === 1 ? "" : "s"}`
       : `${items.length} of ${capPool} exploration-ready bundles`;
-    const srcLabel = state.explorationSources === "bundle-default"
-      ? "bundle defaults"
-      : EXPLORATION_SOURCE_LABEL[state.explorationSources].toLowerCase();
-    const hiddenCount = Math.max(0, (activeTheme ? scopedThemePacks.length : total) - items.length);
-    els.explorationActiveText.textContent =
-      `Exploration Mode on · ${items.length} exploration-ready bundle${items.length === 1 ? "" : "s"} shown` +
-      `${activeTheme ? ` in ${activeTheme.title}` : ""} · ${hiddenCount} other bundle${hiddenCount === 1 ? "" : "s"} hidden · Sources: ${srcLabel}`;
+    if (els.explorationBarSummary) {
+      els.explorationBarSummary.textContent =
+        q || activeTheme
+          ? `Showing ${items.length} matching exploration bundle${items.length === 1 ? "" : "s"}`
+          : `Showing ${items.length} of ${total} bundles · multi-stage prompting before drafting`;
+    }
+    if (els.explorationExitBtn) {
+      els.explorationExitBtn.textContent = `Show all ${total}`;
+    }
+    if (els.explorationBarBackBtn) {
+      els.explorationBarBackBtn.hidden = !activeTheme;
+    }
   } else if (activeTheme) {
     els.resultCount.textContent = items.length === totalForView
       ? `${totalForView} bundle${totalForView === 1 ? "" : "s"} in ${activeThemeTitle}`
@@ -2120,8 +2108,8 @@ function renderBundlesView() {
       els.bundlesSection.hidden = false;
       renderLoadMoreBar("bundles", 0, 0);
       if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No exploration-ready bundles match";
-      if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Try a broader query, or choose Show all bundles in the active mode bar.";
-      if (els.resetFilters) els.resetFilters.textContent = "Clear search";
+      if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "No exploration bundles match this view. Show all bundles to return to the full list.";
+      if (els.resetFilters) els.resetFilters.textContent = "Show all bundles";
       els.emptyState.hidden = false;
       return;
     }
@@ -2151,9 +2139,7 @@ function renderBundlesView() {
   els.bundlesSection.hidden = false;
 
   let bundleGroupTargets = null;
-  if (state.explorationMode) {
-    els.bundlesGrid.appendChild(makeExplorationBundlesHeader(items.length, activeTheme));
-  } else if (themeGroupsView) {
+  if (themeGroupsView) {
     const groups = themeGroupEntries(activeTheme);
     els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
     bundleGroupTargets = new Map();
@@ -2178,11 +2164,11 @@ function renderBundlesView() {
         bundleGroupTargets.set(String(pack.id), groupGrid);
       }
     }
-  } else if (hasThemes && activeTheme) {
+  } else if (!state.explorationMode && hasThemes && activeTheme) {
     els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
-  } else if (hasThemes && state.bundleTheme === "all") {
+  } else if (!state.explorationMode && hasThemes && state.bundleTheme === "all") {
     els.bundlesGrid.appendChild(makeBundleFlatBar());
-  } else if (hasThemes && q && state.bundleTheme === "") {
+  } else if (!state.explorationMode && hasThemes && q && state.bundleTheme === "") {
     els.bundlesGrid.appendChild(
       h(
         "div",
@@ -2211,7 +2197,7 @@ function renderBundlesView() {
     visibleBundles = items;
     renderLoadMoreBar("bundles", 0, 0);
   } else {
-    const bundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}|${state.explorationSources}`;
+    const bundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}`;
     if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
       state.bundlesVisibleCount = getBundlesBatchSize();
       state.bundlesFilterKey = bundleKey;
@@ -2230,13 +2216,36 @@ function renderBundlesView() {
     const tokenText = formatTokens(pack.total_token_estimate);
     const packStatus = String(pack.status || "active").toLowerCase();
     const pageRel = sanitizeRelPath(pack.page_url || `packs/${packId}/index.html`);
-    const pageHref = pageRel ? `./${pageRel}` : "";
+    let pageHref = pageRel ? `./${pageRel}` : "";
     const archiveHref = pack.archive_url ? resolveDownloadHref(pack.archive_url) : "";
     const isExpanded = state.expandedBundleIds.has(packId);
     const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
     const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
     const exp = isExplorationCapable(pack) ? pack.exploration : null;
     const expActive = Boolean(state.explorationMode && exp);
+    if (expActive && pageHref) {
+      pageHref += `${pageHref.includes("?") ? "&" : "?"}explore=1`;
+      if (state.explorationSources !== "bundle-default") {
+        pageHref += `&expsrc=${encodeURIComponent(state.explorationSources)}`;
+      }
+    }
+    const expPhaseCount = exp
+      ? EXPLORATION_PHASE_ORDER.filter(
+          (phase) => Array.isArray(exp.phases?.[phase]) && exp.phases[phase].length
+        ).length || Object.keys(exp.phases || {}).length
+      : 0;
+    const expSourceLabel = exp
+      ? EXPLORATION_SOURCE_LABEL[effectiveExplorationSources(pack, state.explorationSources)] ||
+        effectiveExplorationSources(pack, state.explorationSources)
+      : "";
+    const expTokenText = exp ? formatTokens(exp.exploration_token_estimate) : "";
+    const expNoteText = [
+      expPhaseCount ? `${expPhaseCount} stage${expPhaseCount === 1 ? "" : "s"}` : null,
+      expSourceLabel || null,
+      expTokenText !== "—" ? expTokenText : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const primaryLabel = expActive ? "Copy Exploration Prompt" : "Copy Agent Prompt";
 
     const makeSkillChip = (slug) => {
@@ -2309,9 +2318,22 @@ function renderBundlesView() {
               : null,
             skills.length && skills.every((id) => state.skillMap.get(id)?.verification?.lint_status === "PASS")
               ? makeBundleVerifiedPill() : null,
-            exp
-              ? h("span", { class: "mono-pill exploration-pill", title: "Supports Exploration Mode phase-rotation prompts", text: "Exploration-ready" })
-              : null
+            exp && !state.explorationMode
+              ? h("button", {
+                  class: "exploration-card-trigger",
+                  type: "button",
+                  "data-enable-exploration": "true",
+                  "aria-label": `Switch to Exploration Mode for ${title}`,
+                  text: "Exploration-ready →",
+                  onClick: (ev) => {
+                    ev.preventDefault();
+                    setExplorationMode(true);
+                    focusExplorationBar();
+                  },
+                })
+              : exp
+                ? h("span", { class: "mono-pill exploration-pill", title: "Supports Exploration Mode", text: "Exploration-ready" })
+                : null
           )
         ),
         h(
@@ -2333,7 +2355,7 @@ function renderBundlesView() {
         expActive
           ? h("p", {
               class: "bundle-exploration-note",
-              text: `Exploration: ~${Number(exp.exploration_token_estimate || 0).toLocaleString()} tok across ${exp.exploration_skill_count} phase skills (1–${exp.max_phase_skills} active/phase) · up to ${exp.round_budget} rounds/cluster · Sources: ${effectiveExplorationSources(pack, state.explorationSources)}`,
+              text: expNoteText,
             })
           : null,
         skills.length ? h("div", { class: "bundle-card-skills" }, skillChips) : null
@@ -2908,11 +2930,16 @@ function resetAllFilters() {
       return;
     }
     state.query = "";
+    state.explorationMode = false;
+    state.bundleTheme = "";
+    state.bundlesVisibleCount = null;
+    state.bundlesFilterKey = "";
     els.search.value = "";
     syncUrlState();
     renderBundlesView();
     return;
   }
+  state.explorationMode = false;
   state.query = "";
   state.domain = "all";
   state.tag = "all";
@@ -4581,19 +4608,7 @@ function bindEvents() {
   window.addEventListener("resize", updateDomainTabsOverflow, { passive: true });
   window.addEventListener("popstate", () => {
     const prevTheme = state.bundleTheme;
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get("tab");
-    state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
-    const themeParam = params.get("theme");
-    state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
-    state.explorationMode = params.get("explore") === "1";
-    const expSrcParam = params.get("expsrc");
-    state.explorationSources = expSrcParam && EXPLORATION_SOURCE_CHOICES.has(expSrcParam) ? expSrcParam : "bundle-default";
-    state.explorationPanelOpen = state.explorationMode || params.get("expPanel") === "1";
-    state.query = params.get("q") || "";
-    els.search.value = state.query;
-    state.bundlesVisibleCount = null;
-    state.bundlesFilterKey = "";
+    restoreStateFromUrl();
     if (
       !state.curatedThemes.length ||
       (state.bundleTheme && state.bundleTheme !== "all" && !state.curatedThemeMap.has(state.bundleTheme))
@@ -4604,13 +4619,22 @@ function bindEvents() {
     render();
     if (state.catalogTab !== "bundles") return;
     if (state.bundleTheme && state.bundleTheme !== "all" && prevTheme !== state.bundleTheme) {
-      const header = els.bundlesGrid.querySelector(".bundles-theme-header, .bundles-theme-bar");
-      if (header) header.focus();
+      const header = state.explorationMode
+        ? els.explorationBar
+        : els.bundlesGrid.querySelector(".bundles-theme-header, .bundles-theme-bar");
+      if (header) {
+        header.focus({ preventScroll: true });
+        header.scrollIntoView({ block: "start", behavior: "auto" });
+      }
     } else if (!state.bundleTheme && prevTheme && prevTheme !== "all" && !state.query.trim()) {
       const target = [...els.bundlesGrid.querySelectorAll(".theme-card")].find(
         (node) => node.getAttribute("data-theme-id") === prevTheme
       );
-      if (target) target.focus();
+      if (target) {
+        target.focus();
+      } else if (state.explorationMode) {
+        focusExplorationBar();
+      }
     }
   });
   if (els.browseModeSwitch) {
@@ -4752,56 +4776,27 @@ function bindEvents() {
     renderSkillsView();
   });
 
-  function saveExplorationPanelPref(open) {
-    try {
-      localStorage.setItem(EXPLORATION_PANEL_STORAGE_KEY, open ? "1" : "0");
-    } catch {
-      // Storage disabled; in-memory disclosure state still works.
-    }
-  }
-  if (els.explorationDisclosureBtn) {
-    els.explorationDisclosureBtn.addEventListener("click", () => {
-      state.explorationPanelOpen = !state.explorationPanelOpen;
-      saveExplorationPanelPref(state.explorationPanelOpen);
-      syncUrlState();
-      renderControlStates();
-    });
-  }
-  if (els.explorationPanelCloseBtn) {
-    els.explorationPanelCloseBtn.addEventListener("click", () => {
-      state.explorationPanelOpen = false;
-      saveExplorationPanelPref(false);
-      syncUrlState();
-      renderControlStates();
-      els.explorationDisclosureBtn.focus();
-    });
-  }
   if (els.explorationModeToggle) {
     els.explorationModeToggle.addEventListener("click", () => {
-      state.explorationMode = !state.explorationMode;
-      state.explorationPanelOpen = true;
-      saveExplorationPanelPref(true);
-      state.bundlesVisibleCount = null;
-      state.bundlesFilterKey = "";
-      syncUrlState();
-      renderBundlesView();
+      setExplorationMode(!state.explorationMode);
     });
   }
   if (els.explorationExitBtn) {
     els.explorationExitBtn.addEventListener("click", () => {
-      state.explorationMode = false;
-      state.bundlesVisibleCount = null;
-      state.bundlesFilterKey = "";
-      syncUrlState();
-      renderBundlesView();
-      els.explorationDisclosureBtn.focus();
+      setExplorationMode(false);
+      if (els.explorationModeToggle) els.explorationModeToggle.focus({ preventScroll: true });
+    });
+  }
+  if (els.explorationBarBackBtn) {
+    els.explorationBarBackBtn.addEventListener("click", () => {
+      navigateBundleTheme("", "", "", { clearQuery: true });
+      if (state.explorationMode) focusExplorationBar();
     });
   }
   if (els.explorationSourcesSelect) {
     els.explorationSourcesSelect.addEventListener("change", (ev) => {
       const next = String(ev.currentTarget.value || "bundle-default");
       state.explorationSources = EXPLORATION_SOURCE_CHOICES.has(next) ? next : "bundle-default";
-      state.bundlesFilterKey = "";
       syncUrlState();
       if (state.catalogTab === "bundles") renderBundlesView();
     });

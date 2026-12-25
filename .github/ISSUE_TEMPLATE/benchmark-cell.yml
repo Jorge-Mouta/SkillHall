@@ -1,0 +1,100 @@
+name: Empirical Benchmark Cell (2x2 Verification)
+description: Submit a blind, zero-leakage single-harness empirical evaluation cell (raw trial responses) toward a SkillHall skill's Gate-7 2x2 Verified badge.
+title: "[Benchmark Cell]: "
+labels: ["benchmark-cell"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping verify SkillHall skills across real models and harnesses!
+
+        Before submitting, check `api/v1/verification-status.json` (or the [Contribute page](https://pipeline-foundry.github.io/SkillHall/contribute.html)) to make sure your `(skill_id, skill_md_sha256, harness, model, reasoning_effort)` combination is not already covered.
+
+        All submissions are scored deterministically from **raw trial outputs** against the repo's real fixtures using `scripts/score_cell_submission.py`. Self-reported scores alone are not accepted. Do not paste API keys, tokens, or private data.
+
+  - type: input
+    id: skill_id
+    attributes:
+      label: Skill ID
+      description: "Canonical `<domain>/<name>` ID (e.g. `security/secret-leak-scanner`)."
+      placeholder: "e.g. security/secret-leak-scanner"
+    validations:
+      required: true
+
+  - type: input
+    id: skill_md_sha256
+    attributes:
+      label: SKILL.md SHA-256 Digest
+      description: "Exact 64-char lowercase hex `skill_md_sha256` from `api/v1/verification-status.json` and the fetched `SKILL.md`."
+      placeholder: "64-character sha256 hex digest"
+    validations:
+      required: true
+
+  - type: input
+    id: harness
+    attributes:
+      label: Agent Harness
+      description: "Runner used (e.g. `claude-code`, `cursor`, `codex`, `windsurf`, `gemini-cli`, `opencode`, `antigravity`)."
+      placeholder: "e.g. claude-code"
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Exact Model Identifier
+      description: "Exact model name/version used across all trials."
+      placeholder: "e.g. claude-sonnet-4-5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: model_tier
+    attributes:
+      label: Model Tier
+      description: "Select whether this model is a frontier/flagship tier or a small/quantized tier."
+      options:
+        - frontier
+        - flagship
+        - small
+        - quantized
+    validations:
+      required: true
+
+  - type: dropdown
+    id: reasoning_effort
+    attributes:
+      label: Reasoning / Thinking Effort
+      description: "Reasoning effort setting used during the trials."
+      options:
+        - default
+        - none
+        - low
+        - medium
+        - high
+        - xhigh
+        - unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: submission_json
+    attributes:
+      label: Empirical Cell Submission JSON
+      description: "Paste the complete `empirical-cell-submission.json` conforming to `spec/empirical-cell-submission.schema.json` (or link to a gist/PR file if larger than GitHub's issue limit)."
+      placeholder: "{\n  \"schema_version\": \"1.0.0\",\n  \"skill_id\": \"...\",\n  ...\n}"
+      render: json
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: integrity_confirmations
+    attributes:
+      label: Zero-Leakage & Blind Protocol Attestation
+      options:
+        - label: I fetched prompts ONLY from `api/v1/eval-packets/<domain>/<name>.json` and did NOT read `fixtures/eval-suite.json`, `fixtures/trigger-suite.json`, or `oracle_output`.
+          required: true
+        - label: All `no_skill_trials` (k >= 3) were completed BEFORE fetching or reading the target skill's `SKILL.md`.
+          required: true
+        - label: I verified that this exact `(skill_id, skill_md_sha256, harness, model, reasoning_effort)` cell was not already covered in `api/v1/verification-status.json`.
+          required: true

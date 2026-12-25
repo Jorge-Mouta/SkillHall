@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pipeline-foundry.github.io/SkillHall/spec/empirical-cell-submission.schema.json",
+  "title": "SkillHall Community Empirical Cell Submission",
+  "description": "Zero-leakage raw trial submission produced by a contributor's AI agent against api/v1/eval-packets/<domain>/<name>.json. Scored deterministically by maintainers/CI against repo fixtures before merging into promotion-receipt.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "skill_id",
+    "skill_md_sha256",
+    "harness",
+    "model",
+    "model_tier",
+    "reasoning_effort",
+    "k",
+    "submitted_at",
+    "no_skill_trials",
+    "with_skill_trials",
+    "trigger_val"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "skill_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    },
+    "skill_md_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "harness": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "description": "Agent runner or harness name (e.g., claude-code, cursor, codex, windsurf, gemini-cli, opencode, antigravity)."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 128,
+      "description": "Exact model identifier used for all trials in this cell."
+    },
+    "model_tier": {
+      "type": "string",
+      "enum": ["frontier", "flagship", "small", "quantized"]
+    },
+    "reasoning_effort": {
+      "type": "string",
+      "enum": ["none", "low", "medium", "high", "xhigh", "default", "unknown"],
+      "description": "Reasoning or thinking effort setting used during the run."
+    },
+    "contributor": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "description": "Optional GitHub handle (e.g. @alice) for attribution."
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 10
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blind_protocol_confirmed": {
+      "type": "boolean",
+      "const": true
+    },
+    "no_skill_trials": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "with_skill_trials": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "trigger_val": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "maxLength": 1000
+    }
+  }
+}

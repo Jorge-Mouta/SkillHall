@@ -108,6 +108,18 @@
             "type": "string",
             "enum": ["frontier", "flagship", "small", "quantized"]
           },
+          "reasoning_effort": {
+            "type": ["string", "null"],
+            "enum": ["none", "low", "medium", "high", "xhigh", "default", "unknown", null]
+          },
+          "contributor": {
+            "type": ["string", "null"],
+            "maxLength": 64
+          },
+          "run_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
           "k": {
             "type": "integer",
             "minimum": 3

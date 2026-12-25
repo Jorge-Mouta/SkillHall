@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribute — SkillHall</title>
+  <meta name="description" content="Copy ready-to-run AI agent prompts to contribute a blind 2x2 empirical verification cell or propose a new contract-tested skill for SkillHall.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="SkillHall Contributors">
+  <meta name="theme-color" content="#0d1527">
+  <link rel="canonical" href="{{SITE_URL}}contribute.html">
+  <meta property="og:site_name" content="SkillHall">
+  <meta property="og:title" content="Contribute — SkillHall">
+  <meta property="og:description" content="Copy ready-to-run AI agent prompts to contribute a blind 2x2 empirical verification cell or propose a new contract-tested skill for SkillHall.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{SITE_URL}}contribute.html">
+  <meta property="og:image" content="{{SITE_URL}}og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Contribute — SkillHall">
+  <meta name="twitter:description" content="Copy ready-to-run AI agent prompts to contribute a blind 2x2 empirical verification cell or propose a new contract-tested skill for SkillHall.">
+  <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
+  <meta name="twitter:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("skillhall-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1eadb" : "#0d1527");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="top">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="navbar-left">
+        <a class="brand" href="./index.html" aria-label="SkillHall home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <path d="M11 4H26L21.5 9.5H12.5L10.5 11.5V13H18L12.5 18.5H8.5L5 15V10L11 4Z" fill="var(--brand)"/>
+              <path d="M19.5 13.5H23.5L27 17V22L21 28H6L10.5 22.5H19.5L21.5 20.5V19H14L19.5 13.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-name">SkillHall</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Site navigation">
+          <a class="nav-link" href="./index.html#guide">Guide</a>
+          <a class="nav-link" href="./verification.html">Verification</a>
+          <a class="nav-link active" href="./contribute.html" aria-current="page">Contribute</a>
+          <a class="nav-link" href="./about.html">About</a>
+        </nav>
+      </div>
+
+      <nav class="navbar-actions" aria-label="Primary actions">
+        <a class="nav-btn nav-btn-star" href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">
+          <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>
+          <span class="nav-label">Star</span>
+        </a>
+
+        <a class="nav-btn nav-btn-sponsor" href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer" aria-label="Support SkillHall via GitHub Sponsors" title="Support SkillHall on GitHub Sponsors">
+          <svg class="icon icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7-4.35-9.2-8.55C1.3 8.75 3.1 5.2 6.8 5.2c2.1 0 3.7 1.15 5.2 3 1.5-1.85 3.1-3 5.2-3 3.7 0 5.5 3.55 4 6.45-2.2 4.2-9.2 8.55-9.2 8.55z"/></svg>
+          <span class="nav-label">Support</span>
+        </a>
+
+        <a class="nav-btn nav-btn-ghost ver-back-nav" href="./index.html">
+          <span aria-hidden="true">←</span>
+          <span>Back to Registry</span>
+        </a>
+
+        <button class="nav-icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" data-tooltip="Toggle theme" title="Toggle color theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero ver-hero" aria-labelledby="contributeTitle">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container ver-container hero-inner">
+        <span class="bookplate editorial-bookplate" data-domain="core" aria-hidden="true"></span>
+        <div class="hero-copy">
+          <span class="guide-eyebrow">Contribute</span>
+          <h1 class="hero-title" id="contributeTitle">Verify or propose skills with your agent.</h1>
+          <p class="hero-subtitle">Copy a ready-to-run prompt for your AI agent. Agents check live coverage by model and reasoning effort first so no benchmark work is duplicated.</p>
+          <div class="contribute-telemetry" id="contributeTelemetry" aria-live="polite">
+            <span class="mono-pill">Loading live verification status…</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container ver-container ver-content">
+      <div id="contributeError" class="error-banner" role="alert" hidden></div>
+
+      <section class="ver-section" id="contributeTracks" aria-labelledby="tracksHeading">
+        <div class="ver-section-head">
+          <span class="mono-pill">Two Ways to Help</span>
+        </div>
+        <h2 class="ver-h2" id="tracksHeading">Choose a contribution prompt</h2>
+        <p class="ver-body">Both flows run directly in Claude Code, Cursor, Codex, Windsurf, Gemini CLI, OpenCode, or Antigravity with zero repo clone required.</p>
+
+        <div class="contribute-tracks-grid">
+          <!-- Track 1: 2x2 Empirical Verification -->
+          <article class="contribute-card" id="verifyTrackCard" aria-labelledby="verifyTrackHeading">
+            <div class="contribute-card-head">
+              <span class="mono-pill is-pass">2×2 Empirical Benchmark</span>
+              <span class="mono-pill">Zero-Leakage API</span>
+            </div>
+            <h3 class="contribute-card-title" id="verifyTrackHeading">Run a 2×2 verification cell</h3>
+            <p class="contribute-card-desc">Your agent reads <code>api/v1/verification-status.json</code> to skip already-covered <code>(skill, model, effort)</code> pairs, pulls the stripped prompt packet (no oracles), runs 3 blind baseline + 3 with-skill trials, and outputs a JSON cell for deterministic CI scoring.</p>
+
+            <div class="contribute-form-grid">
+              <div class="contribute-field contribute-field-full">
+                <label class="contribute-label" for="verifySkillSelect">Target skill</label>
+                <input class="contribute-input" id="verifySkillSelect" list="verifySkillOptions" placeholder="auto (next uncovered skill) or e.g. security/secret-leak-scanner" autocomplete="off">
+                <datalist id="verifySkillOptions"></datalist>
+              </div>
+
+              <div class="contribute-field">
+                <label class="contribute-label" for="verifyHarness">Your agent harness</label>
+                <select class="contribute-select" id="verifyHarness">
+                  <option value="auto-detect">Let agent declare</option>
+                  <option value="claude-code">claude-code</option>
+                  <option value="cursor">cursor</option>
+                  <option value="codex">codex</option>
+                  <option value="windsurf">windsurf</option>
+                  <option value="gemini-cli">gemini-cli</option>
+                  <option value="opencode">opencode</option>
+                  <option value="antigravity">antigravity</option>
+                </select>
+              </div>
+
+              <div class="contribute-field">
+                <label class="contribute-label" for="verifyModel">Model (optional)</label>
+                <input class="contribute-input" id="verifyModel" type="text" placeholder="e.g. claude-sonnet-4-5" autocomplete="off">
+              </div>
+
+              <div class="contribute-field">
+                <label class="contribute-label" for="verifyTier">Model tier</label>
+                <select class="contribute-select" id="verifyTier">
+                  <option value="frontier">frontier / flagship</option>
+                  <option value="small">small / quantized</option>
+                </select>
+              </div>
+
+              <div class="contribute-field">
+                <label class="contribute-label" for="verifyEffort">Reasoning effort</label>
+                <select class="contribute-select" id="verifyEffort">
+                  <option value="default">default</option>
+                  <option value="none">none</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                  <option value="unknown">unknown</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="contribute-coverage-box" id="verifyCoverageBox" aria-live="polite">
+              <p class="contribute-coverage-line">Auto-pick mode: agent will prioritize <code>IN_PROGRESS</code> skills matching your tier, then uncovered skills.</p>
+            </div>
+
+            <div class="contribute-actions">
+              <button class="btn btn-primary" id="copyVerifyPromptBtn" type="button">
+                <span id="copyVerifyPromptLabel">Copy verification prompt</span>
+              </button>
+              <a class="btn btn-secondary" id="openBenchmarkIssueBtn" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=benchmark-cell.yml" target="_blank" rel="noopener noreferrer">Submit cell on GitHub →</a>
+            </div>
+
+            <details class="contribute-prompt-details">
+              <summary class="contribute-prompt-summary">Preview full verification prompt</summary>
+              <pre class="code-window-pre wrap contribute-prompt-pre" id="verifyPromptPre"></pre>
+            </details>
+          </article>
+
+          <!-- Track 2: Suggest a New Skill -->
+          <article class="contribute-card" id="proposeTrackCard" aria-labelledby="proposeTrackHeading">
+            <div class="contribute-card-head">
+              <span class="mono-pill">New Skill Proposal</span>
+              <span class="mono-pill">Deduplicated</span>
+            </div>
+            <h3 class="contribute-card-title" id="proposeTrackHeading">Suggest a missing skill</h3>
+            <p class="contribute-card-desc">Have a recurring task where agents fail without explicit rules? Copy the proposal prompt so your agent checks <code>api/v1/index.json</code>, <code>curated.json</code>, and <code>backlog.json</code> for duplicates first and drafts a complete specification.</p>
+
+            <div class="contribute-checklist">
+              <div class="contribute-check-item">
+                <strong>One clear job ID:</strong> avoids overlapping an existing SkillHall skill.
+              </div>
+              <div class="contribute-check-item">
+                <strong>Real failure trace:</strong> concrete example showing where a no-skill baseline fails.
+              </div>
+              <div class="contribute-check-item">
+                <strong>Explicit boundaries:</strong> clear <code>Use when</code> and <code>Do not use for</code> triggers.
+              </div>
+            </div>
+
+            <div class="contribute-actions">
+              <button class="btn btn-primary" id="copyProposalPromptBtn" type="button">
+                <span id="copyProposalPromptLabel">Copy proposal prompt</span>
+              </button>
+              <a class="btn btn-secondary" href="./index.html?suggest=1">Open Proposal Form</a>
+              <a class="btn btn-ghost" href="https://github.com/pipeline-foundry/SkillHall/issues/new?template=skill-proposal.yml" target="_blank" rel="noopener noreferrer">GitHub Issue →</a>
+            </div>
+
+            <details class="contribute-prompt-details">
+              <summary class="contribute-prompt-summary">Preview full proposal prompt</summary>
+              <pre class="code-window-pre wrap contribute-prompt-pre" id="proposalPromptPre"></pre>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="ver-section" id="coverageSection" aria-labelledby="coverageHeading">
+        <div class="ver-section-head">
+          <span class="mono-pill">Live Coverage Matrix</span>
+        </div>
+        <h2 class="ver-h2" id="coverageHeading">Check what is already verified</h2>
+        <p class="ver-body">Every row shows current 2×2 status, covered <code>(harness · model · effort)</code> runs bound to the live <code>skill_md_sha256</code>, and what is still needed. Click <strong>Use in prompt</strong> to load any skill above.</p>
+
+        <div class="coverage-controls">
+          <div class="segmented" id="coverageStatusTabs" role="group" aria-label="Filter by verification status">
+            <button class="seg-btn active" type="button" data-status="all" aria-pressed="true">All</button>
+            <button class="seg-btn" type="button" data-status="LAYER1_ONLY" aria-pressed="false">Needs 2×2</button>
+            <button class="seg-btn" type="button" data-status="IN_PROGRESS" aria-pressed="false">In Progress</button>
+            <button class="seg-btn" type="button" data-status="VERIFIED_2X2" aria-pressed="false">2×2 Verified</button>
+          </div>
+
+          <div class="coverage-filters-right">
+            <label class="sr-only" for="coverageDomainFilter">Filter by domain</label>
+            <select class="sort-select" id="coverageDomainFilter" aria-label="Filter by domain">
+              <option value="all">All domains</option>
+            </select>
+            <label class="sr-only" for="coverageSearch">Search skills</label>
+            <input class="contribute-input coverage-search" id="coverageSearch" type="search" placeholder="Filter by skill, model, or harness…" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="table-wrap coverage-table-wrap">
+          <table class="skills-table coverage-table">
+            <thead>
+              <tr>
+                <th scope="col">Skill</th>
+                <th scope="col">Status</th>
+                <th scope="col">Covered runs (harness · model · effort)</th>
+                <th scope="col">Still needed</th>
+                <th scope="col" class="th-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="coverageTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="catalog-load-more" id="coverageLoadMore" hidden>
+          <p class="load-more-progress" id="coverageLoadMoreProgress"></p>
+          <div class="load-more-track" aria-hidden="true">
+            <div class="load-more-fill" id="coverageLoadMoreFill"></div>
+          </div>
+          <div class="load-more-actions">
+            <button class="btn btn-secondary load-more-btn" id="coverageLoadMoreBtn" type="button">Show more</button>
+            <button class="btn btn-ghost load-more-all-btn" id="coverageLoadMoreAllBtn" type="button">Show all</button>
+          </div>
+        </div>
+        <div class="sr-only" id="coverageLiveStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="ver-section" id="agentEndpoints" aria-labelledby="endpointsHeading">
+        <div class="ver-section-head">
+          <span class="mono-pill">Agent-Ready Static API</span>
+        </div>
+        <h2 class="ver-h2" id="endpointsHeading">Endpoints prepared for contributor agents</h2>
+        <p class="ver-body">No authentication or backend required. Agents fetch these static JSON files directly over HTTPS:</p>
+        <div class="contribute-endpoint-grid">
+          <a class="contribute-endpoint-card" href="./api/v1/verification-status.json">
+            <code>api/v1/verification-status.json</code>
+            <span>Per-skill status, live SHA-256, covered (harness, model, effort) runs, and missing tiers.</span>
+          </a>
+          <a class="contribute-endpoint-card" href="./api/v1/contribute.json">
+            <code>api/v1/contribute.json</code>
+            <span>Machine-readable contributor manifest, helper skill pins, and GitHub submission URLs.</span>
+          </a>
+          <a class="contribute-endpoint-card" href="./spec/empirical-cell-submission.schema.json">
+            <code>spec/empirical-cell-submission.schema.json</code>
+            <span>JSON Schema (Draft 2020-12) for raw blind cell submissions scored by CI.</span>
+          </a>
+          <a class="contribute-endpoint-card" href="./spec/promotion-receipt.schema.json">
+            <code>spec/promotion-receipt.schema.json</code>
+            <span>JSON Schema for merged 4-cell Gate-7 2×2 promotion receipts.</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="16" height="16" fill="none">
+            <path d="M11 4H26L21.5 9.5H12.5L10.5 11.5V13H18L12.5 18.5H8.5L5 15V10L11 4Z" fill="var(--brand)"/>
+            <path d="M19.5 13.5H23.5L27 17V22L21 28H6L10.5 22.5H19.5L21.5 20.5V19H14L19.5 13.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="footer-copy">SkillHall · Open, contract-tested agent skills · MIT License</span>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Registry</a>
+        <a href="./verification.html">Verification</a>
+        <a href="./about.html">About</a>
+        <a href="./api/v1/verification-status.json">verification-status.json</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="https://github.com/pipeline-foundry/SkillHall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/sponsors/Jorge-Mouta" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="contributeToast" role="status" aria-live="polite" hidden></div>
+  <noscript>
+    <div class="container ver-container"><p>Enable JavaScript to use the interactive prompt builder, or read <a href="./api/v1/verification-status.json">api/v1/verification-status.json</a> and <a href="./api/v1/contribute.json">api/v1/contribute.json</a> directly.</p></div>
+  </noscript>
+  <script src="./contribute.js" defer></script>
+</body>
+</html>

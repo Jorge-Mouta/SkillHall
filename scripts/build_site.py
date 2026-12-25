@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import html
 import json
+import random
 import re
 import shlex
 import shutil
@@ -102,6 +103,7 @@ JSONLD_SCRIPT_RE = re.compile(
 SITEMAP_DIRECTIVE_RE = re.compile(r"(?im)^Sitemap:\s*(\S+)\s*$")
 SECONDARY_HTML_PAGES: Tuple[Tuple[str, str, str], ...] = (
     ("verification.html", "0.8", "monthly"),
+    ("contribute.html", "0.8", "weekly"),
     ("about.html", "0.7", "monthly"),
 )
 
@@ -375,6 +377,201 @@ def evaluate_verification(
         "k": k_val,
     }
     return verification, gate7_matrix
+
+
+def _normalize_covered_run(cell: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    harness = str(cell.get("harness") or "").strip()
+    model = str(cell.get("model") or "").strip()
+    tier = str(cell.get("model_tier") or "").strip().lower()
+    if not harness or not model or tier not in (GATE7_FRONTIER_TIERS | GATE7_SMALL_TIERS):
+        return None
+    effort_raw = cell.get("reasoning_effort")
+    effort = str(effort_raw).strip().lower() if isinstance(effort_raw, str) and effort_raw.strip() else "default"
+    contributor_raw = cell.get("contributor")
+    contributor = str(contributor_raw).strip() if isinstance(contributor_raw, str) and contributor_raw.strip() else None
+    run_at_raw = cell.get("run_at") or cell.get("scored_at")
+    run_at = str(run_at_raw).strip() if isinstance(run_at_raw, str) and run_at_raw.strip() else None
+    return {
+        "harness": harness,
+        "model": model,
+        "model_tier": tier,
+        "reasoning_effort": effort,
+        "k": int(cell.get("k")) if isinstance(cell.get("k"), int) and not isinstance(cell.get("k"), bool) else None,
+        "status": str(cell.get("status") or "PASS").upper(),
+        "discrim_delta": float(cell["discrim_delta"]) if is_real_number(cell.get("discrim_delta")) else None,
+        "pass_k": float(cell["pass_k"]) if is_real_number(cell.get("pass_k")) else None,
+        "token_ratio": float(cell["token_ratio"]) if is_real_number(cell.get("token_ratio")) else None,
+        "val_trigger_pr": str(cell.get("val_trigger_pr") or "") or None,
+        "regression": float(cell["regression"]) if is_real_number(cell.get("regression")) else None,
+        "contributor": contributor,
+        "run_at": run_at,
+    }
+
+
+def collect_empirical_coverage(
+    skill_dir: Path,
+    skill_md_sha256: str,
+    verification: Dict[str, Any],
+    gate7_matrix: Optional[List[Any]],
+) -> Dict[str, Any]:
+    covered_runs: List[Dict[str, Any]] = []
+    seen_keys: Set[Tuple[str, str, str]] = set()
+
+    if isinstance(gate7_matrix, list):
+        for cell in gate7_matrix:
+            if not isinstance(cell, dict):
+                continue
+            norm = _normalize_covered_run(cell)
+            if norm is None:
+                continue
+            key = (norm["harness"].lower(), norm["model"].lower(), norm["reasoning_effort"].lower())
+            if key not in seen_keys:
+                seen_keys.add(key)
+                covered_runs.append(norm)
+
+    cells_dir = skill_dir / "empirical-cells"
+    if cells_dir.is_dir():
+        for cell_path in sorted(cells_dir.glob("*.json")):
+            try:
+                cell_doc = json.loads(cell_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(cell_doc, dict):
+                continue
+            c_sha = str(cell_doc.get("skill_md_sha256") or "").strip().lower()
+            if c_sha != skill_md_sha256.lower() or bool(cell_doc.get("mock")):
+                continue
+            if _contains_mock_marker(cell_doc):
+                continue
+            cell_obj = cell_doc.get("cell") if isinstance(cell_doc.get("cell"), dict) else cell_doc
+            if str(cell_obj.get("status") or "").upper() != "PASS":
+                continue
+            norm = _normalize_covered_run(cell_obj)
+            if norm is None:
+                continue
+            key = (norm["harness"].lower(), norm["model"].lower(), norm["reasoning_effort"].lower())
+            if key not in seen_keys:
+                seen_keys.add(key)
+                covered_runs.append(norm)
+
+    harnesses = sorted({c["harness"] for c in covered_runs})
+    models = sorted({c["model"] for c in covered_runs})
+    tiers = sorted({c["model_tier"] for c in covered_runs})
+    has_frontier = any(c["model_tier"] in GATE7_FRONTIER_TIERS for c in covered_runs)
+    has_small = any(c["model_tier"] in GATE7_SMALL_TIERS for c in covered_runs)
+
+    is_2x2 = verification.get("tier") == "VERIFIED_2X2"
+    if is_2x2:
+        coverage_status = "VERIFIED_2X2"
+        missing: List[str] = []
+    else:
+        coverage_status = "IN_PROGRESS" if covered_runs else "LAYER1_ONLY"
+        missing = []
+        if not covered_runs:
+            missing.extend(["all_4_cells", "two_harnesses", "frontier_or_flagship_tier", "small_or_quantized_tier"])
+        else:
+            if len(covered_runs) < 4:
+                missing.append(f"need_{4 - len(covered_runs)}_more_cells")
+            if len(harnesses) < 2:
+                missing.append("second_harness")
+            if len(models) < 2:
+                missing.append("second_model")
+            if not has_frontier:
+                missing.append("frontier_or_flagship_tier")
+            if not has_small:
+                missing.append("small_or_quantized_tier")
+
+    return {
+        "status": coverage_status,
+        "cells_count": len(covered_runs),
+        "covered_harnesses": harnesses,
+        "covered_models": models,
+        "covered_tiers": tiers,
+        "covered_runs": covered_runs,
+        "missing_requirements": missing,
+    }
+
+
+def build_eval_packet(
+    skill_dir: Path,
+    api_entry: Dict[str, Any],
+    coverage: Dict[str, Any],
+    generated_at: str,
+) -> Optional[Dict[str, Any]]:
+    eval_path = skill_dir / "fixtures" / "eval-suite.json"
+    trig_path = skill_dir / "fixtures" / "trigger-suite.json"
+    if not eval_path.is_file() or not trig_path.is_file():
+        return None
+    try:
+        ev = json.loads(eval_path.read_text(encoding="utf-8"))
+        tr = json.loads(trig_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+    raw_tasks = ev.get("tasks") if isinstance(ev, dict) and isinstance(ev.get("tasks"), list) else []
+    stripped_tasks: List[Dict[str, Any]] = []
+    for task in raw_tasks:
+        if not isinstance(task, dict):
+            continue
+        tid = str(task.get("id") or "").strip()
+        prompt = str(task.get("prompt") or "").strip()
+        if not tid or not prompt:
+            continue
+        stripped_tasks.append(
+            {
+                "id": tid,
+                "kind": str(task.get("kind") or "capability").strip().lower(),
+                "subjective": bool(task.get("subjective", False)),
+                "prompt": prompt,
+            }
+        )
+
+    val_split = tr.get("validation") if isinstance(tr, dict) and isinstance(tr.get("validation"), dict) else {}
+    val_items: List[str] = []
+    for bucket in ("positives", "near_miss_negatives", "sibling_distractors"):
+        entries = val_split.get(bucket)
+        if isinstance(entries, list):
+            for item in entries:
+                s = str(item or "").strip()
+                if s:
+                    val_items.append(s)
+
+    if not stripped_tasks or not val_items:
+        return None
+
+    sha = str(api_entry["skill_md_sha256"])
+    rng = random.Random(int(sha[:16], 16))
+    shuffled = list(val_items)
+    rng.shuffle(shuffled)
+    shuffled_triggers = [
+        {"tid": f"T{idx}", "prompt": text}
+        for idx, text in enumerate(shuffled, start=1)
+    ]
+
+    return {
+        "schema_version": API_SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "note": "Zero-leakage prompts-only benchmark packet. Contains NO oracle_output, NO assertions, and NO trigger truth labels.",
+        "skill_id": api_entry["id"],
+        "version": api_entry["version"],
+        "skill_md_sha256": sha,
+        "skill_url": api_entry["skill_url"],
+        "manifest_url": api_entry["manifest_url"],
+        "verification_status": coverage["status"],
+        "already_covered_runs": [
+            {
+                "harness": r["harness"],
+                "model": r["model"],
+                "model_tier": r["model_tier"],
+                "reasoning_effort": r["reasoning_effort"],
+                "status": r["status"],
+            }
+            for r in coverage["covered_runs"]
+        ],
+        "missing_requirements": list(coverage["missing_requirements"]),
+        "step1_no_skill_tasks": stripped_tasks,
+        "step3_validation_triggers_shuffled": shuffled_triggers,
+    }
 
 
 def run_build_catalog(curated_path: Optional[Path] = None) -> None:
@@ -792,8 +989,11 @@ def build_llms_txt(
         "- Curated packs: api/v1/curated.json",
         "- Domains index: api/v1/domains.json",
         "- Tags index: api/v1/tags.json",
+        "- Contribute manifest: api/v1/contribute.json",
+        "- Live 2x2 verification status & coverage: api/v1/verification-status.json",
         "- Bulk archive: archives/all-skills.zip",
         "- Verification methodology: verification.html",
+        "- Contribute hub: contribute.html",
         "- Worked fixture example: skills/code/diff-regression-auditor/",
         "",
         "Evidence: VERIFIED denotes Layer 1 static contract lint passing. VERIFIED_2X2 requires a matching empirical receipt. Public examples contain stored inputs and expected outputs with deterministic assertions.",
@@ -864,6 +1064,7 @@ def build_sitemap_xml(
     skills: List[Dict[str, Any]],
     packs: Optional[List[Dict[str, Any]]] = None,
     include_verification: bool = False,
+    include_contribute: bool = False,
     include_about: bool = False,
     themes: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
@@ -872,6 +1073,7 @@ def build_sitemap_xml(
     ]
     include_flags = {
         "verification.html": include_verification,
+        "contribute.html": include_contribute,
         "about.html": include_about,
     }
     for page_name, priority, changefreq in SECONDARY_HTML_PAGES:
@@ -1041,6 +1243,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
     home_href = html.escape(f"{rel_root}index.html", quote=True)
     guide_href = html.escape(f"{rel_root}index.html#guide", quote=True)
     ver_href = html.escape(f"{rel_root}verification.html", quote=True)
+    contribute_href = html.escape(f"{rel_root}contribute.html", quote=True)
     about_href = html.escape(f"{rel_root}about.html", quote=True)
     return (
         '  <header class="navbar">\n'
@@ -1053,6 +1256,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         '        <nav class="nav-links" aria-label="Site navigation">\n'
         f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
+        f'          <a class="nav-link" href="{contribute_href}">Contribute</a>\n'
         f'          <a class="nav-link" href="{about_href}">About</a>\n'
         "        </nav>\n"
         "      </div>\n"
@@ -2217,6 +2421,7 @@ def assemble(
     api_dir.mkdir(parents=True, exist_ok=True)
 
     api_skills: List[Dict[str, Any]] = []
+    verification_status_skills: List[Dict[str, Any]] = []
     compat_skills: List[Dict[str, Any]] = []
     skill_render_data: Dict[str, Dict[str, Any]] = {}
     ndjson_lines: List[str] = []
@@ -2304,7 +2509,44 @@ def assemble(
                 bucket["tag"] = tag
             bucket["skills_by_id"][skill_id] = api_entry
 
-        # Per-skill manifest.
+        # Per-skill manifest & zero-leakage eval packet.
+        coverage = collect_empirical_coverage(skill_dir, skill_md_sha256, verification, gate7_matrix)
+        eval_packet = build_eval_packet(skill_dir, api_entry, coverage, generated_at)
+        eval_packet_url: Optional[str] = None
+        eval_task_count = 0
+        trigger_val_count = 0
+        if eval_packet is not None:
+            eval_packet_url = f"api/v1/eval-packets/{domain}/{name}.json"
+            write_json(out_dir / eval_packet_url, eval_packet)
+            eval_task_count = len(eval_packet["step1_no_skill_tasks"])
+            trigger_val_count = len(eval_packet["step3_validation_triggers_shuffled"])
+
+        verification_status_skills.append(
+            {
+                "id": skill_id,
+                "domain": domain,
+                "name": name,
+                "version": version,
+                "skill_md_sha256": skill_md_sha256,
+                "skill_url": raw_skill_url,
+                "manifest_url": manifest_url,
+                "eval_packet_url": eval_packet_url,
+                "tier": coverage["status"],
+                "lint_status": verification["lint_status"],
+                "cells_count": coverage["cells_count"],
+                "covered_harnesses": coverage["covered_harnesses"],
+                "covered_models": coverage["covered_models"],
+                "covered_tiers": coverage["covered_tiers"],
+                "covered_runs": coverage["covered_runs"],
+                "missing_requirements": coverage["missing_requirements"],
+                "eval_task_count": eval_task_count,
+                "trigger_val_count": trigger_val_count,
+                "delta_discriminating": verification["delta_discriminating"],
+                "pass_k": verification["pass_k"],
+                "k": verification["k"],
+            }
+        )
+
         sample_example, eval_summary = extract_eval_preview(skill_dir)
         verifier_scripts = list_verifier_scripts(skill_dir)
         skill_files = list_skill_files(skill_dir)
@@ -2316,6 +2558,8 @@ def assemble(
             "verifier_scripts": verifier_scripts,
             "eval_summary": eval_summary,
             "sample_example": sample_example,
+            "eval_packet_url": eval_packet_url,
+            "empirical_coverage": coverage,
             "gate7_matrix": gate7_matrix,
             "security": {
                 "pinning_required": True,
@@ -2495,13 +2739,82 @@ def assemble(
         },
     )
 
-    # 7. llms.txt & public Gate-7 receipt schema
+    # 6b. api/v1/verification-status.json & api/v1/contribute.json
+    verified_2x2_count = sum(1 for item in verification_status_skills if item["tier"] == "VERIFIED_2X2")
+    in_progress_count = sum(1 for item in verification_status_skills if item["tier"] == "IN_PROGRESS")
+    needs_verification_count = sum(1 for item in verification_status_skills if item["tier"] == "LAYER1_ONLY")
+    write_json(
+        api_dir / "verification-status.json",
+        {
+            "schema_version": API_SCHEMA_VERSION,
+            "generated_at": generated_at,
+            "summary": {
+                "total_skills": len(verification_status_skills),
+                "verified_2x2_count": verified_2x2_count,
+                "in_progress_count": in_progress_count,
+                "needs_verification_count": needs_verification_count,
+            },
+            "gate7_requirements": {
+                "min_cells": 4,
+                "min_harnesses": 2,
+                "min_models": 2,
+                "required_tiers": ["frontier|flagship", "small|quantized"],
+                "min_k": GATE7_MIN_K,
+                "min_regression": GATE7_MIN_REGRESSION,
+                "min_trigger_precision": GATE7_MIN_TRIGGER_PR,
+                "min_trigger_recall": GATE7_MIN_TRIGGER_PR,
+                "max_token_ratio": GATE7_DEFAULT_TOKEN_RATIO_CEILING,
+                "allowed_reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "default", "unknown"],
+                "deduplication_key": ["skill_id", "skill_md_sha256", "harness", "model", "reasoning_effort"],
+            },
+            "skills": verification_status_skills,
+        },
+    )
+
+    benchmark_runner_entry = api_skills_by_id.get("core/benchmark-cell-runner")
+    proposal_filer_entry = api_skills_by_id.get("core/skill-proposal-filer")
+    write_json(
+        api_dir / "contribute.json",
+        {
+            "schema_version": API_SCHEMA_VERSION,
+            "generated_at": generated_at,
+            "contribute_page_url": "contribute.html",
+            "verification_status_url": "api/v1/verification-status.json",
+            "eval_packet_url_template": "api/v1/eval-packets/<domain>/<name>.json",
+            "schemas": {
+                "empirical_cell_submission": "spec/empirical-cell-submission.schema.json",
+                "promotion_receipt": "spec/promotion-receipt.schema.json",
+            },
+            "helper_skills": {
+                "benchmark_cell_runner": {
+                    "id": "core/benchmark-cell-runner",
+                    "skill_url": benchmark_runner_entry["skill_url"] if benchmark_runner_entry else None,
+                    "manifest_url": benchmark_runner_entry["manifest_url"] if benchmark_runner_entry else None,
+                    "skill_md_sha256": benchmark_runner_entry["skill_md_sha256"] if benchmark_runner_entry else None,
+                },
+                "skill_proposal_filer": {
+                    "id": "core/skill-proposal-filer",
+                    "skill_url": proposal_filer_entry["skill_url"] if proposal_filer_entry else None,
+                    "manifest_url": proposal_filer_entry["manifest_url"] if proposal_filer_entry else None,
+                    "skill_md_sha256": proposal_filer_entry["skill_md_sha256"] if proposal_filer_entry else None,
+                },
+            },
+            "submission_channels": {
+                "benchmark_cell_issue_url": f"{repo_url}/issues/new?template=benchmark-cell.yml",
+                "skill_proposal_issue_url": f"{repo_url}/issues/new?template=skill-proposal.yml",
+                "repository_url": repo_url,
+            },
+        },
+    )
+
+    # 7. llms.txt & public Gate-7 schemas
     write_text_utf8(out_dir / "llms.txt", build_llms_txt(api_skills, curated_payload["packs"], curated_payload.get("themes")))
-    receipt_schema_src = REPO_ROOT / "spec" / "promotion-receipt.schema.json"
-    if receipt_schema_src.is_file():
-        spec_out_dir = out_dir / "spec"
-        spec_out_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(receipt_schema_src, spec_out_dir / "promotion-receipt.schema.json")
+    spec_out_dir = out_dir / "spec"
+    spec_out_dir.mkdir(parents=True, exist_ok=True)
+    for schema_name in ("promotion-receipt.schema.json", "empirical-cell-submission.schema.json"):
+        schema_src = REPO_ROOT / "spec" / schema_name
+        if schema_src.is_file():
+            shutil.copy2(schema_src, spec_out_dir / schema_name)
 
     # 8. Backward-compatible catalog.json & catalog.ndjson
     packs = [
@@ -2541,6 +2854,7 @@ def assemble(
     all_domains_sorted = sorted(by_domain.keys())
     css_ver = sha256_file(out_dir / "styles.css")[:10] if (out_dir / "styles.css").is_file() else ""
     js_ver = sha256_file(out_dir / "app.js")[:10] if (out_dir / "app.js").is_file() else ""
+    contribute_js_ver = sha256_file(out_dir / "contribute.js")[:10] if (out_dir / "contribute.js").is_file() else ""
     sponsor_url = DEFAULT_SPONSOR_URL
 
     write_text_utf8(out_dir / "robots.txt", build_robots_txt(site_url))
@@ -2554,6 +2868,7 @@ def assemble(
             packs=active_packs,
             themes=curated_payload.get("themes"),
             include_verification="verification.html" in present_secondary_pages,
+            include_contribute="contribute.html" in present_secondary_pages,
             include_about="about.html" in present_secondary_pages,
         ),
     )
@@ -2579,6 +2894,8 @@ def assemble(
             page_updated = page_updated.replace('href="./styles.css"', f'href="./styles.css?v={css_ver}"')
         if js_ver:
             page_updated = page_updated.replace('src="./app.js"', f'src="./app.js?v={js_ver}"')
+        if contribute_js_ver:
+            page_updated = page_updated.replace('src="./contribute.js"', f'src="./contribute.js?v={contribute_js_ver}"')
         if page_updated != page_text or page_has_bom:
             write_text_utf8(page_path, page_updated)
 
@@ -2753,6 +3070,10 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
         "api/v1/curated.json",
         "api/v1/domains.json",
         "api/v1/tags.json",
+        "api/v1/verification-status.json",
+        "api/v1/contribute.json",
+        "spec/promotion-receipt.schema.json",
+        "spec/empirical-cell-submission.schema.json",
     )
     for asset in required_assets:
         check_file(asset, "required asset")
@@ -2773,11 +3094,13 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
             continue
         parsed_json[json_path] = data
 
-        # Ensure zero root-absolute URLs in api/v1/ JSON files (allow relative './' mentions in prose).
+        # Ensure zero root-absolute URLs in api/v1/ JSON files (exempt prompt prose inside eval-packets).
         if rel_posix.startswith("api/v1/"):
-            for prefix in FORBIDDEN_ROOT_PREFIXES:
-                if re.search(r"(?<![.\w/-])" + re.escape(prefix), raw_text):
-                    errors.append(f"{rel_posix}: contains forbidden root-absolute path prefix {prefix!r}")
+            is_eval_packet = rel_posix.startswith("api/v1/eval-packets/")
+            if not is_eval_packet:
+                for prefix in FORBIDDEN_ROOT_PREFIXES:
+                    if re.search(r"(?<![.\w/-])" + re.escape(prefix), raw_text):
+                        errors.append(f"{rel_posix}: contains forbidden root-absolute path prefix {prefix!r}")
             if isinstance(data, dict):
                 if data.get("schema_version") != API_SCHEMA_VERSION:
                     errors.append(
@@ -2785,6 +3108,14 @@ def verify(out_dir: Path, site_url: str = DEFAULT_SITE_URL) -> int:
                     )
                 if not isinstance(data.get("generated_at"), str) or not data["generated_at"].endswith("Z"):
                     errors.append(f"{rel_posix}: missing or invalid UTC Z generated_at")
+                if is_eval_packet:
+                    check_file(data.get("skill_url"), f"{rel_posix}.skill_url")
+                    check_file(data.get("manifest_url"), f"{rel_posix}.manifest_url")
+                    for task in data.get("step1_no_skill_tasks", []):
+                        if isinstance(task, dict):
+                            for forbidden_key in ("oracle_output", "assertions", "leakage_markers"):
+                                if forbidden_key in task:
+                                    errors.append(f"{rel_posix}: zero-leakage violation ({forbidden_key} present)")
 
     # Verify api/v1/index.json references & hashes.
     index_path = out_dir / "api" / "v1" / "index.json"

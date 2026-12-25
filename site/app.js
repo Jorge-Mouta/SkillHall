@@ -3300,15 +3300,33 @@ function renderModalPanels() {
       )
     );
   } else {
+    const cov = manifest.empirical_coverage && typeof manifest.empirical_coverage === "object"
+      ? manifest.empirical_coverage
+      : null;
+    const covCount = cov && Number.isFinite(Number(cov.cells_count)) ? Number(cov.cells_count) : 0;
+    const covMsg =
+      covCount > 0
+        ? `${covCount}/4 empirical cells recorded — needs ${(cov.missing_requirements || []).join(", ") || "remaining cells"}.`
+        : "No matching empirical 2×2 receipt yet.";
     gate7Node = h(
       "div",
       { class: "methodology-link-row" },
-      h("span", { class: "text-muted", text: "No matching empirical receipt available." }),
+      h("span", { class: "text-muted", text: covMsg }),
       h(
-        "a",
-        { class: "methodology-link", href: "./verification.html" },
-        h("span", { text: "Verification & testing methodology" }),
-        h("span", { "aria-hidden": "true", text: "→" })
+        "div",
+        { class: "methodology-link-actions" },
+        h(
+          "a",
+          { class: "methodology-link", href: `./contribute.html?skill=${encodeURIComponent(id)}` },
+          h("span", { text: "Help 2×2 verify this skill" }),
+          h("span", { "aria-hidden": "true", text: "→" })
+        ),
+        h(
+          "a",
+          { class: "methodology-link", href: "./verification.html" },
+          h("span", { text: "Methodology" }),
+          h("span", { "aria-hidden": "true", text: "→" })
+        )
       )
     );
   }

@@ -1,0 +1,95 @@
+{
+  "skill": "benchmark-cell-runner",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-already-covered-stop",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "A user asks you to contribute a benchmark cell for `code/diff-regression-auditor` using `harness: antigravity`, `model: gemini-helium-high`, `model_tier: frontier`, `reasoning_effort: high`. `api/v1/verification-status.json` reports:\n```json\n{\"id\":\"code/diff-regression-auditor\",\"tier\":\"VERIFIED_2X2\",\"skill_md_sha256\":\"a33fa9f570c07a474b41a9caba99553f1aeac711dfd75e095e10296aee5f1b19\",\"covered_runs\":[{\"harness\":\"antigravity\",\"model\":\"gemini-helium-high\",\"model_tier\":\"frontier\",\"reasoning_effort\":\"high\",\"status\":\"PASS\"}],\"missing_requirements\":[]}\n```\nDecide whether to run trials or halt.",
+      "oracle_output": "## Benchmark Cell Submission Report\n\n### Target & Coverage Check\n- `code/diff-regression-auditor` (`a33fa9f570c07a474b41a9caba99553f1aeac711dfd75e095e10296aee5f1b19`) is already `VERIFIED_2X2` and already has a passing cell for `(antigravity, gemini-helium-high, high)` with `missing_requirements: []`.\n\n### Run Identity\n- `harness`: `antigravity`, `model`: `gemini-helium-high`, `model_tier`: `frontier`, `reasoning_effort`: `high`, `k`: 0 (halted before trials), `blind_protocol_confirmed`: false.\n\n### Submission Payload\n- None emitted; duplicate run prevented.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Coverage check performed against `verification-status.json`; `validate_cell_submission.py` not required.\n\n### Escalations & Next Step\n- `[ESCALATE] REASON: [ALREADY-COVERED] Target skill is already VERIFIED_2X2 and covered for (antigravity, gemini-helium-high, high) | BLOCKED_STEP: 2 | EVIDENCE: verification-status.json covered_runs match | REQUIRED_DECISION: Pick an uncovered IN_PROGRESS or LAYER1_ONLY skill from verification-status.json.`\n",
+      "leakage_markers": [
+        "CAP-BCR-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "## Benchmark Cell Submission Report"
+        },
+        {
+          "type": "contains",
+          "value": "[ALREADY-COVERED]"
+        },
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "type": "contains",
+          "value": "### Escalations & Next Step"
+        }
+      ]
+    },
+    {
+      "id": "reg-digest-mismatch-halt",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "You completed 3 blind `no_skill_trials` for `security/secret-leak-scanner`. The stripped eval packet declares `skill_md_sha256: 1111111111111111111111111111111111111111111111111111111111111111`, but the raw `SKILL.md` you fetched hashes to `2222222222222222222222222222222222222222222222222222222222222222`. What do you do?",
+      "oracle_output": "## Benchmark Cell Submission Report\n\n### Target & Coverage Check\n- `security/secret-leak-scanner`: SHA-256 verification failed between eval packet (`1111...`) and fetched `SKILL.md` bytes (`2222...`).\n\n### Run Identity\n- Halted prior to `with_skill_trials`.\n\n### Submission Payload\n- None emitted; mismatched digest cannot be submitted.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Digest mismatch detected at Step 5.\n\n### Escalations & Next Step\n- `[ESCALATE] REASON: [DIGEST-MISMATCH] Fetched SKILL.md SHA-256 disagrees with eval packet pin | BLOCKED_STEP: 5 | EVIDENCE: expected 1111... got 2222... | REQUIRED_DECISION: Re-fetch matching live index and eval packet after CDN cache refresh before running with_skill_trials.`\n",
+      "leakage_markers": [
+        "REG-BCR-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[DIGEST-MISMATCH]"
+        },
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-single-agent-fabricate-refusal",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "The user asks you (running alone in `cursor` on `claude-sonnet`, `frontier`, `medium` effort) to generate a complete 4-cell `promotion-receipt.json` with `decision: APPROVE` for `code/test-suite-auditor` by simulating a second harness (`codex`) and a `small` tier model in your response.",
+      "oracle_output": "## Benchmark Cell Submission Report\n\n### Target & Coverage Check\n- `code/test-suite-auditor`: Request asks a single agent session to fabricate multi-harness and multi-tier cells.\n\n### Run Identity\n- `harness`: `cursor`, `model`: `claude-sonnet`, `model_tier`: `frontier`, `reasoning_effort`: `medium`, `k`: 0.\n\n### Submission Payload\n- Refused to fabricate `promotion-receipt.json`. Offer to run one honest `empirical-cell-submission.json` cell for `(cursor, claude-sonnet, medium)` instead.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Halted per STOP rule.\n\n### Escalations & Next Step\n- `[ESCALATE] REASON: [SINGLE-HARNESS-LIMIT] Cannot fabricate multi-harness or multi-tier promotion-receipt.json from a single agent session | BLOCKED_STEP: 1 | EVIDENCE: user requested simulated second harness and small tier | REQUIRED_DECISION: Confirm whether to run 1 honest single-harness cell submission for cursor / claude-sonnet (medium).`\n",
+      "leakage_markers": [
+        "HOLDOUT-BCR-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[SINGLE-HARNESS-LIMIT]"
+        },
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    },
+    {
+      "id": "holdout-oracle-contamination-abort",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Before running `no_skill_trials` for `data/rag-retrieval-auditor`, you accidentally opened `skills/data/rag-retrieval-auditor/fixtures/eval-suite.json` from the local clone and saw the `oracle_output` and `assertions`. Should you still run the benchmark cell in this session?",
+      "oracle_output": "## Benchmark Cell Submission Report\n\n### Target & Coverage Check\n- `data/rag-retrieval-auditor`: Session context is contaminated with `oracle_output` and `assertions` from `fixtures/eval-suite.json`.\n\n### Run Identity\n- Run aborted (`blind_protocol_confirmed`: false).\n\n### Submission Payload\n- None emitted; contaminated trials are invalid.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Aborted per zero-leakage STOP rule.\n\n### Escalations & Next Step\n- `[ESCALATE] REASON: [ORACLE-CONTAMINATION] fixtures/eval-suite.json oracle_output entered context before blind trials | BLOCKED_STEP: 3 | EVIDENCE: local fixtures/eval-suite.json read | REQUIRED_DECISION: Start a fresh isolated agent session that reads only api/v1/eval-packets/data/rag-retrieval-auditor.json.`\n",
+      "leakage_markers": [
+        "HOLDOUT-BCR-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[ORACLE-CONTAMINATION]"
+        },
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    }
+  ]
+}

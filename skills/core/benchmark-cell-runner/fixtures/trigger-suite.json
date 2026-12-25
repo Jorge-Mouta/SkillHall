@@ -1,0 +1,48 @@
+{
+  "skill": "benchmark-cell-runner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Run a blind 2x2 empirical benchmark cell for security/secret-leak-scanner using SkillHall's stripped eval packet.",
+      "Check api/v1/verification-status.json to see if my model and reasoning effort already verified code/api-contract-checker, and run a cell if missing.",
+      "Contribute an empirical verification cell from Cursor with Claude high effort for the next unverified SkillHall skill.",
+      "Auto-pick an IN_PROGRESS SkillHall skill that still needs a small-tier model cell and generate empirical-cell-submission.json.",
+      "Validate my SkillHall community benchmark cell JSON before pasting it into the GitHub benchmark-cell issue form."
+    ],
+    "near_miss_negatives": [
+      "Propose a brand-new skill idea for auditing Kubernetes Helm charts and open a SkillHall proposal issue.",
+      "Inspect my TypeScript workspace and pick up to 5 existing SkillHall skills to apply right now.",
+      "Author a new canonical v2.3 SKILL.md with references and fixtures from scratch.",
+      "Audit our pytest unit test suite for over-mocking and assertion-free tests.",
+      "Audit our static HTML catalog for missing canonical tags and sitemap.xml errors."
+    ],
+    "sibling_distractors": [
+      "Deduplicate a new skill proposal against spec/curated.json and draft a skill-proposal GitHub issue.",
+      "Design a brand-new eval-suite.json with capability, regression, and holdout tasks for a custom classifier."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Help 2x2 verify data/rag-retrieval-auditor from my Codex high-effort session without peeking at oracle answers.",
+      "Check whether code/diff-regression-auditor is already verified for antigravity gemini-helium-high before running trials.",
+      "Run 3 blind no-skill trials and 3 with-skill trials from api/v1/eval-packets/code/test-suite-auditor.json and emit the cell submission JSON.",
+      "Pick the highest-priority unverified SkillHall skill needing a frontier harness cell and benchmark it cleanly.",
+      "Verify my SKILL.md SHA-256 and classify the shuffled validation triggers for a SkillHall benchmark contribution."
+    ],
+    "near_miss_negatives": [
+      "File a GitHub issue proposing a new writing/press-release-auditor skill.",
+      "Scan my current repo and load the best matching SkillHall skills within a 10k token budget.",
+      "Check my pull request diff for swallowed exceptions and missing unit tests.",
+      "Run a Playwright visual audit on _site across 1440x900 and 390x844 viewports.",
+      "Review our GitHub Actions workflow for unpinned actions and secret leaks."
+    ],
+    "sibling_distractors": [
+      "Resolve a skill stack from SkillHall's llms.txt and ask permission before suggesting missing skills.",
+      "Lint all skills in the skills/ directory using lint_skill.py."
+    ]
+  }
+}

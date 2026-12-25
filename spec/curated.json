@@ -5,6 +5,7 @@
     "skill.contract_demo": "Demonstrate a minimal portable skill contract for catalog, CI, and adapter validation.",
     "skill.proposal_filing": "Deduplicate, validate, and draft structured skill proposals as pre-filled GitHub Issues or confirmed CLI commands.",
     "skill.stack_resolution": "Inspect a workspace and task, resolve matching SHA-256 verified skills within token budgets, and ask permission before suggesting missing gaps.",
+    "skill.benchmark_cell_runner": "Run an isolated, zero-leakage single-harness empirical benchmark cell for a SkillHall skill after checking live coverage by model and reasoning effort.",
     "code.module_design": "Design and review a single module's internal structure, public API, state, errors, and tests.",
     "code.architecture_design": "Design and review multi-module system boundaries, interfaces, coupling, and dependency direction.",
     "code.implementation_quality": "Apply disciplined coding standards for clarity, minimal changes, safety, and maintainability.",
@@ -433,8 +434,18 @@
       "replaces": [],
       "complements": [
         "core/skill-proposal-filer",
+        "core/benchmark-cell-runner",
         "core/agnostic-skill-authoring",
         "ops/static-api-publisher"
+      ]
+    },
+    "core/benchmark-cell-runner": {
+      "job_id": "skill.benchmark_cell_runner",
+      "replaces": [],
+      "complements": [
+        "core/agnostic-skill-authoring",
+        "core/skill-proposal-filer",
+        "code/eval-harness-designer"
       ]
     },
     "design/anti-slop-frontend-builder": {
@@ -3884,7 +3895,8 @@
         "ops/worker-task-delegator",
         "ops/token-quota-saver",
         "ops/static-api-publisher",
-        "core/skill-proposal-filer"
+        "core/skill-proposal-filer",
+        "core/benchmark-cell-runner"
       ],
       "status": "active"
     },

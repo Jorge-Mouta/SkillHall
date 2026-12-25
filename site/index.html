@@ -397,6 +397,12 @@
               <button class="exploration-exit-btn" id="explorationExitBtn" type="button">Show all bundles</button>
             </div>
           </div>
+          <div class="exploration-profile-pills" id="explorationProfilePills" role="group" aria-label="Filter exploration style">
+            <button class="exploration-profile-pill" type="button" data-exp-profile="all" aria-pressed="true">All <span class="exploration-profile-count" data-exp-count="all">0</span></button>
+            <button class="exploration-profile-pill" type="button" data-exp-profile="architecture" aria-pressed="false">Architecture <span class="exploration-profile-count" data-exp-count="architecture">0</span></button>
+            <button class="exploration-profile-pill" type="button" data-exp-profile="discovery" aria-pressed="false">Discovery <span class="exploration-profile-count" data-exp-count="discovery">0</span></button>
+            <button class="exploration-profile-pill" type="button" data-exp-profile="dialectic" aria-pressed="false">Dialectic <span class="exploration-profile-count" data-exp-count="dialectic">0</span></button>
+          </div>
           <p class="exploration-sources-help" id="explorationSourcesHelp"></p>
         </div>
         <div class="bundles-grid" id="bundlesGrid" aria-label="Project bundles"></div>

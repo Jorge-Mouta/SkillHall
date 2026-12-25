@@ -7402,6 +7402,7 @@ button.overlap-target-chip:hover {
 .exploration-toggle-btn:active,
 .exploration-exit-btn:active,
 .exploration-card-trigger:active,
+.exploration-profile-pill:active,
 .pack-mode-tab:active,
 .exp-switch:active,
 .pack-exploration-toggle:active {
@@ -7411,6 +7412,7 @@ button.overlap-target-chip:hover {
 .exploration-toggle-btn:focus-visible,
 .exploration-exit-btn:focus-visible,
 .exploration-bar-back:focus-visible,
+.exploration-profile-pill:focus-visible,
 .exploration-sources-select:focus-visible,
 .exploration-card-trigger:focus-visible,
 .pack-mode-tab:focus-visible,
@@ -7465,8 +7467,8 @@ button.overlap-target-chip:hover {
 }
 
 .exploration-bar {
-  margin: 0 0 14px;
-  padding: 8px 14px 7px;
+  margin: 0 0 12px;
+  padding: 6px 12px 7px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--card);
@@ -7542,6 +7544,55 @@ button.overlap-target-chip:hover {
   background: var(--brand-soft);
 }
 
+.exploration-profile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  min-width: 0;
+}
+
+.exploration-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.exploration-profile-pill:hover {
+  border-color: var(--brand);
+  background: var(--card-hover);
+  color: var(--text);
+}
+
+.exploration-profile-pill[aria-pressed="true"] {
+  border-color: var(--border-strong);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.exploration-profile-pill[aria-pressed="true"]:hover {
+  background: var(--brand-soft-hover);
+}
+
+.exploration-profile-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .exploration-bar-right {
   display: flex;
   align-items: center;
@@ -7602,6 +7653,12 @@ button.overlap-target-chip:hover {
   line-height: 1.45;
   max-width: 78ch;
   overflow-wrap: anywhere;
+}
+
+.exploration-bar .exploration-sources-help {
+  margin-top: 3px;
+  max-width: none;
+  line-height: 1.35;
 }
 
 .exploration-card-trigger {
@@ -7829,6 +7886,7 @@ button.overlap-target-chip:hover {
   .exploration-toggle-btn,
   .exploration-exit-btn,
   .exploration-bar-back,
+  .exploration-profile-pill,
   .pack-mode-tab,
   .pack-exploration-toggle,
   .exp-switch {
@@ -7885,6 +7943,7 @@ button.overlap-target-chip:hover {
   .exploration-exit-btn,
   .exploration-bar-back,
   .exploration-card-trigger,
+  .exploration-profile-pill,
   .exploration-sources-select,
   .pack-mode-tab,
   .pack-exploration-select,
@@ -7896,6 +7955,7 @@ button.overlap-target-chip:hover {
   .exploration-toggle-btn:active,
   .exploration-exit-btn:active,
   .exploration-card-trigger:active,
+  .exploration-profile-pill:active,
   .pack-mode-tab:active,
   .exp-switch:active,
   .pack-exploration-toggle:active {

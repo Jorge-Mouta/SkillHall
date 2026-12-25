@@ -7,13 +7,32 @@ const CURATED_ENDPOINT = "api/v1/curated.json";
 const LLMS_ENDPOINT = "llms.txt";
 const EXPLORATION_PHASE_ORDER = ["explore", "interrogate", "challenge", "develop", "draft", "audit"];
 const EXPLORATION_SOURCE_CHOICES = new Set(["bundle-default", "closed-book", "foils", "web-sourced"]);
+const EXPLORATION_PROFILES = ["dialectic", "discovery", "architecture"];
+const EXPLORATION_PROFILE_CHOICES = new Set(["all", ...EXPLORATION_PROFILES]);
 const EXPLORATION_SOURCE_RULES = {
-  "closed-book":
-    "closed-book - Do NOT fetch web pages, remote documents, or external citations. Use only my words, supplied local texts, and logical transformation. Do not name historical thinkers or schools as authorities; express candidate positions abstractly. Where a skill normally expects external sources, apply its method to supplied materials and reasoning only and tag unverified items explicitly.",
-  foils:
-    "foils - Do NOT fetch web pages or remote URLs. Model-knowledge rival positions and schools are allowed only as labeled [FOIL] candidate foils (add [UNVERIFIED-ATTRIBUTION] when not checked against a primary text). Use them for contrast and sharp questions, never as my adopted beliefs. Never quote remembered text verbatim or invent locators.",
-  "web-sourced":
-    "web-sourced - External sources and web research are allowed during exploration input phases via search_corpus or research skills, with exact source locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions into my positions without my explicit adoption, never fabricate citations, URLs, or data, and tag unverifiable claims explicitly.",
+  "closed-book": "closed-book - Do not fetch web sources, browse the internet, or cite external literature/authors. Generate candidate options, angles, and objections strictly from reasoning and the files or notes I supply.",
+  foils: "foils - Do not fetch web sources or cite unverified external quotes. You may introduce rival frameworks, viewpoints, or failure modes from model knowledge ONLY when explicitly labeled [CANDIDATE-FOIL]. Never promote a foil into my accepted position or decision unless I explicitly approve it.",
+  "web-sourced": "web-sourced - External sources and web research are allowed during exploration input stages via your browsing/search tools or research skills, with exact source URLs or locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions into my final positions or specs without my explicit approval, never fabricate citations, URLs, or data, and tag unverifiable claims explicitly.",
+};
+const EXPLORATION_PROFILE_RULES = {
+  dialectic: {
+    label: "Dialectic",
+    goal: "Map conceptual space, rival positions, and hard cases before converging on a manuscript or thesis.",
+    divergence: "Diverge before converging: map rival positions, distinctions, edge cases, and open questions before taking a stance or drafting prose. Pause after the explore stage with a [PHASE CHECKPOINT] summary and wait for my direction.",
+    gate: "Author-adoption gate: keep every position, thesis, or claim sourced from my own answers. Mark rival views as [CANDIDATE-FOIL], never adopt external or rival conclusions into my manuscript without my explicit approval, and never draft over open load-bearing questions.",
+  },
+  discovery: {
+    label: "Discovery",
+    goal: "Map hypotheses, evidence gaps, and rival explanations before synthesizing findings or locking product/research conclusions.",
+    divergence: "Diverge before converging: enumerate competing hypotheses, counter-evidence, and open evidence gaps before synthesizing conclusions or recommendations. Pause after the explore stage with a [PHASE CHECKPOINT] summary and wait for my direction.",
+    gate: "Evidence-separation gate: strictly tag raw participant or source data as [EVIDENCE], inferences as [HYPOTHESIS], and alternatives as [RIVAL]. Never present unverified inferences as validated user/market facts, and never lock recommendations over unresolved evidence gaps without my explicit sign-off.",
+  },
+  architecture: {
+    label: "Architecture",
+    goal: "Map the design space, constraints, failure modes, and at least two genuine architectural alternatives before locking specs or writing implementation code.",
+    divergence: "Diverge before converging: surface constraints, hidden failure modes, and at least two genuine competing options with explicit trade-offs before recommending a single design. Pause after the explore stage with a [PHASE CHECKPOINT] summary and wait for my direction.",
+    gate: "Decision-record gate: require explicit trade-off comparison and my approval on load-bearing constraints before locking an architecture, design system, or implementation plan. Never start coding or lock final specs over unresolved trade-offs.",
+  },
 };
 const EXPLORATION_SOURCE_HELP = {
   "bundle-default": "Auto: each bundle uses its recommended sources; choose a policy here to apply one to all of them.",
@@ -235,6 +254,7 @@ const state = {
   catalogTab: "skills",
   explorationMode: false,
   explorationSources: "bundle-default",
+  explorationProfile: "all",
   expandedBundleIds: new Set(),
   expandedTagCardIds: new Set(),
   rawCache: new Map(),
@@ -312,6 +332,7 @@ const els = {
   explorationExitBtn: document.getElementById("explorationExitBtn"),
   explorationSourcesSelect: document.getElementById("explorationSourcesSelect"),
   explorationSourcesHelp: document.getElementById("explorationSourcesHelp"),
+  explorationProfilePills: document.getElementById("explorationProfilePills"),
   bundlesGrid: document.getElementById("bundlesGrid"),
   tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
   tagsToggle: document.getElementById("tagsToggle"),
@@ -787,6 +808,14 @@ function isExplorationCapable(pack) {
   return Array.isArray(exp.phases.explore) && exp.phases.explore.length > 0;
 }
 
+function effectiveExplorationProfile(pack) {
+  const profile = pack?.exploration?.profile;
+  const normalized = typeof profile === "string" ? profile.trim().toLowerCase() : profile;
+  return EXPLORATION_PROFILE_RULES[normalized] && EXPLORATION_PROFILES.includes(normalized)
+    ? normalized
+    : "dialectic";
+}
+
 function effectiveExplorationSources(pack, sourcesChoice) {
   const exp = pack?.exploration || {};
   const def = EXPLORATION_SOURCE_RULES[exp.sources_default] ? exp.sources_default : "foils";
@@ -794,7 +823,7 @@ function effectiveExplorationSources(pack, sourcesChoice) {
   return choice === "bundle-default" ? def : choice;
 }
 
-function buildBundleExplorationPrompt(pack, sourcesChoice = "bundle-default") {
+function buildBundleExplorationPrompt(pack, sourcesChoice = state.explorationSources) {
   const packId = String(pack?.id || "").trim();
   const title = String(pack?.title || "").trim() || packId;
   const exp = pack?.exploration && typeof pack.exploration === "object" ? pack.exploration : {};
@@ -807,25 +836,31 @@ function buildBundleExplorationPrompt(pack, sourcesChoice = "bundle-default") {
       if (cleanIds.length) orderedPhases.push([phase, cleanIds]);
     }
   }
-  const phaseSummary = orderedPhases.map(([name, ids]) => `${name} [${ids.join(", ")}]`).join(" -> ");
+  const phasePlan = orderedPhases.map(([name, ids]) => `${name} [${ids.join(", ")}]`).join(" -> ");
   const effectiveSources = effectiveExplorationSources(pack, sourcesChoice);
+  const profileCfg = EXPLORATION_PROFILE_RULES[effectiveExplorationProfile(pack)];
   const rbNum = Number(exp.round_budget);
-  const roundBudget = Number.isInteger(rbNum) && rbNum >= 1 ? rbNum : 10;
-  const maxPhase = Number(exp.max_phase_skills) || Math.max(...orderedPhases.map(([, ids]) => ids.length));
+  const roundBudget =
+    typeof exp.round_budget === "boolean" || exp.round_budget === null || exp.round_budget === undefined || exp.round_budget === "" || !Number.isInteger(rbNum)
+      ? 10
+      : Math.min(50, Math.max(1, rbNum));
+  const maxPhaseSkills = Math.max(1, ...orderedPhases.map(([, ids]) => ids.length));
+  const phaseCount = orderedPhases.length;
   const expTokens = Number(exp.exploration_token_estimate || 0);
   const expCount = Number(exp.exploration_skill_count || new Set(orderedPhases.flatMap(([, ids]) => ids)).size);
   const curatedUrl = liveUrl(bulkUrl("curated_url", CURATED_ENDPOINT));
   const indexUrl = liveUrl(INDEX_ENDPOINT);
 
   return [
-    `Equip my project with the "${title}" SkillHall bundle (${packId}) in Exploration Mode. Exploration is explicitly authorized: expect substantially more turns and generated tokens than standard mode, and budget up to ${roundBudget} interrogation rounds per concept cluster. Carry out these steps now.`,
-    `1. Scope and phase plan: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and its exploration.phases mapping. Use these ordered phases (run only the phases listed here): ${phaseSummary}.`,
-    "2. Verify before loading: Fetch each skill's manifest and raw SKILL.md using the index URLs only when its phase becomes active. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. If downloading a ZIP, verify archive_sha256 before extraction and verify each enclosed SKILL.md separately. Reject missing or mismatched pins; record versions and hashes in .skills-lock.json if installing locally.",
+    `Equip my project with the "${title}" SkillHall bundle (${packId}) in Exploration Mode (${profileCfg.label} profile).`,
+    `Exploration is explicitly authorized: ${profileCfg.goal} Expect more turns and tokens than standard mode; budget up to ${roundBudget} interactive rounds per topic cluster and pause for a [PHASE CHECKPOINT] before advancing stages.`,
+    `1. Scope and stage plan: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and its exploration.phases mapping. Follow these ordered stages (run only the stages listed here): ${phasePlan}.`,
+    "2. Verify before following each stage's skills: if you have shell or HTTP tools, fetch each active skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the active stage's SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
     `3. Source policy (${effectiveSources}): ${EXPLORATION_SOURCE_RULES[effectiveSources]}`,
-    `4. Phase rotation (never load all bundle skills at once): Keep at most ${maxPhase} skills active at a time — only the skills of the current phase. Fetch and load the next phase's skills when entering a phase and retire skills from completed phases from active context. Persist durable state to files on disk (fork map or research brief, commitment/ledger decisions, and rejected options with reasons) after every round, and re-read those files after any context compaction rather than trusting summary memory.`,
-    "5. Divergence before convergence: Begin in the explore phase and widen the space (distinct framings or senses, rival alternatives with steelmans, differential cases, inversions, analogies with breaking points). Do NOT critique, score, or edit candidates during explore and do NOT run challenge, audit, or prose-editing skills during the explore phase. Move from explore/interrogate into challenge or drafting only after my explicit checkpoint approval. If two consecutive rounds open no new axis of disagreement, stop diverging instead of padding synonyms.",
-    "6. Author decisions and drafting gates: Outside positions, sources, and your suggestions are candidates on the table, never my beliefs. Only record a position as adopted when I explicitly state or confirm it, with its scope and boundary and my own words. Never draft final prose or conclusions for sections whose load-bearing questions remain unanswered; keep unresolved tensions visible instead of forcing false closure. Obey each skill's own use_when, do_not_use, and bundled verifier scripts within the active phase.",
-    `7. Execution report: Start by reporting the active phase, verified loaded skill IDs and versions, SHA-256 digest check results, source policy, round budget, instruction token scope (~${expTokens} tokens across ${expCount} phase skills), and expected higher turn/token cost, then immediately run the first explore pass on my topic (or ask me for the seed question or topic if I have not supplied one). Continue the phase loop rather than merely listing skills.`,
+    `4. Stage rotation (1–${maxPhaseSkills} skills active per stage): load only the active stage's skills into working instructions so earlier-stage rules do not clutter later work. Persist durable stage outputs (decision log, evidence ledger, fork map, or spec) to files before advancing.`,
+    `5. ${profileCfg.divergence}`,
+    `6. ${profileCfg.gate}`,
+    `7. Budget and checkpoints: This bundle spans ${expCount} skills across ${phaseCount} stages (peak ${maxPhaseSkills} active per stage, ~${expTokens} total tokens across all stages). After each stage, emit a concise [PHASE CHECKPOINT] listing decisions made, open questions, and the next stage before proceeding.`,
   ].join("\n");
 }
 
@@ -1102,6 +1137,7 @@ function syncUrlState(options = {}) {
   setOrDel("curated", state.curatedFilter, "all");
   setOrDel("explore", state.catalogTab === "bundles" && state.explorationMode ? "1" : "", "");
   setOrDel("expsrc", state.catalogTab === "bundles" && state.explorationMode ? state.explorationSources : "", "bundle-default");
+  setOrDel("expprof", state.catalogTab === "bundles" && state.explorationMode ? state.explorationProfile : "", "all");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
   setOrDel("suggest", els.suggestBackdrop?.classList.contains("open") ? "1" : "", "");
@@ -1129,6 +1165,10 @@ function restoreStateFromUrl() {
 
   const expSrcParam = params.get("expsrc");
   state.explorationSources = expSrcParam && EXPLORATION_SOURCE_CHOICES.has(expSrcParam) ? expSrcParam : "bundle-default";
+
+  const expProfParam = params.get("expprof");
+  state.explorationProfile =
+    state.explorationMode && expProfParam && EXPLORATION_PROFILE_CHOICES.has(expProfParam) ? expProfParam : "all";
 
   const q = params.get("q");
   state.query = q !== null ? q : "";
@@ -1433,6 +1473,22 @@ function renderControlStates() {
         ? `Show all ${state.curatedPacks.length}`
         : "Show all bundles";
     }
+    if (els.explorationProfilePills) {
+      const expTheme = activeBundleTheme();
+      const expPoolBase = (expTheme ? themePackList(expTheme) : state.curatedPacks).filter(isExplorationCapable);
+      const expQuery = state.query.trim().toLowerCase();
+      const expPool = expQuery ? expPoolBase.filter((pack) => bundleMatchesQuery(pack, expQuery)) : expPoolBase;
+      const profileCounts = { all: expPool.length };
+      for (const prof of EXPLORATION_PROFILES) {
+        profileCounts[prof] = expPool.filter((pack) => effectiveExplorationProfile(pack) === prof).length;
+      }
+      els.explorationProfilePills.querySelectorAll("[data-exp-profile]").forEach((btn) => {
+        const prof = btn.getAttribute("data-exp-profile");
+        btn.setAttribute("aria-pressed", String(state.explorationProfile === prof));
+        const countEl = btn.querySelector(`[data-exp-count="${prof}"]`) || btn.querySelector("[data-exp-count]");
+        if (countEl) countEl.textContent = String(profileCounts[prof] ?? 0);
+      });
+    }
   }
   if (els.bundlesIntro) {
     els.bundlesIntro.textContent = state.explorationMode
@@ -1707,7 +1763,11 @@ function bundleMatchesQuery(pack, q) {
 
 function filteredBundles(source = state.curatedPacks) {
   const q = state.query.trim().toLowerCase();
-  const scoped = state.explorationMode ? source.filter(isExplorationCapable) : source;
+  const expScoped = state.explorationMode ? source.filter(isExplorationCapable) : source;
+  const scoped =
+    state.explorationMode && state.explorationProfile !== "all"
+      ? expScoped.filter((pack) => effectiveExplorationProfile(pack) === state.explorationProfile)
+      : expScoped;
   if (!q) return scoped;
   return scoped.filter((pack) => bundleMatchesQuery(pack, q));
 }
@@ -1906,6 +1966,7 @@ function navigateBundleTheme(themeId, focusMode = "", focusThemeId = "", options
 
 function setExplorationMode(enabled) {
   state.explorationMode = Boolean(enabled);
+  if (!state.explorationMode) state.explorationProfile = "all";
   state.bundlesVisibleCount = null;
   state.bundlesFilterKey = "";
   syncUrlState();
@@ -1927,6 +1988,7 @@ function switchCatalogTab(tab, options = {}) {
   state.highlightedIndex = -1;
   if (nextTab === "skills") {
     state.explorationMode = false;
+    state.explorationProfile = "all";
   }
   if (nextTab === "bundles" && state.catalogTab !== "bundles") {
     state.bundleTheme = "";
@@ -2082,10 +2144,33 @@ function renderBundlesView() {
       ? `${capPool} exploration-ready bundle${capPool === 1 ? "" : "s"}`
       : `${items.length} of ${capPool} exploration-ready bundles`;
     if (els.explorationBarSummary) {
-      els.explorationBarSummary.textContent =
-        q || activeTheme
-          ? `Showing ${items.length} matching exploration bundle${items.length === 1 ? "" : "s"}`
-          : `Showing ${items.length} of ${total} bundles · multi-stage prompting before drafting`;
+      const profileLabel =
+        state.explorationProfile !== "all" && EXPLORATION_PROFILE_RULES[state.explorationProfile]
+          ? EXPLORATION_PROFILE_RULES[state.explorationProfile].label
+          : "";
+      const expBundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}|${state.explorationProfile}`;
+      if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== expBundleKey) {
+        state.bundlesVisibleCount = getBundlesBatchSize();
+        state.bundlesFilterKey = expBundleKey;
+      }
+      const visibleCount = Math.min(items.length, state.bundlesVisibleCount);
+      const totalExp = capPool;
+      const themeCount = state.curatedThemes.filter((theme) =>
+        themePackList(theme).some(isExplorationCapable)
+      ).length;
+      const isFiltered = Boolean(q || activeTheme || profileLabel);
+      if (isFiltered) {
+        els.explorationBarSummary.textContent =
+          visibleCount < items.length
+            ? `Showing ${visibleCount} of ${items.length} matching ${profileLabel ? profileLabel.toLowerCase() + " " : ""}exploration ${items.length === 1 ? "bundle" : "bundles"}`
+            : `Showing ${items.length} matching ${profileLabel ? profileLabel.toLowerCase() + " " : ""}exploration ${items.length === 1 ? "bundle" : "bundles"}`;
+      } else if (visibleCount >= totalExp) {
+        els.explorationBarSummary.textContent = `Showing ${totalExp} of ${total} bundles`;
+      } else if (themeCount > 0) {
+        els.explorationBarSummary.textContent = `Showing ${visibleCount} of ${totalExp} exploration bundles across ${themeCount} themes`;
+      } else {
+        els.explorationBarSummary.textContent = `Showing ${visibleCount} of ${totalExp} exploration bundles`;
+      }
     }
     if (els.explorationExitBtn) {
       els.explorationExitBtn.textContent = `Show all ${total}`;
@@ -2197,7 +2282,7 @@ function renderBundlesView() {
     visibleBundles = items;
     renderLoadMoreBar("bundles", 0, 0);
   } else {
-    const bundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}`;
+    const bundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}|${state.explorationProfile}`;
     if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
       state.bundlesVisibleCount = getBundlesBatchSize();
       state.bundlesFilterKey = bundleKey;
@@ -2229,20 +2314,31 @@ function renderBundlesView() {
         pageHref += `&expsrc=${encodeURIComponent(state.explorationSources)}`;
       }
     }
-    const expPhaseCount = exp
+    const phaseCount = exp
       ? EXPLORATION_PHASE_ORDER.filter(
           (phase) => Array.isArray(exp.phases?.[phase]) && exp.phases[phase].length
         ).length || Object.keys(exp.phases || {}).length
       : 0;
-    const expSourceLabel = exp
+    const maxPhase = exp
+      ? Math.max(
+          1,
+          ...Object.values(exp.phases || {})
+            .filter((ids) => Array.isArray(ids) && ids.length)
+            .map((ids) => ids.length)
+        )
+      : 0;
+    const sourceLabel = exp
       ? EXPLORATION_SOURCE_LABEL[effectiveExplorationSources(pack, state.explorationSources)] ||
         effectiveExplorationSources(pack, state.explorationSources)
       : "";
     const expTokenText = exp ? formatTokens(exp.exploration_token_estimate) : "";
+    const tokLabel = expTokenText.startsWith("~") ? expTokenText.slice(1) : expTokenText;
+    const profileLabel = exp ? EXPLORATION_PROFILE_RULES[effectiveExplorationProfile(pack)].label : "";
     const expNoteText = [
-      expPhaseCount ? `${expPhaseCount} stage${expPhaseCount === 1 ? "" : "s"}` : null,
-      expSourceLabel || null,
-      expTokenText !== "—" ? expTokenText : null,
+      phaseCount ? `${phaseCount} stages` : null,
+      maxPhase ? `peak ${maxPhase} active` : null,
+      sourceLabel || null,
+      tokLabel && tokLabel !== "—" ? `~${tokLabel}` : null,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -2324,7 +2420,7 @@ function renderBundlesView() {
                   type: "button",
                   "data-enable-exploration": "true",
                   "aria-label": `Switch to Exploration Mode for ${title}`,
-                  text: "Exploration-ready →",
+                  text: `Explore · ${profileLabel} →`,
                   onClick: (ev) => {
                     ev.preventDefault();
                     setExplorationMode(true);
@@ -2332,7 +2428,7 @@ function renderBundlesView() {
                   },
                 })
               : exp
-                ? h("span", { class: "mono-pill exploration-pill", title: "Supports Exploration Mode", text: "Exploration-ready" })
+                ? h("span", { class: "mono-pill exploration-pill", title: "Supports Exploration Mode", text: profileLabel })
                 : null
           )
         ),
@@ -2931,6 +3027,7 @@ function resetAllFilters() {
     }
     state.query = "";
     state.explorationMode = false;
+    state.explorationProfile = "all";
     state.bundleTheme = "";
     state.bundlesVisibleCount = null;
     state.bundlesFilterKey = "";
@@ -2940,6 +3037,7 @@ function resetAllFilters() {
     return;
   }
   state.explorationMode = false;
+  state.explorationProfile = "all";
   state.query = "";
   state.domain = "all";
   state.tag = "all";
@@ -4797,6 +4895,18 @@ function bindEvents() {
     els.explorationSourcesSelect.addEventListener("change", (ev) => {
       const next = String(ev.currentTarget.value || "bundle-default");
       state.explorationSources = EXPLORATION_SOURCE_CHOICES.has(next) ? next : "bundle-default";
+      syncUrlState();
+      if (state.catalogTab === "bundles") renderBundlesView();
+    });
+  }
+  if (els.explorationProfilePills) {
+    els.explorationProfilePills.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-exp-profile]");
+      if (!btn) return;
+      const next = btn.getAttribute("data-exp-profile");
+      state.explorationProfile = EXPLORATION_PROFILE_CHOICES.has(next) ? next : "all";
+      state.bundlesVisibleCount = null;
+      state.bundlesFilterKey = "";
       syncUrlState();
       if (state.catalogTab === "bundles") renderBundlesView();
     });

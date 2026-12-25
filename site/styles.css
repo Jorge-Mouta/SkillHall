@@ -6254,9 +6254,34 @@ button.overlap-target-chip:hover {
 .nav-more-panel .nav-btn, .nav-more-panel .nav-icon-btn { width: 100%; height: 34px; justify-content: flex-start; gap: 8px; padding: 0 10px; }
 .nav-more-panel .nav-label { display: inline; }
 .nav-more summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.nav-contribute > summary.nav-btn .nav-label { display: inline; }
+.nav-contribute-panel { min-width: 236px; padding: 8px; gap: 6px; }
+.nav-more-panel .nav-contribute-item {
+  height: auto;
+  min-height: 46px;
+  padding: 8px 10px;
+  align-items: flex-start;
+  text-align: left;
+  text-decoration: none;
+}
+.nav-contribute-item .icon { margin-top: 2px; flex-shrink: 0; }
+.nav-contribute-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
+.nav-contribute-text strong { font-size: 13px; font-weight: 600; color: var(--text); }
+.nav-contribute-text small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
 
 @media (max-width: 760px) {
   .registry .nav-more-panel .nav-btn, .registry .nav-more-panel .nav-icon-btn { height: 34px; }
+  .registry .nav-more-panel .nav-contribute-item { height: auto; min-height: 46px; }
+  .navbar .nav-contribute > summary.nav-btn .nav-label { display: inline; }
+}
+
+@media (max-width: 600px) {
+  .nav-contribute-panel {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+  }
 }
 
 /* Illustrated catalogue: reusable original bookplates and paper components. */

@@ -1300,6 +1300,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
     guide_href = html.escape(f"{rel_root}index.html#guide", quote=True)
     ver_href = html.escape(f"{rel_root}verification.html", quote=True)
     contribute_href = html.escape(f"{rel_root}contribute.html", quote=True)
+    suggest_href = html.escape(f"{rel_root}index.html?suggest=1", quote=True)
     about_href = html.escape(f"{rel_root}about.html", quote=True)
     return (
         '  <header class="navbar">\n'
@@ -1312,11 +1313,25 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         '        <nav class="nav-links" aria-label="Site navigation">\n'
         f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
-        f'          <a class="nav-link" href="{contribute_href}">Contribute</a>\n'
         f'          <a class="nav-link" href="{about_href}">About</a>\n'
         "        </nav>\n"
         "      </div>\n"
         '      <nav class="navbar-actions" aria-label="Primary actions">\n'
+        '        <details class="nav-more nav-contribute" id="navContribute">\n'
+        '          <summary class="nav-btn nav-btn-accent nav-contribute-trigger">\n'
+        '            <span class="nav-label">Contribute</span>\n'
+        "          </summary>\n"
+        '          <div class="nav-more-panel nav-contribute-panel" role="group" aria-label="Contribute to SkillHall">\n'
+        f'            <a class="nav-btn nav-contribute-item" href="{suggest_href}">\n'
+        '              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>\n'
+        '              <span class="nav-contribute-text"><strong>Suggest a skill</strong><small>Propose a missing skill</small></span>\n'
+        "            </a>\n"
+        f'            <a class="nav-btn nav-contribute-item" href="{contribute_href}">\n'
+        '              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>\n'
+        '              <span class="nav-contribute-text"><strong>Verify a skill (2&times;2)</strong><small>Agent prompt &amp; coverage</small></span>\n'
+        "            </a>\n"
+        "          </div>\n"
+        "        </details>\n"
         f'        <a class="nav-btn nav-btn-star" href="{repo_esc}" target="_blank" rel="noopener noreferrer" aria-label="Star SkillHall on GitHub" title="Star SkillHall on GitHub">\n'
         '          <svg class="icon icon-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.78 6.8 19.52l.99-5.8-4.21-4.1 5.82-.85L12 3.5z"/></svg>\n'
         '          <span class="nav-label">Star</span>\n'

@@ -507,6 +507,21 @@ function handleCoverageLoadMore(showAll) {
 }
 
 function setupThemeToggle() {
+  const navContribute = document.getElementById("navContribute");
+  if (navContribute) {
+    navContribute.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !navContribute.open) return;
+      ev.stopPropagation();
+      navContribute.open = false;
+      navContribute.querySelector("summary")?.focus();
+    });
+    navContribute.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
+      if (ev.target.closest("a, button")) navContribute.open = false;
+    });
+    document.addEventListener("click", (ev) => {
+      if (navContribute.open && !navContribute.contains(ev.target)) navContribute.open = false;
+    });
+  }
   if (!cEls.themeToggle) return;
   cEls.themeToggle.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";

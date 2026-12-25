@@ -3455,6 +3455,8 @@ function renderModalPanels() {
 function closeNavMore() {
   const navMore = document.getElementById("navMore");
   if (navMore && navMore.open) navMore.open = false;
+  const navContribute = document.getElementById("navContribute");
+  if (navContribute && navContribute.open) navContribute.open = false;
 }
 
 async function openModal(id) {
@@ -4275,7 +4277,7 @@ function openSuggestModal() {
 
   if (!els.suggestBackdrop.classList.contains("open")) {
     const active = document.activeElement;
-    const more = active?.closest?.("#navMore");
+    const more = active?.closest?.("#navMore, #navContribute");
     state.lastSuggestFocus = more ? more.querySelector("summary") : active;
   }
   populateSuggestOptions();
@@ -4326,20 +4328,27 @@ function trapFocusIn(container, event) {
    ===================================================================== */
 function bindEvents() {
   const navMore = document.getElementById("navMore");
-  if (navMore) {
-    navMore.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape" || !navMore.open) return;
-      ev.stopPropagation();
-      navMore.open = false;
-      navMore.querySelector("summary")?.focus();
+  const navContribute = document.getElementById("navContribute");
+  for (const menu of [navMore, navContribute].filter(Boolean)) {
+    menu.addEventListener("toggle", () => {
+      if (!menu.open) return;
+      for (const other of [navMore, navContribute].filter(Boolean)) {
+        if (other !== menu && other.open) other.open = false;
+      }
     });
-    navMore.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
+    menu.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !menu.open) return;
+      ev.stopPropagation();
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    });
+    menu.querySelector(".nav-more-panel")?.addEventListener("click", (ev) => {
       if (ev.target.closest("a, button")) {
-        navMore.open = false;
+        menu.open = false;
       }
     });
     document.addEventListener("click", (ev) => {
-      if (navMore.open && !navMore.contains(ev.target)) navMore.open = false;
+      if (menu.open && !menu.contains(ev.target)) menu.open = false;
     });
   }
   els.downloadAll.addEventListener("click", (ev) => {
@@ -4710,6 +4719,12 @@ function bindEvents() {
       if (drawerOpen) {
         ev.preventDefault();
         closeApiDrawer();
+        return;
+      }
+      if (navContribute && navContribute.open) {
+        ev.preventDefault();
+        navContribute.open = false;
+        navContribute.querySelector("summary")?.focus();
         return;
       }
       if (navMore && navMore.open) {

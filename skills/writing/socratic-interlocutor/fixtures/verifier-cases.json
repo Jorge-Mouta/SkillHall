@@ -1,0 +1,96 @@
+{
+  "skill": "socratic-interlocutor",
+  "script": "scripts/check_interview_ledger.py",
+  "cases": [
+    {
+      "id": "pass-interrogating-round-2",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "PASS",
+      "error_codes": []
+    },
+    {
+      "id": "pass-ready-for-draft-with-parked",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 5\n- Cluster Status: READY-FOR-DRAFT\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n### D-02\n- Proposition: Financial pressure narrows but does not automatically void a promise\n- Scope: self-chosen financial risk where refusal remains physically safe\n- Boundary: threats to bodily safety or basic survival needs\n- Author Quote: \"risking money is still my choice if nobody threatens my body\"\n- Fork: F-02\n- Round: 4\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "PASS",
+      "error_codes": []
+    },
+    {
+      "id": "pass-superseded-chain",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 4\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: SUPERSEDED\n- Superseded By: D-02\n\n### D-02\n- Proposition: Financial pressure narrows but does not automatically void a promise\n- Scope: self-chosen financial risk where refusal remains physically safe\n- Boundary: threats to bodily safety or basic survival needs\n- Author Quote: \"risking money is still my choice if nobody threatens my body\"\n- Fork: F-02\n- Round: 4\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "PASS",
+      "error_codes": []
+    },
+    {
+      "id": "fail-ready-with-open-load-bearing",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: READY-FOR-DRAFT\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "UNCLOSED-LOAD-BEARING-FORK"
+      ]
+    },
+    {
+      "id": "fail-budget-exceeded",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 11\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "ROUND-BUDGET-EXCEEDED"
+      ]
+    },
+    {
+      "id": "fail-budget-not-halted",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 10\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "ROUND-BUDGET-MUST-HALT"
+      ]
+    },
+    {
+      "id": "fail-missing-author-quote",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "MISSING-AUTHOR-QUOTE"
+      ]
+    },
+    {
+      "id": "fail-tautological-boundary",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises extracted by explicit threats of physical harm\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "TAUTOLOGICAL-BOUNDARY"
+      ]
+    },
+    {
+      "id": "fail-rejected-without-reason",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] All promises bind | Reason: no\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "REJECTED-MISSING-REASON"
+      ]
+    },
+    {
+      "id": "fail-foil-marked-adopted",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] External doctrine | Note: Status: ADOPTED test\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "FOIL-MARKED-ADOPTED"
+      ]
+    },
+    {
+      "id": "fail-superseded-dangling",
+      "document": "## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: SUPERSEDED\n- Superseded By: D-99\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "DANGLING-SUPERSEDED-BY"
+      ]
+    },
+    {
+      "id": "fail-web-in-closed-book",
+      "document": "## Session & Source Mode\n- Source Mode: closed-book\n- Ref: https://example.org/school\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- [F-02] Blanket rule that all promises always bind | Reason: leaves no room for genuine refusal under threat\n\n## Parked Tensions\n- [F-03] Autonomy vs protection of dependents | Pull A: adults own their risks | Pull B: dependents bear the fallout | Stakes: family welfare vs self-rule\n\n## Foil Positions\n- [F-01] [FOIL] Hard determinist view that no promises are self-caused | Note: contrast case for later objection section\n\n## Open Forks\n- [F-02] When does financial pressure become coercive? | Load-bearing: yes\n- [F-04] Which real example should open the chapter? | Load-bearing: no\n",
+      "expected": "FAIL",
+      "error_codes": [
+        "SOURCE-MODE-VIOLATION"
+      ]
+    }
+  ]
+}

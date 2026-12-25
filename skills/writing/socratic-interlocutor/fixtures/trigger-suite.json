@@ -1,0 +1,49 @@
+{
+  "skill": "socratic-interlocutor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Question me on fork F-01 from the fork map: ask 3-5 sharp cases at a time and record only what I actually commit to.",
+      "Don't tell me the answer or look it up — pull my own definition of justice out of me through concrete scenarios.",
+      "I answered that coercion voids consent, but earlier I adopted that coerced promises bind; challenge me on that contradiction.",
+      "Run a Socratic interview on my intuition about moral responsibility and keep a ledger of what I adopt, reject, and park.",
+      "Continue interrogating me from DIALECTIC_LEDGER.md without re-asking anything already in the Adopted Commitments.",
+      "Help me figure out what I mean by 'dignity' by putting hard edge cases to me instead of quoting Kant.",
+      "I keep saying 'it depends' on whether suffering has intrinsic value — pin down what variables it depends on through questions.",
+      "Challenge my position on autonomy versus care over several rounds, cap it at 8 rounds, and mark any open load-bearing forks at the end."
+    ],
+    "near_miss_negatives": [
+      "Here is a 40-page chapter; audit it for equivocation and give a one-word soundness verdict.",
+      "Interview 10 customers about their onboarding workflow and synthesize product discovery themes.",
+      "Map five distinct senses of 'fairness' and rival schools of thought on it into a fork ledger before we discuss.",
+      "Search Google Scholar and summarize what contemporary ethicists say about algorithmic bias.",
+      "Copy-edit this section to preserve my voice and strip filler phrases."
+    ],
+    "sibling_distractors": [
+      "Use concept-space-explorer to generate intuition pumps and rival position families for this raw seed.",
+      "Use adversarial-reviewer to attack this completed thesis paragraph with formal P1-Pn reconstruction."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Interview me one concept at a time — 3 to 5 questions per round — and never mark a position adopted until I state my own reason.",
+      "I want to write a philosophical essay on grief, but I don't know my real stance yet; question and challenge me from my own answers.",
+      "Read DIALECTIC_LEDGER.md, then give me the next round of boundary probes on open fork F-07.",
+      "Stop trying to write the draft while F-03 and F-05 are still open — keep questioning me on those two forks first."
+    ],
+    "near_miss_negatives": [
+      "Design a neutral semi-structured interview guide with consent script and recruiting screener for user research.",
+      "Check all footnotes in this philosophical manuscript against the bibliography entries.",
+      "Find and merge repeated explanations of deontology across chapters 2, 5, and 8."
+    ],
+    "sibling_distractors": [
+      "Use spec-interview-planner to harden the scope, non-goals, and acceptance tests of this API feature request.",
+      "Use concept-space-explorer in closed-book mode to map term senses and open forks on 'autonomy' without running an interview.",
+      "Use consistency-auditor to check term drift and term definitions across all chapters of manuscript/."
+    ]
+  }
+}

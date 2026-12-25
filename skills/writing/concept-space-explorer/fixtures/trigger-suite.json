@@ -1,0 +1,49 @@
+{
+  "skill": "concept-space-explorer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Map out distinct senses of 'dignity' and rival positions on whether it is earned before I commit to a chapter.",
+      "Explore the conceptual space around my half-formed intuition that forgiveness requires forgetting.",
+      "Generate thought experiments that split my two definitions of consent so I can see where my intuition breaks.",
+      "Widen this polarized note on freedom versus security into rival position families with steelmans and hidden axes of disagreement.",
+      "Run a closed-book exploration of this raw paragraph on meaning without searching the web or citing philosophers.",
+      "Build an open fork ledger from these rough margin notes on equality of opportunity versus outcome.",
+      "Give me counterintuitive alternatives and an assumption-denying position to my premise that autonomy always conflicts with care.",
+      "What analogies from other domains illuminate my concept of moral luck, and where do those analogies break down?"
+    ],
+    "near_miss_negatives": [
+      "Here is my finished chapter thesis and three supporting premises — give it a sound, weakened, or defeated verdict.",
+      "Draft a polished 2,000-word chapter section from these three rough notes and match my prose cadence.",
+      "Verify that my citations to Aristotle's Nicomachean Ethics actually support the quoted claims.",
+      "Search the web for primary studies testing whether gratitude journaling improves well-being.",
+      "Reorder chapters 2 through 9 so every definition appears before the arguments that rely on it."
+    ],
+    "sibling_distractors": [
+      "Use socratic-interlocutor to run this round of 3-5 differential questions on fork F-02 and log my answers.",
+      "Use concept-development to turn this settled author note into a claim-mechanism-gaps dossier."
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Before you ask me anything, map the main senses of 'responsibility' and the rival ways philosophers frame blame — just as candidates.",
+      "My intuition is that obedience can be moral; explore its implications, inversions, and edge cases without telling me which side is right.",
+      "Turn this vague prompt about loneliness into 5 concrete intuition pumps that distinguish different concepts of being alone.",
+      "Extend the existing fork map with two new position families on whether silence counts as consent, keeping all current forks open."
+    ],
+    "near_miss_negatives": [
+      "Interrogate my answers on whether desert requires agency and record what I adopt.",
+      "Edit this passage to remove AI-slop filler without changing my argument.",
+      "Check whether Chapter 4 contradicts the definition of agency I settled in Chapter 1."
+    ],
+    "sibling_distractors": [
+      "Use adversarial-reviewer to steelman and attack the argument in section 3 of draft.md.",
+      "Use doctrine-register to look up whether ruling DR-004 already answered this question.",
+      "Use claim-evidence-auditor to verify quotations against the supplied edition of the Republic."
+    ]
+  }
+}

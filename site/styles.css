@@ -6264,15 +6264,48 @@ button.overlap-target-chip:hover {
 
 .nav-disclosure-trigger {
   gap: 5px;
+  padding: 0 11px;
+  margin: 0 3px;
+  border-radius: 999px;
   cursor: pointer;
-  background: transparent;
-  border: 0;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-text);
   font-family: inherit;
+  font-weight: 600;
+  box-shadow: var(--brand-btn-highlight);
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease), transform 90ms var(--ease);
+}
+
+.nav-disclosure-trigger:hover {
+  background: var(--brand-soft-hover);
+  border-color: var(--brand-border-hover);
+  color: var(--brand-text);
+}
+
+.nav-disclosure-trigger:active {
+  transform: scale(0.985);
+}
+
+.nav-disclosure-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
 }
 
 .nav-disclosure-trigger[aria-expanded="true"] {
-  background: var(--btn-ghost-hover);
-  color: var(--text);
+  background: var(--brand-soft-hover);
+  border-color: var(--brand-border-hover);
+  color: var(--brand-text);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+.nav-contrib-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .nav-chevron {
@@ -6365,12 +6398,15 @@ button.overlap-target-chip:hover {
 }
 
 .nav-menu-icon.is-verify {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
   color: var(--brand-text);
 }
 
 .nav-menu-item:hover .nav-menu-icon {
-  border-color: var(--border-hover);
-  color: var(--text);
+  border-color: var(--brand-border-hover);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 
 .nav-menu-copy {

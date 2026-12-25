@@ -66,6 +66,7 @@ jobs:
           set -e
           python scripts/test_writing_skill_verifiers.py
           python scripts/test_dialectic_skill_verifiers.py
+          python scripts/test_exploration_prompts.py
           python scripts/test_extension_skill_verifiers.py
           python scripts/test_engine_review_verifier.py
           python scripts/test_project_bundle_verifiers.py

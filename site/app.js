@@ -5,6 +5,27 @@ const DOMAINS_ENDPOINT = "api/v1/domains.json";
 const TAGS_ENDPOINT = "api/v1/tags.json";
 const CURATED_ENDPOINT = "api/v1/curated.json";
 const LLMS_ENDPOINT = "llms.txt";
+const EXPLORATION_PHASE_ORDER = ["explore", "interrogate", "challenge", "develop", "draft", "audit"];
+const EXPLORATION_SOURCE_CHOICES = new Set(["bundle-default", "closed-book", "foils", "web-sourced"]);
+const EXPLORATION_SOURCE_RULES = {
+  "closed-book":
+    "closed-book - Do NOT fetch web pages, remote documents, or external citations. Use only my words, supplied local texts, and logical transformation. Do not name historical thinkers or schools as authorities; express candidate positions abstractly. Where a skill normally expects external sources, apply its method to supplied materials and reasoning only and tag unverified items explicitly.",
+  foils:
+    "foils - Do NOT fetch web pages or remote URLs. Model-knowledge rival positions and schools are allowed only as labeled [FOIL] candidate foils (add [UNVERIFIED-ATTRIBUTION] when not checked against a primary text). Use them for contrast and sharp questions, never as my adopted beliefs. Never quote remembered text verbatim or invent locators.",
+  "web-sourced":
+    "web-sourced - External sources and web research are allowed during exploration input phases via search_corpus or research skills, with exact source locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions into my positions without my explicit adoption, never fabricate citations, URLs, or data, and tag unverifiable claims explicitly.",
+};
+const EXPLORATION_SOURCE_HELP = {
+  "closed-book": "Closed-book: no web fetches or external citations. Candidates come from reasoning and the files you supply.",
+  foils: "Rival viewpoints: alternatives from model knowledge labeled as candidates only, with no web fetches. Nothing becomes your position until you adopt it.",
+  "web-sourced": "Web & sources: external research is allowed as exploration input with locators, but nothing external enters your manuscript without your explicit adoption.",
+};
+const EXPLORATION_SOURCE_LABEL = {
+  "closed-book": "Closed-book",
+  foils: "Rival viewpoints",
+  "web-sourced": "Web & sources",
+};
+const EXPLORATION_PANEL_STORAGE_KEY = "skillhall-exploration-panel-open";
 const CLONE_COMMAND = "git clone --depth 1 --filter=blob:none https://github.com/pipeline-foundry/SkillHall.git";
 
 const THEME_STORAGE_KEY = "skillhall-theme";
@@ -211,6 +232,9 @@ const state = {
   curatedBacklog: [],
   curatedFilter: "all",
   catalogTab: "skills",
+  explorationMode: false,
+  explorationPanelOpen: false,
+  explorationSources: "bundle-default",
   expandedBundleIds: new Set(),
   expandedTagCardIds: new Set(),
   rawCache: new Map(),
@@ -280,6 +304,18 @@ const els = {
   advancedActiveCount: document.getElementById("advancedActiveCount"),
   advancedToolbar: document.getElementById("advancedToolbar"),
   bundlesSection: document.getElementById("bundlesSection"),
+  explorationPanel: document.getElementById("explorationPanel"),
+  explorationDisclosureBtn: document.getElementById("explorationDisclosureBtn"),
+  explorationDisclosureState: document.getElementById("explorationDisclosureState"),
+  explorationPanelCloseBtn: document.getElementById("explorationPanelCloseBtn"),
+  explorationActiveBar: document.getElementById("explorationActiveBar"),
+  explorationActiveText: document.getElementById("explorationActiveText"),
+  explorationExitBtn: document.getElementById("explorationExitBtn"),
+  explorationModeToggle: document.getElementById("explorationModeToggle"),
+  explorationCostBadge: document.getElementById("explorationCostBadge"),
+  explorationSettings: document.getElementById("explorationSettings"),
+  explorationSourcesSelect: document.getElementById("explorationSourcesSelect"),
+  explorationSourcesHelp: document.getElementById("explorationSourcesHelp"),
   bundlesGrid: document.getElementById("bundlesGrid"),
   tagsPopoverContainer: document.getElementById("tagsPopoverContainer"),
   tagsToggle: document.getElementById("tagsToggle"),
@@ -749,6 +785,54 @@ function buildBundleAgentPrompt(pack) {
   return lines.join("\n");
 }
 
+function isExplorationCapable(pack) {
+  const exp = pack && pack.exploration;
+  if (!exp || typeof exp !== "object" || !exp.phases || typeof exp.phases !== "object") return false;
+  return Array.isArray(exp.phases.explore) && exp.phases.explore.length > 0;
+}
+
+function effectiveExplorationSources(pack, sourcesChoice) {
+  const exp = pack?.exploration || {};
+  const def = EXPLORATION_SOURCE_RULES[exp.sources_default] ? exp.sources_default : "foils";
+  const choice = EXPLORATION_SOURCE_CHOICES.has(sourcesChoice) ? sourcesChoice : "bundle-default";
+  return choice === "bundle-default" ? def : choice;
+}
+
+function buildBundleExplorationPrompt(pack, sourcesChoice = "bundle-default") {
+  const packId = String(pack?.id || "").trim();
+  const title = String(pack?.title || "").trim() || packId;
+  const exp = pack?.exploration && typeof pack.exploration === "object" ? pack.exploration : {};
+  const rawPhases = exp.phases && typeof exp.phases === "object" ? exp.phases : {};
+  const orderedPhases = [];
+  for (const phase of EXPLORATION_PHASE_ORDER) {
+    const ids = rawPhases[phase];
+    if (Array.isArray(ids)) {
+      const cleanIds = ids.map((s) => String(s || "").trim()).filter(Boolean);
+      if (cleanIds.length) orderedPhases.push([phase, cleanIds]);
+    }
+  }
+  const phaseSummary = orderedPhases.map(([name, ids]) => `${name} [${ids.join(", ")}]`).join(" -> ");
+  const effectiveSources = effectiveExplorationSources(pack, sourcesChoice);
+  const rbNum = Number(exp.round_budget);
+  const roundBudget = Number.isInteger(rbNum) && rbNum >= 1 ? rbNum : 10;
+  const maxPhase = Number(exp.max_phase_skills) || Math.max(...orderedPhases.map(([, ids]) => ids.length));
+  const expTokens = Number(exp.exploration_token_estimate || 0);
+  const expCount = Number(exp.exploration_skill_count || new Set(orderedPhases.flatMap(([, ids]) => ids)).size);
+  const curatedUrl = liveUrl(bulkUrl("curated_url", CURATED_ENDPOINT));
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+
+  return [
+    `Equip my project with the "${title}" SkillHall bundle (${packId}) in Exploration Mode. Exploration is explicitly authorized: expect substantially more turns and generated tokens than standard mode, and budget up to ${roundBudget} interrogation rounds per concept cluster. Carry out these steps now.`,
+    `1. Scope and phase plan: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and its exploration.phases mapping. Use these ordered phases (run only the phases listed here): ${phaseSummary}.`,
+    "2. Verify before loading: Fetch each skill's manifest and raw SKILL.md using the index URLs only when its phase becomes active. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. If downloading a ZIP, verify archive_sha256 before extraction and verify each enclosed SKILL.md separately. Reject missing or mismatched pins; record versions and hashes in .skills-lock.json if installing locally.",
+    `3. Source policy (${effectiveSources}): ${EXPLORATION_SOURCE_RULES[effectiveSources]}`,
+    `4. Phase rotation (never load all bundle skills at once): Keep at most ${maxPhase} skills active at a time — only the skills of the current phase. Fetch and load the next phase's skills when entering a phase and retire skills from completed phases from active context. Persist durable state to files on disk (fork map or research brief, commitment/ledger decisions, and rejected options with reasons) after every round, and re-read those files after any context compaction rather than trusting summary memory.`,
+    "5. Divergence before convergence: Begin in the explore phase and widen the space (distinct framings or senses, rival alternatives with steelmans, differential cases, inversions, analogies with breaking points). Do NOT critique, score, or edit candidates during explore and do NOT run challenge, audit, or prose-editing skills during the explore phase. Move from explore/interrogate into challenge or drafting only after my explicit checkpoint approval. If two consecutive rounds open no new axis of disagreement, stop diverging instead of padding synonyms.",
+    "6. Author decisions and drafting gates: Outside positions, sources, and your suggestions are candidates on the table, never my beliefs. Only record a position as adopted when I explicitly state or confirm it, with its scope and boundary and my own words. Never draft final prose or conclusions for sections whose load-bearing questions remain unanswered; keep unresolved tensions visible instead of forcing false closure. Obey each skill's own use_when, do_not_use, and bundled verifier scripts within the active phase.",
+    `7. Execution report: Start by reporting the active phase, verified loaded skill IDs and versions, SHA-256 digest check results, source policy, round budget, instruction token scope (~${expTokens} tokens across ${expCount} phase skills), and expected higher turn/token cost, then immediately run the first explore pass on my topic (or ask me for the seed question or topic if I have not supplied one). Continue the phase loop rather than merely listing skills.`,
+  ].join("\n");
+}
+
 const BOOTSTRAP_SKILL_ID = "core/skill-stack-resolver";
 const BOOTSTRAP_MODES = ["prompt", "cli", "url"];
 const BOOTSTRAP_FALLBACK_SKILL_PATH = "api/v1/skills/core/skill-stack-resolver/SKILL.md";
@@ -1020,6 +1104,9 @@ function syncUrlState(options = {}) {
   setOrDel("view", state.view, "grid");
   setOrDel("copy", state.copyMode, "npx");
   setOrDel("curated", state.curatedFilter, "all");
+  setOrDel("explore", state.catalogTab === "bundles" && state.explorationMode ? "1" : "", "");
+  setOrDel("expsrc", state.catalogTab === "bundles" && state.explorationMode ? state.explorationSources : "", "bundle-default");
+  setOrDel("expPanel", state.catalogTab === "bundles" && state.explorationPanelOpen && !state.explorationMode ? "1" : "", "");
   setOrDel("pack", state.selectedPack.size ? [...state.selectedPack].join(",") : "");
   setOrDel("skill", state.modalSkill ? skillId(state.modalSkill) : "");
   setOrDel("suggest", els.suggestBackdrop?.classList.contains("open") ? "1" : "", "");
@@ -1039,6 +1126,18 @@ function restoreStateFromUrl() {
 
   const themeParam = params.get("theme");
   state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
+
+  state.explorationMode = params.get("explore") === "1";
+  const expSrcParam = params.get("expsrc");
+  state.explorationSources = expSrcParam && EXPLORATION_SOURCE_CHOICES.has(expSrcParam) ? expSrcParam : "bundle-default";
+  let savedPanelOpen = false;
+  try {
+    savedPanelOpen = localStorage.getItem(EXPLORATION_PANEL_STORAGE_KEY) === "1";
+  } catch {
+    savedPanelOpen = false;
+  }
+  // Explicit URL parameters override a saved closed preference.
+  state.explorationPanelOpen = savedPanelOpen || state.explorationMode || params.get("expPanel") === "1";
 
   const q = params.get("q");
   if (q !== null) {
@@ -1317,6 +1416,31 @@ function renderControlStates() {
   els.viewTableBtn.classList.toggle("active", isTable);
   els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
 
+  if (els.explorationPanel) {
+    els.explorationDisclosureBtn.hidden = !isBundles;
+    els.explorationDisclosureBtn.setAttribute("aria-expanded", String(isBundles && state.explorationPanelOpen));
+    els.explorationDisclosureBtn.classList.toggle("is-on", state.explorationMode);
+    els.explorationDisclosureState.hidden = !state.explorationMode;
+    els.explorationPanel.hidden = !isBundles || !state.explorationPanelOpen;
+    els.explorationPanel.classList.toggle("is-on", state.explorationMode);
+    els.explorationModeToggle.setAttribute("aria-checked", String(state.explorationMode));
+    els.explorationModeToggle.classList.toggle("is-on", state.explorationMode);
+    els.explorationCostBadge.classList.toggle("is-on", state.explorationMode);
+    els.explorationSettings.hidden = !state.explorationMode;
+    if (els.explorationSourcesSelect.value !== state.explorationSources) {
+      els.explorationSourcesSelect.value = state.explorationSources;
+    }
+    els.explorationSourcesHelp.textContent = state.explorationSources === "bundle-default"
+      ? "Auto: each exploration-capable bundle uses its own recommended source policy (philosophy bundles default to rival viewpoints; customer discovery defaults to web & sources). Override here to apply one policy to all bundles."
+      : EXPLORATION_SOURCE_HELP[state.explorationSources];
+    els.explorationActiveBar.hidden = !isBundles || !state.explorationMode;
+    if (els.bundlesIntro) {
+      els.bundlesIntro.textContent = state.explorationMode
+        ? "Exploration-ready project bundles (opt-in higher-cost mode)."
+        : "Project bundles grouped by theme.";
+    }
+  }
+
   renderCopyModeControl();
   if (!isBundles) {
     renderActiveFiltersBar();
@@ -1584,8 +1708,45 @@ function bundleMatchesQuery(pack, q) {
 
 function filteredBundles(source = state.curatedPacks) {
   const q = state.query.trim().toLowerCase();
-  if (!q) return source;
-  return source.filter((pack) => bundleMatchesQuery(pack, q));
+  const scoped = state.explorationMode ? source.filter(isExplorationCapable) : source;
+  if (!q) return scoped;
+  return scoped.filter((pack) => bundleMatchesQuery(pack, q));
+}
+
+function makeExplorationBundlesHeader(count, activeTheme) {
+  const titleText = activeTheme
+    ? `Exploration-ready in ${activeTheme.title}`
+    : "Exploration-ready bundles across all themes";
+  return h(
+    "div",
+    { class: "bundles-theme-bar exploration-bundles-bar" },
+    h(
+      "div",
+      { class: "bundles-view-heading" },
+      h("h2", { class: "bundles-view-title", tabindex: "-1", text: titleText }),
+      h("p", {
+        class: "bundles-view-sub",
+        text: `${count} exploration-capable bundle${count === 1 ? "" : "s"} · phase-rotating prompts, source-mode rules, and opt-in higher token/turn budget.`,
+      })
+    ),
+    activeTheme
+      ? h(
+          "button",
+          {
+            class: "btn btn-sm bundles-back-btn",
+            type: "button",
+            text: "All themes",
+            onClick: () => {
+              state.bundleTheme = "";
+              state.bundlesVisibleCount = null;
+              state.bundlesFilterKey = "";
+              syncUrlState();
+              renderBundlesView();
+            },
+          }
+        )
+      : null
+  );
 }
 
 function activeBundleTheme() {
@@ -1906,7 +2067,7 @@ function renderBundlesView() {
   const hasThemes = state.curatedThemes.length > 0;
   const activeTheme = hasThemes ? activeBundleTheme() : null;
 
-  if (hasThemes && !q && state.bundleTheme === "") {
+  if (hasThemes && !q && state.bundleTheme === "" && !state.explorationMode) {
     const themeCount = state.curatedThemes.length;
     els.resultCount.hidden = false;
     els.resultCount.textContent = `${themeCount} theme${themeCount === 1 ? "" : "s"}`;
@@ -1921,7 +2082,7 @@ function renderBundlesView() {
     return;
   }
 
-  const themeGroupsView = Boolean(activeTheme && !q);
+  const themeGroupsView = !state.explorationMode && Boolean(activeTheme && !q);
   const scopedThemePacks = activeTheme ? themePackList(activeTheme) : null;
   const items = themeGroupsView
     ? scopedThemePacks
@@ -1932,7 +2093,19 @@ function renderBundlesView() {
   const activeThemeTitle = activeTheme ? String(activeTheme.title || activeTheme.id) : "";
 
   els.resultCount.hidden = false;
-  if (activeTheme) {
+  if (state.explorationMode) {
+    const capPool = (activeTheme ? scopedThemePacks : state.curatedPacks).filter(isExplorationCapable).length;
+    els.resultCount.textContent = items.length === capPool
+      ? `${capPool} exploration-ready bundle${capPool === 1 ? "" : "s"}`
+      : `${items.length} of ${capPool} exploration-ready bundles`;
+    const srcLabel = state.explorationSources === "bundle-default"
+      ? "bundle defaults"
+      : EXPLORATION_SOURCE_LABEL[state.explorationSources].toLowerCase();
+    const hiddenCount = Math.max(0, (activeTheme ? scopedThemePacks.length : total) - items.length);
+    els.explorationActiveText.textContent =
+      `Exploration Mode on · ${items.length} exploration-ready bundle${items.length === 1 ? "" : "s"} shown` +
+      `${activeTheme ? ` in ${activeTheme.title}` : ""} · ${hiddenCount} other bundle${hiddenCount === 1 ? "" : "s"} hidden · Sources: ${srcLabel}`;
+  } else if (activeTheme) {
     els.resultCount.textContent = items.length === totalForView
       ? `${totalForView} bundle${totalForView === 1 ? "" : "s"} in ${activeThemeTitle}`
       : `${items.length} of ${totalForView} bundles in ${activeThemeTitle}`;
@@ -1943,6 +2116,15 @@ function renderBundlesView() {
   }
 
   if (!items.length) {
+    if (state.explorationMode) {
+      els.bundlesSection.hidden = false;
+      renderLoadMoreBar("bundles", 0, 0);
+      if (els.emptyStateTitle) els.emptyStateTitle.textContent = "No exploration-ready bundles match";
+      if (els.emptyStateSubtitle) els.emptyStateSubtitle.textContent = "Try a broader query, or choose Show all bundles in the active mode bar.";
+      if (els.resetFilters) els.resetFilters.textContent = "Clear search";
+      els.emptyState.hidden = false;
+      return;
+    }
     if (themeGroupsView) {
       els.emptyState.hidden = true;
       els.bundlesSection.hidden = false;
@@ -1969,7 +2151,9 @@ function renderBundlesView() {
   els.bundlesSection.hidden = false;
 
   let bundleGroupTargets = null;
-  if (themeGroupsView) {
+  if (state.explorationMode) {
+    els.bundlesGrid.appendChild(makeExplorationBundlesHeader(items.length, activeTheme));
+  } else if (themeGroupsView) {
     const groups = themeGroupEntries(activeTheme);
     els.bundlesGrid.appendChild(makeBundleThemeHeader(activeTheme));
     bundleGroupTargets = new Map();
@@ -2027,7 +2211,7 @@ function renderBundlesView() {
     visibleBundles = items;
     renderLoadMoreBar("bundles", 0, 0);
   } else {
-    const bundleKey = `${state.bundleTheme}|${state.query}`;
+    const bundleKey = `${state.bundleTheme}|${state.query}|${state.explorationMode ? "exp" : "std"}|${state.explorationSources}`;
     if (state.bundlesVisibleCount === null || state.bundlesFilterKey !== bundleKey) {
       state.bundlesVisibleCount = getBundlesBatchSize();
       state.bundlesFilterKey = bundleKey;
@@ -2051,6 +2235,9 @@ function renderBundlesView() {
     const isExpanded = state.expandedBundleIds.has(packId);
     const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
     const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
+    const exp = isExplorationCapable(pack) ? pack.exploration : null;
+    const expActive = Boolean(state.explorationMode && exp);
+    const primaryLabel = expActive ? "Copy Exploration Prompt" : "Copy Agent Prompt";
 
     const makeSkillChip = (slug) => {
       const domain = slug.includes("/") ? slug.split("/", 1)[0].trim().toLowerCase() : "";
@@ -2121,7 +2308,10 @@ function renderBundlesView() {
               ? h("span", { class: "mono-pill", text: packStatus })
               : null,
             skills.length && skills.every((id) => state.skillMap.get(id)?.verification?.lint_status === "PASS")
-              ? makeBundleVerifiedPill() : null
+              ? makeBundleVerifiedPill() : null,
+            exp
+              ? h("span", { class: "mono-pill exploration-pill", title: "Supports Exploration Mode phase-rotation prompts", text: "Exploration-ready" })
+              : null
           )
         ),
         h(
@@ -2140,6 +2330,12 @@ function renderBundlesView() {
         "div",
         { class: "bundle-card-body" },
         pack.description ? h("p", { class: "bundle-card-desc", text: pack.description }) : null,
+        expActive
+          ? h("p", {
+              class: "bundle-exploration-note",
+              text: `Exploration: ~${Number(exp.exploration_token_estimate || 0).toLocaleString()} tok across ${exp.exploration_skill_count} phase skills (1–${exp.max_phase_skills} active/phase) · up to ${exp.round_budget} rounds/cluster · Sources: ${effectiveExplorationSources(pack, state.explorationSources)}`,
+            })
+          : null,
         skills.length ? h("div", { class: "bundle-card-skills" }, skillChips) : null
       ),
       h(
@@ -2150,18 +2346,19 @@ function renderBundlesView() {
           {
             class: "btn btn-sm bundle-primary-btn",
             type: "button",
+            "data-exploration-copy": expActive ? "true" : null,
             onClick: async (ev) => {
               const btn = ev.currentTarget;
               const label = btn.querySelector("span");
               const ok = await copyText(
-                buildBundleAgentPrompt(pack),
-                `Copied agent prompt · ${title}`
+                expActive ? buildBundleExplorationPrompt(pack, state.explorationSources) : buildBundleAgentPrompt(pack),
+                expActive ? `Copied exploration prompt · ${title}` : `Copied agent prompt · ${title}`
               );
-              if (ok) flashCopiedButton(btn, label, "Copy Agent Prompt", "Copied!");
+              if (ok) flashCopiedButton(btn, label, primaryLabel, "Copied!");
             },
           },
           svgIcon("copy"),
-          h("span", { text: "Copy Agent Prompt" })
+          h("span", { text: primaryLabel })
         ),
         h(
           "div",
@@ -4389,6 +4586,10 @@ function bindEvents() {
     state.catalogTab = tabParam === "bundles" ? "bundles" : "skills";
     const themeParam = params.get("theme");
     state.bundleTheme = state.catalogTab === "bundles" && themeParam ? themeParam.trim() : "";
+    state.explorationMode = params.get("explore") === "1";
+    const expSrcParam = params.get("expsrc");
+    state.explorationSources = expSrcParam && EXPLORATION_SOURCE_CHOICES.has(expSrcParam) ? expSrcParam : "bundle-default";
+    state.explorationPanelOpen = state.explorationMode || params.get("expPanel") === "1";
     state.query = params.get("q") || "";
     els.search.value = state.query;
     state.bundlesVisibleCount = null;
@@ -4550,6 +4751,61 @@ function bindEvents() {
     syncUrlState();
     renderSkillsView();
   });
+
+  function saveExplorationPanelPref(open) {
+    try {
+      localStorage.setItem(EXPLORATION_PANEL_STORAGE_KEY, open ? "1" : "0");
+    } catch {
+      // Storage disabled; in-memory disclosure state still works.
+    }
+  }
+  if (els.explorationDisclosureBtn) {
+    els.explorationDisclosureBtn.addEventListener("click", () => {
+      state.explorationPanelOpen = !state.explorationPanelOpen;
+      saveExplorationPanelPref(state.explorationPanelOpen);
+      syncUrlState();
+      renderControlStates();
+    });
+  }
+  if (els.explorationPanelCloseBtn) {
+    els.explorationPanelCloseBtn.addEventListener("click", () => {
+      state.explorationPanelOpen = false;
+      saveExplorationPanelPref(false);
+      syncUrlState();
+      renderControlStates();
+      els.explorationDisclosureBtn.focus();
+    });
+  }
+  if (els.explorationModeToggle) {
+    els.explorationModeToggle.addEventListener("click", () => {
+      state.explorationMode = !state.explorationMode;
+      state.explorationPanelOpen = true;
+      saveExplorationPanelPref(true);
+      state.bundlesVisibleCount = null;
+      state.bundlesFilterKey = "";
+      syncUrlState();
+      renderBundlesView();
+    });
+  }
+  if (els.explorationExitBtn) {
+    els.explorationExitBtn.addEventListener("click", () => {
+      state.explorationMode = false;
+      state.bundlesVisibleCount = null;
+      state.bundlesFilterKey = "";
+      syncUrlState();
+      renderBundlesView();
+      els.explorationDisclosureBtn.focus();
+    });
+  }
+  if (els.explorationSourcesSelect) {
+    els.explorationSourcesSelect.addEventListener("change", (ev) => {
+      const next = String(ev.currentTarget.value || "bundle-default");
+      state.explorationSources = EXPLORATION_SOURCE_CHOICES.has(next) ? next : "bundle-default";
+      state.bundlesFilterKey = "";
+      syncUrlState();
+      if (state.catalogTab === "bundles") renderBundlesView();
+    });
+  }
 
   els.clearFilters.addEventListener("click", resetAllFilters);
   els.resetFilters.addEventListener("click", resetAllFilters);

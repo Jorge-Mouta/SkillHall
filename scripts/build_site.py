@@ -927,6 +927,70 @@ def build_pack_exploration(pack: Dict[str, Any], api_skills_by_id: Dict[str, Dic
     }
 
 
+EXPLORATION_SOURCE_RULES = {
+    "closed-book": (
+        "closed-book - Do NOT fetch web pages, remote documents, or external citations. "
+        "Use only my words, supplied local texts, and logical transformation. Do not name historical thinkers "
+        "or schools as authorities; express candidate positions abstractly. Where a skill normally expects external "
+        "sources, apply its method to supplied materials and reasoning only and tag unverified items explicitly."
+    ),
+    "foils": (
+        "foils - Do NOT fetch web pages or remote URLs. Model-knowledge rival positions and schools are allowed "
+        "only as labeled [FOIL] candidate foils (add [UNVERIFIED-ATTRIBUTION] when not checked against a primary text). "
+        "Use them for contrast and sharp questions, never as my adopted beliefs. Never quote remembered text verbatim "
+        "or invent locators."
+    ),
+    "web-sourced": (
+        "web-sourced - External sources and web research are allowed during exploration input phases via search_corpus "
+        "or research skills, with exact source locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions "
+        "into my positions without my explicit adoption, never fabricate citations, URLs, or data, and tag unverifiable "
+        "claims explicitly."
+    ),
+}
+
+
+def build_bundle_exploration_prompt(
+    pack: Dict[str, Any],
+    curated_url: str,
+    index_url: str,
+    sources_choice: str = "bundle-default",
+) -> str:
+    pack_id = str(pack.get("id", "")).strip()
+    title = str(pack.get("title", "")).strip() or pack_id
+    exp = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else {}
+    raw_phases = exp.get("phases") if isinstance(exp.get("phases"), dict) else {}
+    ordered_phases: List[Tuple[str, List[str]]] = []
+    for phase in build_catalog.EXPLORATION_PHASE_ORDER:
+        ids = raw_phases.get(phase)
+        if isinstance(ids, list):
+            clean_ids = [str(s).strip() for s in ids if isinstance(s, str) and str(s).strip()]
+            if clean_ids:
+                ordered_phases.append((phase, clean_ids))
+    phase_summary = " -> ".join(f"{name} [{', '.join(ids)}]" for name, ids in ordered_phases)
+    default_sources = str(exp.get("sources_default", "foils")).strip()
+    if default_sources not in EXPLORATION_SOURCE_RULES:
+        default_sources = "foils"
+    choice = sources_choice if sources_choice in ("bundle-default", *EXPLORATION_SOURCE_RULES.keys()) else "bundle-default"
+    effective_sources = default_sources if choice == "bundle-default" else choice
+    round_budget = exp.get("round_budget", 10)
+    if not isinstance(round_budget, int) or isinstance(round_budget, bool) or round_budget < 1:
+        round_budget = 10
+    max_phase = int(exp.get("max_phase_skills") or max(len(ids) for _, ids in ordered_phases))
+    exp_tokens = int(exp.get("exploration_token_estimate") or 0)
+    exp_count = int(exp.get("exploration_skill_count") or len({s for _, ids in ordered_phases for s in ids}))
+
+    return "\n".join([
+        f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Exploration Mode. Exploration is explicitly authorized: expect substantially more turns and generated tokens than standard mode, and budget up to {round_budget} interrogation rounds per concept cluster. Carry out these steps now.',
+        f"1. Scope and phase plan: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and its exploration.phases mapping. Use these ordered phases (run only the phases listed here): {phase_summary}.",
+        "2. Verify before loading: Fetch each skill's manifest and raw SKILL.md using the index URLs only when its phase becomes active. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. If downloading a ZIP, verify archive_sha256 before extraction and verify each enclosed SKILL.md separately. Reject missing or mismatched pins; record versions and hashes in .skills-lock.json if installing locally.",
+        f"3. Source policy ({effective_sources}): {EXPLORATION_SOURCE_RULES[effective_sources]}",
+        f"4. Phase rotation (never load all bundle skills at once): Keep at most {max_phase} skills active at a time — only the skills of the current phase. Fetch and load the next phase's skills when entering a phase and retire skills from completed phases from active context. Persist durable state to files on disk (fork map or research brief, commitment/ledger decisions, and rejected options with reasons) after every round, and re-read those files after any context compaction rather than trusting summary memory.",
+        "5. Divergence before convergence: Begin in the explore phase and widen the space (distinct framings or senses, rival alternatives with steelmans, differential cases, inversions, analogies with breaking points). Do NOT critique, score, or edit candidates during explore and do NOT run challenge, audit, or prose-editing skills during the explore phase. Move from explore/interrogate into challenge or drafting only after my explicit checkpoint approval. If two consecutive rounds open no new axis of disagreement, stop diverging instead of padding synonyms.",
+        "6. Author decisions and drafting gates: Outside positions, sources, and your suggestions are candidates on the table, never my beliefs. Only record a position as adopted when I explicitly state or confirm it, with its scope and boundary and my own words. Never draft final prose or conclusions for sections whose load-bearing questions remain unanswered; keep unresolved tensions visible instead of forcing false closure. Obey each skill's own use_when, do_not_use, and bundled verifier scripts within the active phase.",
+        f"7. Execution report: Start by reporting the active phase, verified loaded skill IDs and versions, SHA-256 digest check results, source policy, round budget, instruction token scope (~{exp_tokens} tokens across {exp_count} phase skills), and expected higher turn/token cost, then immediately run the first explore pass on my topic (or ask me for the seed question or topic if I have not supplied one). Continue the phase loop rather than merely listing skills.",
+    ])
+
+
 def build_curated_payload(
     generated_at: str,
     dedup: Dict[str, Any],
@@ -1456,6 +1520,42 @@ def _render_static_script() -> str:
         "          done(ok);\n"
         "        });\n"
         "      });\n"
+        "      (function () {\n"
+        '        var expToggle = document.getElementById("packExplorationToggle");\n'
+        '        var expSources = document.getElementById("packExplorationSources");\n'
+        '        var dataEl = document.getElementById("packPromptVariants");\n'
+        '        var promptEl = document.getElementById("packAgentPrompt");\n'
+        "        if (!expToggle || !expSources || !dataEl || !promptEl) return;\n"
+        "        var data = {};\n"
+        '        try { data = JSON.parse(dataEl.textContent || "{}"); } catch (e) { return; }\n'
+        '        var noteEl = document.getElementById("packExplorationNote");\n'
+        '        var titleEl = document.getElementById("packPromptWindowTitle");\n'
+        '        var boxEl = document.getElementById("packExplorationBox");\n'
+        '        var badgeEl = document.getElementById("packExplorationCostBadge");\n'
+        '        var helpEl = document.getElementById("packExplorationSourcesHelp");\n'
+        "        function syncExpPrompt() {\n"
+        '          var on = expToggle.getAttribute("aria-checked") === "true";\n'
+        "          expToggle.classList.toggle(\"is-on\", on);\n"
+        "          expSources.disabled = !on;\n"
+        '          if (boxEl) boxEl.classList.toggle("is-on", on);\n'
+        '          if (badgeEl) badgeEl.classList.toggle("is-on", on);\n'
+        '          var key = expSources.value || "bundle-default";\n'
+        '          if (helpEl) {\n'
+        "            helpEl.hidden = !on;\n"
+        "            if (on && data.source_help) helpEl.textContent = data.source_help[key] || \"\";\n"
+        "          }\n"
+        "          var next = data.standard || promptEl.textContent || \"\";\n"
+        "          if (on && data.exploration && data.exploration[key]) next = data.exploration[key];\n"
+        "          promptEl.textContent = next;\n"
+        '          if (data.notes && noteEl) noteEl.textContent = on ? data.notes.exploration : data.notes.standard;\n'
+        '          if (titleEl) titleEl.textContent = on ? "Copy Exploration Prompt" : "Copy Agent Prompt";\n'
+        "        }\n"
+        '        expToggle.addEventListener("click", function () {\n'
+        '          expToggle.setAttribute("aria-checked", expToggle.getAttribute("aria-checked") === "true" ? "false" : "true");\n'
+        "          syncExpPrompt();\n"
+        "        });\n"
+        '        expSources.addEventListener("change", syncExpPrompt);\n'
+        "      })();\n"
         "    })();\n"
         "  </script>"
     )
@@ -2118,6 +2218,67 @@ def render_pack_page(
     )
     noun = "skill" if count == 1 else "skills"
 
+    exp_raw = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else None
+    exp_meta = exp_raw if exp_raw and isinstance(exp_raw.get("phases"), dict) and exp_raw.get("phases") else None
+    exploration_badge = ""
+    exploration_controls_html = ""
+    exploration_variants_script = ""
+    if exp_meta:
+        exploration_badge = '<span class="mono-pill exploration-pill">Exploration-ready</span>\n'
+        curated_url = f"{site_url}api/v1/curated.json"
+        index_url = f"{site_url}api/v1/index.json"
+        src_default = str(exp_meta.get("sources_default", "foils"))
+        exp_tok = int(exp_meta.get("exploration_token_estimate", 0))
+        exp_count = int(exp_meta.get("exploration_skill_count", count))
+        max_phase = int(exp_meta.get("max_phase_skills", 1))
+        rb = int(exp_meta.get("round_budget", 10))
+        std_note = f"Standard mode: ~{total_tokens} tok total across {count} skills. Loads only applicable verified contracts."
+        exp_note = (
+            f"Exploration mode: ~{exp_tok} tok across {exp_count} phase skills (1–{max_phase} active per phase) "
+            f"plus up to {rb} rounds per concept cluster — expect higher turn and token usage."
+        )
+        prompt_payload = {
+            "standard": agent_prompt,
+            "exploration": {
+                choice: build_bundle_exploration_prompt(pack, curated_url, index_url, choice)
+                for choice in ("bundle-default", "closed-book", "foils", "web-sourced")
+            },
+            "notes": {"standard": std_note, "exploration": exp_note},
+            "source_help": {
+                "bundle-default": f"Auto: this bundle defaults to {src_default} sources. Override here if you want a different policy.",
+                "closed-book": "Closed-book: no web fetches or external citations. Candidates come from reasoning and the files you supply.",
+                "foils": "Rival viewpoints: alternatives from model knowledge labeled as candidates only, with no web fetches. Nothing becomes your position until you adopt it.",
+                "web-sourced": "Web & sources: external research is allowed as exploration input with locators, but nothing external enters your manuscript without your explicit adoption.",
+            },
+        }
+        prompt_json = json.dumps(prompt_payload, ensure_ascii=False).replace("<", "\\u003c")
+        exploration_controls_html = (
+            '        <div class="pack-exploration-box" id="packExplorationBox">\n'
+            '          <div class="pack-exploration-row">\n'
+            '            <div class="exploration-switch-row">\n'
+            '              <button class="exp-switch" id="packExplorationToggle" type="button" role="switch" aria-checked="false" aria-describedby="packExplorationNote">\n'
+            '                <span class="exp-switch-track" aria-hidden="true"><span class="exp-switch-thumb"></span></span>\n'
+            '                <span class="exp-switch-label">Enable Exploration Mode</span>\n'
+            "              </button>\n"
+            '              <span class="exploration-cost-badge" id="packExplorationCostBadge">Higher token &amp; turn use</span>\n'
+            "            </div>\n"
+            '            <label class="sr-only" for="packExplorationSources">Exploration source policy</label>\n'
+            '            <select class="pack-exploration-select" id="packExplorationSources" disabled>\n'
+            '              <option value="bundle-default">Auto — follow this bundle\'s recommended sources</option>\n'
+            '              <option value="closed-book">Closed-book — only my words &amp; files (no web)</option>\n'
+            '              <option value="foils">Rival viewpoints from model knowledge (no web)</option>\n'
+            '              <option value="web-sourced">Web &amp; external sources allowed</option>\n'
+            "            </select>\n"
+            "          </div>\n"
+            f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(std_note)}</p>\n'
+            '          <p class="exploration-sources-help" id="packExplorationSourcesHelp" hidden></p>\n'
+            '          <p class="exploration-guidance">Choose Standard for a clear task: load only applicable verified contracts and converge fast. Choose Exploration for open-ended work: map rival positions and hard cases first, then rotate 1–3 skills per phase with questions drawn from your own answers.</p>\n'
+            "        </div>\n"
+        )
+        exploration_variants_script = (
+            f'        <script type="application/json" id="packPromptVariants">{prompt_json}</script>\n'
+        )
+
     return (
         "<!doctype html>\n"
         '<html lang="en">\n'
@@ -2139,6 +2300,7 @@ def render_pack_page(
         '        <div class="dir-meta-row">\n'
         f'          <span class="mono-pill">{count} {noun}</span>\n'
         f'          <span class="mono-pill">~{total_tokens} tok total</span>\n'
+        f"          {exploration_badge}"
         f"          {verification_badge}\n"
         "        </div>\n"
         '        <div class="dir-action-strip">\n'
@@ -2150,10 +2312,12 @@ def render_pack_page(
         '      <section class="dir-section" aria-labelledby="packInstallHeading">\n'
         '        <h2 class="dir-h2" id="packInstallHeading">Install or load this bundle</h2>\n'
         '        <p class="dir-summary">Run the CLI from a checkout of SkillHall. The command installs each listed contract using the selected API index.</p>\n'
+        f"{exploration_controls_html}"
+        f"{exploration_variants_script}"
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
-        '              <span class="code-window-title">Copy Agent Prompt</span>\n'
+        '              <span class="code-window-title" id="packPromptWindowTitle">Copy Agent Prompt</span>\n'
         '              <span class="code-window-tokens">prompt</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="packAgentPrompt">\n'

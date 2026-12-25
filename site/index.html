@@ -285,12 +285,17 @@
           <span class="toolbar-mode-divider" aria-hidden="true"></span>
 
           <div class="domain-tabs" id="domainPills" role="tablist" aria-label="Domain filters"></div>
-          <p class="bundles-toolbar-intro" id="bundlesIntro" hidden>Project bundles grouped by theme.</p>
-          <button class="exploration-toggle-btn" id="explorationModeToggle" type="button" role="switch" aria-checked="false" hidden>
-            <span class="exploration-toggle-dot" aria-hidden="true"></span>
-            <span>Exploration</span>
-            <span class="exploration-count-pill" id="explorationCountPill">0</span>
-          </button>
+          <div class="bundle-workflow-switch" id="bundleWorkflowSwitch" role="group" aria-label="Bundle workflow mode" hidden>
+            <button class="workflow-seg-btn" id="bundleModeExecuteBtn" type="button" aria-pressed="true">
+              <span>Execute</span>
+              <span class="workflow-seg-count" id="executeCountPill">0</span>
+            </button>
+            <button class="workflow-seg-btn" id="explorationModeToggle" type="button" aria-pressed="false">
+              <span>Explore</span>
+              <span class="workflow-seg-count" id="explorationCountPill">0</span>
+            </button>
+          </div>
+          <p class="bundles-toolbar-intro" id="bundlesIntro" hidden>Direct setup for clear tasks — load verified skills and ship fast.</p>
 
           <div class="toolbar-row-a-right">
             <span class="result-count result-count-inline" id="resultCount" aria-live="polite"></span>
@@ -394,7 +399,6 @@
                 <option value="foils">Sources: Rival views (no web)</option>
                 <option value="web-sourced">Sources: Web &amp; sources allowed</option>
               </select>
-              <button class="exploration-exit-btn" id="explorationExitBtn" type="button">Show all bundles</button>
             </div>
           </div>
           <div class="exploration-profile-pills" id="explorationProfilePills" role="group" aria-label="Filter exploration style">

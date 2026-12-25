@@ -1634,7 +1634,7 @@ def _render_static_script() -> str:
         '          if (on && data.exploration && data.exploration[key]) next = data.exploration[key];\n'
         '          promptEl.textContent = next;\n'
         '          if (data.notes && noteEl) noteEl.textContent = on ? (data.notes.exploration || "") : (data.notes.standard || "");\n'
-        '          if (titleEl) titleEl.textContent = on ? "Exploration Prompt" : "Agent Prompt";\n'
+        '          if (titleEl) titleEl.textContent = on ? "Explore Prompt" : "Execute Prompt";\n'
         '          if (metaEl && data.meta) metaEl.textContent = on ? (data.meta.exploration || "") : (data.meta.standard || "");\n'
         '          if (updateUrl) syncUrl();\n'
         '        }\n'
@@ -2341,8 +2341,8 @@ def render_pack_page(
             "web-sourced": "web & sources",
         }
         default_source_label = source_labels.get(src_default, "rival views")
-        std_note = f"Standard prompt (~{total_tokens} tok across {count} skills) \u2014 fast convergence on clear tasks."
-        exp_note = f"{profile_label} exploration (~{exp_tok} tok across {phase_count} stages, peak {max_phase} skills active per stage) — {profile_cfg['goal']} Uses more turns and tokens."
+        std_note = f"Execute prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
+        exp_note = f"Explore prompt \u00b7 {profile_label} (~{exp_tok} tok across {phase_count} stages, peak {max_phase} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
         prompt_payload = {
             "standard": agent_prompt,
             "exploration": {
@@ -2363,8 +2363,8 @@ def render_pack_page(
             '        <div class="pack-mode-bar" id="packExplorationBox">\n'
             '          <div class="pack-mode-head">\n'
             '            <div class="pack-mode-tabs" role="group" aria-label="Prompt mode">\n'
-            '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>\n'
-            '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="false">Exploration prompt</button>\n'
+            '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Execute prompt</button>\n'
+            '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="false">Explore prompt</button>\n'
             '            </div>\n'
             '            <span class="exploration-cost-badge" id="packExplorationCostBadge" hidden>Higher turn &amp; token use</span>\n'
             '          </div>\n'
@@ -2423,7 +2423,7 @@ def render_pack_page(
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
-        '              <span class="code-window-title" id="packPromptWindowTitle">Agent Prompt</span>\n'
+        '              <span class="code-window-title" id="packPromptWindowTitle">Execute Prompt</span>\n'
         f'              <span class="code-window-tokens" id="packPromptWindowMeta">~{total_tokens} tok</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="packAgentPrompt">\n'

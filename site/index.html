@@ -63,12 +63,41 @@
         <nav class="nav-links" aria-label="Site navigation">
           <a class="nav-link" href="#guide">Guide</a>
           <a class="nav-link" href="./verification.html">Verification</a>
+          <div class="nav-disclosure" id="navContribute">
+            <button class="nav-link nav-disclosure-trigger" id="contributeMenuBtn" type="button" aria-expanded="false" aria-controls="contributeMenuPanel">
+              <span>Contribute</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg>
+            </button>
+            <div class="nav-popover" id="contributeMenuPanel" hidden>
+              <div class="nav-popover-label">Contribute</div>
+              <button class="nav-menu-item" id="suggestSkillBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="suggestModal">
+                <span class="nav-menu-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
+                </span>
+                <span class="nav-menu-copy">
+                  <span class="nav-menu-title">Suggest a skill</span>
+                  <span class="nav-menu-desc">Propose a missing skill with duplicate checks</span>
+                </span>
+                <span class="nav-menu-arrow" aria-hidden="true">→</span>
+              </button>
+              <a class="nav-menu-item" href="./contribute.html">
+                <span class="nav-menu-icon is-verify" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>
+                </span>
+                <span class="nav-menu-copy">
+                  <span class="nav-menu-title">Verify a skill (2×2)</span>
+                  <span class="nav-menu-desc">Copy blind agent prompt &amp; check coverage</span>
+                </span>
+                <span class="nav-menu-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
           <a class="nav-link" href="./about.html">About</a>
         </nav>
       </div>
 
       <nav class="navbar-actions" aria-label="Primary actions">
-        <button class="nav-btn" id="navApiBtn" type="button" aria-haspopup="dialog" aria-controls="apiDrawer" aria-label="API and Agents" title="Static API / Agents">
+        <button class="nav-btn" id="navApiBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="apiDrawer" aria-label="API and Agents" title="Static API / Agents">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
           <span class="nav-label">API / Agents</span>
         </button>
@@ -83,30 +112,8 @@
           <span class="nav-label">Support</span>
         </a>
 
-        <details class="nav-more nav-contribute" id="navContribute">
-          <summary class="nav-btn nav-btn-accent nav-contribute-trigger">
-            <span class="nav-label">Contribute</span>
-          </summary>
-          <div class="nav-more-panel nav-contribute-panel" role="group" aria-label="Contribute to SkillHall">
-            <button class="nav-btn nav-contribute-item" id="suggestSkillBtn" type="button" aria-haspopup="dialog" aria-controls="suggestModal">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg>
-              <span class="nav-contribute-text">
-                <strong>Suggest a skill</strong>
-                <small>Propose a missing skill</small>
-              </span>
-            </button>
-            <a class="nav-btn nav-contribute-item" href="./contribute.html">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg>
-              <span class="nav-contribute-text">
-                <strong>Verify a skill (2×2)</strong>
-                <small>Agent prompt &amp; coverage</small>
-              </span>
-            </a>
-          </div>
-        </details>
-
         <details class="nav-more" id="navMore">
-          <summary class="nav-btn nav-more-trigger">More</summary>
+          <summary class="nav-btn nav-more-trigger"><span>More</span><svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg></summary>
           <div class="nav-more-panel">
             <a class="nav-icon-btn nav-icon-action" id="downloadAll" href="./archives/all-skills.zip" download aria-disabled="true" aria-label="Download all skills archive (.zip)">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 18.5h15"/></svg>
@@ -727,6 +734,7 @@
     </div>
   </div>
 
+  <script src="./nav-menu.js" defer></script>
   <script src="./app.js"></script>
 </body>
 </html>

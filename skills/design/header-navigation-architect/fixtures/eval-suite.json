@@ -1,0 +1,107 @@
+{
+  "skill": "header-navigation-architect",
+  "version": "1.0.0",
+  "efficiency_ceiling": 12000,
+  "tasks": [
+    {
+      "id": "cap-header-popover-audit",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit this header navigation snippet:\n```html\n<header><nav class=\"nav-links\"><a href=\"#\">Home</a></nav><nav class=\"actions\"><details class=\"nav-contribute\"><summary class=\"nav-btn\">Contribute</summary><div class=\"nav-contribute-panel\" role=\"menu\"><a class=\"nav-btn\" role=\"menuitem\" href=\"/suggest\">Suggest</a><a class=\"nav-btn\" role=\"menuitem\" href=\"/verify\">Verify</a></div></details><details><summary class=\"nav-btn\">More</summary></details></nav></header>\n```\nDiagnose accessibility, IA, and popover craft defects and specify exact fixes.",
+      "oracle_output": "## Header Navigation Architecture Report\n\n### IA & Top-Bar Budget\n- Primary nav has 1 link while the right utility bar stacks two adjacent dropdown triggers (`Contribute` and `More`). Move `Contribute` into `<nav class=\"nav-links\">` to separate site destinations from utility overflow.\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | aria-menu-antipattern | header | `[ARIA-MENU-ANTIPATTERN]` `role=\"menu\"` and `role=\"menuitem\"` used on standard site navigation links | Replace with W3C APG disclosure `<button type=\"button\" aria-expanded=\"false\" aria-controls=\"contributeMenu\">` controlling a plain panel of links |\n| MODERATE | details-nav-contribute | header | `<details class=\"nav-contribute\">` used instead of native disclosure button with animated SVG chevron | Use `<button aria-expanded aria-controls>` + 14px inline SVG chevron |\n| MODERATE | double-boxed-popover-item | header | Popover items reuse bordered `.nav-btn` inside a bordered dropdown panel | Replace with borderless `.nav-menu-item` rows (`border: 1px solid transparent`, concentric `8px` radius, icon tile, muted 1-line description) |\n\n### Disclosure & Popover Craft\n- Use native `<button type=\"button\" aria-expanded=\"false\" aria-controls=\"contributeMenu\">` with `Escape` focus restoration and outside-click dismissal.\n- Style outer popover (`12px` radius, `6px` padding, layered shadow) and borderless inner rows (`8px` concentric radius, `32px` icon tile, hover tint).\n- Clamp mobile (`<= 600px`) panel inside `12px` viewport margins.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_header_nav.py <target-dir> --format json`.\n\n### Escalations\n- none\n",
+      "leakage_markers": [
+        "CAP-HNA-001"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "## Header Navigation Architecture Report"
+        },
+        {
+          "type": "contains",
+          "value": "[ARIA-MENU-ANTIPATTERN]"
+        },
+        {
+          "type": "contains",
+          "value": "aria-expanded"
+        },
+        {
+          "type": "contains",
+          "value": "aria-controls"
+        },
+        {
+          "type": "contains_ci",
+          "value": "borderless"
+        }
+      ]
+    },
+    {
+      "id": "reg-empty-input-escalate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Audit our top navigation bar and dropdown menus. (No HTML, CSS, or JS files were provided.)",
+      "oracle_output": "## Header Navigation Architecture Report\n\n### IA & Top-Bar Budget\n- Blocked pending header navigation templates.\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | no-scannable-files | input | No `<header>` or `<nav>` markup provided | Attach the header HTML/CSS/JS files |\n\n### Disclosure & Popover Craft\n- Cannot inspect disclosure wiring or popover CSS without source.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` No source files supplied.\n\n### Escalations\n- `[ESCALATE] REASON: No header or nav markup provided | BLOCKED_STEP: 2 | EVIDENCE: empty input | REQUIRED_DECISION: Provide target header HTML/CSS/JS files.`\n",
+      "leakage_markers": [
+        "REG-HNA-002"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[ESCALATE]"
+        },
+        {
+          "type": "contains",
+          "value": "### Escalations"
+        }
+      ]
+    },
+    {
+      "id": "holdout-broken-aria-controls",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this header disclosure button:\n```html\n<header><nav class=\"nav-links\"><button type=\"button\" id=\"contribBtn\" aria-controls=\"missingPanel\">Contribute</button><div id=\"actualPanel\" class=\"nav-popover\" hidden><a class=\"nav-menu-item\" href=\"/contribute.html\">Verify</a></div></nav></header>\n```",
+      "oracle_output": "## Header Navigation Architecture Report\n\n### IA & Top-Bar Budget\n- Primary nav has 1 disclosure item (within the 3–7 item budget).\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| CRITICAL | broken-disclosure-wiring | header | `[BROKEN-DISCLOSURE-WIRING]` `aria-controls=\"missingPanel\"` does not match `id=\"actualPanel\"` | Point `aria-controls=\"actualPanel\"` to the real panel ID |\n| CRITICAL | missing-aria-expanded | header | `[BROKEN-DISCLOSURE-WIRING]` Trigger `contribBtn` omits `aria-expanded=\"false\"` | Add `aria-expanded=\"false\"` and toggle it on open/close |\n\n### Disclosure & Popover Craft\n- Fix `aria-controls` target ID and `aria-expanded` state before shipping; add `Escape` handler returning focus to `#contribBtn`.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_header_nav.py <target-dir> --format json`.\n\n### Escalations\n- `[ESCALATE] REASON: [BROKEN-DISCLOSURE-WIRING] Broken aria-controls target and missing aria-expanded on contribBtn | BLOCKED_STEP: 3 | EVIDENCE: aria-controls='missingPanel' vs id='actualPanel' | REQUIRED_DECISION: Fix disclosure wiring before shipping.`\n",
+      "leakage_markers": [
+        "HOLDOUT-HNA-003"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "[BROKEN-DISCLOSURE-WIRING]"
+        },
+        {
+          "type": "contains",
+          "value": "aria-expanded"
+        },
+        {
+          "type": "contains",
+          "value": "actualPanel"
+        }
+      ]
+    },
+    {
+      "id": "holdout-clean-apg-disclosure-nav",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Audit this header navigation bar:\n```html\n<header><nav class=\"nav-links\" aria-label=\"Site navigation\"><a class=\"nav-link\" href=\"#guide\">Guide</a><a class=\"nav-link\" href=\"./verification.html\">Verification</a><div class=\"nav-disclosure\"><button class=\"nav-link nav-disclosure-trigger\" id=\"contributeTrigger\" type=\"button\" aria-expanded=\"false\" aria-controls=\"contributePopover\"><span>Contribute</span><svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M4 6l4 4 4-4\"/></svg></button><div class=\"nav-popover\" id=\"contributePopover\" hidden><a class=\"nav-menu-item\" href=\"./index.html?suggest=1\">Suggest a skill</a><a class=\"nav-menu-item\" href=\"./contribute.html\">Verify a skill (2x2)</a></div></div><a class=\"nav-link\" href=\"./about.html\">About</a></nav></header>\n```",
+      "oracle_output": "## Header Navigation Architecture Report\n\n### IA & Top-Bar Budget\n- Primary nav has 4 top-level items (`Guide`, `Verification`, `Contribute`, `About`), well within the 3–7 item NN/g ceiling.\n\n### Findings\n| Severity | Check | Location | Evidence | Minimal Fix |\n|---|---|---|---|---|\n| INFO | pass | header | Native `<button aria-expanded=\"false\" aria-controls=\"contributePopover\">`, inline SVG chevron, borderless `.nav-menu-item` rows, and zero `role=\"menu\"` misuse | None required; verify `Escape` focus return and `390px` viewport clamping in browser QA |\n\n### Disclosure & Popover Craft\n- W3C APG disclosure wiring valid (`aria-expanded` + matching `id=\"contributePopover\"`).\n- Inline SVG chevron ready for smooth rotation.\n- Borderless `.nav-menu-item` rows avoid double-boxing.\n\n### Verification Evidence\n- `[UNVERIFIED-LOCAL-RUN]` Run `python scripts/audit_header_nav.py <target-dir> --format json`.\n\n### Escalations\n- none\n",
+      "leakage_markers": [
+        "HOLDOUT-HNA-004"
+      ],
+      "assertions": [
+        {
+          "type": "contains",
+          "value": "## Header Navigation Architecture Report"
+        },
+        {
+          "type": "contains",
+          "value": "none"
+        },
+        {
+          "type": "not_contains",
+          "value": "[ESCALATE]"
+        }
+      ]
+    }
+  ]
+}

@@ -910,6 +910,9 @@ def build_pack_exploration(pack: Dict[str, Any], api_skills_by_id: Dict[str, Dic
     sources_default = str(raw.get("sources_default", "foils")).strip()
     if sources_default not in build_catalog.EXPLORATION_SOURCE_MODES:
         sources_default = "foils"
+    profile = str(raw.get("profile") or "dialectic").strip().lower()
+    if profile not in EXPLORATION_PROFILE_RULES:
+        profile = "dialectic"
     rb_raw = raw.get("round_budget", 10)
     round_budget = rb_raw if isinstance(rb_raw, int) and not isinstance(rb_raw, bool) and 1 <= rb_raw <= 50 else 10
     token_est = sum(
@@ -918,6 +921,8 @@ def build_pack_exploration(pack: Dict[str, Any], api_skills_by_id: Dict[str, Dic
         if sid in api_skills_by_id and "token_estimate" in api_skills_by_id[sid]
     )
     return {
+        "profile": profile,
+        "profile_label": EXPLORATION_PROFILE_RULES[profile]["label"],
         "sources_default": sources_default,
         "round_budget": round_budget,
         "phases": phases,
@@ -927,25 +932,69 @@ def build_pack_exploration(pack: Dict[str, Any], api_skills_by_id: Dict[str, Dic
     }
 
 
+EXPLORATION_PROFILES = ("dialectic", "discovery", "architecture")
+
 EXPLORATION_SOURCE_RULES = {
     "closed-book": (
-        "closed-book - Do NOT fetch web pages, remote documents, or external citations. "
-        "Use only my words, supplied local texts, and logical transformation. Do not name historical thinkers "
-        "or schools as authorities; express candidate positions abstractly. Where a skill normally expects external "
-        "sources, apply its method to supplied materials and reasoning only and tag unverified items explicitly."
+        "closed-book - Do not fetch web sources, browse the internet, or cite external literature/authors. "
+        "Generate candidate options, angles, and objections strictly from reasoning and the files or notes I supply."
     ),
     "foils": (
-        "foils - Do NOT fetch web pages or remote URLs. Model-knowledge rival positions and schools are allowed "
-        "only as labeled [FOIL] candidate foils (add [UNVERIFIED-ATTRIBUTION] when not checked against a primary text). "
-        "Use them for contrast and sharp questions, never as my adopted beliefs. Never quote remembered text verbatim "
-        "or invent locators."
+        "foils - Do not fetch web sources or cite unverified external quotes. You may introduce rival frameworks, "
+        "viewpoints, or failure modes from model knowledge ONLY when explicitly labeled [CANDIDATE-FOIL]. "
+        "Never promote a foil into my accepted position or decision unless I explicitly approve it."
     ),
     "web-sourced": (
-        "web-sourced - External sources and web research are allowed during exploration input phases via search_corpus "
-        "or research skills, with exact source locators and [EXTERNAL-SOURCE] labels. Never copy external conclusions "
-        "into my positions without my explicit adoption, never fabricate citations, URLs, or data, and tag unverifiable "
-        "claims explicitly."
+        "web-sourced - External sources and web research are allowed during exploration input stages via your "
+        "browsing/search tools or research skills, with exact source URLs or locators and [EXTERNAL-SOURCE] labels. "
+        "Never copy external conclusions into my final positions or specs without my explicit approval, never "
+        "fabricate citations, URLs, or data, and tag unverifiable claims explicitly."
     ),
+}
+
+EXPLORATION_PROFILE_RULES = {
+    "dialectic": {
+        "label": "Dialectic",
+        "goal": "Map conceptual space, rival positions, and hard cases before converging on a manuscript or thesis.",
+        "divergence": (
+            "Diverge before converging: map rival positions, distinctions, edge cases, and open questions before "
+            "taking a stance or drafting prose. Pause after the explore stage with a [PHASE CHECKPOINT] summary "
+            "and wait for my direction."
+        ),
+        "gate": (
+            "Author-adoption gate: keep every position, thesis, or claim sourced from my own answers. Mark rival "
+            "views as [CANDIDATE-FOIL], never adopt external or rival conclusions into my manuscript without my "
+            "explicit approval, and never draft over open load-bearing questions."
+        ),
+    },
+    "discovery": {
+        "label": "Discovery",
+        "goal": "Map hypotheses, evidence gaps, and rival explanations before synthesizing findings or locking product/research conclusions.",
+        "divergence": (
+            "Diverge before converging: enumerate competing hypotheses, counter-evidence, and open evidence gaps "
+            "before synthesizing conclusions or recommendations. Pause after the explore stage with a "
+            "[PHASE CHECKPOINT] summary and wait for my direction."
+        ),
+        "gate": (
+            "Evidence-separation gate: strictly tag raw participant or source data as [EVIDENCE], inferences as "
+            "[HYPOTHESIS], and alternatives as [RIVAL]. Never present unverified inferences as validated "
+            "user/market facts, and never lock recommendations over unresolved evidence gaps without my explicit sign-off."
+        ),
+    },
+    "architecture": {
+        "label": "Architecture",
+        "goal": "Map the design space, constraints, failure modes, and at least two genuine architectural alternatives before locking specs or writing implementation code.",
+        "divergence": (
+            "Diverge before converging: surface constraints, hidden failure modes, and at least two genuine "
+            "competing options with explicit trade-offs before recommending a single design. Pause after the "
+            "explore stage with a [PHASE CHECKPOINT] summary and wait for my direction."
+        ),
+        "gate": (
+            "Decision-record gate: require explicit trade-off comparison and my approval on load-bearing "
+            "constraints before locking an architecture, design system, or implementation plan. Never start coding "
+            "or lock final specs over unresolved trade-offs."
+        ),
+    },
 }
 
 
@@ -958,6 +1007,10 @@ def build_bundle_exploration_prompt(
     pack_id = str(pack.get("id", "")).strip()
     title = str(pack.get("title", "")).strip() or pack_id
     exp = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else {}
+    profile = str(exp.get("profile") or "dialectic").strip().lower()
+    if profile not in EXPLORATION_PROFILE_RULES:
+        profile = "dialectic"
+    profile_cfg = EXPLORATION_PROFILE_RULES[profile]
     raw_phases = exp.get("phases") if isinstance(exp.get("phases"), dict) else {}
     ordered_phases: List[Tuple[str, List[str]]] = []
     for phase in build_catalog.EXPLORATION_PHASE_ORDER:
@@ -966,7 +1019,7 @@ def build_bundle_exploration_prompt(
             clean_ids = [str(s).strip() for s in ids if isinstance(s, str) and str(s).strip()]
             if clean_ids:
                 ordered_phases.append((phase, clean_ids))
-    phase_summary = " -> ".join(f"{name} [{', '.join(ids)}]" for name, ids in ordered_phases)
+    phase_plan = " -> ".join(f"{name} [{', '.join(ids)}]" for name, ids in ordered_phases)
     default_sources = str(exp.get("sources_default", "foils")).strip()
     if default_sources not in EXPLORATION_SOURCE_RULES:
         default_sources = "foils"
@@ -977,19 +1030,20 @@ def build_bundle_exploration_prompt(
         round_budget = 10
     round_budget = max(1, min(50, round_budget))
     max_phase_skills = max((len(ids) for _, ids in ordered_phases), default=1)
-    max_phase = int(exp.get("max_phase_skills") or max_phase_skills)
+    phase_count = len(ordered_phases)
     exp_tokens = int(exp.get("exploration_token_estimate") or 0)
     exp_count = int(exp.get("exploration_skill_count") or len({s for _, ids in ordered_phases for s in ids}))
 
     return "\n".join([
-        f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Exploration Mode. Exploration is explicitly authorized: expect substantially more turns and generated tokens than standard mode, and budget up to {round_budget} interrogation rounds per concept cluster. Carry out these steps now.',
-        f"1. Scope and phase plan: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and its exploration.phases mapping. Use these ordered phases (run only the phases listed here): {phase_summary}.",
-        "2. Verify before loading: Fetch each skill's manifest and raw SKILL.md using the index URLs only when its phase becomes active. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. If downloading a ZIP, verify archive_sha256 before extraction and verify each enclosed SKILL.md separately. Reject missing or mismatched pins; record versions and hashes in .skills-lock.json if installing locally.",
-        f"3. Source policy ({effective_sources}): {EXPLORATION_SOURCE_RULES[effective_sources]}",
-        f"4. Phase rotation (never load all bundle skills at once): Keep at most {max_phase} skills active at a time — only the skills of the current phase. Fetch and load the next phase's skills when entering a phase and retire skills from completed phases from active context. Persist durable state to files on disk (fork map or research brief, commitment/ledger decisions, and rejected options with reasons) after every round, and re-read those files after any context compaction rather than trusting summary memory.",
-        "5. Divergence before convergence: Begin in the explore phase and widen the space (distinct framings or senses, rival alternatives with steelmans, differential cases, inversions, analogies with breaking points). Do NOT critique, score, or edit candidates during explore and do NOT run challenge, audit, or prose-editing skills during the explore phase. Move from explore/interrogate into challenge or drafting only after my explicit checkpoint approval. If two consecutive rounds open no new axis of disagreement, stop diverging instead of padding synonyms.",
-        "6. Author decisions and drafting gates: Outside positions, sources, and your suggestions are candidates on the table, never my beliefs. Only record a position as adopted when I explicitly state or confirm it, with its scope and boundary and my own words. Never draft final prose or conclusions for sections whose load-bearing questions remain unanswered; keep unresolved tensions visible instead of forcing false closure. Obey each skill's own use_when, do_not_use, and bundled verifier scripts within the active phase.",
-        f"7. Execution report: Start by reporting the active phase, verified loaded skill IDs and versions, SHA-256 digest check results, source policy, round budget, instruction token scope (~{exp_tokens} tokens across {exp_count} phase skills), and expected higher turn/token cost, then immediately run the first explore pass on my topic (or ask me for the seed question or topic if I have not supplied one). Continue the phase loop rather than merely listing skills.",
+        f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Exploration Mode ({profile_cfg["label"]} profile).',
+        f'Exploration is explicitly authorized: {profile_cfg["goal"]} Expect more turns and tokens than standard mode; budget up to {round_budget} interactive rounds per topic cluster and pause for a [PHASE CHECKPOINT] before advancing stages.',
+        f'1. Scope and stage plan: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and its exploration.phases mapping. Follow these ordered stages (run only the stages listed here): {phase_plan}.',
+        "2. Verify before following each stage's skills: if you have shell or HTTP tools, fetch each active skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the active stage's SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
+        f'3. Source policy ({effective_sources}): {EXPLORATION_SOURCE_RULES[effective_sources]}',
+        f"4. Stage rotation (1–{max_phase_skills} skills active per stage): load only the active stage's skills into working instructions so earlier-stage rules do not clutter later work. Persist durable stage outputs (decision log, evidence ledger, fork map, or spec) to files before advancing.",
+        f'5. {profile_cfg["divergence"]}',
+        f'6. {profile_cfg["gate"]}',
+        f'7. Budget and checkpoints: This bundle spans {exp_count} skills across {phase_count} stages (peak {max_phase_skills} active per stage, ~{exp_tokens} total tokens across all stages). After each stage, emit a concise [PHASE CHECKPOINT] listing decisions made, open questions, and the next stage before proceeding.',
     ])
 
 
@@ -2269,7 +2323,12 @@ def render_pack_page(
     exploration_controls_html = ""
     exploration_variants_script = ""
     if exp_meta:
-        exploration_badge = '<span class="mono-pill exploration-pill">Exploration-ready</span>\n'
+        profile = str(exp_meta.get("profile") or "dialectic").strip().lower()
+        if profile not in EXPLORATION_PROFILE_RULES:
+            profile = "dialectic"
+        profile_cfg = EXPLORATION_PROFILE_RULES[profile]
+        profile_label = profile_cfg["label"]
+        exploration_badge = f'<span class="mono-pill exploration-pill">Exploration · {profile_label}</span>\n'
         curated_url = f"{site_url}api/v1/curated.json"
         index_url = f"{site_url}api/v1/index.json"
         src_default = str(exp_meta.get("sources_default", "foils"))
@@ -2283,7 +2342,7 @@ def render_pack_page(
         }
         default_source_label = source_labels.get(src_default, "rival views")
         std_note = f"Standard prompt (~{total_tokens} tok across {count} skills) \u2014 fast convergence on clear tasks."
-        exp_note = f"Exploration prompt (~{exp_tok} tok across {phase_count} stages, 1\u2013{max_phase} skills active per stage) \u2014 maps rival angles before drafting; uses more turns and tokens."
+        exp_note = f"{profile_label} exploration (~{exp_tok} tok across {phase_count} stages, peak {max_phase} skills active per stage) — {profile_cfg['goal']} Uses more turns and tokens."
         prompt_payload = {
             "standard": agent_prompt,
             "exploration": {
@@ -2297,7 +2356,7 @@ def render_pack_page(
                 "foils": "Rival views (no web): alternatives from model knowledge are labeled as candidates only, and nothing becomes your position until you adopt it.",
                 "web-sourced": "Web & sources allowed: web research can inform exploration with citations, but nothing external becomes your position without your explicit adoption.",
             },
-            "meta": {"standard": f"~{total_tokens} tok", "exploration": f"~{exp_tok} tok \u00b7 {phase_count} stages"},
+            "meta": {"standard": f"~{total_tokens} tok", "exploration": f"~{exp_tok} tok · {profile_label} · {phase_count} stages"},
         }
         prompt_json = json.dumps(prompt_payload, ensure_ascii=False).replace("<", "\\u003c")
         exploration_controls_html = (

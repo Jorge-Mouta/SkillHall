@@ -13,11 +13,42 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_catalog  # noqa: E402
 import build_site  # noqa: E402
 
+GATE_PREFIXES = {
+    "dialectic": "Author-adoption gate",
+    "discovery": "Evidence-separation gate",
+    "architecture": "Decision-record gate",
+}
+SOURCE_CHOICES = ("bundle-default", "closed-book", "foils", "web-sourced")
+
+
+def _prompt_round_budget(raw_value):
+    if isinstance(raw_value, int) and not isinstance(raw_value, bool):
+        return max(1, min(50, raw_value))
+    return 10
+
+
+def _extract_js_const_block(app_js, const_name):
+    marker = "const " + const_name
+    assert marker in app_js, const_name + " missing in site/app.js"
+    start = app_js.index(marker)
+    end = app_js.find("\n};", start)
+    assert end != -1, const_name + " block terminator missing in site/app.js"
+    return app_js[start : end + 3]
+
+
+def _js_quoted_value(block, key_pattern, label):
+    match = re.search(key_pattern + r'\s*:\s*"((?:\\.|[^"\\])*)"', block)
+    assert match, "missing JS string value for " + label
+    return json.loads('"' + match.group(1) + '"')
+
 
 def main() -> None:
     curated = json.loads((ROOT / "spec" / "curated.json").read_text(encoding="utf-8"))
     exp_packs = [p for p in curated["packs"] if isinstance(p.get("exploration"), dict)]
-    assert len(exp_packs) >= 3, f"expected at least 3 exploration-enabled packs, got {len(exp_packs)}"
+    assert len(exp_packs) >= 20, f"expected at least 20 exploration-enabled packs, got {len(exp_packs)}"
+    assert build_site.EXPLORATION_PROFILES == ("dialectic", "discovery", "architecture")
+    assert set(build_site.EXPLORATION_PROFILE_RULES) == set(build_site.EXPLORATION_PROFILES)
+    assert set(build_site.EXPLORATION_SOURCE_RULES) == {"closed-book", "foils", "web-sourced"}
 
     fake_skills = {
         sid: {"token_estimate": 1000, "verification": {"tier": "VERIFIED"}}
@@ -28,10 +59,17 @@ def main() -> None:
     curated_url = "https://pipeline-foundry.github.io/SkillHall/api/v1/curated.json"
     index_url = "https://pipeline-foundry.github.io/SkillHall/api/v1/index.json"
 
+    profiles_seen = set()
+    representatives = {}
     for pack in exp_packs:
         pid = pack["id"]
         info = build_site.build_pack_exploration(pack, fake_skills)
         assert info is not None, f"{pid}: build_pack_exploration returned None"
+        profile = info["profile"]
+        profiles_seen.add(profile)
+        representatives.setdefault(profile, pack)
+        profile_cfg = build_site.EXPLORATION_PROFILE_RULES[profile]
+        assert info["profile_label"] == profile_cfg["label"], f"{pid}: profile_label mismatch"
         expected_skills = sum(len(v) for v in pack["exploration"]["phases"].values())
         assert info["exploration_skill_count"] == len(
             {s for ids in pack["exploration"]["phases"].values() for s in ids}
@@ -40,28 +78,60 @@ def main() -> None:
         assert info["max_phase_skills"] == max(len(v) for v in pack["exploration"]["phases"].values())
 
         expected_summary = " -> ".join(
-            f"{phase} [{', '.join(pack['exploration']['phases'][phase])}]"
+            f"{phase} [{', '.join(info['phases'][phase])}]"
             for phase in build_catalog.EXPLORATION_PHASE_ORDER
-            if pack["exploration"]["phases"].get(phase)
+            if info["phases"].get(phase)
         )
         assert expected_summary and expected_skills > 0, f"{pid}: empty phase summary"
+        expected_rb = _prompt_round_budget(pack["exploration"].get("round_budget", 10))
+        phase_count = len(info["phases"])
+        max_phase = info["max_phase_skills"]
+        title = str(pack.get("title", "")).strip() or pid
 
         prompts = {}
-        for choice in ("bundle-default", "closed-book", "foils", "web-sourced"):
+        for choice in SOURCE_CHOICES:
             prompt = build_site.build_bundle_exploration_prompt(pack, curated_url, index_url, choice)
             prompts[choice] = prompt
-            assert "in Exploration Mode." in prompt
-            assert "skill_md_sha256" in prompt and "archive_sha256" in prompt, f"{pid}: hash checks missing"
-            assert "Phase rotation (never load all bundle skills at once)" in prompt
+            lines = prompt.split("\n")
+            assert len(lines) == 9, f"{pid} [{choice}]: expected 9 prompt lines, got {len(lines)}"
+            assert lines[0] == (
+                f'Equip my project with the "{title}" SkillHall bundle ({pid}) '
+                f'in Exploration Mode ({profile_cfg["label"]} profile).'
+            ), f"{pid} [{choice}]: header mismatch"
+            assert f'in Exploration Mode ({profile_cfg["label"]} profile).' in prompt
+            assert profile_cfg["goal"] in prompt
+            assert f"budget up to {expected_rb} interactive rounds per topic cluster" in prompt
+            assert "[PHASE CHECKPOINT]" in prompt
+            assert "1. Scope and stage plan:" in prompt
+            assert "skill_md_sha256" in prompt, f"{pid}: hash check missing"
+            assert "[UNVERIFIED-FETCH]" in prompt, f"{pid} [{choice}]: [UNVERIFIED-FETCH] missing"
+            assert "search_corpus" not in prompt, f"{pid} [{choice}]: search_corpus must not appear"
+            assert "never fabricate a hash" in prompt
             assert expected_summary in prompt, f"{pid} [{choice}]: phase summary mismatch"
-            assert f"up to {pack['exploration']['round_budget']} interrogation rounds" in prompt
-            assert "never my beliefs" in prompt
+            effective = info["sources_default"] if choice == "bundle-default" else choice
+            assert (
+                f"3. Source policy ({effective}): " + build_site.EXPLORATION_SOURCE_RULES[effective]
+            ) in prompt, f"{pid} [{choice}]: source policy mismatch"
+            assert f"4. Stage rotation (1\u2013{max_phase} skills active per stage):" in prompt
+            assert f'5. {profile_cfg["divergence"]}' in prompt
+            assert f'6. {profile_cfg["gate"]}' in prompt
+            assert GATE_PREFIXES[profile] in prompt, f"{pid} [{choice}]: gate prefix missing"
+            for other_profile, other_cfg in build_site.EXPLORATION_PROFILE_RULES.items():
+                if other_profile != profile:
+                    assert other_cfg["gate"] not in prompt, (
+                        f"{pid} [{choice}]: foreign gate {other_profile} leaked into prompt"
+                    )
+            assert (
+                f"7. Budget and checkpoints: This bundle spans {info['exploration_skill_count']} "
+                f"skills across {phase_count} stages (peak {max_phase} active per stage, ~"
+            ) in prompt
+            assert (
+                "total tokens across all stages). After each stage, emit a concise "
+                "[PHASE CHECKPOINT] listing decisions made, open questions, and the next stage "
+                "before proceeding."
+            ) in prompt
 
-        assert "3. Source policy (" + pack["exploration"]["sources_default"] + "):" in prompts["bundle-default"]
-        assert "3. Source policy (closed-book):" in prompts["closed-book"]
-        assert "Do NOT fetch web pages" in prompts["closed-book"]
-        assert "3. Source policy (foils):" in prompts["foils"]
-        assert "3. Source policy (web-sourced):" in prompts["web-sourced"]
+        assert "3. Source policy (" + info["sources_default"] + "):" in prompts["bundle-default"]
         # Invalid source choice falls back to bundle default
         assert build_site.build_bundle_exploration_prompt(pack, curated_url, index_url, "bogus") == prompts["bundle-default"]
 
@@ -74,8 +144,41 @@ def main() -> None:
         # Phase order in summary must start with explore and match phase keys
         phase_order_in_prompt = [p for p in build_catalog.EXPLORATION_PHASE_ORDER if f"{p} [" in prompts["bundle-default"]]
         assert phase_order_in_prompt == [
-            p for p in build_catalog.EXPLORATION_PHASE_ORDER if pack["exploration"]["phases"].get(p)
+            p for p in build_catalog.EXPLORATION_PHASE_ORDER if info["phases"].get(p)
         ]
+
+    assert profiles_seen == set(build_site.EXPLORATION_PROFILES), (
+        f"expected all 3 exploration profiles, got {sorted(profiles_seen)}"
+    )
+
+    # Profile resolution: missing/None/invalid falls back to dialectic; case and
+    # surrounding whitespace are normalized.
+    base_pack = exp_packs[0]
+    profile_cases = []
+    missing_profile_pack = dict(base_pack)
+    missing_profile_pack["exploration"] = {
+        k: v for k, v in base_pack["exploration"].items() if k != "profile"
+    }
+    profile_cases.append((missing_profile_pack, "dialectic"))
+    for raw_profile, expected_profile in (
+        (None, "dialectic"),
+        ("bogus", "dialectic"),
+        (" DISCOVERY ", "discovery"),
+        ("Architecture", "architecture"),
+    ):
+        synth = dict(base_pack)
+        synth["exploration"] = {**base_pack["exploration"], "profile": raw_profile}
+        profile_cases.append((synth, expected_profile))
+    for synth_pack, expected_profile in profile_cases:
+        synth_info = build_site.build_pack_exploration(synth_pack, fake_skills)
+        assert synth_info is not None
+        assert synth_info["profile"] == expected_profile, (expected_profile, synth_info["profile"])
+        assert synth_info["profile_label"] == build_site.EXPLORATION_PROFILE_RULES[expected_profile]["label"]
+        synth_prompt = build_site.build_bundle_exploration_prompt(
+            synth_pack, curated_url, index_url, "bundle-default"
+        )
+        assert GATE_PREFIXES[expected_profile] in synth_prompt
+        assert "[UNVERIFIED-FETCH]" in synth_prompt and "search_corpus" not in synth_prompt
 
     # Non-exploration packs return None so enriched_packs stay unchanged
     non_exp = next(p for p in curated["packs"] if "exploration" not in p)
@@ -83,15 +186,27 @@ def main() -> None:
 
     # build_bundle_exploration_prompt edge cases: empty phases must not crash,
     # and round_budget is clamped to 1..50 (non-int falls back to 10).
-    base_pack = exp_packs[0]
     empty_phase_pack = dict(base_pack)
     empty_phase_pack["exploration"] = {**base_pack["exploration"], "phases": {}}
     empty_phase_pack["exploration"].pop("max_phase_skills", None)
     empty_prompt = build_site.build_bundle_exploration_prompt(
         empty_phase_pack, curated_url, index_url, "bundle-default"
     )
-    assert "in Exploration Mode." in empty_prompt
-    assert "Keep at most 1 skills active" in empty_prompt
+    assert "in Exploration Mode (" in empty_prompt
+    assert "4. Stage rotation (1\u20131 skills active per stage):" in empty_prompt
+    assert "[UNVERIFIED-FETCH]" in empty_prompt and "search_corpus" not in empty_prompt
+    assert (
+        "This bundle spans 0 skills across 0 stages (peak 1 active per stage, "
+        "~0 total tokens across all stages)"
+    ) in empty_prompt
+
+    empty_disc_pack = dict(empty_phase_pack)
+    empty_disc_pack["exploration"] = {**empty_phase_pack["exploration"], "profile": "discovery"}
+    empty_disc_prompt = build_site.build_bundle_exploration_prompt(
+        empty_disc_pack, curated_url, index_url, "bundle-default"
+    )
+    assert GATE_PREFIXES["discovery"] in empty_disc_prompt
+    assert "in Exploration Mode (Discovery profile)." in empty_disc_prompt
 
     for rb_value, expected_rb in ((999, 50), (51, 50), (50, 50), (1, 1), (0, 1), (-3, 1)):
         clamp_pack = dict(base_pack)
@@ -99,20 +214,18 @@ def main() -> None:
         clamp_prompt = build_site.build_bundle_exploration_prompt(
             clamp_pack, curated_url, index_url, "bundle-default"
         )
-        assert f"up to {expected_rb} interrogation rounds" in clamp_prompt, rb_value
+        assert f"budget up to {expected_rb} interactive rounds per topic cluster" in clamp_prompt, rb_value
 
-    for rb_value in ("10", True, None):
+    for rb_value in ("10", True, False, None, 10.5):
         clamp_pack = dict(base_pack)
         clamp_pack["exploration"] = {**base_pack["exploration"], "round_budget": rb_value}
         clamp_prompt = build_site.build_bundle_exploration_prompt(
             clamp_pack, curated_url, index_url, "bundle-default"
         )
-        assert "up to 10 interrogation rounds" in clamp_prompt, rb_value
+        assert "budget up to 10 interactive rounds per topic cluster" in clamp_prompt, rb_value
 
-    # Rendered static pack page for dialectic-to-manuscript uses the segmented
-    # mode bar, fixed window title/meta, and plain-English notes/meta payload.
-    dialectic = next(p for p in curated["packs"] if p["id"] == "dialectic-to-manuscript")
-
+    # Rendered static pack pages: one representative per profile checks the
+    # segmented mode bar, profile badge, window title/meta, and notes payload.
     def _skill_fixture(sid):
         domain, name = sid.split("/", 1)
         return {
@@ -126,81 +239,124 @@ def main() -> None:
             "verification": {"lint_status": "PASS", "tier": "VERIFIED"},
         }
 
-    pack_skills = [_skill_fixture(sid) for sid in dialectic["skills"]]
-    skills_by_id = {s["id"]: s for s in pack_skills}
-    enriched_dialectic = dict(dialectic)
-    enriched_dialectic["total_token_estimate"] = sum(s["token_estimate"] for s in pack_skills)
-    enriched_dialectic["exploration"] = build_site.build_pack_exploration(dialectic, skills_by_id)
-    assert enriched_dialectic["exploration"] is not None
-    pack_html = build_site.render_pack_page(
-        pack=enriched_dialectic,
-        pack_skills=pack_skills,
-        all_packs=[enriched_dialectic],
-        site_url="https://pipeline-foundry.github.io/SkillHall/",
-        repo_url="https://github.com/pipeline-foundry/SkillHall",
-        sponsor_url="https://github.com/sponsors/pipeline-foundry",
-        css_ver="test",
-        used_descriptions=set(),
-    )
-    assert 'id="packModeStandardBtn"' in pack_html
-    assert 'id="packModeExplorationBtn"' in pack_html
-    assert 'id="packPromptWindowMeta"' in pack_html
-    assert "Prompt prompt" not in pack_html
-    assert "Run the CLI from a checkout" not in pack_html
-    assert "Paste the agent prompt into any AI coding assistant" in pack_html
-    assert 'id="packPromptWindowTitle">Agent Prompt</span>' in pack_html
-    assert "new URLSearchParams(window.location.search)" in pack_html
-    assert "window.history.replaceState" in pack_html
-
-    payload_match = re.search(
-        r'<script type="application/json" id="packPromptVariants">(.*?)</script>',
-        pack_html,
-        re.S,
-    )
-    assert payload_match, "packPromptVariants payload missing"
-    payload = json.loads(payload_match.group(1))
-    exp_info = enriched_dialectic["exploration"]
-    expected_total = enriched_dialectic["total_token_estimate"]
-    expected_exp_tokens = exp_info["exploration_token_estimate"]
-    expected_phase_count = len(exp_info["phases"])
-    assert payload["meta"] == {
-        "standard": f"~{expected_total} tok",
-        "exploration": f"~{expected_exp_tokens} tok \u00b7 {expected_phase_count} stages",
+    source_default_labels = {
+        "closed-book": "my notes only",
+        "foils": "rival views",
+        "web-sourced": "web & sources",
     }
-    assert payload["notes"]["standard"] == f"Standard prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 fast convergence on clear tasks."
-    assert payload["notes"]["exploration"] == f"Exploration prompt (~{expected_exp_tokens} tok across {expected_phase_count} stages, 1\u2013{exp_info['max_phase_skills']} skills active per stage) \u2014 maps rival angles before drafting; uses more turns and tokens."
-    assert "rival views" in payload["source_help"]["bundle-default"]
-    assert "foils" not in payload["source_help"]["bundle-default"]
-    assert "foils" not in payload["source_help"]["foils"]
-    assert payload["source_help"]["closed-book"].startswith("My notes only")
-    assert payload["source_help"]["web-sourced"].startswith("Web & sources")
+    for profile in build_site.EXPLORATION_PROFILES:
+        rep_pack = representatives[profile]
+        profile_cfg = build_site.EXPLORATION_PROFILE_RULES[profile]
+        profile_label = profile_cfg["label"]
+        pack_skills = [_skill_fixture(sid) for sid in rep_pack["skills"]]
+        skills_by_id = {s["id"]: s for s in pack_skills}
+        enriched = dict(rep_pack)
+        enriched["total_token_estimate"] = sum(s["token_estimate"] for s in pack_skills)
+        enriched["exploration"] = build_site.build_pack_exploration(rep_pack, skills_by_id)
+        assert enriched["exploration"] is not None
+        assert enriched["exploration"]["profile"] == profile
+        pack_html = build_site.render_pack_page(
+            pack=enriched,
+            pack_skills=pack_skills,
+            all_packs=[enriched],
+            site_url="https://pipeline-foundry.github.io/SkillHall/",
+            repo_url="https://github.com/pipeline-foundry/SkillHall",
+            sponsor_url="https://github.com/sponsors/pipeline-foundry",
+            css_ver="test",
+            used_descriptions=set(),
+        )
+        assert 'id="packModeStandardBtn"' in pack_html
+        assert 'id="packModeExplorationBtn"' in pack_html
+        assert 'id="packPromptWindowMeta"' in pack_html
+        assert "Prompt prompt" not in pack_html
+        assert "Run the CLI from a checkout" not in pack_html
+        assert "Paste the agent prompt into any AI coding assistant" in pack_html
+        assert 'id="packPromptWindowTitle">Agent Prompt</span>' in pack_html
+        assert "new URLSearchParams(window.location.search)" in pack_html
+        assert "window.history.replaceState" in pack_html
+        assert f'<span class="mono-pill exploration-pill">Exploration \u00b7 {profile_label}</span>' in pack_html
+        assert "Exploration-ready" not in pack_html
 
-    # JS <-> Python EXPLORATION_SOURCE_RULES parity: site/app.js must carry the
-    # exact same source-rule strings as scripts/build_site.py.
+        payload_match = re.search(
+            r'<script type="application/json" id="packPromptVariants">(.*?)</script>',
+            pack_html,
+            re.S,
+        )
+        assert payload_match, "packPromptVariants payload missing"
+        payload = json.loads(payload_match.group(1))
+        exp_info = enriched["exploration"]
+        expected_total = enriched["total_token_estimate"]
+        expected_exp_tokens = exp_info["exploration_token_estimate"]
+        expected_phase_count = len(exp_info["phases"])
+        assert payload["meta"] == {
+            "standard": f"~{expected_total} tok",
+            "exploration": f"~{expected_exp_tokens} tok \u00b7 {profile_label} \u00b7 {expected_phase_count} stages",
+        }
+        assert payload["notes"]["standard"] == f"Standard prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 fast convergence on clear tasks."
+        assert payload["notes"]["exploration"] == f"{profile_label} exploration (~{expected_exp_tokens} tok across {expected_phase_count} stages, peak {exp_info['max_phase_skills']} skills active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
+        for choice in SOURCE_CHOICES:
+            choice_prompt = payload["exploration"][choice]
+            assert GATE_PREFIXES[profile] in choice_prompt
+            assert "[UNVERIFIED-FETCH]" in choice_prompt
+            assert "search_corpus" not in choice_prompt
+        assert source_default_labels[exp_info["sources_default"]] in payload["source_help"]["bundle-default"]
+        assert "foils" not in payload["source_help"]["bundle-default"]
+        assert "foils" not in payload["source_help"]["foils"]
+        assert payload["source_help"]["closed-book"].startswith("My notes only")
+        assert payload["source_help"]["web-sourced"].startswith("Web & sources")
+
+    # JS <-> Python parity: site/app.js must carry the exact same source-rule
+    # and profile-rule strings as scripts/build_site.py.
     app_js = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
-    rules_start = app_js.index("const EXPLORATION_SOURCE_RULES")
-    rules_end = app_js.index("\n};", rules_start)
-    rules_block = app_js[rules_start:rules_end]
+
+    source_block = _extract_js_const_block(app_js, "EXPLORATION_SOURCE_RULES")
     js_rule_keys = [
         quoted or bare
         for quoted, bare in re.findall(
-            r'(?m)^[ \t]*(?:"([^"]+)"|([A-Za-z_$][A-Za-z0-9_$]*))[ \t]*:', rules_block
+            r'(?m)^[ \t]*(?:"([^"]+)"|([A-Za-z_$][A-Za-z0-9_$]*))[ \t]*:', source_block
         )
     ]
     assert set(js_rule_keys) == set(build_site.EXPLORATION_SOURCE_RULES), js_rule_keys
     js_rules = {}
     for rule_key in build_site.EXPLORATION_SOURCE_RULES:
-        rule_match = re.search(
-            r'(?:"' + re.escape(rule_key) + r'"|\b' + re.escape(rule_key) + r'\b)\s*:\s*"((?:\\.|[^"\\])*)"',
-            rules_block,
+        js_rules[rule_key] = _js_quoted_value(
+            source_block,
+            r'(?:"' + re.escape(rule_key) + r'"|\b' + re.escape(rule_key) + r'\b)',
+            "EXPLORATION_SOURCE_RULES[" + rule_key + "]",
         )
-        assert rule_match, f"EXPLORATION_SOURCE_RULES[{rule_key!r}] missing in site/app.js"
-        js_rules[rule_key] = json.loads('"' + rule_match.group(1) + '"')
     assert js_rules == build_site.EXPLORATION_SOURCE_RULES, (
         "EXPLORATION_SOURCE_RULES drift between scripts/build_site.py and site/app.js"
     )
 
-    print(f"exploration prompt tests: {len(exp_packs)} packs x 4 source modes + order/fallback/edge/render/parity checks passed")
+    profile_block = _extract_js_const_block(app_js, "EXPLORATION_PROFILE_RULES")
+    header_pattern = (
+        r'(?m)^[ \t]*(?:"(dialectic|discovery|architecture)"'
+        r'|\b(dialectic|discovery|architecture)\b)\s*:\s*\{'
+    )
+    headers = list(re.finditer(header_pattern, profile_block))
+    assert {m.group(1) or m.group(2) for m in headers} == set(build_site.EXPLORATION_PROFILES), (
+        "EXPLORATION_PROFILE_RULES keys missing in site/app.js"
+    )
+    assert len(headers) == len(build_site.EXPLORATION_PROFILES)
+    js_profiles = {}
+    for idx, header in enumerate(headers):
+        js_profile = header.group(1) or header.group(2)
+        seg_start = header.end()
+        seg_end = headers[idx + 1].start() if idx + 1 < len(headers) else len(profile_block)
+        segment = profile_block[seg_start:seg_end]
+        js_profiles[js_profile] = {
+            field: _js_quoted_value(
+                segment,
+                r'(?:"' + field + r'"|\b' + field + r'\b)',
+                "EXPLORATION_PROFILE_RULES[" + js_profile + "][" + field + "]",
+            )
+            for field in ("label", "goal", "divergence", "gate")
+        }
+    assert js_profiles == build_site.EXPLORATION_PROFILE_RULES, (
+        "EXPLORATION_PROFILE_RULES drift between scripts/build_site.py and site/app.js"
+    )
+
+    print(f"exploration prompt tests: {len(exp_packs)} packs x 4 source modes + profile/edge/render/parity checks passed")
 
 
 if __name__ == "__main__":

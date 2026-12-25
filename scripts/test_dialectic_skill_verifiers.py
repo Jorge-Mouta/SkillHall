@@ -96,7 +96,7 @@ def verify_exploration_metadata_validation() -> None:
 
     base_pack = {
         "id": "sample-pack",
-        "skills": ["writing/a-skill", "writing/b-skill", "writing/c-skill"],
+        "skills": ["writing/a-skill", "writing/b-skill", "writing/c-skill", "writing/d-skill", "writing/e-skill"],
         "exploration": {
             "sources_default": "foils",
             "round_budget": 10,
@@ -106,7 +106,7 @@ def verify_exploration_metadata_validation() -> None:
             },
         },
     }
-    known = {"writing/a-skill", "writing/b-skill", "writing/c-skill"}
+    known = {"writing/a-skill", "writing/b-skill", "writing/c-skill", "writing/d-skill", "writing/e-skill"}
     assert build_catalog.validate_exploration_metadata([base_pack], known) == []
 
     def mutated(fn):
@@ -124,7 +124,23 @@ def verify_exploration_metadata_validation() -> None:
     assert mutated(lambda p: p["exploration"]["phases"].update(interrogate=["writing/z-missing"])) != []
     assert mutated(lambda p: p.update(skills=["writing/a-skill"])) != []
     assert build_catalog.validate_exploration_metadata([{"id": "plain", "skills": []}], set()) == []
-    print("exploration metadata validation: 10 positive/negative checks passed")
+
+    for profile in build_catalog.EXPLORATION_PROFILES:
+        assert mutated(lambda p, pr=profile: p["exploration"].update(profile=pr)) == []
+    assert mutated(lambda p: p["exploration"].update(profile="unknown")) != []
+    assert mutated(lambda p: p["exploration"].update(profile=123)) != []
+    assert mutated(
+        lambda p: p["exploration"]["phases"].update(
+            explore=["writing/a-skill", "writing/c-skill", "writing/d-skill"]
+        )
+    ) == []
+    over_cap = mutated(
+        lambda p: p["exploration"]["phases"].update(
+            explore=["writing/a-skill", "writing/c-skill", "writing/d-skill", "writing/e-skill"]
+        )
+    )
+    assert len(over_cap) == 1 and "at most 3" in over_cap[0], over_cap
+    print("exploration metadata validation: 18 positive/negative checks passed")
 
 
 if __name__ == "__main__":

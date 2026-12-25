@@ -3862,7 +3862,28 @@
         "ops/agent-governance-auditor",
         "ops/token-quota-saver"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "foils",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "data/rag-retrieval-auditor"
+          ],
+          "interrogate": [
+            "security/instruction-injection-auditor",
+            "ops/context-budget-guard"
+          ],
+          "develop": [
+            "code/eval-harness-designer"
+          ],
+          "audit": [
+            "ops/agent-governance-auditor",
+            "ops/token-quota-saver"
+          ]
+        }
+      }
     },
     {
       "id": "backend-api-and-security",
@@ -3974,7 +3995,26 @@
         "code/programming-best-practices",
         "code/repo-hygiene-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/modular-architecture-designer"
+          ],
+          "develop": [
+            "code/individual-module-designer"
+          ],
+          "draft": [
+            "code/programming-best-practices"
+          ],
+          "audit": [
+            "code/repo-hygiene-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "longform-editor",
@@ -3999,7 +4039,31 @@
         "ops/oss-launch-planner",
         "ops/project-license-advisor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 9,
+        "phases": {
+          "explore": [
+            "research/deep-research-protocol"
+          ],
+          "interrogate": [
+            "research/competitor-landscape-auditor"
+          ],
+          "challenge": [
+            "research/source-contradiction-checker",
+            "research/citation-scope-verifier"
+          ],
+          "develop": [
+            "research/oss-monetization-strategist",
+            "ops/oss-launch-planner"
+          ],
+          "audit": [
+            "ops/project-license-advisor"
+          ]
+        }
+      }
     },
     {
       "id": "web-craft-pipeline",
@@ -4033,6 +4097,7 @@
       ],
       "status": "active",
       "exploration": {
+        "profile": "dialectic",
         "sources_default": "foils",
         "round_budget": 10,
         "phases": {
@@ -4049,12 +4114,12 @@
             "writing/conceptual-architect"
           ],
           "draft": [
-            "writing/author-voice-mimic"
+            "writing/author-voice-mimic",
+            "writing/technical-prose-editor"
           ],
           "audit": [
             "writing/consistency-auditor",
             "writing/claim-evidence-auditor",
-            "writing/technical-prose-editor",
             "writing/structure-style-linter"
           ]
         }
@@ -4134,7 +4199,30 @@
         "writing/claim-evidence-linker",
         "writing/technical-document-architect"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "research/deep-research-protocol"
+          ],
+          "interrogate": [
+            "research/review-screening-auditor"
+          ],
+          "challenge": [
+            "research/source-contradiction-checker"
+          ],
+          "develop": [
+            "writing/claim-evidence-linker",
+            "writing/technical-document-architect"
+          ],
+          "audit": [
+            "research/citation-scope-verifier"
+          ]
+        }
+      }
     },
     {
       "id": "education-course-assessment",
@@ -4190,7 +4278,29 @@
         "arts/editorial-typography-architect",
         "design/brand-identity-architect"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "arts/creative-concept-ideator"
+          ],
+          "interrogate": [
+            "arts/project-art-director"
+          ],
+          "challenge": [
+            "arts/visual-composition-critic"
+          ],
+          "develop": [
+            "design/brand-identity-architect"
+          ],
+          "draft": [
+            "arts/editorial-typography-architect"
+          ]
+        }
+      }
     },
     {
       "id": "illustration-character-worlds",
@@ -4216,7 +4326,27 @@
         "arts/storyboard-sequence-director",
         "arts/visual-composition-critic"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "dialectic",
+        "sources_default": "foils",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "arts/creative-concept-ideator"
+          ],
+          "develop": [
+            "arts/narrative-structure-editor"
+          ],
+          "draft": [
+            "arts/character-visual-designer",
+            "arts/storyboard-sequence-director"
+          ],
+          "audit": [
+            "arts/visual-composition-critic"
+          ]
+        }
+      }
     },
     {
       "id": "music-motion-performance",
@@ -4241,7 +4371,29 @@
         "arts/narrative-structure-editor",
         "writing/consistency-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "design/rpg-progression-architect"
+          ],
+          "interrogate": [
+            "design/gameplay-systems-designer"
+          ],
+          "develop": [
+            "arts/narrative-structure-editor"
+          ],
+          "draft": [
+            "data/game-dialogue-auditor"
+          ],
+          "audit": [
+            "writing/consistency-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "mmo-persistent-world",
@@ -4373,7 +4525,26 @@
         "code/game-loop-auditor",
         "ops/rapid-project-delivery"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "arts/creative-concept-ideator"
+          ],
+          "develop": [
+            "design/gameplay-systems-designer"
+          ],
+          "draft": [
+            "ops/rapid-project-delivery"
+          ],
+          "audit": [
+            "code/game-loop-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "product-monetization-sustainability",
@@ -4551,7 +4722,24 @@
         "security/auth-boundary-reviewer",
         "code/web-performance-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 5,
+        "phases": {
+          "explore": [
+            "code/frontend-rendering-architect"
+          ],
+          "interrogate": [
+            "design/technical-seo-auditor",
+            "security/auth-boundary-reviewer"
+          ],
+          "audit": [
+            "code/web-performance-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "client-state-async-ownership",
@@ -4563,7 +4751,24 @@
         "code/typescript-strict-auditor",
         "code/test-suite-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/client-state-architect"
+          ],
+          "challenge": [
+            "code/api-contract-checker"
+          ],
+          "audit": [
+            "code/typescript-strict-auditor",
+            "code/test-suite-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "public-component-library-maintenance",
@@ -4611,7 +4816,24 @@
         "data/schema-drift-auditor",
         "ops/observability-logging-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/background-job-architect"
+          ],
+          "challenge": [
+            "code/event-contract-auditor",
+            "data/schema-drift-auditor"
+          ],
+          "audit": [
+            "ops/observability-logging-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "cache-coherence-invalidation-audit",
@@ -4635,7 +4857,24 @@
         "code/event-contract-auditor",
         "code/test-suite-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/offline-sync-architect"
+          ],
+          "challenge": [
+            "code/idempotency-contract-auditor",
+            "code/event-contract-auditor"
+          ],
+          "audit": [
+            "code/test-suite-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "file-upload-processing-boundary",
@@ -4828,7 +5067,24 @@
         "security/instruction-injection-auditor",
         "security/privacy-pii-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "security/threat-model-facilitator"
+          ],
+          "challenge": [
+            "security/code-boundary-auditor",
+            "security/instruction-injection-auditor"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "data-retention-privacy-lifecycle",
@@ -4876,7 +5132,26 @@
         "data/metric-definition-auditor",
         "research/reproducibility-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "research/model-evaluation-designer"
+          ],
+          "challenge": [
+            "data/metric-definition-auditor"
+          ],
+          "develop": [
+            "code/eval-harness-designer"
+          ],
+          "audit": [
+            "research/reproducibility-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "prompt-eval-dataset-construction",
@@ -4912,7 +5187,26 @@
         "data/rag-retrieval-auditor",
         "security/privacy-pii-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "code/retrieval-pipeline-architect"
+          ],
+          "interrogate": [
+            "data/embedding-index-auditor"
+          ],
+          "challenge": [
+            "security/privacy-pii-auditor"
+          ],
+          "audit": [
+            "data/rag-retrieval-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "agent-tool-boundary-governance",
@@ -4987,6 +5281,7 @@
       ],
       "status": "active",
       "exploration": {
+        "profile": "discovery",
         "sources_default": "web-sourced",
         "round_budget": 8,
         "phases": {
@@ -5000,7 +5295,7 @@
           "challenge": [
             "research/study-design-reviewer"
           ],
-          "audit": [
+          "develop": [
             "research/thematic-analysis-auditor"
           ]
         }
@@ -5016,7 +5311,26 @@
         "research/competitor-landscape-auditor",
         "research/deep-research-protocol"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "research/deep-research-protocol"
+          ],
+          "interrogate": [
+            "research/market-segmentation-analyst"
+          ],
+          "challenge": [
+            "research/competitor-landscape-auditor"
+          ],
+          "develop": [
+            "design/product-positioning-architect"
+          ]
+        }
+      }
     },
     {
       "id": "pricing-packaging-strategy",
@@ -5040,7 +5354,26 @@
         "data/metric-definition-auditor",
         "design/landing-conversion-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "ops/campaign-experiment-planner"
+          ],
+          "interrogate": [
+            "data/metric-definition-auditor"
+          ],
+          "challenge": [
+            "data/experiment-analysis-auditor"
+          ],
+          "develop": [
+            "design/landing-conversion-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "search-intent-editorial-calendar",
@@ -5195,7 +5528,23 @@
         "arts/poetry-form-editor",
         "arts/musical-arrangement-planner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "dialectic",
+        "sources_default": "closed-book",
+        "round_budget": 5,
+        "phases": {
+          "explore": [
+            "arts/songwriting-structure-editor"
+          ],
+          "develop": [
+            "arts/poetry-form-editor"
+          ],
+          "draft": [
+            "arts/musical-arrangement-planner"
+          ]
+        }
+      }
     },
     {
       "id": "comic-page-pacing-layout",
@@ -5434,7 +5783,26 @@
         "research/visual-trend-triangulator",
         "research/deep-research-protocol"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "research/deep-research-protocol"
+          ],
+          "interrogate": [
+            "arts/moodboard-provenance-curator"
+          ],
+          "challenge": [
+            "research/visual-trend-triangulator"
+          ],
+          "develop": [
+            "arts/reference-technique-analyst"
+          ]
+        }
+      }
     },
     {
       "id": "editorial-visual-story-labels",
@@ -5615,7 +5983,26 @@
         "design/usability-test-planner",
         "research/source-contradiction-checker"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "design/usability-evidence-triangulator"
+          ],
+          "interrogate": [
+            "design/usability-test-planner"
+          ],
+          "challenge": [
+            "research/source-contradiction-checker"
+          ],
+          "develop": [
+            "design/interaction-pattern-benchmarker"
+          ]
+        }
+      }
     },
     {
       "id": "accessible-portable-ui-handoff",
@@ -5891,6 +6278,7 @@
       ],
       "status": "active",
       "exploration": {
+        "profile": "dialectic",
         "sources_default": "foils",
         "round_budget": 10,
         "phases": {
@@ -5898,11 +6286,11 @@
             "writing/concept-space-explorer"
           ],
           "interrogate": [
-            "writing/socratic-interlocutor",
-            "writing/doctrine-register"
+            "writing/socratic-interlocutor"
           ],
           "challenge": [
-            "writing/adversarial-reviewer"
+            "writing/adversarial-reviewer",
+            "writing/doctrine-register"
           ],
           "develop": [
             "writing/concept-development"

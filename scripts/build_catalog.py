@@ -27,6 +27,7 @@ STOP_WORDS: FrozenSet[str] = frozenset(
     {"the", "and", "for", "use", "not", "with", "from", "that", "this", "when", "are", "into"}
 )
 SKILL_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")
+EXPLORATION_PROFILES: Tuple[str, ...] = ("dialectic", "discovery", "architecture")
 EXPLORATION_SOURCE_MODES: FrozenSet[str] = frozenset({"closed-book", "foils", "web-sourced"})
 EXPLORATION_PHASE_ORDER: Tuple[str, ...] = ("explore", "interrogate", "challenge", "develop", "draft", "audit")
 JACCARD_BLOCKER_THRESHOLD = 0.70
@@ -220,6 +221,11 @@ def validate_exploration_metadata(packs: List[Dict[str, Any]], known_ids: Option
             errors.append(f"{label}: expected a JSON object")
             continue
 
+        raw_profile = spec.get("profile", "dialectic")
+        profile = raw_profile.strip() if isinstance(raw_profile, str) else raw_profile
+        if profile not in EXPLORATION_PROFILES:
+            errors.append(f"{label}.profile: expected one of {list(EXPLORATION_PROFILES)}, got {raw_profile!r}")
+
         src = str(spec.get("sources_default", "foils")).strip()
         if src not in EXPLORATION_SOURCE_MODES:
             errors.append(f"{label}.sources_default: expected one of {sorted(EXPLORATION_SOURCE_MODES)}, got {src!r}")
@@ -255,6 +261,8 @@ def validate_exploration_metadata(packs: List[Dict[str, Any]], known_ids: Option
             if not isinstance(ids, list) or not ids:
                 errors.append(f"{label}.phases.{phase}: expected a non-empty list of skill IDs")
                 continue
+            if len(ids) > 3:
+                errors.append(f"{label}.phases.{phase}: at most 3 skills per phase allowed, got {len(ids)}")
             for sid in ids:
                 if not isinstance(sid, str) or not SKILL_ID_RE.fullmatch(sid.strip()):
                     errors.append(f"{label}.phases.{phase}: invalid skill ID {sid!r}")

@@ -1452,36 +1452,10 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         '        <nav class="nav-links" aria-label="Site navigation">\n'
         f'          <a class="nav-link" href="{guide_href}">Guide</a>\n'
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
-        '          <div class="nav-disclosure" id="navContribute">\n'
-        '            <button class="nav-link nav-disclosure-trigger" id="contributeMenuBtn" type="button" aria-expanded="false" aria-controls="contributeMenuPanel">\n'
-        '              <svg class="nav-contrib-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 5.25v5.5M5.25 8h5.5"/></svg>\n'
-        '              <span>Contribute</span>\n'
-        '              <svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg>\n'
-        "            </button>\n"
-        f'            <div class="nav-popover" id="contributeMenuPanel" data-root="{html.escape(rel_root, quote=True)}" hidden>\n'
-        '              <div class="nav-popover-label">Contribute</div>\n'
-        '              <div class="nav-menu-row">\n'
-        f'                <a class="nav-menu-item" href="{suggest_href}">\n'
-        '                  <span class="nav-menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 11.5v5M9.5 14h5"/></svg></span>\n'
-        '                  <span class="nav-menu-copy"><span class="nav-menu-title">Suggest a skill</span><span class="nav-menu-desc">Open form or copy agent prompt</span></span>\n'
-        "                </a>\n"
-        '                <button class="nav-menu-copy-btn" type="button" data-copy-prompt="propose" aria-label="Copy skill proposal agent prompt">\n'
-        '                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>\n'
-        '                  <span>Copy prompt</span>\n'
-        "                </button>\n"
-        "              </div>\n"
-        '              <div class="nav-menu-row">\n'
-        f'                <a class="nav-menu-item" href="{contribute_href}">\n'
-        '                  <span class="nav-menu-icon is-verify" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 12.5l2.2 2.2L15.5 10"/><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"/></svg></span>\n'
-        '                  <span class="nav-menu-copy"><span class="nav-menu-title">Verify a skill (2&times;2)</span><span class="nav-menu-desc">Check coverage or copy agent prompt</span></span>\n'
-        "                </a>\n"
-        '                <button class="nav-menu-copy-btn" type="button" data-copy-prompt="verify" aria-label="Copy 2x2 verification agent prompt">\n'
-        '                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>\n'
-        '                  <span>Copy prompt</span>\n'
-        "                </button>\n"
-        "              </div>\n"
-        "            </div>\n"
-        "          </div>\n"
+        f'          <button class="nav-link nav-disclosure-trigger" id="contributeMenuBtn" type="button" aria-haspopup="dialog" data-root="{html.escape(rel_root, quote=True)}">\n'
+        '            <svg class="nav-contrib-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 5.25v5.5M5.25 8h5.5"/></svg>\n'
+        '            <span>Contribute</span>\n'
+        "          </button>\n"
         f'          <a class="nav-link" href="{about_href}">About</a>\n'
         "        </nav>\n"
         "      </div>\n"

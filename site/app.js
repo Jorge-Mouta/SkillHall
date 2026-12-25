@@ -324,6 +324,9 @@ const els = {
   advancedActiveCount: document.getElementById("advancedActiveCount"),
   advancedToolbar: document.getElementById("advancedToolbar"),
   bundlesSection: document.getElementById("bundlesSection"),
+  bundleWorkflowSwitch: document.getElementById("bundleWorkflowSwitch"),
+  bundleModeExecuteBtn: document.getElementById("bundleModeExecuteBtn"),
+  executeCountPill: document.getElementById("executeCountPill"),
   explorationModeToggle: document.getElementById("explorationModeToggle"),
   explorationCountPill: document.getElementById("explorationCountPill"),
   explorationBar: document.getElementById("explorationBar"),
@@ -1448,9 +1451,18 @@ function renderControlStates() {
   els.viewTableBtn.classList.toggle("active", isTable);
   els.viewTableBtn.setAttribute("aria-pressed", String(isTable));
 
+  if (els.bundleWorkflowSwitch) {
+    els.bundleWorkflowSwitch.hidden = !isBundles;
+  }
+  if (els.bundleModeExecuteBtn) {
+    els.bundleModeExecuteBtn.setAttribute("aria-pressed", String(!state.explorationMode));
+    els.bundleModeExecuteBtn.classList.toggle("is-on", !state.explorationMode);
+  }
+  if (els.executeCountPill) {
+    els.executeCountPill.textContent = String(state.curatedPacks.length);
+  }
   if (els.explorationModeToggle) {
-    els.explorationModeToggle.hidden = !isBundles;
-    els.explorationModeToggle.setAttribute("aria-checked", String(state.explorationMode));
+    els.explorationModeToggle.setAttribute("aria-pressed", String(state.explorationMode));
     els.explorationModeToggle.classList.toggle("is-on", state.explorationMode);
   }
   if (els.explorationCountPill) {
@@ -1492,8 +1504,8 @@ function renderControlStates() {
   }
   if (els.bundlesIntro) {
     els.bundlesIntro.textContent = state.explorationMode
-      ? "Exploration-ready bundles with multi-stage prompting."
-      : "Project bundles grouped by theme.";
+      ? "Diverge first — compare options and challenge assumptions before building."
+      : "Direct setup for clear tasks — load verified skills and ship fast.";
   }
 
   renderCopyModeControl();
@@ -4874,9 +4886,16 @@ function bindEvents() {
     renderSkillsView();
   });
 
+  if (els.bundleModeExecuteBtn) {
+    els.bundleModeExecuteBtn.addEventListener("click", () => {
+      if (!state.explorationMode) return;
+      setExplorationMode(false);
+    });
+  }
   if (els.explorationModeToggle) {
     els.explorationModeToggle.addEventListener("click", () => {
-      setExplorationMode(!state.explorationMode);
+      if (state.explorationMode) return;
+      setExplorationMode(true);
     });
   }
   if (els.explorationExitBtn) {

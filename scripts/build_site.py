@@ -1379,6 +1379,7 @@ def _render_static_navbar(rel_root: str, repo_url: str, sponsor_url: str) -> str
         f'          <a class="nav-link" href="{ver_href}">Verification</a>\n'
         '          <div class="nav-disclosure" id="navContribute">\n'
         '            <button class="nav-link nav-disclosure-trigger" id="contributeMenuBtn" type="button" aria-expanded="false" aria-controls="contributeMenuPanel">\n'
+        '              <svg class="nav-contrib-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 5.25v5.5M5.25 8h5.5"/></svg>\n'
         '              <span>Contribute</span>\n'
         '              <svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg>\n'
         "            </button>\n"

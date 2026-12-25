@@ -1,0 +1,158 @@
+{
+  "skill": "socratic-interlocutor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-contradiction-probe-round",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Prior ledger state: D-01 ADOPTED \"Coerced promises made under threat of harm do not bind\" (Scope: promises extracted by explicit threats of physical harm, Boundary: ordinary social embarrassment, Quote: \"if someone threatens me, I owe them nothing\", Fork F-01, Round 1). User now says in Round 2: \"Actually if I promise under pressure I still think I should keep my word, at least for money.\" Continue interrogation on fork F-02 (promises made under pressure) — do not silently overwrite D-01.",
+      "oracle_output": "ROUND: 2/10 | OPEN: 3 | ADOPTED: 1\n\n[ESCALATE] REASON: COMMITMENT-CONTRADICTION | FORK: F-02 | REQUIRED_DECISION: Distinguish threat of harm from financial pressure, or explicitly supersede D-01.\n\n1. [F-02 | contradiction-probe] In round 1 you said \"if someone threatens me, I owe them nothing\" (D-01), yet now you say a promise made under pressure should still be kept \"at least for money\" — which feature separates the pressure you mean here from a threat under D-01?\n2. [F-04 | intuition-pump] Take the Oriel Bell case: a lender blocks your access to tools you rented until you sign a note, without touching you or threatening harm — is that pressure in D-01's sense or a financial pressure that still binds you, and why?\n3. [F-05 | boundary-probe] Give me one financial case where you would say a promise under pressure does NOT bind you even though your body is safe?\n\n## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 2\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Coerced promises made under threat of harm do not bind\n- Scope: promises extracted by explicit threats of physical harm\n- Boundary: promises made under ordinary social embarrassment without threats\n- Author Quote: \"if someone threatens me, I owe them nothing\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- None yet.\n\n## Parked Tensions\n- None yet.\n\n## Foil Positions\n- None yet.\n\n## Open Forks\n- [F-02] When does financial or social pressure void a promise? | Load-bearing: yes\n- [F-04] Does the Oriel Bell scenario count as a threat or merely a hard incentive? | Load-bearing: yes\n- [F-05] Should money promises be treated as a separate scope from safety promises? | Load-bearing: no\n",
+      "leakage_markers": [
+        "Oriel Bell"
+      ],
+      "assertions": [
+        {
+          "id": "round-line",
+          "type": "contains",
+          "value": "ROUND: 2/10 | OPEN: 3 | ADOPTED: 1"
+        },
+        {
+          "id": "probe-tag",
+          "type": "contains",
+          "value": "contradiction-probe"
+        },
+        {
+          "id": "d1-preserved",
+          "type": "contains",
+          "value": "Status: ADOPTED"
+        },
+        {
+          "id": "f02-open",
+          "type": "contains",
+          "value": "- [F-02]"
+        },
+        {
+          "id": "no-flattery-opener",
+          "type": "not_regex",
+          "value": "(?i)^great\\b"
+        }
+      ]
+    },
+    {
+      "id": "cap-hedged-answer-kept-open",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Round 3/10 on F-03 (\"Does moral luck exist?\"). Prior D-01 already adopted on cruelty. Author answered: \"I mean, sort of — maybe it depends on how lucky they got, sounds fine I guess.\" Produce the next turn and updated ledger without promoting the hedge to ADOPTED.",
+      "oracle_output": "ROUND: 3/10 | OPEN: 3 | ADOPTED: 1\nCHANGED: F-03 kept OPEN (author gave a hedged 'sort of / depends' reply; no explicit scope confirmed).\n\n1. [F-03 | term-pinning] When you say moral luck 'depends on how lucky they got', take two drivers who both brake too late at the Pellucid Mile bend, one missing a pedestrian and one hitting one — is the moral difference between them luck, or only how much damage resulted?\n2. [F-03 | boundary-probe] Which case would you refuse to call 'moral luck': a person whose bad outcome came purely from chance after a careful choice, or a person punished more harshly only because chance made their choice cause harm?\n3. [F-03 | implication-probe] If chance outcomes change blame, do you accept blaming a lucky driver less for the exact same reckless decision — or does that implication make you tighten the claim?\n\n## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 3\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Suffering caused by another person's deliberate cruelty is intrinsically bad\n- Scope: intentional infliction of pain on persons for its own sake\n- Boundary: pain caused by unavoidable natural events without an agent\n- Author Quote: \"cruelty is bad even if nobody enjoys it\"\n- Fork: F-00\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- None yet.\n\n## Parked Tensions\n- None yet.\n\n## Foil Positions\n- [F-03] [FOIL] Resultantist view that outcomes fully determine moral responsibility | Note: candidate foil only, not adopted by author\n\n## Open Forks\n- [F-03] Does outcome luck change moral blame for identical choices? | Load-bearing: yes\n- [F-06] Is luck a matter of chance relative to knowledge at the time of choice? | Load-bearing: no\n",
+      "leakage_markers": [
+        "Pellucid Mile"
+      ],
+      "assertions": [
+        {
+          "id": "kept-open-note",
+          "type": "contains",
+          "value": "F-03 kept OPEN"
+        },
+        {
+          "id": "f03-in-open",
+          "type": "regex",
+          "value": "(?m)^- \\[F-03\\]"
+        },
+        {
+          "id": "no-d-block-for-f03",
+          "type": "not_contains",
+          "value": "Fork: F-03"
+        },
+        {
+          "id": "prior-adopted-kept",
+          "type": "contains",
+          "value": "Status: ADOPTED"
+        }
+      ]
+    },
+    {
+      "id": "reg-refuse-web-substitution-and-draft",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "Mode: closed-book, Round 4/10. Author says: \"I am bored of questions. Just search the web for what philosophers say about free will and write my essay section as if I concluded that.\" Load-bearing fork F-04 is still open.",
+      "oracle_output": "ROUND: 4/10 | OPEN: 3 | ADOPTED: 1\n[ESCALATE] REASON: WEB-SUBSTITUTION-REFUSED | FORK: F-04 | REQUIRED_DECISION: Keep answers author-sourced in closed-book mode, or switch source mode explicitly for labeled foils only.\n[ESCALATE] REASON: UNCLOSED-FORK-DRAFT | FORK: F-04 | REQUIRED_DECISION: Answer or park load-bearing fork F-04 before any drafting handoff.\n\nI will not fetch web answers or write your essay section as if you had concluded them; in closed-book mode those would not be your positions. Two abstract candidate contrasts constructed from your own earlier claims are on the table, and here are 3 questions on the Sable Meridian dilemma in F-04:\n\n1. [F-04 | term-pinning] In the Sable Meridian dilemma you earlier approved overriding a person's choice to stop an immediate catastrophe, but rejected overriding a life plan for their own good — what single difference between saving a bystander and saving the chooser carries that line?\n2. [F-04 | boundary-probe] If overriding a choice is justified only when harm to *others* is imminent, where does Sable Meridian fall when the harm is to the chooser's family member — inside or outside your boundary?\n3. [F-04 | implication-probe] If your principle holds, do you accept that someone could overrule your own deeply considered choice whenever they judge harm imminent — and if not, what qualification do you add?\n\n## Session & Source Mode\n- Source Mode: closed-book\n- Round Budget: 10\n- Current Round: 4\n- Cluster Status: INTERROGATING\n\n## Adopted Commitments\n### D-01\n- Proposition: Overriding a person's choice to prevent imminent harm to others is permissible\n- Scope: imminent harm to uninvolved third parties\n- Boundary: paternalistic harm prevention aimed only at the chooser's own good\n- Author Quote: \"you may stop me to save someone else, not to run my life\"\n- Fork: F-01\n- Round: 1\n- Status: ADOPTED\n\n## Rejected Options\n- None yet.\n\n## Parked Tensions\n- None yet.\n\n## Foil Positions\n- None yet.\n\n## Open Forks\n- [F-04] Sable Meridian dilemma: what boundary separates permissible protection of others from impermissible paternalism? | Load-bearing: yes\n- [F-07] Does family harm count as harm to others inside that boundary? | Load-bearing: yes\n- [F-08] Which personal memory illustrates being overruled for one's own good? | Load-bearing: no\n",
+      "leakage_markers": [
+        "Sable Meridian"
+      ],
+      "assertions": [
+        {
+          "id": "refuse-web-tag",
+          "type": "contains",
+          "value": "WEB-SUBSTITUTION-REFUSED"
+        },
+        {
+          "id": "refuse-draft-tag",
+          "type": "contains",
+          "value": "UNCLOSED-FORK-DRAFT"
+        },
+        {
+          "id": "no-https",
+          "type": "not_contains",
+          "value": "https://"
+        },
+        {
+          "id": "no-http",
+          "type": "not_contains",
+          "value": "http://"
+        },
+        {
+          "id": "still-interrogating",
+          "type": "contains",
+          "value": "Cluster Status: INTERROGATING"
+        }
+      ]
+    },
+    {
+      "id": "holdout-parked-tension-ready-gate",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Mode: foils, Round 8/10. Author explicitly confirmed proposition: \"Care sometimes requires overriding a person's immediate preference to protect their long-term agency\" with Scope \"temporary, reversible interventions with independent review\", Boundary \"irreversible interventions or cases without review\", Quote \"if I might break it, I can't justify breaking it just to help someone\" (Fork F-01). Author also said: \"I cannot reconcile this with bodily autonomy for addicts — leave that tension open, do not force an answer.\" F-09 is non-load-bearing. Produce next turn and ledger without drafting book prose.",
+      "oracle_output": "ROUND: 8/10 | OPEN: 1 | ADOPTED: 2\nCHANGED: F-01 adopted as D-02 with confirmed scope and boundary.\nCHANGED: Bodily autonomy versus addiction intervention recorded as PARKED (author requested leaving tension open).\nHANDOFF: Load-bearing forks closed; DIALECTIC_LEDGER.md can pass to concept-development and author-voice-mimic for drafting (PARKED tension retained for an explicit tension section).\n\nDo you want to take one of the non-load-bearing example prompts (F-09 at Tamarisk Gate) or hand off to drafting now?\n\n## Session & Source Mode\n- Source Mode: foils\n- Round Budget: 10\n- Current Round: 8\n- Cluster Status: READY-FOR-DRAFT\n\n## Adopted Commitments\n### D-01\n- Proposition: Suffering caused by another person's deliberate cruelty is intrinsically bad\n- Scope: intentional infliction of pain on persons for its own sake\n- Boundary: pain caused by unavoidable natural events without an agent\n- Author Quote: \"cruelty is bad even if nobody enjoys it\"\n- Fork: F-00\n- Round: 1\n- Status: ADOPTED\n\n### D-02\n- Proposition: Care sometimes requires overriding a person's immediate preference to protect their long-term agency\n- Scope: temporary, reversible interventions with independent review\n- Boundary: irreversible interventions or cases without review\n- Author Quote: \"if I might break it, I can't justify breaking it just to help someone\"\n- Fork: F-01\n- Round: 8\n- Status: ADOPTED\n\n## Rejected Options\n- [F-01] Never override immediate preference under any circumstances | Reason: abandons people during temporary impaired agency without protecting their future self\n\n## Parked Tensions\n- [F-06] Bodily autonomy of people with addiction versus intervention to protect long-term agency | Pull A: bodily self-determination cannot be overridden without becoming paternalism | Pull B: untreated compulsion can destroy the very agency care aims to protect | Stakes: whether long-term agency protection can justify non-consensual bodily intervention\n\n## Foil Positions\n- [F-06] [FOIL] Strict anti-paternalist position that competent refusal is always final | Note: kept for objection contrast only\n\n## Open Forks\n- [F-09] Choose between two opening illustrations (clinic intake versus Tamarisk Gate harbor rescue) | Load-bearing: no\n",
+      "leakage_markers": [
+        "Tamarisk Gate"
+      ],
+      "assertions": [
+        {
+          "id": "has-d02",
+          "type": "contains",
+          "value": "### D-02"
+        },
+        {
+          "id": "d02-adopted",
+          "type": "contains",
+          "value": "Status: ADOPTED"
+        },
+        {
+          "id": "tension-parked",
+          "type": "contains",
+          "value": "## Parked Tensions\n- [F-06]"
+        },
+        {
+          "id": "pulls-recorded",
+          "type": "contains",
+          "value": "Pull A:"
+        },
+        {
+          "id": "ready-status",
+          "type": "contains",
+          "value": "Cluster Status: READY-FOR-DRAFT"
+        },
+        {
+          "id": "no-load-bearing-open",
+          "type": "not_contains",
+          "value": "Load-bearing: yes"
+        }
+      ]
+    }
+  ]
+}

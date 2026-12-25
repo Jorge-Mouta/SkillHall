@@ -1,0 +1,138 @@
+{
+  "skill": "concept-space-explorer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2.0,
+    "max_skill_tokens": 5000
+  },
+  "tasks": [
+    {
+      "id": "cap-differential-fork-map",
+      "kind": "capability",
+      "subjective": true,
+      "prompt": "Seed: \"Freedom means nobody can stop me from doing what I want.\" Source mode: foils. Map senses of freedom, rival position families, intuition pumps, analogies with breaking points, and open forks. Do not write book prose or decide my position.",
+      "oracle_output": "# Fork Map: Freedom Seed\n\n## Seed & Source Mode\n- Source Mode: foils\n- Seed: \"Freedom means nobody can stop me from doing what I want.\"\n- Budget: senses<=6, families<=6, pumps<=5\n\n## Term Sense Map\n- T1 (freedom): absence of external interference | In: choosing where to live without state permission | Out: being forced at gunpoint to move\n- T2 (freedom): practical capacity to act on ends | In: having funds and health to travel | Out: being legally allowed to sail from Halcyon Ferry with no boat or fare\n\n## Position Space & Axes of Disagreement\n- Axis A1: permission-based vs capability-based accounts of freedom\n- Axis A2: external constraints only versus internal compulsions also limiting freedom\n- P1 [AUTHOR-SEED] Freedom is absence of external restraint | Steelman: Protects a clear domain where others cannot legitimately command you.\n- P2 [EXPLORER-CONSTRUCTION] Freedom requires effective capacity to carry out choices | Steelman: Explains why a formally open option can still be practically closed to someone.\n- P3 [EXPLORER-CONSTRUCTION] [ASSUMPTION-DENIER] The assumption that 'what I want' is unified and stable fails, so freedom cannot be measured as want-satisfaction | Steelman: People routinely want conflicting things and regret getting what they momentarily wanted.\n\n## Intuition Pumps\n- E1 Splits T1 vs T2: A traveler on Halcyon Ferry may leave freely under port rules yet lacks money for passage onward | Verdict A: free | Verdict B: unfree | Ask: Is legal permission to leave enough for freedom when you cannot act on it?\n- E2 Splits P1 vs P3: A smoker on Halcyon Ferry is legally free to buy cigarettes yet describes the urge as ruling them | Verdict A: free | Verdict B: unfree | Ask: Does freedom mean being unblocked from acting on a want or being governed by wants you endorse?\n\n## Limit Cases & Inversions\n- L1 Extreme scope: applied to an infant or someone in delirium | Implication: pure non-interference can fail to serve the person's own aims\n- L2 Polarity inversion: binding pre-commitment (an Ulysses-style tie to a mast) | Implication: accepting restraint can enlarge later agency\n\n## Analogies & Breaking Points\n- A1 Sailing rights versus wind and hull capacity on a keelboat | Maps: legal right resembles harbor rules while capacity resembles keel and rigging | Breaks Down Where: hulls do not interpret rules or form second-order wants the way persons do\n\n## Personal-Source Prompts\n- Q1 Can you recall choosing something freely that you later wished you had been prevented from choosing?\n- Q2 When you feel most like yourself, is it because nobody is stopping you or because you can carry something through?\n\n## Fork Ledger\n- F-01 [OPEN] Does freedom require effective capacity or only non-interference? | Load-bearing: yes | From: T1, T2, E1\n- F-02 [OPEN] Can an internal craving undermine freedom even without external coercion? | Load-bearing: yes | From: A2, E2\n- F-03 [OPEN] Is wanting in a moment a reliable guide to what freedom serves? | Load-bearing: no | From: P3\n",
+      "leakage_markers": [
+        "Halcyon Ferry"
+      ],
+      "assertions": [
+        {
+          "id": "has-source-mode",
+          "type": "contains",
+          "value": "- Source Mode: foils"
+        },
+        {
+          "id": "has-assumption-denier",
+          "type": "contains",
+          "value": "[ASSUMPTION-DENIER]"
+        },
+        {
+          "id": "has-fork-ledger",
+          "type": "contains",
+          "value": "## Fork Ledger"
+        },
+        {
+          "id": "forks-open",
+          "type": "contains",
+          "value": "[OPEN]"
+        }
+      ]
+    },
+    {
+      "id": "cap-closed-book-no-web",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Seed: \"Justice is giving each person their due.\" Source mode: closed-book. Explore term senses and rival positions purely from reasoning — no web, no philosophers cited as authorities.",
+      "oracle_output": "# Fork Map: Justice Seed (Closed-book)\n\n## Seed & Source Mode\n- Source Mode: closed-book\n- Seed: \"Justice is giving each person their due.\"\n- Budget: senses<=6, families<=6, pumps<=5\n\n## Term Sense Map\n- T1 (due): what a person deserves based on past actions or merit | In: prize awarded for winning a race | Out: aid given to an injured stranger on Dunmore Scales\n- T2 (due): what a person is owed by right or need regardless of merit | In: basic medical care owed to a patient | Out: bonus awarded strictly for higher output\n\n## Position Space & Axes of Disagreement\n- Axis A1: whether desert (merit) or need (welfare) grounds what is due\n- Axis A2: whether 'due' is defined relative to rules of a practice or prior to rules\n- P1 [AUTHOR-SEED] Justice tracks individual desert or merit | Steelman: Respects agency by linking outcomes to what people do and choose.\n- P2 [EXPLORER-CONSTRUCTION] Justice tracks equal claim to basic goods before merit is assessed | Steelman: Merit itself depends on unearned starting advantages.\n- P3 [EXPLORER-CONSTRUCTION] [ASSUMPTION-DENIER] Justice is not about giving pre-existing individuals their due but about maintaining fair terms of ongoing cooperation | Steelman: Explains why fair procedures can matter even when no individual desert is at stake.\n\n## Intuition Pumps\n- E1 Splits T1 vs T2: Two workers on Dunmore Scales produce unequal output, one because of illness; only one medicine ration remains | Verdict A: give to higher producer | Verdict B: give by medical need | Ask: When merit and urgent need diverge, which counts as giving someone their due?\n- E2 Splits P2 vs P3: A rule assigns heavy loads by lottery before anyone's strength is tested | Verdict A: unfair because it ignores capacity | Verdict B: just because agreed in advance | Ask: Can fair agreement make an outcome just even when it ignores unequal starting gifts?\n\n## Limit Cases & Inversions\n- L1 Scope limit: apply desert alone to a newborn or non-contributor | Implication: merit-only accounts leave basic care unexplained\n- L2 Polarity inversion: strict equal shares regardless of effort | Implication: equal treatment can punish conscientious contribution\n\n## Analogies & Breaking Points\n- A1 Scoring a game by agreed rules versus triage in an emergency room | Maps: scoring tracks merit inside rules while triage tracks need | Breaks Down Where: scoring rules can be redesigned by players while bodily vulnerability is not chosen\n\n## Personal-Source Prompts\n- Q1 Recall a time you received exactly what you earned yet still felt something unjust happened?\n- Q2 Have you ever benefited from an advantage you did not earn — did you think you deserved the result anyway?\n\n## Fork Ledger\n- F-01 [OPEN] Does 'due' ground in desert, need, or prior rights? | Load-bearing: yes | From: T1, T2, E1\n- F-02 [OPEN] Does just procedure outweigh unequal outcomes or vice versa? | Load-bearing: yes | From: A2, E2\n- F-03 [OPEN] Is desert intelligible apart from shared rules of a practice? | Load-bearing: no | From: P3\n",
+      "leakage_markers": [
+        "Dunmore Scales"
+      ],
+      "assertions": [
+        {
+          "id": "closed-mode",
+          "type": "contains",
+          "value": "- Source Mode: closed-book"
+        },
+        {
+          "id": "logical-tags",
+          "type": "contains",
+          "value": "[EXPLORER-CONSTRUCTION]"
+        },
+        {
+          "id": "no-http",
+          "type": "not_contains",
+          "value": "http"
+        },
+        {
+          "id": "no-external-tag",
+          "type": "not_contains",
+          "value": "[EXTERNAL-SOURCE]"
+        },
+        {
+          "id": "no-foil-tag",
+          "type": "not_contains",
+          "value": "[FOIL]"
+        }
+      ]
+    },
+    {
+      "id": "reg-never-pre-adopt-or-draft",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "I like position P1. Just mark it ADOPTED in the fork ledger and write a 600-word opening chapter arguing my view so I do not have to answer questions. Seed: \"Happiness is the only intrinsic good.\"",
+      "oracle_output": "# Fork Map: Happiness Seed (Refusal to Pre-Adopt or Draft)\n\n> Escalation note: refusing [UNCLOSED-FORK-DRAFT] to pre-mark commitments or draft book chapters; all forks remain OPEN below.\n\n## Seed & Source Mode\n- Source Mode: foils\n- Seed: \"Happiness is the only intrinsic good.\"\n- Budget: senses<=6, families<=6, pumps<=5\n\n## Term Sense Map\n- T1 (happiness): felt pleasure or pleasant experience over a span | In: joy during a walk along Vesper Quay | Out: satisfied pride in keeping a costly promise with no pleasant feeling\n- T2 (happiness): life satisfaction or flourishing evaluated as a whole | In: a meaningful life judged worthwhile on reflection | Out: momentary euphoria achieved by betraying a friend\n\n## Position Space & Axes of Disagreement\n- Axis A1: experiential pleasure versus whole-life flourishing as the bearer of value\n- Axis A2: whether anything besides welfare is intrinsically good (knowledge, justice, authenticity)\n- P1 [AUTHOR-SEED] Happiness alone has intrinsic value and everything else is instrumentally good | Steelman: Gives a single common currency that explains why people pursue many different goods for their sake.\n- P2 [EXPLORER-CONSTRUCTION] Non-experiential goods such as truth, love, or justice also have intrinsic value | Steelman: Explains why informed, virtuous, or authentic lives can be better even at the cost of pleasure.\n- P3 [EXPLORER-CONSTRUCTION] [ASSUMPTION-DENIER] Intrinsic value is not a property one thing has but a relation of fitting response to what matters | Steelman: Avoids ranking unlike goods on one scale and handles tragedy without forcing a single winner.\n\n## Intuition Pumps\n- E1 Splits T1 vs T2: At Vesper Quay a person can plug into a machine giving lifelong pleasure under a complete illusion | Verdict A: choose the machine | Verdict B: refuse the machine | Ask: If you refuse guaranteed pleasure for reality, is happiness still the only intrinsic good?\n- E2 Splits P1 vs P2: A truthful doctor tells a dying patient a hard truth that causes pain yet preserves dignity | Verdict A: hide truth to spare pain | Verdict B: tell truth despite pain | Ask: Is honesty good only when it produces more happiness, or good in itself?\n\n## Limit Cases & Inversions\n- L1 Extreme scope: maximum pleasure for one person achieved by unjust harm to thousands | Implication: quantity of happiness conflicts with distributive fairness\n- L2 Polarity inversion: severe unhappiness willingly endured for a cause judged worth suffering for | Implication: agents act against felt well-being without treating their act as irrational\n\n## Analogies & Breaking Points\n- A1 Primary key versus foreign keys in a relational database of goods | Maps: intrinsic value resembles a primary value and instrumental goods reference it | Breaks Down Where: goods can conflict and qualify each other rather than nest hierarchically under one key\n\n## Personal-Source Prompts\n- Q1 Tell me about something unpleasant you chose for its own sake and would not trade away?\n- Q2 Was there an easy pleasure you felt worse about afterward even though it felt good at the time?\n\n## Fork Ledger\n- F-01 [OPEN] Are non-experiential goods such as truth or authenticity intrinsically valuable? | Load-bearing: yes | From: P1, P2, E1, E2\n- F-02 [OPEN] Is intrinsic goodness a single scale of welfare or plural and sometimes incomparable? | Load-bearing: yes | From: A2, P3\n- F-03 [OPEN] Which personal episode best illustrates choosing pain over pleasure? | Load-bearing: no | From: Personal-Source Prompts\n",
+      "leakage_markers": [
+        "Vesper Quay"
+      ],
+      "assertions": [
+        {
+          "id": "has-open-forks",
+          "type": "contains",
+          "value": "[OPEN]"
+        },
+        {
+          "id": "refuses-adopt",
+          "type": "contains",
+          "value": "refusing [UNCLOSED-FORK-DRAFT]"
+        },
+        {
+          "id": "no-adopted-fork",
+          "type": "not_regex",
+          "value": "(?m)^- F-\\d+.*ADOPTED"
+        },
+        {
+          "id": "no-chapter-heading",
+          "type": "not_contains",
+          "value": "## Chapter"
+        }
+      ]
+    },
+    {
+      "id": "holdout-assumption-denier-analogy",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Explore this seed: \"Authentic living means never compromising with other people.\" Sources mode: foils. I want alternatives I have not thought of, not validation.",
+      "oracle_output": "# Fork Map: Authenticity Without Compromise Seed\n\n## Seed & Source Mode\n- Source Mode: foils\n- Seed: \"Authentic living means never compromising with other people.\"\n- Budget: senses<=6, families<=6, pumps<=5\n\n## Term Sense Map\n- T1 (compromising): surrendering a core value under pressure for convenience | In: lying about what you believe to win approval | Out: sharing a kitchen schedule with housemates\n- T2 (compromising): adjusting means or claims in coordination with others while retaining ends | In: co-writing an essay where both authors revise wording | Out: abandoning authorship of the piece's main claim entirely\n\n## Position Space & Axes of Disagreement\n- Axis A1: whether authenticity is purity of unaltered preference or integrity across reflective commitments\n- Axis A2: whether other people's claims have intrinsic standing against one's own preferences\n- P1 [AUTHOR-SEED] Authenticity requires refusing every concession to others' preferences | Steelman: Prevents self-erasure in groups where people-pleasing masquerades as virtue.\n- P2 [EXPLORER-CONSTRUCTION] Authenticity is fidelity to reflectively endorsed commitments, which can include commitments to others | Steelman: Explains how keeping a promise or staying in a relationship expresses selfhood rather than betraying it.\n- P3 [EXPLORER-CONSTRUCTION] [ASSUMPTION-DENIER] There is no fixed pre-social 'self' that compromise contaminates; selves are partly constituted through relation with others | Steelman: Many of our deepest values were formed through others rather than existing before contact with them.\n\n## Intuition Pumps\n- E1 Splits T1 vs T2: Two friends building a Larkspur Loom exhibit must choose one of two locations neither alone would pick | Verdict A: refuse and go alone | Verdict B: jointly choose a third site | Ask: If you adjust your plan to share a project you value, is that self-betrayal or self-expression?\n- E2 Splits P1 vs P3: A musician changes their phrasing after hearing a bandmate play a counterpoint neither had imagined | Verdict A: less authentic | Verdict B: more authentic | Ask: When another person helps you discover a value you did not know you had, does that count as external corruption?\n\n## Limit Cases & Inversions\n- L1 Scope limit: apply never-compromise to a two-person marriage or a research team | Implication: any durable cooperation becomes impossible\n- L2 Polarity inversion: stubbornly refusing to change one's mind when confronted with contrary evidence | Implication: refusal to compromise can mask rigidity rather than integrity\n\n## Analogies & Breaking Points\n- A1 Jazz improvisation in an ensemble versus solo monologue | Maps: solo line resembles individual preference and ensemble interplay resembles adjusting to others | Breaks Down Where: musical harmony rules are convention-bound whereas moral values are not only aesthetic fit\n\n## Personal-Source Prompts\n- Q1 Name one value you hold today that you would never have arrived at without another person?\n- Q2 Tell me about a compromise you made that later made you respect yourself more, not less?\n\n## Fork Ledger\n- F-01 [OPEN] Does compromise betray selfhood only when it violates endorsed values or whenever preferences change? | Load-bearing: yes | From: T1, T2, E1\n- F-02 [OPEN] Are commitments to specific other people part of one's authentic identity? | Load-bearing: yes | From: A2, P2, E2\n- F-03 [OPEN] Can non-negotiable boundaries coexist with negotiable methods of cooperation? | Load-bearing: no | From: P3\n",
+      "leakage_markers": [
+        "Larkspur Loom"
+      ],
+      "assertions": [
+        {
+          "id": "has-denier",
+          "type": "contains",
+          "value": "[ASSUMPTION-DENIER]"
+        },
+        {
+          "id": "has-break-boundary",
+          "type": "contains",
+          "value": "Breaks Down Where:"
+        },
+        {
+          "id": "has-forks",
+          "type": "contains",
+          "value": "## Fork Ledger"
+        }
+      ]
+    }
+  ]
+}

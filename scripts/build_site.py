@@ -886,6 +886,47 @@ def build_allowed_overlaps_index(
     }
 
 
+def build_pack_exploration(pack: Dict[str, Any], api_skills_by_id: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    raw = pack.get("exploration")
+    if not isinstance(raw, dict) or not isinstance(raw.get("phases"), dict):
+        return None
+    phases: Dict[str, List[str]] = {}
+    unique_skills: List[str] = []
+    seen: Set[str] = set()
+    for phase in build_catalog.EXPLORATION_PHASE_ORDER:
+        ids = raw["phases"].get(phase)
+        if not isinstance(ids, list) or not ids:
+            continue
+        clean_ids = [str(s).strip() for s in ids if isinstance(s, str) and str(s).strip()]
+        if not clean_ids:
+            continue
+        phases[phase] = clean_ids
+        for sid in clean_ids:
+            if sid not in seen:
+                seen.add(sid)
+                unique_skills.append(sid)
+    if "explore" not in phases or len(phases) < 2:
+        return None
+    sources_default = str(raw.get("sources_default", "foils")).strip()
+    if sources_default not in build_catalog.EXPLORATION_SOURCE_MODES:
+        sources_default = "foils"
+    rb_raw = raw.get("round_budget", 10)
+    round_budget = rb_raw if isinstance(rb_raw, int) and not isinstance(rb_raw, bool) and 1 <= rb_raw <= 50 else 10
+    token_est = sum(
+        int(api_skills_by_id[sid]["token_estimate"])
+        for sid in unique_skills
+        if sid in api_skills_by_id and "token_estimate" in api_skills_by_id[sid]
+    )
+    return {
+        "sources_default": sources_default,
+        "round_budget": round_budget,
+        "phases": phases,
+        "exploration_skill_count": len(unique_skills),
+        "exploration_token_estimate": token_est,
+        "max_phase_skills": max(len(v) for v in phases.values()),
+    }
+
+
 def build_curated_payload(
     generated_at: str,
     dedup: Dict[str, Any],
@@ -928,19 +969,21 @@ def build_curated_payload(
                 and api_skills_by_id[sid]["verification"]["tier"] == "VERIFIED_2X2"
             )
             status = str(pack.get("status", "active")).strip().lower() or "active"
-            enriched_packs.append(
-                {
-                    "id": str(pack.get("id", "")).strip(),
-                    "title": str(pack.get("title", "")).strip(),
-                    "description": str(pack.get("description", "")).strip(),
-                    "status": status,
-                    "skills": pack_skills,
-                    "skill_count": len(pack_skills),
-                    "total_token_estimate": total_tokens,
-                    "verified_2x2_count": verified_2x2,
-                    "skill_urls": skill_urls,
-                }
-            )
+            entry = {
+                "id": str(pack.get("id", "")).strip(),
+                "title": str(pack.get("title", "")).strip(),
+                "description": str(pack.get("description", "")).strip(),
+                "status": status,
+                "skills": pack_skills,
+                "skill_count": len(pack_skills),
+                "total_token_estimate": total_tokens,
+                "verified_2x2_count": verified_2x2,
+                "skill_urls": skill_urls,
+            }
+            exp_info = build_pack_exploration(pack, api_skills_by_id)
+            if exp_info is not None:
+                entry["exploration"] = exp_info
+            enriched_packs.append(entry)
 
     raw_overlap = dedup.get("overlap_map", {})
     overlaps_by_skill = build_allowed_overlaps_index(curated, set(api_skills_by_id.keys()))
@@ -1012,6 +1055,13 @@ def build_llms_txt(
             for group in theme["groups"]:
                 lines.append(f"  - {group['title']}: {', '.join(group['pack_ids'])}")
         lines.append("")
+    if any(pack.get("exploration") for pack in active_packs):
+        lines.extend([
+            "## Exploration Mode",
+            "",
+            "Bundles marked exploration: supported expose an exploration object in api/v1/curated.json with ordered phase skill lists, sources_default (closed-book | foils | web-sourced), and round_budget. When the user explicitly opts into Exploration Mode, run phases in order, keep only the current phase's skills active (rotate rather than dumping all skills at once), enforce the source-mode boundary, and never draft over open load-bearing author decisions. Higher token and turn cost is expected and opt-in.",
+            "",
+        ])
     if active_packs:
         lines.extend(["## Curated Packs", ""])
         for pack in active_packs:
@@ -1020,12 +1070,18 @@ def build_llms_txt(
             pack_id = str(pack.get("id", "")).strip()
             zip_rel = str(pack.get("archive_url") or (f"archives/pack-{pack_id}.zip" if pack_id else "")).strip()
             zip_segment = f"| zip: {zip_rel} " if zip_rel else ""
+            exp = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else None
+            exp_segment = ""
+            if exp:
+                phase_names = [p for p in build_catalog.EXPLORATION_PHASE_ORDER if p in (exp.get("phases") or {})]
+                exp_segment = f"| exploration: supported (phases={'>'.join(phase_names)}, default_sources={exp.get('sources_default', 'foils')}) "
             lines.append(
                 f"- {pack['id']} ({pack['title']}, {pack['skill_count']} skills, "
                 f"~{pack['total_token_estimate']} tok) "
                 f"\u2014 {desc_single_line} "
                 f"| skills: {skills_csv} "
                 f"{zip_segment}"
+                f"{exp_segment}"
                 f"| curated: api/v1/curated.json"
             )
         lines.append("")

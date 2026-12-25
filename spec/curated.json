@@ -348,7 +348,9 @@
     "ops.project_build_progress_reconciliation": "Reconcile reported project progress against observed commits, closed definition-of-done gates, CI results, and issue logs, flagging vapor progress and critical-path drift.",
     "ops.acceptance_signoff_cutover_planning": "Produce a fail-closed go/no-go acceptance and cutover plan with UAT sign-off evidence, freeze window, cutover sequence, and rollback triggers.",
     "ops.project_handover_closure_packet": "Assemble a delivery-to-operations handover and project closure packet with asset inventory, known limitations, open issues, owner acceptance, and archived decisions.",
-    "ops.project_retrospective_decision_audit": "Audit a completed project against charter outcome, estimates, assumptions, scope changes, and observed evidence, producing owner-bound process actions."
+    "ops.project_retrospective_decision_audit": "Audit a completed project against charter outcome, estimates, assumptions, scope changes, and observed evidence, producing owner-bound process actions.",
+    "writing.concept_space_exploration": "Map conceptual space around a philosophical seed into term senses, rival position families, differential intuition pumps, analogies with breaking points, and open forks.",
+    "writing.socratic_interrogation": "Interrogate an author's philosophical intuition through differential questions, eliciting commitments from the author and recording explicit dispositions in a verified ledger."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -860,7 +862,9 @@
       "job_id": "writing.concept_development",
       "replaces": [],
       "complements": [
-        "writing/doctrine-register"
+        "writing/doctrine-register",
+        "writing/concept-space-explorer",
+        "writing/socratic-interlocutor"
       ]
     },
     "writing/sweep-record": {
@@ -3458,6 +3462,25 @@
         "ops/project-assumption-and-risk-ledger",
         "ops/scope-change-impact-assessor"
       ]
+    },
+    "writing/concept-space-explorer": {
+      "job_id": "writing.concept_space_exploration",
+      "replaces": [],
+      "complements": [
+        "writing/socratic-interlocutor",
+        "writing/concept-development",
+        "writing/doctrine-register"
+      ]
+    },
+    "writing/socratic-interlocutor": {
+      "job_id": "writing.socratic_interrogation",
+      "replaces": [],
+      "complements": [
+        "writing/concept-space-explorer",
+        "writing/adversarial-reviewer",
+        "writing/doctrine-register",
+        "writing/concept-development"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -3991,9 +4014,38 @@
         "writing/claim-evidence-auditor",
         "writing/technical-prose-editor",
         "writing/author-voice-mimic",
-        "writing/structure-style-linter"
+        "writing/structure-style-linter",
+        "writing/concept-space-explorer",
+        "writing/socratic-interlocutor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "sources_default": "foils",
+        "round_budget": 10,
+        "phases": {
+          "explore": [
+            "writing/concept-space-explorer"
+          ],
+          "interrogate": [
+            "writing/socratic-interlocutor"
+          ],
+          "challenge": [
+            "writing/adversarial-reviewer"
+          ],
+          "develop": [
+            "writing/conceptual-architect"
+          ],
+          "draft": [
+            "writing/author-voice-mimic"
+          ],
+          "audit": [
+            "writing/consistency-auditor",
+            "writing/claim-evidence-auditor",
+            "writing/technical-prose-editor",
+            "writing/structure-style-linter"
+          ]
+        }
+      }
     },
     {
       "id": "universal-ai-auditing-suite",
@@ -4917,9 +4969,29 @@
         "research/customer-discovery-interviewer",
         "research/interview-guide-designer",
         "research/thematic-analysis-auditor",
-        "research/study-design-reviewer"
+        "research/study-design-reviewer",
+        "research/deep-research-protocol"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "sources_default": "web-sourced",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "research/deep-research-protocol"
+          ],
+          "interrogate": [
+            "research/interview-guide-designer",
+            "research/customer-discovery-interviewer"
+          ],
+          "challenge": [
+            "research/study-design-reviewer"
+          ],
+          "audit": [
+            "research/thematic-analysis-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "market-segmentation-positioning",
@@ -5787,6 +5859,52 @@
         "ops/deployment-health-verifier"
       ],
       "status": "active"
+    },
+    {
+      "id": "dialectic-to-manuscript",
+      "title": "Dialectic to Manuscript",
+      "description": "Move from a raw philosophical intuition to a rigorous manuscript without outsourcing your beliefs: map the conceptual terrain, interrogate commitments from the author's own answers, stress-test surviving claims, and draft in the author's voice. Designed for Exploration Mode with phase rotation, explicit source-mode boundaries, and gates that block drafting over open load-bearing questions.",
+      "skills": [
+        "writing/concept-space-explorer",
+        "writing/socratic-interlocutor",
+        "writing/concept-development",
+        "writing/doctrine-register",
+        "writing/adversarial-reviewer",
+        "writing/conceptual-architect",
+        "writing/author-voice-mimic",
+        "writing/consistency-auditor",
+        "writing/technical-prose-editor",
+        "writing/anti-slop-editor"
+      ],
+      "status": "active",
+      "exploration": {
+        "sources_default": "foils",
+        "round_budget": 10,
+        "phases": {
+          "explore": [
+            "writing/concept-space-explorer"
+          ],
+          "interrogate": [
+            "writing/socratic-interlocutor",
+            "writing/doctrine-register"
+          ],
+          "challenge": [
+            "writing/adversarial-reviewer"
+          ],
+          "develop": [
+            "writing/concept-development"
+          ],
+          "draft": [
+            "writing/conceptual-architect",
+            "writing/author-voice-mimic"
+          ],
+          "audit": [
+            "writing/consistency-auditor",
+            "writing/technical-prose-editor",
+            "writing/anti-slop-editor"
+          ]
+        }
+      }
     }
   ],
   "themes": [
@@ -6261,7 +6379,8 @@
             "longform-editor",
             "philosophical-writing-craft",
             "longform-manuscript-ops",
-            "research-compendia-and-style-contracts"
+            "research-compendia-and-style-contracts",
+            "dialectic-to-manuscript"
           ]
         },
         {

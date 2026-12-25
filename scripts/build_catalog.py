@@ -27,6 +27,8 @@ STOP_WORDS: FrozenSet[str] = frozenset(
     {"the", "and", "for", "use", "not", "with", "from", "that", "this", "when", "are", "into"}
 )
 SKILL_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")
+EXPLORATION_SOURCE_MODES: FrozenSet[str] = frozenset({"closed-book", "foils", "web-sourced"})
+EXPLORATION_PHASE_ORDER: Tuple[str, ...] = ("explore", "interrogate", "challenge", "develop", "draft", "audit")
 JACCARD_BLOCKER_THRESHOLD = 0.70
 JACCARD_WARN_THRESHOLD = 0.45
 
@@ -205,6 +207,69 @@ def validate_pack_themes(themes: Any, packs: List[Dict[str, Any]]) -> List[str]:
     return errors
 
 
+def validate_exploration_metadata(packs: List[Dict[str, Any]], known_ids: Optional[Set[str]] = None) -> List[str]:
+    """Validate optional pack exploration metadata used by Exploration Mode."""
+    errors: List[str] = []
+    for pack in packs:
+        if not isinstance(pack, dict) or "exploration" not in pack:
+            continue
+        pack_id = str(pack.get("id", "<unknown>"))
+        label = f"curated.packs[{pack_id}].exploration"
+        spec = pack.get("exploration")
+        if not isinstance(spec, dict):
+            errors.append(f"{label}: expected a JSON object")
+            continue
+
+        src = str(spec.get("sources_default", "foils")).strip()
+        if src not in EXPLORATION_SOURCE_MODES:
+            errors.append(f"{label}.sources_default: expected one of {sorted(EXPLORATION_SOURCE_MODES)}, got {src!r}")
+        rb = spec.get("round_budget", 10)
+        if not isinstance(rb, int) or isinstance(rb, bool) or not (1 <= rb <= 50):
+            errors.append(f"{label}.round_budget: expected an integer between 1 and 50, got {rb!r}")
+
+        phases = spec.get("phases")
+        if not isinstance(phases, dict) or not phases:
+            errors.append(f"{label}.phases: expected a non-empty JSON object")
+            continue
+
+        unknown_phases = sorted(set(phases.keys()) - set(EXPLORATION_PHASE_ORDER))
+        if unknown_phases:
+            errors.append(f"{label}.phases: unknown phase names {unknown_phases!r}; allowed {list(EXPLORATION_PHASE_ORDER)}")
+
+        nonempty = [p for p in EXPLORATION_PHASE_ORDER if isinstance(phases.get(p), list) and phases.get(p)]
+        if len(nonempty) < 2:
+            errors.append(f"{label}.phases: need at least 2 non-empty phases")
+        if not (isinstance(phases.get("explore"), list) and phases.get("explore")):
+            errors.append(f"{label}.phases: exploration mode requires a non-empty 'explore' phase")
+
+        pack_skills = {
+            str(s).strip()
+            for s in (pack.get("skills") if isinstance(pack.get("skills"), list) else [])
+            if isinstance(s, str) and s.strip()
+        }
+        seen_skills: Dict[str, str] = {}
+        for phase in EXPLORATION_PHASE_ORDER:
+            if phase not in phases:
+                continue
+            ids = phases[phase]
+            if not isinstance(ids, list) or not ids:
+                errors.append(f"{label}.phases.{phase}: expected a non-empty list of skill IDs")
+                continue
+            for sid in ids:
+                if not isinstance(sid, str) or not SKILL_ID_RE.fullmatch(sid.strip()):
+                    errors.append(f"{label}.phases.{phase}: invalid skill ID {sid!r}")
+                    continue
+                clean = sid.strip()
+                if known_ids is not None and clean not in known_ids:
+                    errors.append(f"{label}.phases.{phase}: unknown skill '{clean}'")
+                if clean not in pack_skills:
+                    errors.append(f"{label}.phases.{phase}: skill '{clean}' is not listed in pack.skills")
+                if clean in seen_skills:
+                    errors.append(f"{label}.phases: skill '{clean}' appears in both '{seen_skills[clean]}' and '{phase}'")
+                seen_skills[clean] = phase
+    return errors
+
+
 def validate_curation_and_dedup(
     skills_root: Path,
     scanned_skills: List[Tuple[Path, Path, dict, str]],
@@ -320,6 +385,7 @@ def validate_curation_and_dedup(
 
         if "themes" in curated:
             blockers.extend(validate_pack_themes(curated["themes"], packs))
+        blockers.extend(validate_exploration_metadata(packs, known_ids))
 
         # Check A: allowed_overlaps existence.
         allowed_pairs, overlap_ids = _extract_allowed_overlaps(curated, blockers)

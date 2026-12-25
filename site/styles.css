@@ -7389,6 +7389,15 @@ button.overlap-target-chip:hover {
   min-width: 0;
 }
 
+@media (min-width: 761px) {
+  .bundles-toolbar-intro {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+}
+
 .workflow-seg-btn {
   display: inline-flex;
   align-items: center;
@@ -7688,6 +7697,45 @@ button.overlap-target-chip:hover {
   background: var(--brand-soft-hover);
 }
 
+.bundle-card-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.bundle-card-mode-btn {
+  position: relative;
+  min-height: 28px;
+  padding: 2px 0 5px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 510;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.bundle-card-mode-btn:hover {
+  color: var(--text);
+}
+
+.bundle-card-mode-btn[aria-pressed="true"] {
+  color: var(--brand-text);
+  border-bottom-color: var(--brand);
+}
+
+.bundle-card-mode-btn:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+}
+
 .bundle-exploration-note {
   margin: 0;
   padding-top: 8px;
@@ -7894,6 +7942,10 @@ button.overlap-target-chip:hover {
     flex: 1 1 0;
     min-height: 44px;
   }
+  .bundle-card-mode-btn {
+    min-height: 44px;
+    padding: 8px 4px;
+  }
   .exploration-toggle-btn,
   .exploration-exit-btn,
   .exploration-bar-back,
@@ -7949,7 +8001,12 @@ button.overlap-target-chip:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bundle-card-mode-btn,
   .workflow-seg-btn,
+  .bundle-card-mode-btn {
+    min-height: 44px;
+    padding: 8px 4px;
+  }
   .exploration-toggle-btn,
   .exploration-toggle-dot,
   .exploration-exit-btn,

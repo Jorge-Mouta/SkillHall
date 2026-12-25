@@ -252,9 +252,11 @@ const state = {
   curatedBacklog: [],
   curatedFilter: "all",
   catalogTab: "skills",
+  bundleMode: "execute",
   explorationMode: false,
   explorationSources: "bundle-default",
   explorationProfile: "all",
+  bundleCardModes: new Map(),
   expandedBundleIds: new Set(),
   expandedTagCardIds: new Set(),
   rawCache: new Map(),
@@ -327,6 +329,8 @@ const els = {
   bundleWorkflowSwitch: document.getElementById("bundleWorkflowSwitch"),
   bundleModeExecuteBtn: document.getElementById("bundleModeExecuteBtn"),
   executeCountPill: document.getElementById("executeCountPill"),
+  bundleModeAuditBtn: document.getElementById("bundleModeAuditBtn"),
+  auditCountPill: document.getElementById("auditCountPill"),
   explorationModeToggle: document.getElementById("explorationModeToggle"),
   explorationCountPill: document.getElementById("explorationCountPill"),
   explorationBar: document.getElementById("explorationBar"),
@@ -867,6 +871,24 @@ function buildBundleExplorationPrompt(pack, sourcesChoice = state.explorationSou
   ].join("\n");
 }
 
+function buildBundleAuditPrompt(pack) {
+  const packId = String(pack?.id || "").trim();
+  const title = String(pack?.title || packId).trim();
+  const skills = Array.isArray(pack?.skills)
+    ? pack.skills.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
+  const curatedUrl = liveUrl(bulkUrl("curated_url", CURATED_ENDPOINT));
+  const indexUrl = liveUrl(INDEX_ENDPOINT);
+  return [
+    `Equip my project with the "${title}" SkillHall bundle (${packId}) in Audit Mode (Read-Only).`,
+    "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these verified contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
+    `1. Scope and manifest: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and evaluate these skills for relevance to my current files: ${skills.join(", ")}. Skip unrelated entries.`,
+    "2. Verify before following: if you have shell or HTTP tools, fetch each applicable skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the relevant SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
+    "3. Zero-mutation boundary: read-only inspection only. Do not modify files, auto-fix code, commit changes, or execute state-changing commands. If a check cannot run in read-only mode, report it as [UNVERIFIED-LOCAL-RUN].",
+    "4. Output format: emit a concise, severity-ranked audit report (CRITICAL -> MODERATE -> INFO -> PASS) citing exact file paths, line numbers, raw evidence, and concrete minimal fixes for each finding. Stop after reporting and wait for my approval before making any edits.",
+  ].join("\n");
+}
+
 const BOOTSTRAP_SKILL_ID = "core/skill-stack-resolver";
 const BOOTSTRAP_MODES = ["prompt", "cli", "url"];
 const BOOTSTRAP_FALLBACK_SKILL_PATH = "api/v1/skills/core/skill-stack-resolver/SKILL.md";
@@ -1138,6 +1160,7 @@ function syncUrlState(options = {}) {
   setOrDel("view", state.view, "grid");
   setOrDel("copy", state.copyMode, "npx");
   setOrDel("curated", state.curatedFilter, "all");
+  setOrDel("mode", state.catalogTab === "bundles" && state.bundleMode === "audit" ? "audit" : "", "");
   setOrDel("explore", state.catalogTab === "bundles" && state.explorationMode ? "1" : "", "");
   setOrDel("expsrc", state.catalogTab === "bundles" && state.explorationMode ? state.explorationSources : "", "bundle-default");
   setOrDel("expprof", state.catalogTab === "bundles" && state.explorationMode ? state.explorationProfile : "", "all");
@@ -1157,9 +1180,19 @@ function restoreStateFromUrl() {
 
   const tabParam = params.get("tab");
   const exploreParam = params.get("explore") === "1";
+  const auditParam = !exploreParam && params.get("mode") === "audit";
   state.catalogTab =
-    tabParam === "bundles" || (exploreParam && tabParam !== "skills") ? "bundles" : "skills";
-  state.explorationMode = exploreParam && state.catalogTab === "bundles";
+    tabParam === "bundles" || ((exploreParam || auditParam) && tabParam !== "skills") ? "bundles" : "skills";
+  state.bundleMode =
+    state.catalogTab !== "bundles"
+      ? "execute"
+      : exploreParam
+        ? "explore"
+        : auditParam
+          ? "audit"
+          : "execute";
+  state.explorationMode = state.bundleMode === "explore";
+  state.bundleCardModes.clear();
   state.bundlesVisibleCount = null;
   state.bundlesFilterKey = "";
 
@@ -1455,11 +1488,20 @@ function renderControlStates() {
     els.bundleWorkflowSwitch.hidden = !isBundles;
   }
   if (els.bundleModeExecuteBtn) {
-    els.bundleModeExecuteBtn.setAttribute("aria-pressed", String(!state.explorationMode));
-    els.bundleModeExecuteBtn.classList.toggle("is-on", !state.explorationMode);
+    const isExec = state.bundleMode === "execute";
+    els.bundleModeExecuteBtn.setAttribute("aria-pressed", String(isExec));
+    els.bundleModeExecuteBtn.classList.toggle("is-on", isExec);
   }
   if (els.executeCountPill) {
     els.executeCountPill.textContent = String(state.curatedPacks.length);
+  }
+  if (els.bundleModeAuditBtn) {
+    const isAudit = state.bundleMode === "audit";
+    els.bundleModeAuditBtn.setAttribute("aria-pressed", String(isAudit));
+    els.bundleModeAuditBtn.classList.toggle("is-on", isAudit);
+  }
+  if (els.auditCountPill) {
+    els.auditCountPill.textContent = String(state.curatedPacks.length);
   }
   if (els.explorationModeToggle) {
     els.explorationModeToggle.setAttribute("aria-pressed", String(state.explorationMode));
@@ -1503,9 +1545,12 @@ function renderControlStates() {
     }
   }
   if (els.bundlesIntro) {
-    els.bundlesIntro.textContent = state.explorationMode
-      ? "Diverge first — compare options and challenge assumptions before building."
-      : "Direct setup for clear tasks — load verified skills and ship fast.";
+    els.bundlesIntro.textContent =
+      state.bundleMode === "explore"
+        ? "Diverge first — map options before building."
+        : state.bundleMode === "audit"
+          ? "Read-only review — rank findings with zero file edits."
+          : "Direct setup — load verified skills and ship fast.";
   }
 
   renderCopyModeControl();
@@ -1976,13 +2021,20 @@ function navigateBundleTheme(themeId, focusMode = "", focusThemeId = "", options
   }
 }
 
-function setExplorationMode(enabled) {
-  state.explorationMode = Boolean(enabled);
+function setBundleMode(mode) {
+  const next = mode === "explore" || mode === "audit" ? mode : "execute";
+  state.bundleMode = next;
+  state.explorationMode = next === "explore";
+  state.bundleCardModes.clear();
   if (!state.explorationMode) state.explorationProfile = "all";
   state.bundlesVisibleCount = null;
   state.bundlesFilterKey = "";
   syncUrlState();
   renderBundlesView();
+}
+
+function setExplorationMode(enabled) {
+  setBundleMode(enabled ? "explore" : "execute");
 }
 
 function focusExplorationBar() {
@@ -1999,8 +2051,10 @@ function switchCatalogTab(tab, options = {}) {
   closeTagsPopover();
   state.highlightedIndex = -1;
   if (nextTab === "skills") {
+    state.bundleMode = "execute";
     state.explorationMode = false;
     state.explorationProfile = "all";
+    state.bundleCardModes.clear();
   }
   if (nextTab === "bundles" && state.catalogTab !== "bundles") {
     state.bundleTheme = "";
@@ -2319,12 +2373,17 @@ function renderBundlesView() {
     const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
     const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
     const exp = isExplorationCapable(pack) ? pack.exploration : null;
-    const expActive = Boolean(state.explorationMode && exp);
+    const rawCardMode = state.bundleCardModes.get(packId) || state.bundleMode;
+    const cardMode = rawCardMode === "explore" && !exp ? "execute" : rawCardMode;
+    const expActive = cardMode === "explore" && Boolean(exp);
+    const auditActive = cardMode === "audit";
     if (expActive && pageHref) {
       pageHref += `${pageHref.includes("?") ? "&" : "?"}explore=1`;
       if (state.explorationSources !== "bundle-default") {
         pageHref += `&expsrc=${encodeURIComponent(state.explorationSources)}`;
       }
+    } else if (auditActive && pageHref) {
+      pageHref += `${pageHref.includes("?") ? "&" : "?"}mode=audit`;
     }
     const phaseCount = exp
       ? EXPLORATION_PHASE_ORDER.filter(
@@ -2354,7 +2413,21 @@ function renderBundlesView() {
     ]
       .filter(Boolean)
       .join(" · ");
-    const primaryLabel = expActive ? "Copy Exploration Prompt" : "Copy Agent Prompt";
+    const cardModeNote = expActive
+      ? expNoteText
+      : auditActive
+        ? "Read-only · zero file edits · severity-ranked findings"
+        : "";
+    const primaryLabel = expActive
+      ? "Copy Explore Prompt"
+      : auditActive
+        ? "Copy Audit Prompt (Read-Only)"
+        : "Copy Execute Prompt";
+    const cardModeOptions = [
+      { id: "execute", label: "Execute" },
+      { id: "audit", label: "Audit (read-only)" },
+      ...(exp ? [{ id: "explore", label: "Explore" }] : []),
+    ];
 
     const makeSkillChip = (slug) => {
       const domain = slug.includes("/") ? slug.split("/", 1)[0].trim().toLowerCase() : "";
@@ -2460,13 +2533,35 @@ function renderBundlesView() {
         "div",
         { class: "bundle-card-body" },
         pack.description ? h("p", { class: "bundle-card-desc", text: pack.description }) : null,
-        expActive
+        cardModeNote
           ? h("p", {
               class: "bundle-exploration-note",
-              text: expNoteText,
+              text: cardModeNote,
             })
           : null,
         skills.length ? h("div", { class: "bundle-card-skills" }, skillChips) : null
+      ),
+      h(
+        "div",
+        {
+          class: "bundle-card-mode-row",
+          role: "group",
+          "aria-label": `Prompt mode for ${title}`,
+        },
+        cardModeOptions.map((opt) =>
+          h("button", {
+            class: "bundle-card-mode-btn",
+            type: "button",
+            "data-card-mode": opt.id,
+            "aria-pressed": String(cardMode === opt.id),
+            text: opt.label,
+            onClick: () => {
+              if (cardMode === opt.id) return;
+              state.bundleCardModes.set(packId, opt.id);
+              renderBundlesView();
+            },
+          })
+        )
       ),
       h(
         "div",
@@ -2477,13 +2572,21 @@ function renderBundlesView() {
             class: "btn btn-sm bundle-primary-btn",
             type: "button",
             "data-exploration-copy": expActive ? "true" : null,
+            "data-bundle-copy-mode": cardMode,
             onClick: async (ev) => {
               const btn = ev.currentTarget;
               const label = btn.querySelector("span");
-              const ok = await copyText(
-                expActive ? buildBundleExplorationPrompt(pack, state.explorationSources) : buildBundleAgentPrompt(pack),
-                expActive ? `Copied exploration prompt · ${title}` : `Copied agent prompt · ${title}`
-              );
+              const promptText = expActive
+                ? buildBundleExplorationPrompt(pack, state.explorationSources)
+                : auditActive
+                  ? buildBundleAuditPrompt(pack)
+                  : buildBundleAgentPrompt(pack);
+              const toastText = expActive
+                ? `Copied explore prompt · ${title}`
+                : auditActive
+                  ? `Copied audit prompt · ${title}`
+                  : `Copied execute prompt · ${title}`;
+              const ok = await copyText(promptText, toastText);
               if (ok) flashCopiedButton(btn, label, primaryLabel, "Copied!");
             },
           },
@@ -4888,14 +4991,20 @@ function bindEvents() {
 
   if (els.bundleModeExecuteBtn) {
     els.bundleModeExecuteBtn.addEventListener("click", () => {
-      if (!state.explorationMode) return;
-      setExplorationMode(false);
+      if (state.bundleMode === "execute") return;
+      setBundleMode("execute");
+    });
+  }
+  if (els.bundleModeAuditBtn) {
+    els.bundleModeAuditBtn.addEventListener("click", () => {
+      if (state.bundleMode === "audit") return;
+      setBundleMode("audit");
     });
   }
   if (els.explorationModeToggle) {
     els.explorationModeToggle.addEventListener("click", () => {
-      if (state.explorationMode) return;
-      setExplorationMode(true);
+      if (state.bundleMode === "explore") return;
+      setBundleMode("explore");
     });
   }
   if (els.explorationExitBtn) {

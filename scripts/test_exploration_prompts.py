@@ -266,6 +266,7 @@ def main() -> None:
             used_descriptions=set(),
         )
         assert 'id="packModeStandardBtn"' in pack_html
+        assert 'id="packModeAuditBtn"' in pack_html
         assert 'id="packModeExplorationBtn"' in pack_html
         assert 'id="packPromptWindowMeta"' in pack_html
         assert "Prompt prompt" not in pack_html
@@ -273,6 +274,7 @@ def main() -> None:
         assert "Paste the agent prompt into any AI coding assistant" in pack_html
         assert 'id="packPromptWindowTitle">Execute Prompt</span>' in pack_html
         assert '>Execute prompt</button>' in pack_html
+        assert '>Audit (read-only)</button>' in pack_html
         assert '>Explore prompt</button>' in pack_html
         assert "new URLSearchParams(window.location.search)" in pack_html
         assert "window.history.replaceState" in pack_html
@@ -292,10 +294,16 @@ def main() -> None:
         expected_phase_count = len(exp_info["phases"])
         assert payload["meta"] == {
             "standard": f"~{expected_total} tok",
+            "audit": f"~{expected_total} tok \u00b7 read-only",
             "exploration": f"~{expected_exp_tokens} tok \u00b7 {profile_label} \u00b7 {expected_phase_count} stages",
         }
         assert payload["notes"]["standard"] == f"Execute prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 load verified contracts and get straight to work."
+        assert payload["notes"]["audit"] == f"Audit prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
         assert payload["notes"]["exploration"] == f"Explore prompt \u00b7 {profile_label} (~{expected_exp_tokens} tok across {expected_phase_count} stages, peak {exp_info['max_phase_skills']} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
+        assert "Audit Mode (Read-Only)" in payload["audit"]
+        assert "DO NOT edit, write, delete, or mutate" in payload["audit"]
+        assert "[UNVERIFIED-FETCH]" in payload["audit"]
+        assert "[UNVERIFIED-LOCAL-RUN]" in payload["audit"]
         for choice in SOURCE_CHOICES:
             choice_prompt = payload["exploration"][choice]
             assert GATE_PREFIXES[profile] in choice_prompt

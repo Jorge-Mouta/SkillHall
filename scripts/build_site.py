@@ -1047,6 +1047,25 @@ def build_bundle_exploration_prompt(
     ])
 
 
+def build_bundle_audit_prompt(
+    pack: Dict[str, Any],
+    curated_url: str,
+    index_url: str,
+) -> str:
+    pack_id = str(pack.get("id", "")).strip()
+    title = str(pack.get("title", "")).strip() or pack_id
+    skills = [str(s).strip() for s in pack.get("skills", []) if isinstance(s, str) and str(s).strip()]
+    skill_list = ", ".join(skills)
+    return "\n".join([
+        f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Audit Mode (Read-Only).',
+        "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these verified contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
+        f"1. Scope and manifest: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and evaluate these skills for relevance to my current files: {skill_list}. Skip unrelated entries.",
+        "2. Verify before following: if you have shell or HTTP tools, fetch each applicable skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the relevant SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
+        "3. Zero-mutation boundary: read-only inspection only. Do not modify files, auto-fix code, commit changes, or execute state-changing commands. If a check cannot run in read-only mode, report it as [UNVERIFIED-LOCAL-RUN].",
+        "4. Output format: emit a concise, severity-ranked audit report (CRITICAL -> MODERATE -> INFO -> PASS) citing exact file paths, line numbers, raw evidence, and concrete minimal fixes for each finding. Stop after reporting and wait for my approval before making any edits.",
+    ])
+
+
 def build_curated_payload(
     generated_at: str,
     dedup: Dict[str, Any],
@@ -1589,11 +1608,12 @@ def _render_static_script() -> str:
         "      });\n"
         "      (function () {\n"
         '        var stdBtn = document.getElementById("packModeStandardBtn");\n'
+        '        var auditBtn = document.getElementById("packModeAuditBtn");\n'
         '        var expBtn = document.getElementById("packModeExplorationBtn");\n'
         '        var expSources = document.getElementById("packExplorationSources");\n'
         '        var dataEl = document.getElementById("packPromptVariants");\n'
         '        var promptEl = document.getElementById("packAgentPrompt");\n'
-        '        if (!stdBtn || !expBtn || !expSources || !dataEl || !promptEl) return;\n'
+        '        if (!stdBtn || !dataEl || !promptEl) return;\n'
         '        var data = {};\n'
         '        try { data = JSON.parse(dataEl.textContent || "{}"); } catch (e) { return; }\n'
         '        var noteEl = document.getElementById("packExplorationNote");\n'
@@ -1603,57 +1623,83 @@ def _render_static_script() -> str:
         '        var badgeEl = document.getElementById("packExplorationCostBadge");\n'
         '        var helpEl = document.getElementById("packExplorationSourcesHelp");\n'
         '        var validSources = ["bundle-default", "closed-book", "foils", "web-sourced"];\n'
-        '        var explorationOn = false;\n'
+        '        var hasExplore = Boolean(expBtn && data.exploration);\n'
+        '        var activeMode = "standard";\n'
         '        function syncUrl() {\n'
         '          var url = new URL(window.location.href);\n'
-        '          if (explorationOn) {\n'
+        '          if (activeMode === "exploration" && hasExplore) {\n'
         '            url.searchParams.set("explore", "1");\n'
-        '            if (expSources.value && expSources.value !== "bundle-default") {\n'
+        '            url.searchParams.delete("mode");\n'
+        '            if (expSources && expSources.value && expSources.value !== "bundle-default") {\n'
         '              url.searchParams.set("expsrc", expSources.value);\n'
         '            } else {\n'
         '              url.searchParams.delete("expsrc");\n'
         '            }\n'
+        '          } else if (activeMode === "audit") {\n'
+        '            url.searchParams.set("mode", "audit");\n'
+        '            url.searchParams.delete("explore");\n'
+        '            url.searchParams.delete("expsrc");\n'
         '          } else {\n'
+        '            url.searchParams.delete("mode");\n'
         '            url.searchParams.delete("explore");\n'
         '            url.searchParams.delete("expsrc");\n'
         '          }\n'
         '          window.history.replaceState({}, "", url);\n'
         '        }\n'
         '        function syncExpPrompt(updateUrl) {\n'
-        '          var on = explorationOn;\n'
-        '          stdBtn.setAttribute("aria-pressed", on ? "false" : "true");\n'
-        '          expBtn.setAttribute("aria-pressed", on ? "true" : "false");\n'
-        '          if (controlsEl) controlsEl.hidden = !on;\n'
-        '          if (badgeEl) badgeEl.hidden = !on;\n'
-        '          var key = expSources.value || "bundle-default";\n'
+        '          var isAudit = activeMode === "audit";\n'
+        '          var isExp = activeMode === "exploration" && hasExplore;\n'
+        '          stdBtn.setAttribute("aria-pressed", !isAudit && !isExp ? "true" : "false");\n'
+        '          if (auditBtn) auditBtn.setAttribute("aria-pressed", isAudit ? "true" : "false");\n'
+        '          if (expBtn) expBtn.setAttribute("aria-pressed", isExp ? "true" : "false");\n'
+        '          if (controlsEl) controlsEl.hidden = !isExp;\n'
+        '          if (badgeEl) badgeEl.hidden = !isExp;\n'
+        '          var key = (expSources && expSources.value) || "bundle-default";\n'
         '          if (helpEl) {\n'
-        '            helpEl.hidden = !on;\n'
-        '            if (on && data.source_help) helpEl.textContent = data.source_help[key] || "";\n'
+        '            helpEl.hidden = !isExp;\n'
+        '            if (isExp && data.source_help) helpEl.textContent = data.source_help[key] || "";\n'
         '          }\n'
         '          var next = data.standard || promptEl.textContent || "";\n'
-        '          if (on && data.exploration && data.exploration[key]) next = data.exploration[key];\n'
+        '          if (isAudit && data.audit) next = data.audit;\n'
+        '          if (isExp && data.exploration && data.exploration[key]) next = data.exploration[key];\n'
         '          promptEl.textContent = next;\n'
-        '          if (data.notes && noteEl) noteEl.textContent = on ? (data.notes.exploration || "") : (data.notes.standard || "");\n'
-        '          if (titleEl) titleEl.textContent = on ? "Explore Prompt" : "Execute Prompt";\n'
-        '          if (metaEl && data.meta) metaEl.textContent = on ? (data.meta.exploration || "") : (data.meta.standard || "");\n'
+        '          if (data.notes && noteEl) noteEl.textContent = isExp ? (data.notes.exploration || "") : isAudit ? (data.notes.audit || "") : (data.notes.standard || "");\n'
+        '          if (titleEl) titleEl.textContent = isExp ? "Explore Prompt" : isAudit ? "Audit Prompt (Read-Only)" : "Execute Prompt";\n'
+        '          if (metaEl && data.meta) metaEl.textContent = isExp ? (data.meta.exploration || "") : isAudit ? (data.meta.audit || "") : (data.meta.standard || "");\n'
         '          if (updateUrl) syncUrl();\n'
         '        }\n'
         '        var params = new URLSearchParams(window.location.search);\n'
         '        var expSrcParam = params.get("expsrc");\n'
-        '        if (expSrcParam && validSources.indexOf(expSrcParam) !== -1) expSources.value = expSrcParam;\n'
-        '        explorationOn = params.get("explore") === "1";\n'
+        '        if (expSources && expSrcParam && validSources.indexOf(expSrcParam) !== -1) expSources.value = expSrcParam;\n'
+        '        if (params.get("explore") === "1" && hasExplore) {\n'
+        '          activeMode = "exploration";\n'
+        '        } else if (params.get("mode") === "audit") {\n'
+        '          activeMode = "audit";\n'
+        '        } else {\n'
+        '          activeMode = "standard";\n'
+        '        }\n'
         '        syncExpPrompt(false);\n'
         '        stdBtn.addEventListener("click", function () {\n'
-        '          explorationOn = false;\n'
+        '          activeMode = "standard";\n'
         '          syncExpPrompt(true);\n'
         '        });\n'
-        '        expBtn.addEventListener("click", function () {\n'
-        '          explorationOn = true;\n'
-        '          syncExpPrompt(true);\n'
-        '        });\n'
-        '        expSources.addEventListener("change", function () {\n'
-        '          syncExpPrompt(true);\n'
-        '        });\n'
+        '        if (auditBtn) {\n'
+        '          auditBtn.addEventListener("click", function () {\n'
+        '            activeMode = "audit";\n'
+        '            syncExpPrompt(true);\n'
+        '          });\n'
+        '        }\n'
+        '        if (expBtn) {\n'
+        '          expBtn.addEventListener("click", function () {\n'
+        '            activeMode = "exploration";\n'
+        '            syncExpPrompt(true);\n'
+        '          });\n'
+        '        }\n'
+        '        if (expSources) {\n'
+        '          expSources.addEventListener("change", function () {\n'
+        '            syncExpPrompt(true);\n'
+        '          });\n'
+        '        }\n'
         "      })();\n"
         "    })();\n"
         "  </script>"
@@ -2317,11 +2363,23 @@ def render_pack_page(
     )
     noun = "skill" if count == 1 else "skills"
 
+    curated_url = f"{site_url}api/v1/curated.json"
+    index_url = f"{site_url}api/v1/index.json"
+    audit_prompt = build_bundle_audit_prompt(pack, curated_url, index_url)
+    std_note = f"Execute prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
+    audit_note = f"Audit prompt (~{total_tokens} tok across {count} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
+    prompt_payload: Dict[str, Any] = {
+        "standard": agent_prompt,
+        "audit": audit_prompt,
+        "notes": {"standard": std_note, "audit": audit_note},
+        "meta": {"standard": f"~{total_tokens} tok", "audit": f"~{total_tokens} tok \u00b7 read-only"},
+    }
     exp_raw = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else None
     exp_meta = exp_raw if exp_raw and isinstance(exp_raw.get("phases"), dict) and exp_raw.get("phases") else None
     exploration_badge = ""
-    exploration_controls_html = ""
-    exploration_variants_script = ""
+    explore_tab_html = ""
+    explore_badge_html = ""
+    explore_controls_inner_html = ""
     if exp_meta:
         profile = str(exp_meta.get("profile") or "dialectic").strip().lower()
         if profile not in EXPLORATION_PROFILE_RULES:
@@ -2329,8 +2387,6 @@ def render_pack_page(
         profile_cfg = EXPLORATION_PROFILE_RULES[profile]
         profile_label = profile_cfg["label"]
         exploration_badge = f'<span class="mono-pill exploration-pill">Exploration · {profile_label}</span>\n'
-        curated_url = f"{site_url}api/v1/curated.json"
-        index_url = f"{site_url}api/v1/index.json"
         src_default = str(exp_meta.get("sources_default", "foils"))
         exp_tok = int(exp_meta.get("exploration_token_estimate", 0))
         max_phase = int(exp_meta.get("max_phase_skills", 1))
@@ -2341,33 +2397,26 @@ def render_pack_page(
             "web-sourced": "web & sources",
         }
         default_source_label = source_labels.get(src_default, "rival views")
-        std_note = f"Execute prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
         exp_note = f"Explore prompt \u00b7 {profile_label} (~{exp_tok} tok across {phase_count} stages, peak {max_phase} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
-        prompt_payload = {
-            "standard": agent_prompt,
-            "exploration": {
-                choice: build_bundle_exploration_prompt(pack, curated_url, index_url, choice)
-                for choice in ("bundle-default", "closed-book", "foils", "web-sourced")
-            },
-            "notes": {"standard": std_note, "exploration": exp_note},
-            "source_help": {
-                "bundle-default": f"Auto (recommended): this bundle defaults to {default_source_label}. Override here if you want a different policy.",
-                "closed-book": "My notes only (no web): candidates come from reasoning and the files you supply, with no web research.",
-                "foils": "Rival views (no web): alternatives from model knowledge are labeled as candidates only, and nothing becomes your position until you adopt it.",
-                "web-sourced": "Web & sources allowed: web research can inform exploration with citations, but nothing external becomes your position without your explicit adoption.",
-            },
-            "meta": {"standard": f"~{total_tokens} tok", "exploration": f"~{exp_tok} tok · {profile_label} · {phase_count} stages"},
+        prompt_payload["exploration"] = {
+            choice: build_bundle_exploration_prompt(pack, curated_url, index_url, choice)
+            for choice in ("bundle-default", "closed-book", "foils", "web-sourced")
         }
-        prompt_json = json.dumps(prompt_payload, ensure_ascii=False).replace("<", "\\u003c")
-        exploration_controls_html = (
-            '        <div class="pack-mode-bar" id="packExplorationBox">\n'
-            '          <div class="pack-mode-head">\n'
-            '            <div class="pack-mode-tabs" role="group" aria-label="Prompt mode">\n'
-            '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Execute prompt</button>\n'
+        prompt_payload["notes"]["exploration"] = exp_note
+        prompt_payload["source_help"] = {
+            "bundle-default": f"Auto (recommended): this bundle defaults to {default_source_label}. Override here if you want a different policy.",
+            "closed-book": "My notes only (no web): candidates come from reasoning and the files you supply, with no web research.",
+            "foils": "Rival views (no web): alternatives from model knowledge are labeled as candidates only, and nothing becomes your position until you adopt it.",
+            "web-sourced": "Web & sources allowed: web research can inform exploration with citations, but nothing external becomes your position without your explicit adoption.",
+        }
+        prompt_payload["meta"]["exploration"] = f"~{exp_tok} tok · {profile_label} · {phase_count} stages"
+        explore_tab_html = (
             '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="false">Explore prompt</button>\n'
-            '            </div>\n'
+        )
+        explore_badge_html = (
             '            <span class="exploration-cost-badge" id="packExplorationCostBadge" hidden>Higher turn &amp; token use</span>\n'
-            '          </div>\n'
+        )
+        explore_controls_inner_html = (
             '          <div class="pack-exploration-controls" id="packExplorationControls" hidden>\n'
             '            <label class="sr-only" for="packExplorationSources">Exploration source policy</label>\n'
             '            <select class="pack-exploration-select" id="packExplorationSources" aria-describedby="packExplorationSourcesHelp">\n'
@@ -2378,12 +2427,26 @@ def render_pack_page(
             '            </select>\n'
             '            <p class="exploration-sources-help" id="packExplorationSourcesHelp"></p>\n'
             '          </div>\n'
-            f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(std_note)}</p>\n'
-            '        </div>\n'
         )
-        exploration_variants_script = (
-            f'        <script type="application/json" id="packPromptVariants">{prompt_json}</script>\n'
-        )
+
+    prompt_json = json.dumps(prompt_payload, ensure_ascii=False).replace("<", "\\u003c")
+    exploration_controls_html = (
+        '        <div class="pack-mode-bar" id="packExplorationBox">\n'
+        '          <div class="pack-mode-head">\n'
+        '            <div class="pack-mode-tabs" role="group" aria-label="Prompt mode">\n'
+        '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Execute prompt</button>\n'
+        '              <button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>\n'
+        f"{explore_tab_html}"
+        '            </div>\n'
+        f"{explore_badge_html}"
+        '          </div>\n'
+        f"{explore_controls_inner_html}"
+        f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(std_note)}</p>\n'
+        '        </div>\n'
+    )
+    exploration_variants_script = (
+        f'        <script type="application/json" id="packPromptVariants">{prompt_json}</script>\n'
+    )
 
     return (
         "<!doctype html>\n"

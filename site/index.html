@@ -286,9 +286,10 @@
 
           <div class="domain-tabs" id="domainPills" role="tablist" aria-label="Domain filters"></div>
           <p class="bundles-toolbar-intro" id="bundlesIntro" hidden>Project bundles grouped by theme.</p>
-          <button class="exploration-disclosure-btn" id="explorationDisclosureBtn" type="button" aria-expanded="false" aria-controls="explorationPanel" hidden>
-            <span>Exploration Mode</span>
-            <span class="exploration-disclosure-state" id="explorationDisclosureState" hidden>On</span>
+          <button class="exploration-toggle-btn" id="explorationModeToggle" type="button" role="switch" aria-checked="false" hidden>
+            <span class="exploration-toggle-dot" aria-hidden="true"></span>
+            <span>Exploration</span>
+            <span class="exploration-count-pill" id="explorationCountPill">0</span>
           </button>
 
           <div class="toolbar-row-a-right">
@@ -374,39 +375,31 @@
         </div>
       </section>
 
-      <div class="exploration-active-bar" id="explorationActiveBar" role="status" aria-live="polite" hidden>
-        <span class="exploration-active-text" id="explorationActiveText"></span>
-        <button class="exploration-exit-btn" id="explorationExitBtn" type="button">Show all bundles</button>
-      </div>
-
-      <section class="exploration-panel" id="explorationPanel" aria-label="Exploration Mode settings" hidden>
-        <div class="exploration-panel-head">
-          <div class="exploration-switch-row">
-            <button class="exp-switch" id="explorationModeToggle" type="button" role="switch" aria-checked="false" aria-describedby="explorationModeHelp">
-              <span class="exp-switch-track" aria-hidden="true"><span class="exp-switch-thumb"></span></span>
-              <span class="exp-switch-label">Enable Exploration Mode</span>
-            </button>
-            <span class="exploration-cost-badge" id="explorationCostBadge">Higher token &amp; turn use</span>
-          </div>
-          <button class="exploration-panel-close" id="explorationPanelCloseBtn" type="button">Close panel</button>
-        </div>
-        <p class="exploration-guidance" id="explorationModeHelp">Choose Standard for a clear task: load only applicable verified contracts and converge fast. Choose Exploration for open-ended philosophical, research, or discovery work: map rival positions and hard cases first, then rotate 1–3 skills per phase with questions drawn from your own answers.</p>
-        <div class="exploration-settings" id="explorationSettings" hidden>
-          <div class="exploration-sources-row">
-            <label class="exploration-sources-label" for="explorationSourcesSelect">Sources</label>
-            <select class="exploration-sources-select" id="explorationSourcesSelect">
-              <option value="bundle-default">Auto — follow each bundle's recommended sources</option>
-              <option value="closed-book">Closed-book — only my words &amp; files (no web)</option>
-              <option value="foils">Rival viewpoints from model knowledge (no web)</option>
-              <option value="web-sourced">Web &amp; external sources allowed</option>
-            </select>
+      <section class="bundles-section" id="bundlesSection" role="tabpanel" aria-labelledby="tabBundlesBtn" hidden>
+        <div class="exploration-bar" id="explorationBar" tabindex="-1" hidden>
+          <div class="exploration-bar-main">
+            <div class="exploration-bar-left">
+              <div class="exploration-bar-title-row">
+                <span class="exploration-bar-title">Exploration Mode</span>
+                <span class="exploration-bar-tag">Higher turn &amp; token use</span>
+                <button class="exploration-bar-back" id="explorationBarBackBtn" type="button" hidden>← All themes</button>
+              </div>
+              <span class="exploration-bar-summary" id="explorationBarSummary"></span>
+            </div>
+            <div class="exploration-bar-right">
+              <label class="sr-only" for="explorationSourcesSelect">Exploration sources</label>
+              <select class="exploration-sources-select" id="explorationSourcesSelect" aria-describedby="explorationSourcesHelp">
+                <option value="bundle-default">Sources: Auto (recommended)</option>
+                <option value="closed-book">Sources: My notes only (no web)</option>
+                <option value="foils">Sources: Rival views (no web)</option>
+                <option value="web-sourced">Sources: Web &amp; sources allowed</option>
+              </select>
+              <button class="exploration-exit-btn" id="explorationExitBtn" type="button">Show all bundles</button>
+            </div>
           </div>
           <p class="exploration-sources-help" id="explorationSourcesHelp"></p>
         </div>
-      </section>
-
-      <section class="bundles-section" id="bundlesSection" role="tabpanel" aria-labelledby="tabBundlesBtn" hidden>
-        <div class="bundles-grid" id="bundlesGrid" aria-live="polite" aria-label="Project bundles"></div>
+        <div class="bundles-grid" id="bundlesGrid" aria-label="Project bundles"></div>
       </section>
 
       <div id="errorBanner" class="error-banner" role="alert" hidden></div>

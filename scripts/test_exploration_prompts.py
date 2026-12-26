@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -100,7 +101,14 @@ def main() -> None:
             ), f"{pid} [{choice}]: header mismatch"
             assert f'in Exploration Mode ({profile_cfg["label"]} profile).' in prompt
             assert profile_cfg["goal"] in prompt
-            assert f"budget up to {expected_rb} interactive rounds per topic cluster" in prompt
+            assert lines[1].startswith("Quality-first staged workflow:")
+            assert lines[1] == (
+                f'Quality-first staged workflow: {profile_cfg["goal"]} '
+                f"Work through each stage deliberately (up to {expected_rb} interactive rounds per topic cluster) "
+                "and pause for a [PHASE CHECKPOINT] before advancing."
+            )
+            assert "Expect more turns and tokens" not in prompt
+            assert f"up to {expected_rb} interactive rounds per topic cluster" in prompt
             assert "[PHASE CHECKPOINT]" in prompt
             assert "1. Scope and stage plan:" in prompt
             assert "skill_md_sha256" in prompt, f"{pid}: hash check missing"
@@ -214,7 +222,7 @@ def main() -> None:
         clamp_prompt = build_site.build_bundle_exploration_prompt(
             clamp_pack, curated_url, index_url, "bundle-default"
         )
-        assert f"budget up to {expected_rb} interactive rounds per topic cluster" in clamp_prompt, rb_value
+        assert f"up to {expected_rb} interactive rounds per topic cluster" in clamp_prompt, rb_value
 
     for rb_value in ("10", True, False, None, 10.5):
         clamp_pack = dict(base_pack)
@@ -222,7 +230,7 @@ def main() -> None:
         clamp_prompt = build_site.build_bundle_exploration_prompt(
             clamp_pack, curated_url, index_url, "bundle-default"
         )
-        assert "budget up to 10 interactive rounds per topic cluster" in clamp_prompt, rb_value
+        assert "up to 10 interactive rounds per topic cluster" in clamp_prompt, rb_value
 
     # Rendered static pack pages: one representative per profile checks the
     # segmented mode bar inside the collapsed advanced disclosure, the plain
@@ -274,20 +282,40 @@ def main() -> None:
         assert "Run the CLI from a checkout" not in pack_html
         assert "Paste the agent prompt into any AI coding assistant" in pack_html
         assert 'id="packPromptWindowTitle">Agent Prompt</span>' in pack_html
-        assert '>Standard prompt</button>' in pack_html
+        assert '>Single-pass</button>' in pack_html
+        assert '>Standard prompt</button>' not in pack_html
         assert '>Audit (read-only)</button>' in pack_html
-        assert '>Explore prompt</button>' in pack_html
+        assert '>Staged workflow (default)</button>' in pack_html
+        assert '>Explore prompt</button>' not in pack_html
+        assert '<button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="true">Staged workflow (default)</button>' in pack_html
+        assert '<button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>' in pack_html
+        assert '<button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="false">Single-pass</button>' in pack_html
+        assert pack_html.index('id="packModeExplorationBtn"') < pack_html.index('id="packModeAuditBtn"') < pack_html.index('id="packModeStandardBtn"')
+        assert "Higher turn & token use" not in pack_html
+        assert "Higher turn &amp; token use" not in pack_html
+        assert "packExplorationCostBadge" not in pack_html
+        assert "Uses more turns and tokens" not in pack_html
+        assert 'id="packExplorationControls" hidden' not in pack_html
+        assert 'id="packExplorationSourcesHelp" hidden' not in pack_html
         assert "new URLSearchParams(window.location.search)" in pack_html
         assert "window.history.replaceState" in pack_html
         assert '<details class="pack-advanced-modes" id="packAdvancedModes">' in pack_html
         assert 'id="packAdvancedModes" open' not in pack_html
-        assert "<span>Advanced prompt options (read-only audit, multi-stage exploration)</span>" in pack_html
+        assert "<span>Prompt options (read-only audit, single-pass, source policy)</span>" in pack_html
         assert 'class="pack-advanced-chevron"' in pack_html
         assert 'var advancedEl = document.getElementById("packAdvancedModes");' in pack_html
         assert "advancedEl.open = true" in pack_html
+        assert 'var activeMode = hasExplore ? "exploration" : "standard";' in pack_html
+        assert 'params.get("mode") === "audit"' in pack_html
+        assert 'params.get("mode") === "single"' in pack_html
+        assert 'params.get("explore") === "1"' in pack_html
+        assert 'url.searchParams.set("mode", "single")' in pack_html
+        assert 'url.searchParams.set("mode", "audit")' in pack_html
+        assert 'url.searchParams.set("explore", "1")' not in pack_html
         assert '"Agent Prompt"' in pack_html
         assert '"Audit Prompt (Read-Only)"' in pack_html
-        assert '"Explore Prompt"' in pack_html
+        assert '"Single-Pass Prompt"' in pack_html
+        assert '"Explore Prompt"' not in pack_html
         details_pos = pack_html.index('id="packAdvancedModes"')
         details_close_pos = pack_html.index("</details>")
         assert pack_html.index('id="packAgentPrompt"') < details_pos
@@ -313,13 +341,21 @@ def main() -> None:
         expected_exp_tokens = exp_info["exploration_token_estimate"]
         expected_phase_count = len(exp_info["phases"])
         assert payload["meta"] == {
-            "standard": f"~{expected_total} tok",
-            "audit": f"~{expected_total} tok \u00b7 read-only",
-            "exploration": f"~{expected_exp_tokens} tok \u00b7 {profile_label} \u00b7 {expected_phase_count} stages",
+            "exploration": f"{expected_phase_count} stages \u00b7 peak {exp_info['max_phase_skills']} skills/stage",
+            "audit": f"{len(pack_skills)} skills \u00b7 read-only",
+            "standard": f"{len(pack_skills)} verified skills \u00b7 single-pass",
         }
-        assert payload["notes"]["standard"] == f"Standard prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 load verified contracts and get straight to work."
-        assert payload["notes"]["audit"] == f"Audit prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
-        assert payload["notes"]["exploration"] == f"Explore prompt \u00b7 {profile_label} (~{expected_exp_tokens} tok across {expected_phase_count} stages, peak {exp_info['max_phase_skills']} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
+        assert payload["notes"]["standard"] == f"Single-pass prompt ({len(pack_skills)} skills) \u2014 loads all applicable verified contracts in one pass."
+        assert payload["notes"]["audit"] == f"Audit prompt ({len(pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
+        assert payload["notes"]["exploration"] == f"Staged workflow \u00b7 {profile_label} ({expected_phase_count} stages, peak {exp_info['max_phase_skills']} active per stage) \u2014 {profile_cfg['goal']}"
+        assert "Verify before finishing:" in payload["standard"]
+        expected_default_meta = f"{expected_phase_count} stages \u00b7 peak {exp_info['max_phase_skills']} skills/stage"
+        assert f'id="packPromptWindowMeta">{expected_default_meta}</span>' in pack_html
+        assert f'id="packExplorationNote">{html.escape(payload["notes"]["exploration"])}</p>' in pack_html
+        code_match = re.search(r'<code id="packAgentPrompt">(.*?)</code>', pack_html, re.S)
+        assert code_match, "default packAgentPrompt code block missing"
+        assert html.unescape(code_match.group(1)) == payload["exploration"]["bundle-default"]
+        assert html.unescape(code_match.group(1)) == build_site.build_bundle_exploration_prompt(enriched, curated_url, index_url, "bundle-default")
         assert "Audit Mode (Read-Only)" in payload["audit"]
         assert "DO NOT edit, write, delete, or mutate" in payload["audit"]
         assert "[UNVERIFIED-FETCH]" in payload["audit"]
@@ -352,12 +388,18 @@ def main() -> None:
     )
     assert '<details class="pack-advanced-modes" id="packAdvancedModes">' in std_html
     assert 'id="packAdvancedModes" open' not in std_html
-    assert "<span>Advanced prompt options (read-only audit)</span>" in std_html
-    assert "Advanced prompt options (read-only audit, multi-stage exploration)" not in std_html
+    assert "<span>Prompt options (read-only audit)</span>" in std_html
+    assert "Prompt options (read-only audit, single-pass, source policy)" not in std_html
+    assert "Advanced prompt options (read-only audit)" not in std_html
     assert 'id="packPromptWindowTitle">Agent Prompt</span>' in std_html
+    assert f'id="packPromptWindowMeta">{len(std_pack_skills)} verified skills</span>' in std_html
     assert '>Standard prompt</button>' in std_html
     assert '>Audit (read-only)</button>' in std_html
+    assert '<button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>' in std_html
+    assert '<button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>' in std_html
     assert 'id="packModeExplorationBtn"' not in std_html
+    assert "packExplorationCostBadge" not in std_html
+    assert "Higher turn & token use" not in std_html
     assert "exploration-pill" not in std_html
     std_details_pos = std_html.index('id="packAdvancedModes"')
     std_details_close_pos = std_html.index("</details>")
@@ -371,7 +413,17 @@ def main() -> None:
     )
     assert std_payload_match, "packPromptVariants payload missing (standard pack)"
     std_payload = json.loads(std_payload_match.group(1))
-    assert std_payload["notes"]["standard"] == f"Standard prompt (~{std_enriched['total_token_estimate']} tok across {len(std_pack_skills)} skills) \u2014 load verified contracts and get straight to work."
+    assert std_payload["meta"] == {
+        "standard": f"{len(std_pack_skills)} verified skills",
+        "audit": f"{len(std_pack_skills)} skills \u00b7 read-only",
+    }
+    assert std_payload["notes"]["standard"] == f"Standard prompt ({len(std_pack_skills)} skills) \u2014 loads all applicable verified contracts in one pass."
+    assert std_payload["notes"]["audit"] == f"Audit prompt ({len(std_pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
+    assert "Verify before finishing:" in std_payload["standard"]
+    std_code_match = re.search(r'<code id="packAgentPrompt">(.*?)</code>', std_html, re.S)
+    assert std_code_match, "default standard packAgentPrompt code block missing"
+    assert html.unescape(std_code_match.group(1)) == std_payload["standard"]
+    assert f'id="packExplorationNote">{html.escape(std_payload["notes"]["standard"])}</p>' in std_html
 
     # JS <-> Python parity: site/app.js must carry the exact same source-rule
     # and profile-rule strings as scripts/build_site.py.

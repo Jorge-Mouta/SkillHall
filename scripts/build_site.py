@@ -1036,7 +1036,7 @@ def build_bundle_exploration_prompt(
 
     return "\n".join([
         f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Exploration Mode ({profile_cfg["label"]} profile).',
-        f'Exploration is explicitly authorized: {profile_cfg["goal"]} Expect more turns and tokens than standard mode; budget up to {round_budget} interactive rounds per topic cluster and pause for a [PHASE CHECKPOINT] before advancing stages.',
+        f'Quality-first staged workflow: {profile_cfg["goal"]} Work through each stage deliberately (up to {round_budget} interactive rounds per topic cluster) and pause for a [PHASE CHECKPOINT] before advancing.',
         f'1. Scope and stage plan: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and its exploration.phases mapping. Follow these ordered stages (run only the stages listed here): {phase_plan}.',
         "2. Verify before following each stage's skills: if you have shell or HTTP tools, fetch each active skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the active stage's SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
         f'3. Source policy ({effective_sources}): {EXPLORATION_SOURCE_RULES[effective_sources]}',
@@ -1594,17 +1594,16 @@ def _render_static_script() -> str:
         '        var titleEl = document.getElementById("packPromptWindowTitle");\n'
         '        var metaEl = document.getElementById("packPromptWindowMeta");\n'
         '        var controlsEl = document.getElementById("packExplorationControls");\n'
-        '        var badgeEl = document.getElementById("packExplorationCostBadge");\n'
         '        var advancedEl = document.getElementById("packAdvancedModes");\n'
         '        var helpEl = document.getElementById("packExplorationSourcesHelp");\n'
         '        var validSources = ["bundle-default", "closed-book", "foils", "web-sourced"];\n'
         '        var hasExplore = Boolean(expBtn && data.exploration);\n'
-        '        var activeMode = "standard";\n'
+        '        var activeMode = hasExplore ? "exploration" : "standard";\n'
         '        function syncUrl() {\n'
         '          var url = new URL(window.location.href);\n'
         '          if (activeMode === "exploration" && hasExplore) {\n'
-        '            url.searchParams.set("explore", "1");\n'
         '            url.searchParams.delete("mode");\n'
+        '            url.searchParams.delete("explore");\n'
         '            if (expSources && expSources.value && expSources.value !== "bundle-default") {\n'
         '              url.searchParams.set("expsrc", expSources.value);\n'
         '            } else {\n'
@@ -1612,6 +1611,10 @@ def _render_static_script() -> str:
         '            }\n'
         '          } else if (activeMode === "audit") {\n'
         '            url.searchParams.set("mode", "audit");\n'
+        '            url.searchParams.delete("explore");\n'
+        '            url.searchParams.delete("expsrc");\n'
+        '          } else if (activeMode === "standard" && hasExplore) {\n'
+        '            url.searchParams.set("mode", "single");\n'
         '            url.searchParams.delete("explore");\n'
         '            url.searchParams.delete("expsrc");\n'
         '          } else {\n'
@@ -1628,7 +1631,6 @@ def _render_static_script() -> str:
         '          if (auditBtn) auditBtn.setAttribute("aria-pressed", isAudit ? "true" : "false");\n'
         '          if (expBtn) expBtn.setAttribute("aria-pressed", isExp ? "true" : "false");\n'
         '          if (controlsEl) controlsEl.hidden = !isExp;\n'
-        '          if (badgeEl) badgeEl.hidden = !isExp;\n'
         '          var key = (expSources && expSources.value) || "bundle-default";\n'
         '          if (helpEl) {\n'
         '            helpEl.hidden = !isExp;\n'
@@ -1639,21 +1641,24 @@ def _render_static_script() -> str:
         '          if (isExp && data.exploration && data.exploration[key]) next = data.exploration[key];\n'
         '          promptEl.textContent = next;\n'
         '          if (data.notes && noteEl) noteEl.textContent = isExp ? (data.notes.exploration || "") : isAudit ? (data.notes.audit || "") : (data.notes.standard || "");\n'
-        '          if (titleEl) titleEl.textContent = isExp ? "Explore Prompt" : isAudit ? "Audit Prompt (Read-Only)" : "Agent Prompt";\n'
+        '          if (titleEl) titleEl.textContent = isExp ? "Agent Prompt" : isAudit ? "Audit Prompt (Read-Only)" : hasExplore ? "Single-Pass Prompt" : "Agent Prompt";\n'
         '          if (metaEl && data.meta) metaEl.textContent = isExp ? (data.meta.exploration || "") : isAudit ? (data.meta.audit || "") : (data.meta.standard || "");\n'
         '          if (updateUrl) syncUrl();\n'
         '        }\n'
         '        var params = new URLSearchParams(window.location.search);\n'
         '        var expSrcParam = params.get("expsrc");\n'
-        '        if (expSources && expSrcParam && validSources.indexOf(expSrcParam) !== -1) expSources.value = expSrcParam;\n'
-        '        if (params.get("explore") === "1" && hasExplore) {\n'
-        '          activeMode = "exploration";\n'
-        '        } else if (params.get("mode") === "audit") {\n'
+        '        var hasExpSrc = hasExplore && expSources && expSrcParam && validSources.indexOf(expSrcParam) !== -1;\n'
+        '        if (hasExpSrc) expSources.value = expSrcParam;\n'
+        '        if (params.get("mode") === "audit") {\n'
         '          activeMode = "audit";\n'
-        '        } else {\n'
+        '        } else if (params.get("mode") === "single" && hasExplore) {\n'
         '          activeMode = "standard";\n'
+        '        } else if (params.get("explore") === "1" && hasExplore) {\n'
+        '          activeMode = "exploration";\n'
+        '        } else {\n'
+        '          activeMode = hasExplore ? "exploration" : "standard";\n'
         '        }\n'
-        '        if (advancedEl && (params.get("mode") === "audit" || params.get("explore") === "1")) {\n'
+        '        if (advancedEl && (params.get("mode") === "audit" || (params.get("mode") === "single" && hasExplore) || params.get("explore") === "1" || hasExpSrc)) {\n'
         '          advancedEl.open = true;\n'
         '        }\n'
         '        syncExpPrompt(false);\n'
@@ -2327,7 +2332,7 @@ def render_pack_page(
         "3. For each applicable skill, fetch its manifest and raw SKILL.md using the index URLs. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. Reject missing or mismatched pins; do not load unverifiable content.\n"
         "4. If downloading a ZIP, verify its archive_sha256 before extraction and verify each enclosed SKILL.md separately. Inspect referenced files before use; respect existing lockfile pins and record versions and hashes if installing locally.\n"
         "5. Load only the applicable, verified contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.\n"
-        "6. Report the loaded skill IDs, versions, digest checks, applicable tasks, skipped skills and any blockers. Continue any authorized task with the verified skills rather than merely listing them."
+        "6. Verify before finishing: run applicable checks or audits from the loaded contracts, cite raw verification evidence (checks run, files changed, and any remaining risks), and never claim completion without verification. Report loaded skill IDs, versions, digest checks, skipped skills, and any blockers."
     )
     combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids) + f" --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
@@ -2344,19 +2349,21 @@ def render_pack_page(
     curated_url = f"{site_url}api/v1/curated.json"
     index_url = f"{site_url}api/v1/index.json"
     audit_prompt = build_bundle_audit_prompt(pack, curated_url, index_url)
-    std_note = f"Standard prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
-    audit_note = f"Audit prompt (~{total_tokens} tok across {count} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
+    std_note = f"Standard prompt ({count} skills) \u2014 loads all applicable verified contracts in one pass."
+    audit_note = f"Audit prompt ({count} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
     prompt_payload: Dict[str, Any] = {
         "standard": agent_prompt,
         "audit": audit_prompt,
         "notes": {"standard": std_note, "audit": audit_note},
-        "meta": {"standard": f"~{total_tokens} tok", "audit": f"~{total_tokens} tok \u00b7 read-only"},
+        "meta": {"standard": f"{count} verified skills", "audit": f"{count} skills \u00b7 read-only"},
     }
+    default_prompt = agent_prompt
+    default_window_meta = f"{count} verified skills"
+    default_note = std_note
     exp_raw = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else None
     exp_meta = exp_raw if exp_raw and isinstance(exp_raw.get("phases"), dict) and exp_raw.get("phases") else None
     exploration_badge = ""
     explore_tab_html = ""
-    explore_badge_html = ""
     explore_controls_inner_html = ""
     if exp_meta:
         profile = str(exp_meta.get("profile") or "dialectic").strip().lower()
@@ -2374,27 +2381,32 @@ def render_pack_page(
             "web-sourced": "web & sources",
         }
         default_source_label = source_labels.get(src_default, "rival views")
-        exp_note = f"Explore prompt \u00b7 {profile_label} (~{exp_tok} tok across {phase_count} stages, peak {max_phase} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
+        exp_note = f"Staged workflow \u00b7 {profile_label} ({phase_count} stages, peak {max_phase} active per stage) \u2014 {profile_cfg['goal']}"
         prompt_payload["exploration"] = {
             choice: build_bundle_exploration_prompt(pack, curated_url, index_url, choice)
             for choice in ("bundle-default", "closed-book", "foils", "web-sourced")
         }
         prompt_payload["notes"]["exploration"] = exp_note
+        prompt_payload["notes"]["standard"] = f"Single-pass prompt ({count} skills) \u2014 loads all applicable verified contracts in one pass."
+        default_prompt = prompt_payload["exploration"]["bundle-default"]
+        default_window_meta = f"{phase_count} stages \u00b7 peak {max_phase} skills/stage"
+        default_note = exp_note
         prompt_payload["source_help"] = {
             "bundle-default": f"Auto (recommended): this bundle defaults to {default_source_label}. Override here if you want a different policy.",
             "closed-book": "My notes only (no web): candidates come from reasoning and the files you supply, with no web research.",
             "foils": "Rival views (no web): alternatives from model knowledge are labeled as candidates only, and nothing becomes your position until you adopt it.",
             "web-sourced": "Web & sources allowed: web research can inform exploration with citations, but nothing external becomes your position without your explicit adoption.",
         }
-        prompt_payload["meta"]["exploration"] = f"~{exp_tok} tok · {profile_label} · {phase_count} stages"
+        prompt_payload["meta"] = {
+            "exploration": f"{phase_count} stages \u00b7 peak {max_phase} skills/stage",
+            "audit": f"{count} skills \u00b7 read-only",
+            "standard": f"{count} verified skills \u00b7 single-pass",
+        }
         explore_tab_html = (
-            '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="false">Explore prompt</button>\n'
-        )
-        explore_badge_html = (
-            '            <span class="exploration-cost-badge" id="packExplorationCostBadge" hidden>Higher turn &amp; token use</span>\n'
+            '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="true">Staged workflow (default)</button>\n'
         )
         explore_controls_inner_html = (
-            '          <div class="pack-exploration-controls" id="packExplorationControls" hidden>\n'
+            '          <div class="pack-exploration-controls" id="packExplorationControls">\n'
             '            <label class="sr-only" for="packExplorationSources">Exploration source policy</label>\n'
             '            <select class="pack-exploration-select" id="packExplorationSources" aria-describedby="packExplorationSourcesHelp">\n'
             '              <option value="bundle-default">Sources: Auto (recommended)</option>\n'
@@ -2407,24 +2419,32 @@ def render_pack_page(
         )
 
     prompt_json = json.dumps(prompt_payload, ensure_ascii=False).replace("<", "\\u003c")
+    if exp_meta:
+        mode_tabs_html = (
+            f"{explore_tab_html}"
+            '              <button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>\n'
+            '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="false">Single-pass</button>\n'
+        )
+    else:
+        mode_tabs_html = (
+            '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>\n'
+            '              <button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>\n'
+        )
     exploration_controls_html = (
         '        <div class="pack-mode-bar" id="packExplorationBox">\n'
         '          <div class="pack-mode-head">\n'
         '            <div class="pack-mode-tabs" role="group" aria-label="Prompt mode">\n'
-        '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>\n'
-        '              <button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>\n'
-        f"{explore_tab_html}"
+        f"{mode_tabs_html}"
         '            </div>\n'
-        f"{explore_badge_html}"
         '          </div>\n'
         f"{explore_controls_inner_html}"
-        f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(std_note)}</p>\n'
+        f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(default_note)}</p>\n'
         '        </div>\n'
     )
     advanced_summary_text = (
-        "Advanced prompt options (read-only audit, multi-stage exploration)"
+        "Prompt options (read-only audit, single-pass, source policy)"
         if exp_meta
-        else "Advanced prompt options (read-only audit)"
+        else "Prompt options (read-only audit)"
     )
     advanced_modes_html = (
         '        <details class="pack-advanced-modes" id="packAdvancedModes">\n'
@@ -2474,13 +2494,13 @@ def render_pack_page(
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
         '              <span class="code-window-title" id="packPromptWindowTitle">Agent Prompt</span>\n'
-        f'              <span class="code-window-tokens" id="packPromptWindowMeta">~{total_tokens} tok</span>\n'
+        f'              <span class="code-window-tokens" id="packPromptWindowMeta">{html.escape(default_window_meta)}</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="packAgentPrompt">\n'
         '              <span data-copy-label>Copy</span>\n'
         "            </button>\n"
         "          </div>\n"
-        f'          <pre class="code-window-pre wrap"><code id="packAgentPrompt">{html.escape(agent_prompt)}</code></pre>\n'
+        f'          <pre class="code-window-pre wrap"><code id="packAgentPrompt">{html.escape(default_prompt)}</code></pre>\n'
         "        </div>\n"
         f"{advanced_modes_html}"
         f"{exploration_variants_script}"

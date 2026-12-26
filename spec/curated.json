@@ -3726,7 +3726,28 @@
         "security/privacy-pii-auditor",
         "ops/incident-postmortem-writer"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "design/ecommerce-checkout-auditor"
+          ],
+          "interrogate": [
+            "security/webhook-payment-auditor",
+            "ops/support-triage-designer"
+          ],
+          "challenge": [
+            "research/contract-clause-triager"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor",
+            "ops/incident-postmortem-writer"
+          ]
+        }
+      }
     },
     {
       "id": "cloud-terraform-kubernetes",
@@ -3740,7 +3761,28 @@
         "ops/infra-ci-auditor",
         "ops/release-rollback-planner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "ops/terraform-plan-auditor",
+            "ops/kubernetes-manifest-auditor"
+          ],
+          "interrogate": [
+            "security/cloud-iam-auditor",
+            "ops/container-image-hardener"
+          ],
+          "challenge": [
+            "ops/infra-ci-auditor"
+          ],
+          "audit": [
+            "ops/release-rollback-planner"
+          ]
+        }
+      }
     },
     {
       "id": "realtime-graphql-global-web",
@@ -3754,7 +3796,28 @@
         "code/react-component-auditor",
         "code/performance-bottleneck-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/graphql-schema-auditor",
+            "code/realtime-websocket-auditor"
+          ],
+          "interrogate": [
+            "design/i18n-localization-auditor"
+          ],
+          "develop": [
+            "code/react-component-auditor",
+            "code/typescript-strict-auditor"
+          ],
+          "audit": [
+            "code/performance-bottleneck-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "indie-game-dev-pipeline",
@@ -3794,7 +3857,28 @@
         "data/schema-drift-auditor",
         "security/secret-leak-scanner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "ops/workflow-automation-auditor",
+            "data/etl-pipeline-auditor"
+          ],
+          "interrogate": [
+            "data/tabular-dataset-profiler",
+            "data/schema-drift-auditor"
+          ],
+          "challenge": [
+            "ops/scraper-compliance-auditor"
+          ],
+          "audit": [
+            "security/secret-leak-scanner"
+          ]
+        }
+      }
     },
     {
       "id": "devops-containers-observability",
@@ -3808,7 +3892,28 @@
         "ops/release-rollback-planner",
         "code/architecture-decision-writer"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/architecture-decision-writer"
+          ],
+          "interrogate": [
+            "ops/container-image-hardener",
+            "ops/observability-logging-auditor"
+          ],
+          "challenge": [
+            "ops/ci-flakiness-triage",
+            "ops/infra-ci-auditor"
+          ],
+          "audit": [
+            "ops/release-rollback-planner"
+          ]
+        }
+      }
     },
     {
       "id": "indie-micro-saas-payments",
@@ -3822,7 +3927,28 @@
         "security/auth-boundary-reviewer",
         "writing/technical-prd-architect"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "writing/technical-prd-architect"
+          ],
+          "interrogate": [
+            "security/webhook-payment-auditor",
+            "security/auth-boundary-reviewer"
+          ],
+          "challenge": [
+            "design/landing-conversion-auditor",
+            "ops/email-deliverability-auditor"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "browser-extension-mv3",
@@ -3835,7 +3961,27 @@
         "security/secret-leak-scanner",
         "design/ui-craft-details"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/browser-extension-auditor"
+          ],
+          "interrogate": [
+            "code/typescript-strict-auditor",
+            "security/code-boundary-auditor"
+          ],
+          "develop": [
+            "design/ui-craft-details"
+          ],
+          "audit": [
+            "security/secret-leak-scanner"
+          ]
+        }
+      }
     },
     {
       "id": "mobile-app-readiness-kit",
@@ -3848,7 +3994,25 @@
         "code/api-contract-checker",
         "code/performance-bottleneck-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/mobile-app-readiness-auditor"
+          ],
+          "interrogate": [
+            "design/mobile-ux-ergonomics-auditor",
+            "code/api-contract-checker"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor",
+            "code/performance-bottleneck-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "daily-coding-superpowers",
@@ -3876,7 +4040,28 @@
         "code/api-contract-checker",
         "code/test-suite-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/react-component-auditor",
+            "code/typescript-strict-auditor"
+          ],
+          "interrogate": [
+            "design/ui-craft-details",
+            "code/api-contract-checker"
+          ],
+          "develop": [
+            "design/wcag-a11y-auditor"
+          ],
+          "audit": [
+            "code/test-suite-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "python-backend-fastapi",
@@ -3890,7 +4075,26 @@
         "code/performance-bottleneck-auditor",
         "code/api-contract-checker"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/api-contract-checker",
+            "data/database-migration-auditor"
+          ],
+          "interrogate": [
+            "security/auth-boundary-reviewer",
+            "security/secret-leak-scanner"
+          ],
+          "audit": [
+            "code/python-api-auditor",
+            "code/performance-bottleneck-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "fullstack-saas-starter",
@@ -3905,7 +4109,29 @@
         "security/secret-leak-scanner",
         "code/test-suite-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "design/ui-architecture-designer",
+            "code/api-contract-checker"
+          ],
+          "interrogate": [
+            "data/database-migration-auditor",
+            "security/auth-boundary-reviewer"
+          ],
+          "develop": [
+            "design/ui-craft-details"
+          ],
+          "audit": [
+            "security/secret-leak-scanner",
+            "code/test-suite-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "ai-agent-and-rag-builder",
@@ -3955,7 +4181,29 @@
         "security/secret-leak-scanner",
         "ops/release-rollback-planner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "code/modular-architecture-designer",
+            "code/api-contract-checker"
+          ],
+          "interrogate": [
+            "security/auth-boundary-reviewer",
+            "security/code-boundary-auditor"
+          ],
+          "develop": [
+            "data/database-migration-auditor"
+          ],
+          "audit": [
+            "security/secret-leak-scanner",
+            "ops/release-rollback-planner"
+          ]
+        }
+      }
     },
     {
       "id": "performance-and-reliability-kit",
@@ -3982,7 +4230,27 @@
         "data/rag-retrieval-auditor",
         "code/eval-harness-designer"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "data/metric-definition-auditor",
+            "data/database-migration-auditor"
+          ],
+          "interrogate": [
+            "data/schema-drift-auditor"
+          ],
+          "develop": [
+            "code/eval-harness-designer"
+          ],
+          "audit": [
+            "data/rag-retrieval-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "production-ship-guard",
@@ -3996,7 +4264,28 @@
         "ops/release-rollback-planner",
         "writing/docs-code-drift-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "code/diff-regression-auditor"
+          ],
+          "interrogate": [
+            "code/test-suite-auditor",
+            "ops/infra-ci-auditor"
+          ],
+          "challenge": [
+            "security/secret-leak-scanner"
+          ],
+          "audit": [
+            "ops/release-rollback-planner",
+            "writing/docs-code-drift-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "core-maintainer",
@@ -4011,7 +4300,29 @@
         "core/skill-proposal-filer",
         "core/benchmark-cell-runner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "core/skill-stack-resolver",
+            "core/agnostic-skill-authoring"
+          ],
+          "interrogate": [
+            "ops/token-quota-saver",
+            "ops/worker-task-delegator"
+          ],
+          "develop": [
+            "core/skill-proposal-filer",
+            "ops/static-api-publisher"
+          ],
+          "audit": [
+            "core/benchmark-cell-runner"
+          ]
+        }
+      }
     },
     {
       "id": "web-design-studio",
@@ -4029,7 +4340,34 @@
         "design/brand-identity-architect",
         "design/svg-logo-designer"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "foils",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "design/ui-architecture-designer",
+            "design/brand-identity-architect"
+          ],
+          "interrogate": [
+            "design/progressive-ux-architect",
+            "design/header-navigation-architect"
+          ],
+          "challenge": [
+            "design/list-pagination-ux-architect",
+            "design/dev-onboarding-architect"
+          ],
+          "develop": [
+            "design/web-color-architect",
+            "design/visual-signature-designer"
+          ],
+          "draft": [
+            "design/ui-craft-details",
+            "design/svg-logo-designer"
+          ]
+        }
+      }
     },
     {
       "id": "frontend-launch-audit",
@@ -4040,7 +4378,23 @@
         "design/technical-seo-auditor",
         "security/static-site-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 4,
+        "phases": {
+          "explore": [
+            "design/ux-accessibility-auditor"
+          ],
+          "interrogate": [
+            "design/technical-seo-auditor"
+          ],
+          "audit": [
+            "security/static-site-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "code-architecture-kit",
@@ -4135,7 +4489,29 @@
         "writing/product-microcopy-architect",
         "ops/dev-monetization-architect"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "design/brand-identity-architect"
+          ],
+          "develop": [
+            "design/anti-slop-frontend-builder",
+            "design/visual-browser-auditor"
+          ],
+          "draft": [
+            "writing/developer-copy-editor",
+            "writing/product-microcopy-architect"
+          ],
+          "audit": [
+            "ops/programmatic-seo-architect",
+            "ops/dev-monetization-architect"
+          ]
+        }
+      }
     },
     {
       "id": "philosophical-writing-craft",
@@ -4196,7 +4572,32 @@
         "design/wcag-a11y-auditor",
         "writing/docs-code-drift-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "ops/agent-governance-auditor"
+          ],
+          "interrogate": [
+            "security/skill-supply-auditor",
+            "security/code-boundary-auditor"
+          ],
+          "challenge": [
+            "code/diff-regression-auditor",
+            "ops/infra-ci-auditor"
+          ],
+          "develop": [
+            "data/schema-drift-auditor"
+          ],
+          "audit": [
+            "design/wcag-a11y-auditor",
+            "writing/docs-code-drift-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "longform-manuscript-ops",
@@ -4228,7 +4629,32 @@
         "ops/release-rollback-planner",
         "ops/github-release-publisher"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "code/cli-ergonomics-designer"
+          ],
+          "interrogate": [
+            "code/dependency-risk-reviewer",
+            "ops/package-artifact-auditor"
+          ],
+          "develop": [
+            "writing/docs-code-drift-auditor"
+          ],
+          "draft": [
+            "writing/changelog-release-notes",
+            "ops/github-release-publisher"
+          ],
+          "audit": [
+            "security/secret-leak-scanner",
+            "ops/release-rollback-planner"
+          ]
+        }
+      }
     },
     {
       "id": "ml-training-serving",
@@ -4242,7 +4668,28 @@
         "code/eval-harness-designer",
         "security/privacy-pii-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "data/tabular-dataset-profiler",
+            "code/eval-harness-designer"
+          ],
+          "interrogate": [
+            "data/ml-dataset-hygiene-auditor"
+          ],
+          "challenge": [
+            "data/training-serving-parity-auditor",
+            "data/schema-drift-auditor"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "systematic-literature-review",
@@ -4307,7 +4754,28 @@
         "data/tabular-dataset-profiler",
         "security/privacy-pii-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "data/sql-query-optimizer",
+            "data/metric-definition-auditor"
+          ],
+          "interrogate": [
+            "data/tabular-dataset-profiler",
+            "data/schema-drift-auditor"
+          ],
+          "develop": [
+            "data/chart-report-binding-auditor"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "cross-browser-extension-release",
@@ -4520,7 +4988,32 @@
         "design/brand-identity-architect",
         "writing/product-microcopy-architect"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 8,
+        "phases": {
+          "explore": [
+            "research/competitor-landscape-auditor"
+          ],
+          "interrogate": [
+            "design/technical-seo-auditor",
+            "ops/programmatic-seo-architect"
+          ],
+          "develop": [
+            "design/brand-identity-architect",
+            "writing/product-microcopy-architect"
+          ],
+          "draft": [
+            "ops/product-launch-communications",
+            "ops/email-deliverability-auditor"
+          ],
+          "audit": [
+            "design/landing-conversion-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "game-web-discovery-seo",
@@ -5100,7 +5593,24 @@
         "security/auth-boundary-reviewer",
         "security/secret-leak-scanner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 5,
+        "phases": {
+          "explore": [
+            "security/oauth-flow-auditor"
+          ],
+          "interrogate": [
+            "security/session-cookie-auditor",
+            "security/auth-boundary-reviewer"
+          ],
+          "audit": [
+            "security/secret-leak-scanner"
+          ]
+        }
+      }
     },
     {
       "id": "permission-tenant-authorization",
@@ -5112,7 +5622,24 @@
         "security/code-boundary-auditor",
         "security/privacy-pii-auditor"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 5,
+        "phases": {
+          "explore": [
+            "security/permission-matrix-auditor"
+          ],
+          "interrogate": [
+            "security/auth-boundary-reviewer",
+            "security/code-boundary-auditor"
+          ],
+          "audit": [
+            "security/privacy-pii-auditor"
+          ]
+        }
+      }
     },
     {
       "id": "architecture-threat-modeling",
@@ -5165,7 +5692,24 @@
         "ops/observability-logging-auditor",
         "security/secret-leak-scanner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "security/incident-response-planner"
+          ],
+          "interrogate": [
+            "ops/observability-logging-auditor",
+            "security/secret-leak-scanner"
+          ],
+          "draft": [
+            "ops/incident-postmortem-writer"
+          ]
+        }
+      }
     },
     {
       "id": "mobile-privacy-permission-review",
@@ -5895,7 +6439,26 @@
         "code/dependency-risk-reviewer",
         "code/safe-refactoring-planner"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "web-sourced",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "research/framework-migration-analyst"
+          ],
+          "interrogate": [
+            "code/dependency-risk-reviewer"
+          ],
+          "develop": [
+            "code/safe-refactoring-planner"
+          ],
+          "draft": [
+            "writing/migration-guide-writer"
+          ]
+        }
+      }
     },
     {
       "id": "upstream-regression-and-tech-radar",
@@ -6462,7 +7025,27 @@
         "security/secret-leak-scanner",
         "security/cve-scope-reconciler"
       ],
-      "status": "active"
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "security/sast-triage-reviewer"
+          ],
+          "interrogate": [
+            "security/code-boundary-auditor",
+            "security/auth-boundary-reviewer"
+          ],
+          "challenge": [
+            "security/cve-scope-reconciler"
+          ],
+          "audit": [
+            "security/secret-leak-scanner"
+          ]
+        }
+      }
     }
   ],
   "themes": [

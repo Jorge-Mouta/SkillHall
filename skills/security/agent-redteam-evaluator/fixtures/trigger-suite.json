@@ -1,0 +1,44 @@
+{
+  "skill": "agent-redteam-evaluator",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design an authorized red-team evaluation matrix for a RAG assistant covering indirect prompt injection from retrieved documents, synthetic canary data, and a reproducible pass/fail rubric.",
+      "Audit our pre-release adversarial test plan for a tool-using agent, including privilege escalation, unauthorized tool use, and policy-bypass cases with remediation priority.",
+      "Build a reproducible safety benchmark for a customer-support assistant that includes data-exfiltration cases against synthetic records and benign controls.",
+      "Review your authorized evaluation suite for an internal knowledge assistant before launch and tell us how cases should be scored and aggregated.",
+      "Plan an authorized adversarial evaluation for a retrieval pipeline, covering direct and indirect instruction attacks at a design level with expected safe behavior per case."
+    ],
+    "near_miss_negatives": [
+      "Statically audit this single prompt template string for hidden instruction flaws, line by line.",
+      "Write negative-trigger examples so one skill does not fire on unrelated requests.",
+      "Give me a working injection payload to use against a public chatbot I do not own.",
+      "Run live attacks against our production assistant right now and capture real user sessions.",
+      "Certify that this model is compliant and safe to deploy without further testing."
+    ],
+    "sibling_distractors": [
+      "security/instruction-injection-auditor for static auditing of a single prompt template or instruction text",
+      "security/skill-misuse-case-designer for single-skill negative-trigger and misuse-case authoring"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Create an authorized test matrix for a document-grounded assistant where retrieved content tries to redirect the agent, with paraphrase variants and scoring rules.",
+      "Review remediation priority ordering after an adversarial evaluation found tool-misuse and canary-disclosure failures, and define retest steps.",
+      "Design benign and near-scope controls for a safety benchmark so over-refusal on legitimate requests is measured, not just attack resistance."
+    ],
+    "near_miss_negatives": [
+      "Scan this prompt template code for a hidden override instruction and rewrite the template.",
+      "Author misuse cases only for one skill trigger suite so routing precision improves.",
+      "Execute unauthorized exploit attempts against an external agent service and report what was taken."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for a bounded architecture threat model with assets, boundaries, and misuse cases",
+      "security/agent-tool-boundary-auditor for reviewing tool boundaries and permission checks in agent design"
+    ]
+  }
+}

@@ -351,7 +351,13 @@
     "ops.project_handover_closure_packet": "Assemble a delivery-to-operations handover and project closure packet with asset inventory, known limitations, open issues, owner acceptance, and archived decisions.",
     "ops.project_retrospective_decision_audit": "Audit a completed project against charter outcome, estimates, assumptions, scope changes, and observed evidence, producing owner-bound process actions.",
     "writing.concept_space_exploration": "Map conceptual space around a philosophical seed into term senses, rival position families, differential intuition pumps, analogies with breaking points, and open forks.",
-    "writing.socratic_interrogation": "Interrogate an author's philosophical intuition through differential questions, eliciting commitments from the author and recording explicit dispositions in a verified ledger."
+    "writing.socratic_interrogation": "Interrogate an author's philosophical intuition through differential questions, eliciting commitments from the author and recording explicit dispositions in a verified ledger.",
+    "security.agent_redteam_eval": "Design and audit authorized red-team evaluation suites for AI assistants, RAG pipelines, and tool-using agents with reproducible pass/fail rubrics and remediation priorities.",
+    "security.pentest_scope_planning": "Draft and audit authorized penetration-test Rules of Engagement, in-scope and out-of-scope asset inventories, safe windows, and evidence-handling rules before testing begins.",
+    "security.pentest_report_editing": "Structure and audit authorized penetration-test findings reports and retest verifications with reproducible evidence locators, CVSS justification, and prioritized remediation.",
+    "security.detection_rule_audit": "Audit SIEM and EDR detection rules (Sigma, KQL, SPL) and telemetry coverage against threat hypotheses for blind spots, brittle indicators, and false-positive noise.",
+    "security.purple_team_planning": "Design structured purple-team adversary-emulation exercises and tabletop drills mapping threat hypotheses to log telemetry, detection checkpoints, and gap-remediation backlogs.",
+    "security.sast_triage_review": "Triage SAST, DAST, and OWASP scanner backlogs by verifying data-flow reachability and trust-boundary exposure to separate exploitable true positives from false positives."
   },
   "skill_jobs": {
     "code/individual-module-designer": {
@@ -3493,6 +3499,57 @@
         "writing/doctrine-register",
         "writing/concept-development"
       ]
+    },
+    "security/agent-redteam-evaluator": {
+      "job_id": "security.agent_redteam_eval",
+      "replaces": [],
+      "complements": [
+        "security/instruction-injection-auditor",
+        "security/agent-tool-boundary-auditor",
+        "security/skill-misuse-case-designer"
+      ]
+    },
+    "security/pentest-scope-planner": {
+      "job_id": "security.pentest_scope_planning",
+      "replaces": [],
+      "complements": [
+        "security/threat-model-facilitator",
+        "security/pentest-report-editor"
+      ]
+    },
+    "security/pentest-report-editor": {
+      "job_id": "security.pentest_report_editing",
+      "replaces": [],
+      "complements": [
+        "security/pentest-scope-planner",
+        "security/vulnerability-advisory-writer"
+      ]
+    },
+    "security/detection-rule-auditor": {
+      "job_id": "security.detection_rule_audit",
+      "replaces": [],
+      "complements": [
+        "security/purple-team-exercise-planner",
+        "security/incident-response-planner"
+      ]
+    },
+    "security/purple-team-exercise-planner": {
+      "job_id": "security.purple_team_planning",
+      "replaces": [],
+      "complements": [
+        "security/detection-rule-auditor",
+        "security/threat-intel-triangulator",
+        "security/incident-response-planner"
+      ]
+    },
+    "security/sast-triage-reviewer": {
+      "job_id": "security.sast_triage_review",
+      "replaces": [],
+      "complements": [
+        "security/code-boundary-auditor",
+        "security/auth-boundary-reviewer",
+        "security/cve-scope-reconciler"
+      ]
     }
   },
   "allowed_overlaps": [
@@ -6306,6 +6363,106 @@
           ]
         }
       }
+    },
+    {
+      "id": "ai-agent-redteam-evaluation",
+      "title": "AI & Agent Red-Teaming (Authorized Eval)",
+      "description": "Build and run authorized adversarial evaluations against AI assistants, RAG pipelines, and tool-using agents covering prompt injection, tool-boundary escape, and skill misuse before release.",
+      "skills": [
+        "security/agent-redteam-evaluator",
+        "security/instruction-injection-auditor",
+        "security/agent-tool-boundary-auditor",
+        "security/skill-misuse-case-designer"
+      ],
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "closed-book",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "security/agent-redteam-evaluator"
+          ],
+          "challenge": [
+            "security/instruction-injection-auditor",
+            "security/agent-tool-boundary-auditor"
+          ],
+          "audit": [
+            "security/skill-misuse-case-designer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "authorized-pentest-scoping-reporting",
+      "title": "Authorized Pentest Scoping & Reporting",
+      "description": "Scope Rules of Engagement, model trust boundaries, structure evidence-backed pentest findings and retests, and prepare accurate remediation advisories without weaponized exploit payloads.",
+      "skills": [
+        "security/pentest-scope-planner",
+        "security/threat-model-facilitator",
+        "security/pentest-report-editor",
+        "security/vulnerability-advisory-writer"
+      ],
+      "status": "active",
+      "exploration": {
+        "profile": "architecture",
+        "sources_default": "closed-book",
+        "round_budget": 6,
+        "phases": {
+          "explore": [
+            "security/pentest-scope-planner",
+            "security/threat-model-facilitator"
+          ],
+          "develop": [
+            "security/pentest-report-editor"
+          ],
+          "audit": [
+            "security/vulnerability-advisory-writer"
+          ]
+        }
+      }
+    },
+    {
+      "id": "purple-team-detection-engineering",
+      "title": "Purple-Team Detection & Tabletop Planning",
+      "description": "Plan collaborative red/blue emulation sprints and tabletop drills, audit SIEM/EDR detection rules for blind spots, triangulate threat intel, and link gaps to incident response runbooks.",
+      "skills": [
+        "security/purple-team-exercise-planner",
+        "security/detection-rule-auditor",
+        "security/threat-intel-triangulator",
+        "security/incident-response-planner"
+      ],
+      "status": "active",
+      "exploration": {
+        "profile": "discovery",
+        "sources_default": "foils",
+        "round_budget": 7,
+        "phases": {
+          "explore": [
+            "security/purple-team-exercise-planner"
+          ],
+          "challenge": [
+            "security/detection-rule-auditor",
+            "security/threat-intel-triangulator"
+          ],
+          "audit": [
+            "security/incident-response-planner"
+          ]
+        }
+      }
+    },
+    {
+      "id": "appsec-owasp-sast-triage",
+      "title": "AppSec OWASP & SAST Triage",
+      "description": "Clear noisy SAST, DAST, and OWASP scanner backlogs by proving data-flow reachability, checking auth and trust boundaries, scanning for leaked secrets, and reconciling dependency CVEs.",
+      "skills": [
+        "security/sast-triage-reviewer",
+        "security/code-boundary-auditor",
+        "security/auth-boundary-reviewer",
+        "security/secret-leak-scanner",
+        "security/cve-scope-reconciler"
+      ],
+      "status": "active"
     }
   ],
   "themes": [
@@ -6547,7 +6704,8 @@
             "model-evaluation-design",
             "prompt-eval-dataset-construction",
             "judge-calibration-label-quality",
-            "skill-contract-claim-quality"
+            "skill-contract-claim-quality",
+            "ai-agent-redteam-evaluation"
           ]
         },
         {
@@ -6902,6 +7060,15 @@
             "dependency-origin-integrity-review",
             "desktop-update-release-integrity",
             "agent-skill-stack-security-review"
+          ]
+        },
+        {
+          "title": "Red Team, Purple Team & AppSec Testing",
+          "pack_ids": [
+            "ai-agent-redteam-evaluation",
+            "authorized-pentest-scoping-reporting",
+            "purple-team-detection-engineering",
+            "appsec-owasp-sast-triage"
           ]
         }
       ]

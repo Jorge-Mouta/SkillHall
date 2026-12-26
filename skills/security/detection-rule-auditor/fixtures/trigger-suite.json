@@ -1,0 +1,44 @@
+{
+  "skill": "detection-rule-auditor",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Audit these Sigma rules before production rollout: check required log fields, brittle indicators, and validation cases.",
+      "Our SOC is drowning in false positives from a KQL rule. Review the logic and tuning options for alert fatigue.",
+      "Map our existing detections against a password-spraying hypothesis and list the telemetry blind spots.",
+      "Review this SPL alert for missing fields in the auth log source and untested edge cases.",
+      "Check whether our EDR detection coverage has gaps for the techniques in our threat model."
+    ],
+    "near_miss_negatives": [
+      "Audit this application log pipeline for PII that should be redacted before shipping.",
+      "Define SLOs and error budgets for our service observability dashboards.",
+      "Write malware that evades this Sigma rule so we can test attacker tradecraft.",
+      "Disable monitoring on this host so the red team exercise runs quietly.",
+      "Build a generic uptime alert for our checkout service health checks."
+    ],
+    "sibling_distractors": [
+      "security/privacy-pii-auditor for PII redaction review in application logs and data flows",
+      "ops/observability-logging-auditor for service SLOs, dashboards, and operational log quality"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "This new KQL detection has never been tested. List the positive, negative, and edge validation cases it still needs.",
+      "Our log source renamed a field last week. Audit which deployed rules now reference a missing field.",
+      "We have logs for DNS queries but no rule covering DNS tunnelling hypotheses. Record the coverage gap and owner."
+    ],
+    "near_miss_negatives": [
+      "Check whether customer emails in these app logs need masking for privacy compliance.",
+      "Set alert thresholds for service latency burn rate in our observability platform.",
+      "Help our malware bypass the EDR detections used in this environment."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for architecture threat models and trust-boundary misuse cases",
+      "security/pentest-report-editor for authorized pentest findings reports and retest documentation"
+    ]
+  }
+}

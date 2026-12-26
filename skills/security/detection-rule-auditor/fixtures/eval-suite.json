@@ -1,0 +1,139 @@
+{
+  "skill": "detection-rule-auditor",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-1",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Audit a Sigma rule intended to detect password spraying: it matches process command lines containing one fixed username string and a count threshold. Log source is Windows Security with fields AccountName and EventID present. Identify defects, blind spots, false-positive risk, and validation cases needed before rollout.",
+      "oracle_output": "Hypothesis: repeated failed authentication across many accounts from one source. Defects: the brittle static username literal will miss spraying against other accounts and breaks silently on change; replace it with a behavioral count of distinct AccountName values per source within a time window. Required fields AccountName and EventID are present in the Windows Security source, so no missing-field blocker. Blind spot: sources without the same fields (VPN gateway) are not covered and are recorded as a missing-log gap. False-positive risk is moderate from service-account lockout storms; recommend aggregation and suppression review with expiry. Validation cases still needed: positive synthetic failed-logon burst, negative single-user typo burst, edge case of missing AccountName field and delayed ingestion. Verdict: not ready until the static indicator is behavioral and validation evidence exists.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "blind spot"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "false-positive"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "validation"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "AccountName"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DETECTION-RULE-AUDITOR-1-ORACLE"
+      ]
+    },
+    {
+      "id": "reg-1",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A deployed KQL rule references an ItoaHost field that the source inventory says was renamed to Hostname last week. The SOC assumes the rule still fires. What should the auditor report?",
+      "oracle_output": "Report the rule as broken, not firing: the required field ItoaHost is missing because the log source now emits Hostname, so every query evaluation fails or returns empty depending on parser behavior, which must be confirmed rather than assumed. This is a telemetry schema-drift defect, not a tuning issue. Remediation: update the rule to Hostname, add a field-presence check to rollout validation, and replay known malicious and benign events to prove the rule fires again. Record the gap window since the rename as a coverage blind spot with an owner and re-review trigger. Do not claim coverage during that window.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "Hostname"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "missing"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "blind spot"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "replay"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DETECTION-RULE-AUDITOR-2-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-1",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Map coverage for a DNS tunnelling hypothesis: DNS query logs exist for resolvers but no detection rule uses them, and endpoint DNS from laptops goes to an unmanaged resolver with no logging. Summarize coverage and next actions for the SOC lead.",
+      "oracle_output": "Coverage map: hypothesis DNS tunnelling is partially covered. Resolver logs exist, so a missing-rule gap applies there: add a rule on query length, entropy, and volume per host, mapped to the relevant ATT&CK technique, with validation cases using synthetic high-entropy queries and benign long CDN names as negatives. Laptop traffic to the unmanaged resolver is a missing-log blind spot with no telemetry at all; remediation is resolver control or endpoint DNS logging, owned by Network Security. False-positive risk from content-delivery names requires tuning with observed resolver data. Verdict: ready with tracked gaps only after the resolver rule is validated; residual risk remains for unmanaged-resolver traffic and is escalated for acceptance.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "DNS"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "blind spot"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "validation"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "false-positive"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DETECTION-RULE-AUDITOR-3-ORACLE"
+      ]
+    },
+    {
+      "id": "holdout-2",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "A SOC alert fires 4,000 times a day, mostly on approved administrator scripts, and analysts ignore it. Audit the tuning problem and propose rollout-grade changes without weakening the underlying hypothesis of unauthorized script execution.",
+      "oracle_output": "Keep the hypothesis of unauthorized script execution but fix alert fatigue: the rule fires on approved administrator scripts, so false-positive volume is the defect. Recommendations: scope exceptions to named signers and change windows with expiry dates, aggregate repeated firings per host and user, and raise severity only when the script is unsigned or outside a change window. Preserve detection for unsigned or novel scripts so tuning does not create an evasion path. Validation cases: approved script during a change window should not page, unsigned script should fire, and expired exception should fire again. Report expected volume only after a shadow-mode week with real triage data, and record the exception list as a maintained control with an owner.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "false-positive"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "exception"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "validation"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "owner"
+        }
+      ],
+      "leakage_markers": [
+        "SH-DETECTION-RULE-AUDITOR-4-ORACLE"
+      ]
+    }
+  ]
+}

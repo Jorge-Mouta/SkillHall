@@ -164,6 +164,44 @@ TASK_KIND_PREFIX = {
     "holdout": "holdout-",
 }
 
+# Quality-First Methodology v2.4 depth tiers (locked data contract).
+TECHNICAL_DOMAINS = {"code", "security", "ops", "data", "design", "core"}
+JUDGMENT_DOMAINS = {"writing", "research", "arts"}
+
+
+def _depth_components(skill_dir: Path) -> Tuple[bool, bool, bool]:
+    """Return (has_verifier, has_references, has_fixtures) for a skill directory."""
+    skill_dir = Path(skill_dir)
+    scripts_dir = skill_dir / "scripts"
+    has_verifier = scripts_dir.is_dir() and any(
+        item.is_file()
+        and item.suffix == ".py"
+        and not item.name.startswith("test_")
+        and not item.name.startswith("_")
+        for item in scripts_dir.iterdir()
+    )
+    refs_dir = skill_dir / "references"
+    has_references = refs_dir.is_dir() and any(item.is_file() and item.suffix == ".md" for item in refs_dir.iterdir())
+    has_fixtures = (skill_dir / "fixtures" / "trigger-suite.json").is_file() and (
+        skill_dir / "fixtures" / "eval-suite.json"
+    ).is_file()
+    return bool(has_verifier), bool(has_references), bool(has_fixtures)
+
+
+def compute_depth_tier(skill_dir: Path) -> str:
+    """Compute the Quality-First depth tier for a skill directory.
+
+    - "verifier-backed" if has_verifier and has_references and has_fixtures
+    - "playbook" if not verifier-backed and (has_references or has_verifier) and has_fixtures
+    - "prompt-only" otherwise
+    """
+    has_verifier, has_references, has_fixtures = _depth_components(Path(skill_dir))
+    if has_verifier and has_references and has_fixtures:
+        return "verifier-backed"
+    if (has_references or has_verifier) and has_fixtures:
+        return "playbook"
+    return "prompt-only"
+
 
 @dataclass
 class Finding:
@@ -581,7 +619,9 @@ def audit_trigger_suite(suite_path: Path, findings: List[Finding]) -> None:
         findings.append(Finding("Gate 2", "[BLOCKER-EVAL]", rel, f"Train/validation query overlap detected ({len(overlap)} shared queries)."))
 
 
-def audit_eval_suite(suite_path: Path, skill_corpus: str, findings: List[Finding]) -> None:
+def audit_eval_suite(
+    suite_path: Path, skill_corpus: str, findings: List[Finding], strict_quality: bool = False
+) -> None:
     rel = "fixtures/eval-suite.json"
     text = check_encoding(suite_path, findings, rel)
     if text is None:
@@ -598,6 +638,7 @@ def audit_eval_suite(suite_path: Path, skill_corpus: str, findings: List[Finding
         return
 
     kinds: Set[str] = set()
+    holdout_count = 0
     seen_ids: Set[str] = set()
     for task in tasks:
         tid = str(task.get("id", "<unnamed>"))
@@ -606,6 +647,11 @@ def audit_eval_suite(suite_path: Path, skill_corpus: str, findings: List[Finding
         seen_ids.add(tid)
 
         kind = task.get("kind", "")
+        effective_kind = kind or task.get("type", "")
+        if effective_kind == "holdout":
+            holdout_count += 1
+        if effective_kind in TASK_KIND_PREFIX:
+            kinds.add(effective_kind)
         if kind not in TASK_KIND_PREFIX:
             findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Task {tid!r} has invalid kind {kind!r}; expected capability, regression, or holdout."))
         else:
@@ -635,12 +681,140 @@ def audit_eval_suite(suite_path: Path, skill_corpus: str, findings: List[Finding
                 findings.append(Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"Skill text leaks fixture marker {marker!r} from task {tid!r}."))
 
     if "capability" not in kinds:
-        findings.append(Finding("Gate 6", "[WARN]", rel, "eval-suite.json has no 'capability' tasks."))
+        findings.append(
+            Finding("Gate 6", "[BLOCKER-EVAL]" if strict_quality else "[WARN]", rel, "eval-suite.json has no 'capability' tasks.")
+        )
     if "regression" not in kinds:
-        findings.append(Finding("Gate 6", "[WARN]", rel, "eval-suite.json has no 'regression' tasks."))
+        findings.append(
+            Finding("Gate 6", "[BLOCKER-EVAL]" if strict_quality else "[WARN]", rel, "eval-suite.json has no 'regression' tasks.")
+        )
+    if strict_quality and holdout_count < 2:
+        findings.append(
+            Finding("Gate 6", "[BLOCKER-EVAL]", rel, f"eval-suite.json has fewer than 2 'holdout' tasks (got {holdout_count}).")
+        )
 
 
-def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> List[Finding]:
+def _audit_strict_scripts(skill_dir: Path, findings: List[Finding]) -> None:
+    """Strict-quality script gate: ast.parse + stdlib-only imports ([BLOCKER-SCRIPT])."""
+    scripts_dir = Path(skill_dir) / "scripts"
+    if not scripts_dir.is_dir():
+        return
+    py_files = sorted(
+        item for item in scripts_dir.rglob("*.py") if item.is_file() and "__pycache__" not in item.parts
+    )
+    local_modules: Set[str] = {item.stem for item in py_files}
+    local_modules.update(item.name for item in scripts_dir.iterdir() if item.is_dir())
+    stdlib_modules: Set[str] = set(getattr(sys, "stdlib_module_names", set()))
+    for py_path in py_files:
+        rel = py_path.relative_to(skill_dir).as_posix()
+        try:
+            py_text = py_path.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            continue
+        try:
+            tree = ast.parse(py_text, filename=rel)
+        except SyntaxError as exc:
+            findings.append(
+                Finding("Gate 5", "[BLOCKER-SCRIPT]", rel, f"Python syntax error at line {exc.lineno}: {exc.msg}")
+            )
+            continue
+        reported: Set[str] = set()
+        for node in ast.walk(tree):
+            top_level: Optional[str] = None
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    top_level = alias.name.split(".")[0]
+                    if (
+                        top_level
+                        and top_level not in ("__future__",)
+                        and top_level not in stdlib_modules
+                        and top_level not in local_modules
+                        and top_level not in reported
+                    ):
+                        reported.add(top_level)
+                        findings.append(
+                            Finding(
+                                "Gate 5",
+                                "[BLOCKER-SCRIPT]",
+                                rel,
+                                f"Non-stdlib import not allowed under --strict-quality: {top_level} (import {alias.name})",
+                            )
+                        )
+            elif isinstance(node, ast.ImportFrom):
+                if node.level and node.level > 0:
+                    continue
+                if not node.module:
+                    continue
+                top_level = node.module.split(".")[0]
+                if (
+                    top_level
+                    and top_level not in ("__future__",)
+                    and top_level not in stdlib_modules
+                    and top_level not in local_modules
+                    and top_level not in reported
+                ):
+                    reported.add(top_level)
+                    findings.append(
+                        Finding(
+                            "Gate 5",
+                            "[BLOCKER-SCRIPT]",
+                            rel,
+                            f"Non-stdlib import not allowed under --strict-quality: {top_level} (from {node.module} import ...)",
+                        )
+                    )
+
+
+def audit_strict_quality(skill_dir: Path, text: str, findings: List[Finding]) -> None:
+    """Quality-First v2.4 strict blockers not covered by the promoted warnings.
+
+    Eval composition (capability/regression/holdout) is enforced in
+    audit_eval_suite(strict_quality=True); trigger train/validation splits
+    are already [BLOCKER-EVAL] in audit_trigger_suite when the file exists.
+    """
+    skill_dir = Path(skill_dir)
+    has_verifier, has_references, _has_fixtures = _depth_components(skill_dir)
+
+    if not (skill_dir / "fixtures" / "trigger-suite.json").is_file():
+        findings.append(
+            Finding("Gate 2", "[BLOCKER-EVAL]", "fixtures/trigger-suite.json", "Missing fixtures/trigger-suite.json (required under --strict-quality).")
+        )
+    if not (skill_dir / "fixtures" / "eval-suite.json").is_file():
+        findings.append(
+            Finding("Gate 6", "[BLOCKER-EVAL]", "fixtures/eval-suite.json", "Missing fixtures/eval-suite.json (required under --strict-quality).")
+        )
+
+    if not has_references:
+        findings.append(
+            Finding("Gate 4", "[BLOCKER-DEPTH]", "references/", "Missing references/*.md (required under --strict-quality).")
+        )
+
+    domain = skill_dir.resolve().parent.name
+    if domain in TECHNICAL_DOMAINS and not has_verifier:
+        findings.append(
+            Finding(
+                "Gate 4",
+                "[BLOCKER-DEPTH]",
+                "scripts/",
+                f"Technical domain {domain!r} requires a verifier script under scripts/*.py (required under --strict-quality).",
+            )
+        )
+
+    if not has_verifier and re.search(r"scripts/|run_verifier", text):
+        findings.append(
+            Finding(
+                "Gate 6",
+                "[BLOCKER-DRIFT]",
+                "SKILL.md",
+                "SKILL.md references scripts/ or run_verifier but no verifier script exists under scripts/*.py.",
+            )
+        )
+
+    _audit_strict_scripts(skill_dir, findings)
+
+
+def lint_skill_dir(
+    skill_dir: Path, policy: Optional[Dict[str, Any]] = None, strict_quality: bool = False
+) -> List[Finding]:
     findings: List[Finding] = []
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
@@ -677,7 +851,18 @@ def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> 
         if len(desc) > 1024:
             findings.append(Finding("Gate 2", "[BLOCKER-STATIC]", "SKILL.md", f"Description exceeds 1024 chars ({len(desc)})."))
         if not re.search(r"(?i)(do not use|not for|avoid using|skip when)", desc):
-            findings.append(Finding("Gate 2", "[WARN]", "SKILL.md", "Description lacks explicit negative trigger boundary ('Do not use for...')."))
+            if strict_quality:
+                if not re.search(r"(?i)(do not use|not for)", text):
+                    findings.append(
+                        Finding(
+                            "Gate 2",
+                            "[BLOCKER-DEPTH]",
+                            "SKILL.md",
+                            "Description lacks explicit negative trigger boundary ('Do not use for...').",
+                        )
+                    )
+            else:
+                findings.append(Finding("Gate 2", "[WARN]", "SKILL.md", "Description lacks explicit negative trigger boundary ('Do not use for...')."))
 
     line_count = len(text.splitlines())
     tok_count = estimate_tokens(text)
@@ -691,9 +876,15 @@ def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> 
     if not re.search(r"(?i)(stop|escalate)", body):
         findings.append(Finding("Gate 4", "[BLOCKER-STATIC]", "SKILL.md", "Missing explicit STOP / ESCALATE rule in SKILL.md."))
     if not re.search(r"(?i)(output contract|output format|deliverable)", body):
-        findings.append(Finding("Gate 4", "[WARN]", "SKILL.md", "Missing explicit Output Contract section."))
+        findings.append(
+            Finding("Gate 4", "[BLOCKER-DEPTH]" if strict_quality else "[WARN]", "SKILL.md", "Missing explicit Output Contract section.")
+        )
     if not re.search(r"(?i)(degraded[- ]mode|fallback)", body):
-        findings.append(Finding("Gate 4", "[WARN]", "SKILL.md", "Missing explicit degraded-mode fallback guidance."))
+        findings.append(
+            Finding(
+                "Gate 4", "[BLOCKER-DEPTH]" if strict_quality else "[WARN]", "SKILL.md", "Missing explicit degraded-mode fallback guidance."
+            )
+        )
     if re.search(r"(?i)\b(stop|cache|caching|reuse|lockfile|checkpoint|stateful)\b", body) and not re.search(
         r"(?im)^#{1,4}\s+.*(degraded[- ]mode|compaction|re-?anchor)", body
     ):
@@ -787,12 +978,15 @@ def lint_skill_dir(skill_dir: Path, policy: Optional[Dict[str, Any]] = None) -> 
 
     eval_path = skill_dir / "fixtures" / "eval-suite.json"
     if eval_path.is_file():
-        audit_eval_suite(eval_path, "\n".join(skill_corpus_parts), findings)
+        audit_eval_suite(eval_path, "\n".join(skill_corpus_parts), findings, strict_quality=strict_quality)
+
+    if strict_quality:
+        audit_strict_quality(skill_dir, text, findings)
 
     return findings
 
 
-def lint_skills_root(skills_root: Path) -> List[Finding]:
+def lint_skills_root(skills_root: Path, strict_quality: bool = False) -> List[Finding]:
     """Lint an entire skills/<domain>/<skill-name>/ tree, enforcing domain taxonomy and global slug uniqueness."""
     findings: List[Finding] = []
     policy = load_naming_policy(skills_root)
@@ -810,7 +1004,7 @@ def lint_skills_root(skills_root: Path) -> List[Finding]:
             if not skill_dir.is_dir() or skill_dir.name.startswith("."):
                 continue
             canonical_id = f"{domain}/{skill_dir.name}"
-            skill_findings = lint_skill_dir(skill_dir, policy=policy)
+            skill_findings = lint_skill_dir(skill_dir, policy=policy, strict_quality=strict_quality)
             for f in skill_findings:
                 findings.append(Finding(f.gate, f.severity, f"{canonical_id}/{f.file}", f.message))
 
@@ -832,6 +1026,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--all", action="store_true", help="Lint an entire skills/<domain>/<skill-name>/ tree including global slug uniqueness")
     parser.add_argument("--format", choices=("text", "json"), default="text", help="Output format")
     parser.add_argument("--dry-run", action="store_true", help="Read-only check mode (default behavior; accepted for CLI parity)")
+    parser.add_argument(
+        "--strict-quality",
+        action="store_true",
+        help="Enforce Quality-First v2.4 hard blockers ([BLOCKER-EVAL]/[BLOCKER-DEPTH]/[BLOCKER-DRIFT]/[BLOCKER-SCRIPT]) for new/modified skills",
+    )
     args = parser.parse_args(argv)
 
     target = Path(args.target)
@@ -843,13 +1042,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"ERROR: Directory not found: {target}", file=sys.stderr)
         return 2
 
-    findings = lint_skills_root(target) if args.all else lint_skill_dir(target)
+    findings = (
+        lint_skills_root(target, strict_quality=args.strict_quality)
+        if args.all
+        else lint_skill_dir(target, strict_quality=args.strict_quality)
+    )
     blockers = [f for f in findings if f.severity.startswith("[BLOCKER")]
     warnings = [f for f in findings if f.severity == "[WARN]"]
     status = "PASS" if not blockers else "FAIL"
 
+    depth_tier_single: Optional[str] = None
+    depth_tiers: Dict[str, str] = {}
+    if args.all:
+        for domain_dir in sorted(target.iterdir()):
+            if not domain_dir.is_dir() or domain_dir.name.startswith("."):
+                continue
+            for skill_dir in sorted(domain_dir.iterdir()):
+                if not skill_dir.is_dir() or skill_dir.name.startswith("."):
+                    continue
+                depth_tiers[f"{domain_dir.name}/{skill_dir.name}"] = compute_depth_tier(skill_dir)
+    else:
+        depth_tier_single = compute_depth_tier(target)
+
     if args.format == "json":
-        payload = {
+        payload: Dict[str, Any] = {
             "target": str(target),
             "mode": "all" if args.all else "single",
             "status": status,
@@ -857,9 +1073,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "warning_count": len(warnings),
             "findings": [asdict(f) for f in findings],
         }
+        if args.all:
+            payload["depth_tiers"] = depth_tiers
+            payload["skills"] = [
+                {"id": skill_id, "depth_tier": tier, "path": f"skills/{skill_id}"}
+                for skill_id, tier in sorted(depth_tiers.items())
+            ]
+        else:
+            payload["depth_tier"] = depth_tier_single
         print(json.dumps(payload, indent=2))
     else:
         print(f"STATUS: {status} (blockers={len(blockers)}, warnings={len(warnings)})")
+        if args.all:
+            tier_counts = {"verifier-backed": 0, "playbook": 0, "prompt-only": 0}
+            for tier in depth_tiers.values():
+                tier_counts[tier] = tier_counts.get(tier, 0) + 1
+            print(
+                "Depth tier summary: "
+                f"depth_tier verifier-backed={tier_counts.get('verifier-backed', 0)}, "
+                f"playbook={tier_counts.get('playbook', 0)}, prompt-only={tier_counts.get('prompt-only', 0)}"
+            )
+        else:
+            print(f"DEPTH TIER: {depth_tier_single}")
+            print(f"Depth tier summary: depth_tier={depth_tier_single}")
         for f in findings:
             print(f"  {f.severity} [{f.gate}] {f.file}: {f.message}")
 

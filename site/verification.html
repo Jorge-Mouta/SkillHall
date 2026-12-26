@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Verification Methodology — SkillHall</title>
-  <meta name="description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
+  <meta name="description" content="SkillHall's honest quality badges distinguish Lint-Pass from Playbook, Verifier-Backed and 2×2 Verified. Learn what each level requires.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="SkillHall Contributors">
   <meta name="theme-color" content="#0d1527">
   <link rel="canonical" href="{{SITE_URL}}verification.html">
   <meta property="og:site_name" content="SkillHall">
   <meta property="og:title" content="Verification Methodology — SkillHall">
-  <meta property="og:description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
+  <meta property="og:description" content="SkillHall's honest quality badges distinguish Lint-Pass from Playbook, Verifier-Backed and 2×2 Verified. Learn what each level requires.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{SITE_URL}}verification.html">
   <meta property="og:image" content="{{SITE_URL}}og-image.png">
@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Verification Methodology — SkillHall">
-  <meta name="twitter:description" content="SkillHall's Verified badge identifies static contract checks. Learn how fixture assertions, stored examples, SHA-256 pins and empirical receipts differ.">
+  <meta name="twitter:description" content="SkillHall's honest quality badges distinguish Lint-Pass from Playbook, Verifier-Backed and 2×2 Verified. Learn what each level requires.">
   <meta name="twitter:image" content="{{SITE_URL}}og-image.png">
   <meta name="twitter:image:alt" content="SkillHall title beside a heron carrying a folded contract against a persimmon moon.">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -100,11 +100,11 @@
         <div class="hero-copy">
           <span class="guide-eyebrow">Verification Methodology</span>
           <h1 class="hero-title" id="verTitle">How SkillHall verifies skills</h1>
-          <p class="hero-subtitle">The Verified badge records static publication checks on the contract and its fixtures. Empirical multi-harness results require a separate receipt matching the published contract digest.</p>
+          <p class="hero-subtitle">SkillHall uses four honest quality badges, from Lint-Pass to 2×2 Verified. Static lint alone earns Lint-Pass — never Verified. Verifier-Backed requires a shipped verifier, references and both fixture suites, and 2×2 Verified requires a SHA-256-pinned empirical receipt.</p>
         </div>
 
         <nav class="ver-toc" aria-label="On this page">
-          <a class="ver-toc-link" href="#contract-verification">Contract Verification</a>
+          <a class="ver-toc-link" href="#contract-verification">Quality Ladder</a>
           <a class="ver-toc-link" href="#multi-harness">Multi-Harness Receipts</a>
           <a class="ver-toc-link" href="#comparison">Verification Matrix</a>
           <a class="ver-toc-link" href="#pinning">SHA-256 Pinning</a>
@@ -116,13 +116,35 @@
     <div class="container ver-container ver-content">
       <section class="ver-section" id="contract-verification" aria-labelledby="contractHeading">
         <div class="ver-section-head">
-          <span class="status-pill is-verified">
+          <span class="status-pill badge-lint-pass">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>Verified</span>
+            <span>Lint-Pass</span>
           </span>
           <span class="mono-pill is-pass">Required Before Publication</span>
         </div>
-        <h2 class="ver-h2" id="contractHeading">Contract verification for every published skill</h2>
+        <h2 class="ver-h2" id="contractHeading">The quality ladder: lint is the floor, not the ceiling</h2>
+        <p class="ver-lead">Every published skill is labelled with exactly one honest quality badge (Quality-First Methodology v2.4):</p>
+
+        <div class="ver-criteria-grid">
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">L0 · Lint-Pass</span>
+            <p class="ver-criteria-text">Static contract lint passes. Grandfathered for thin prompt-only skills; <strong>never</strong> shown as Verified.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">L1 · Playbook</span>
+            <p class="ver-criteria-text">Lint passes, both fixture suites are present, and the skill ships a verifier script or references.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">L2 · Verifier-Backed</span>
+            <p class="ver-criteria-text">Lint passes with a verifier script, references, and both fixture suites. Required for new technical skills.</p>
+          </article>
+          <article class="ver-criteria-card">
+            <span class="ver-criteria-metric">L3 · 2×2 Verified</span>
+            <p class="ver-criteria-text">Verifier-Backed depth plus a real, SHA-256-pinned <code>promotion-receipt.json</code> passing the multi-harness matrix.</p>
+          </article>
+        </div>
+
+        <p class="ver-body">New technical skills require at least <strong>Verifier-Backed (L2)</strong>. New judgment and editorial skills require at least <strong>Playbook (L1)</strong>. <strong>2×2 Verified (L3)</strong> additionally requires a real SHA-256-pinned <code>promotion-receipt.json</code>; no other evidence earns that badge. Static lint alone is always Lint-Pass (L0), never Verified.</p>
         <p class="ver-lead">Publication checks inspect contract structure and stored fixtures:</p>
 
         <ul class="ver-check-list">
@@ -136,7 +158,7 @@
 
         <div class="notice-box ver-note-verified" role="note">
           <span class="notice-title">Single source of truth</span>
-          The <strong>Verified</strong> badge means static contract lint passed for the published revision. A model run, positive lift, successful execution of a local verifier or guaranteed safety requires separate evidence. SHA-256 pins identify the exact published bytes.
+          <strong>Lint-Pass (L0)</strong> means static contract lint passed for the published revision — it is never labelled Verified. Playbook (L1) and Verifier-Backed (L2) add shipped fixtures, references and verifier scripts. Only <strong>2×2 Verified (L3)</strong>, backed by a SHA-256-pinned <code>promotion-receipt.json</code>, records empirical multi-harness results. SHA-256 pins identify the exact published bytes.
         </div>
       </section>
 
@@ -144,11 +166,11 @@
 
       <section class="ver-section" id="multi-harness" aria-labelledby="multiHarnessHeading">
         <div class="ver-section-head">
-          <span class="mono-pill">Optional Attachment</span>
+          <span class="mono-pill">L3 Only</span>
           <span class="mono-pill">2×2 Matrix</span>
         </div>
         <h2 class="ver-h2" id="multiHarnessHeading">Extended multi-harness matrix receipts</h2>
-        <p class="ver-lead">Skills may additionally include an optional <code>promotion-receipt.json</code> artifact documenting deeper cross-harness empirical evaluation runs for readers who want to inspect raw matrix deltas:</p>
+        <p class="ver-lead">Only L3 skills carry a <code>promotion-receipt.json</code> documenting cross-harness empirical evaluation runs for readers who want to inspect raw matrix deltas. Without a real, digest-matched receipt, a skill tops out at Verifier-Backed (L2):</p>
 
         <div class="ver-criteria-grid">
           <article class="ver-criteria-card">
@@ -173,14 +195,16 @@
       </section>
 
       <section class="ver-section" id="comparison" aria-labelledby="comparisonHeading">
-        <h2 class="ver-h2" id="comparisonHeading">Verification matrix</h2>
+        <h2 class="ver-h2" id="comparisonHeading">Verification matrix: what each badge requires</h2>
         <div class="table-wrap ver-table-wrap">
           <table class="skills-table ver-table">
             <thead>
               <tr>
                 <th scope="col">Check</th>
-                <th scope="col">Published Skill</th>
-                <th scope="col">Extended 2×2 Receipt</th>
+                <th scope="col">L0 Lint-Pass</th>
+                <th scope="col">L1 Playbook</th>
+                <th scope="col">L2 Verifier-Backed</th>
+                <th scope="col">L3 2×2 Verified</th>
               </tr>
             </thead>
             <tbody>
@@ -188,9 +212,13 @@
                 <td><code>agentskills.io/v1</code> schema &amp; boundary contract</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
               </tr>
               <tr>
                 <td>Canonical naming &amp; directory layout</td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
               </tr>
@@ -198,14 +226,13 @@
                 <td>Abstract capability portability (vendor-free)</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
               </tr>
               <tr>
                 <td>Static AST &amp; Markdown security inspection</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
-              </tr>
-              <tr>
-                <td>Trigger suite &amp; oracle-verified eval fixtures</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
               </tr>
@@ -213,30 +240,62 @@
                 <td>Capability &amp; overlap review</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
               </tr>
               <tr>
                 <td>Dual SHA-256 build pinning</td>
                 <td><span class="ver-status-pass">Pass</span></td>
                 <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+                <td><span class="ver-status-pass">Pass</span></td>
+              </tr>
+              <tr>
+                <td>Both fixture suites (<code>trigger-suite.json</code> + <code>eval-suite.json</code>)</td>
+                <td><span class="ver-status-muted">—</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>Verifier script in <code>scripts/</code> (non-test <code>.py</code>)</td>
+                <td><span class="ver-status-muted">—</span></td>
+                <td><span class="ver-status-pass">Pass*</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+              </tr>
+              <tr>
+                <td>At least one reference in <code>references/</code></td>
+                <td><span class="ver-status-muted">—</span></td>
+                <td><span class="ver-status-pass">Pass*</span></td>
+                <td><span class="ver-status-required">Required</span></td>
+                <td><span class="ver-status-required">Required</span></td>
               </tr>
               <tr>
                 <td>Multi-harness 2×2 delta log (≥2 models × ≥2 harnesses)</td>
+                <td><span class="ver-status-muted">Optional</span></td>
+                <td><span class="ver-status-muted">Optional</span></td>
                 <td><span class="ver-status-muted">Optional</span></td>
                 <td><span class="ver-status-required">Recorded</span></td>
               </tr>
               <tr>
                 <td>Repeated-trial consistency (<code>pass^k</code>, <code>k ≥ 3</code>)</td>
                 <td><span class="ver-status-muted">Optional</span></td>
+                <td><span class="ver-status-muted">Optional</span></td>
+                <td><span class="ver-status-muted">Optional</span></td>
                 <td><span class="ver-status-required">Recorded</span></td>
               </tr>
               <tr>
                 <td>Digest-matched <code>promotion-receipt.json</code></td>
+                <td><span class="ver-status-muted">Optional</span></td>
+                <td><span class="ver-status-muted">Optional</span></td>
                 <td><span class="ver-status-muted">Optional</span></td>
                 <td><span class="ver-status-required">Committed</span></td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p class="ver-body">* Playbook (L1) requires both fixture suites plus a verifier script <em>or</em> references. Verifier-Backed (L2) requires both. A dash means the level does not require that artifact; Lint-Pass (L0) skills are grandfathered prompt-only contracts and are never badged as Verified.</p>
       </section>
 
       <section class="ver-section" id="pinning" aria-labelledby="pinningHeading">

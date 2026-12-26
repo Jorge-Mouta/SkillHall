@@ -379,6 +379,91 @@ def evaluate_verification(
     return verification, gate7_matrix
 
 
+def compute_depth_tier(*args: Any, **kwargs: Any) -> str:
+    return build_catalog.compute_depth_tier(*args, **kwargs)
+
+
+def compute_quality_badge(
+    verification_tier: Optional[str] = None,
+    depth_tier: Optional[str] = None,
+    lint_status: Optional[str] = None,
+    status: Optional[str] = None,
+) -> Dict[str, Any]:
+    return build_catalog.compute_quality_badge(
+        verification_tier, depth_tier, lint_status, status
+    )
+
+
+def compute_depth_summary(entries: List[Dict[str, Any]]) -> Dict[str, int]:
+    return build_catalog.compute_depth_summary(entries)
+
+
+def _skill_quality(skill: Dict[str, Any]) -> Dict[str, Any]:
+    verification = skill.get("verification") if isinstance(skill.get("verification"), dict) else {}
+    verification_tier = skill.get("verification_tier") or verification.get("tier") or "LAYER1_ONLY"
+    depth_tier = skill.get("depth_tier") or "prompt-only"
+    lint_status = skill.get("lint_status") or verification.get("lint_status")
+    status = skill.get("status") or ""
+    return compute_quality_badge(verification_tier, depth_tier, lint_status, status)
+
+
+def _quality_badge_html(skill: Dict[str, Any]) -> str:
+    verification = skill.get("verification") if isinstance(skill.get("verification"), dict) else {}
+    if not (
+        skill.get("quality_badge")
+        or skill.get("verification_tier")
+        or verification.get("tier")
+        or skill.get("lint_status")
+        or verification.get("lint_status")
+        or skill.get("status")
+    ):
+        return '<span class="mono-pill">Unknown</span>'
+    quality = _skill_quality(skill)
+    key = str(quality["quality_badge_key"])
+    label = str(quality["quality_badge"])
+    return (
+        f'<span class="status-pill badge-{html.escape(key, quote=True)}">'
+        '<span class="status-dot" aria-hidden="true"></span>'
+        f"<span>{html.escape(label)}</span></span>"
+    )
+
+
+def _quality_summary(skills: List[Dict[str, Any]]) -> Tuple[str, str]:
+    if not skills:
+        return "", ""
+    ranks = [
+        int(_skill_quality(s).get("quality_rank", -1)) for s in skills
+    ]
+    total = len(ranks)
+    verifier_plus = sum(1 for r in ranks if r >= 2)
+    playbook_plus = sum(1 for r in ranks if r >= 1)
+    lint_pass = sum(1 for r in ranks if r == 0)
+    if verifier_plus == total:
+        return "All Verifier-Backed", "verifier-backed"
+    if verifier_plus > 0:
+        return f"{verifier_plus}/{total} Verifier-Backed", "verifier-backed"
+    if playbook_plus == total:
+        return "All Playbook", "playbook"
+    if playbook_plus > 0:
+        return f"{playbook_plus}/{total} Playbook+", "playbook"
+    if lint_pass == total:
+        return "All Lint-Pass", "lint-pass"
+    if lint_pass > 0:
+        return f"{lint_pass}/{total} Lint-Pass", "lint-pass"
+    return "Draft", "draft"
+
+
+def _quality_summary_badge_html(skills: List[Dict[str, Any]]) -> str:
+    label, key = _quality_summary(skills)
+    if not label:
+        return ""
+    return (
+        f'<span class="status-pill badge-{html.escape(key, quote=True)}">'
+        '<span class="status-dot" aria-hidden="true"></span>'
+        f"<span>{html.escape(label)}</span></span>"
+    )
+
+
 def _normalize_covered_run(cell: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     harness = str(cell.get("harness") or "").strip()
     model = str(cell.get("model") or "").strip()
@@ -780,12 +865,15 @@ def _status_from_frontmatter(fm: Dict[str, Any], lint_status: Optional[str] = No
     if isinstance(metadata, dict) and metadata.get("status"):
         raw_status = str(metadata["status"]).strip()
         status = raw_status.upper()
-        # Never expose MOCK-VERIFIED or DRAFT on published lint-passing catalog entries.
-        if status in ("VERIFIED", "MOCK-VERIFIED"):
-            if lint_status is None:
-                return "VERIFIED" if status == "VERIFIED" else "UNVERIFIED"
-            return "VERIFIED" if lint_status == "PASS" else "UNVERIFIED"
+        # Honest status: static lint alone never upgrades DRAFT or
+        # MOCK-VERIFIED to VERIFIED. Those stay non-verified.
         if status == "DRAFT":
+            return "DRAFT"
+        if status == "MOCK-VERIFIED":
+            return "MOCK-VERIFIED"
+        if status == "VERIFIED":
+            if lint_status is None:
+                return "VERIFIED"
             return "VERIFIED" if lint_status == "PASS" else "UNVERIFIED"
         return raw_status
     return "UNVERIFIED"
@@ -796,6 +884,7 @@ def _skill_legacy_metadata(
     fm: Dict[str, Any],
     line_count: int,
     lint_status: Optional[str] = None,
+    verification_tier: Optional[str] = None,
 ) -> Dict[str, Any]:
     raw_license = fm.get("license")
     license_val = str(raw_license).strip() if raw_license is not None else ""
@@ -822,8 +911,20 @@ def _skill_legacy_metadata(
         for item in refs_dir.rglob("*")
     )
 
+    status = _status_from_frontmatter(fm, lint_status=lint_status)
+    depth_tier = compute_depth_tier(skill_dir)
+    quality = compute_quality_badge(
+        verification_tier or "LAYER1_ONLY", depth_tier, lint_status, status
+    )
+
     return {
-        "status": _status_from_frontmatter(fm, lint_status=lint_status),
+        "status": status,
+        "lint_status": lint_status,
+        "verification_tier": verification_tier or "LAYER1_ONLY",
+        "depth_tier": depth_tier,
+        "quality_badge": quality["quality_badge"],
+        "quality_badge_key": quality["quality_badge_key"],
+        "quality_rank": quality["quality_rank"],
         "license": license_val,
         "line_count": line_count,
         "fixture_count": fixture_count,
@@ -1058,7 +1159,7 @@ def build_bundle_audit_prompt(
     skill_list = ", ".join(skills)
     return "\n".join([
         f'Equip my project with the "{title}" SkillHall bundle ({pack_id}) in Audit Mode (Read-Only).',
-        "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these verified contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
+        "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
         f"1. Scope and manifest: Read the bundle manifest at {curated_url} and skill index at {index_url}. Confirm bundle ID {pack_id} and evaluate these skills for relevance to my current files: {skill_list}. Skip unrelated entries.",
         "2. Verify before following: if you have shell or HTTP tools, fetch each applicable skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the relevant SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
         "3. Zero-mutation boundary: read-only inspection only. Do not modify files, auto-fix code, commit changes, or execute state-changing commands. If a check cannot run in read-only mode, report it as [UNVERIFIED-LOCAL-RUN].",
@@ -1231,8 +1332,10 @@ def build_llms_txt(
         verification = skill["verification"]
         if verification.get("tier") == "VERIFIED_2X2":
             status_label = "VERIFIED_2X2"
+        elif skill.get("quality_badge"):
+            status_label = str(skill["quality_badge"]).upper().replace(" ", "-")
         elif verification.get("lint_status") == "PASS":
-            status_label = "VERIFIED"
+            status_label = "LINT-PASS"
         else:
             status_label = str(verification.get("tier") or "UNVERIFIED")
         lines.append(
@@ -1696,14 +1799,8 @@ def _render_skill_card(skill: Dict[str, Any], rel_root: str) -> str:
     tokens = skill["token_estimate"]
     runtime = str(skill["runtime_footprint"])
     summary = _collapse_ws(str(skill["summary"]))
-    lint_status = (skill.get("verification") or {}).get("lint_status")
-    verified = lint_status == "PASS"
     href = f"{rel_root}skills/{domain}/{name}/index.html"
-    badge = (
-        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
-        if verified
-        else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
-    )
+    badge = _quality_badge_html(skill) if (skill.get("verification") or skill.get("quality_badge")) else '<span class="mono-pill">Unknown</span>'
     return (
         f'          <a class="dir-skill-card" data-domain="{html.escape(domain, quote=True)}" href="{html.escape(href, quote=True)}">\n'
         '            <div class="dir-skill-card-head">\n'
@@ -1824,15 +1921,7 @@ def render_skill_page(
     ver_obj = skill.get("verification") if isinstance(skill.get("verification"), dict) else {}
     ver_tier = str(ver_obj.get("tier") or "").upper()
     is_2x2 = verified and ver_tier == "VERIFIED_2X2"
-    status_pill = (
-        '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>2&times;2 Verified</span></span>'
-        if is_2x2
-        else (
-            '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified</span></span>'
-            if verified
-            else ('<span class="mono-pill">Unverified</span>' if lint_status else '<span class="mono-pill">Unknown</span>')
-        )
-    )
+    status_pill = _quality_badge_html(skill)
     if is_2x2:
         delta_v = ver_obj.get("delta_discriminating")
         pass_k_v = ver_obj.get("pass_k")
@@ -1848,7 +1937,15 @@ def render_skill_page(
             f"2&times;2 Verified: empirical promotion-receipt.json passed across 2 harnesses &times; 2 model tiers{html.escape(metrics_clause)}."
         )
     else:
-        verification_note = "Verified denotes static contract lint passing. Empirical results require a matching receipt."
+        _qkey = str(_skill_quality(skill).get("quality_badge_key") or "")
+        if _qkey == "verifier-backed":
+            verification_note = "Verifier-Backed: static contract lint passed and this skill ships a verifier script, references, and both fixture suites. Empirical results require a matching 2\u00d72 receipt."
+        elif _qkey == "playbook":
+            verification_note = "Playbook: static contract lint passed and this skill ships both fixture suites with a verifier script or references. Empirical results require a matching 2\u00d72 receipt."
+        elif _qkey == "draft":
+            verification_note = "Draft: this skill is not publication-ready (draft status or static contract lint did not pass)."
+        else:
+            verification_note = "Lint-Pass: static contract lint passed only. This is not a Verified badge; empirical results require a matching 2\u00d72 receipt."
     license_pill = (
         f'<span class="mono-pill">{html.escape(license_val)}</span>'
         if license_val
@@ -2100,7 +2197,7 @@ def render_domain_page(
     base_desc = domain_description or f"Contract-verified {domain_title.lower()} agent skills."
     description = _ensure_unique_meta_description(
         base_desc,
-        suffix=f"{count} verified {domain} skills in SkillHall.",
+        suffix=f"{count} {domain} skills in SkillHall.",
         pad="Vendor-free, linted, and SHA-256 pinned for agent workflows.",
         used=used_descriptions,
         unique_tag=domain,
@@ -2162,8 +2259,7 @@ def render_domain_page(
     navbar = _render_static_navbar(rel_root, repo_url, sponsor_url)
     footer = _render_static_footer(rel_root, repo_url, sponsor_url, domain=domain)
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in domain_skills)
-    all_verified = bool(domain_skills) and all((s.get("verification") or {}).get("lint_status") == "PASS" for s in domain_skills)
-    verification_badge = '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>All Verified</span></span>' if all_verified else ""
+    verification_badge = _quality_summary_badge_html(domain_skills)
     other_links = "\n".join(
         f'          <a class="dir-related-link" data-domain="{html.escape(d, quote=True)}" '
         f'href="{html.escape(f"{rel_root}domains/{d}/index.html", quote=True)}">{html.escape(format_domain_title(d))}</a>'
@@ -2331,13 +2427,14 @@ def render_pack_page(
         f"2. Evaluate these listed skills for applicability: {skills_csv}. Check use_when and do_not_use, and skip deprecated or unrelated entries.\n"
         "3. For each applicable skill, fetch its manifest and raw SKILL.md using the index URLs. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. Reject missing or mismatched pins; do not load unverifiable content.\n"
         "4. If downloading a ZIP, verify its archive_sha256 before extraction and verify each enclosed SKILL.md separately. Inspect referenced files before use; respect existing lockfile pins and record versions and hashes if installing locally.\n"
-        "5. Load only the applicable, verified contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.\n"
+        "5. Load only the applicable contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.\n"
         "6. Verify before finishing: run applicable checks or audits from the loaded contracts, cite raw verification evidence (checks run, files changed, and any remaining risks), and never claim completion without verification. Report loaded skill IDs, versions, digest checks, skipped skills, and any blockers."
     )
     combined_cli = "python cli/open_skills_cli.py install " + " ".join(skill_ids) + f" --api-index {shlex.quote(site_url + 'api/v1/index.json')}"
     cards_html = "\n".join(_render_skill_card(s, rel_root) for s in pack_skills)
-    all_verified = bool(pack_skills) and all((s.get("verification") or {}).get("lint_status") == "PASS" for s in pack_skills)
-    verification_badge = '<span class="status-pill is-verified"><span class="status-dot" aria-hidden="true"></span><span>Verified Bundle</span></span>' if all_verified else ""
+    verification_badge = _quality_summary_badge_html(pack_skills)
+    quality_label, _quality_key = _quality_summary(pack_skills)
+    quality_meta = quality_label or f"{count} skills"
     other_packs = "\n".join(
         f'          <a class="dir-related-link" href="{html.escape(rel_root + "packs/" + str(p["id"]) + "/index.html", quote=True)}">'
         f'{html.escape(str(p["title"]))}</a>'
@@ -2349,16 +2446,16 @@ def render_pack_page(
     curated_url = f"{site_url}api/v1/curated.json"
     index_url = f"{site_url}api/v1/index.json"
     audit_prompt = build_bundle_audit_prompt(pack, curated_url, index_url)
-    std_note = f"Standard prompt ({count} skills) \u2014 loads all applicable verified contracts in one pass."
+    std_note = f"Standard prompt ({count} skills) \u2014 loads all applicable contracts in one pass."
     audit_note = f"Audit prompt ({count} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
     prompt_payload: Dict[str, Any] = {
         "standard": agent_prompt,
         "audit": audit_prompt,
         "notes": {"standard": std_note, "audit": audit_note},
-        "meta": {"standard": f"{count} verified skills", "audit": f"{count} skills \u00b7 read-only"},
+        "meta": {"standard": quality_meta, "audit": f"{count} skills \u00b7 read-only"},
     }
     default_prompt = agent_prompt
-    default_window_meta = f"{count} verified skills"
+    default_window_meta = quality_meta
     default_note = std_note
     exp_raw = pack.get("exploration") if isinstance(pack.get("exploration"), dict) else None
     exp_meta = exp_raw if exp_raw and isinstance(exp_raw.get("phases"), dict) and exp_raw.get("phases") else None
@@ -2387,7 +2484,7 @@ def render_pack_page(
             for choice in ("bundle-default", "closed-book", "foils", "web-sourced")
         }
         prompt_payload["notes"]["exploration"] = exp_note
-        prompt_payload["notes"]["standard"] = f"Single-pass prompt ({count} skills) \u2014 loads all applicable verified contracts in one pass."
+        prompt_payload["notes"]["standard"] = f"Single-pass prompt ({count} skills) \u2014 loads all applicable contracts in one pass."
         default_prompt = prompt_payload["exploration"]["bundle-default"]
         default_window_meta = f"{phase_count} stages \u00b7 peak {max_phase} skills/stage"
         default_note = exp_note
@@ -2400,7 +2497,7 @@ def render_pack_page(
         prompt_payload["meta"] = {
             "exploration": f"{phase_count} stages \u00b7 peak {max_phase} skills/stage",
             "audit": f"{count} skills \u00b7 read-only",
-            "standard": f"{count} verified skills \u00b7 single-pass",
+            "standard": quality_meta + " \u00b7 single-pass",
         }
         explore_tab_html = (
             '              <button class="pack-mode-tab" id="packModeExplorationBtn" type="button" aria-pressed="true">Staged workflow (default)</button>\n'
@@ -2887,6 +2984,11 @@ def assemble(
 
         manifest_url = f"api/v1/skills/{domain}/{name}.json"
         lineage_meta = overlap_map.get(skill_id, {})
+        depth_tier = compute_depth_tier(skill_dir)
+        entry_status = _status_from_frontmatter(fm, lint_status=verification["lint_status"])
+        entry_quality = compute_quality_badge(
+            verification.get("tier"), depth_tier, verification.get("lint_status"), entry_status
+        )
 
         api_entry: Dict[str, Any] = {
             "id": skill_id,
@@ -2901,6 +3003,13 @@ def assemble(
             "line_count": line_count,
             "runtime_footprint": runtime_footprint,
             "verification": verification,
+            "status": entry_status,
+            "lint_status": verification["lint_status"],
+            "verification_tier": verification["tier"],
+            "depth_tier": depth_tier,
+            "quality_badge": entry_quality["quality_badge"],
+            "quality_badge_key": entry_quality["quality_badge_key"],
+            "quality_rank": entry_quality["quality_rank"],
             "job_id": lineage_meta.get("job_id"),
             "related": list(lineage_meta.get("related", [])),
             "overlaps": list(overlaps_by_skill.get(skill_id, [])),
@@ -2951,6 +3060,12 @@ def assemble(
                 "eval_packet_url": eval_packet_url,
                 "tier": coverage["status"],
                 "lint_status": verification["lint_status"],
+                "status": entry_status,
+                "verification_tier": coverage["status"],
+                "depth_tier": depth_tier,
+                "quality_badge": entry_quality["quality_badge"],
+                "quality_badge_key": entry_quality["quality_badge_key"],
+                "quality_rank": entry_quality["quality_rank"],
                 "cells_count": coverage["cells_count"],
                 "covered_harnesses": coverage["covered_harnesses"],
                 "covered_models": coverage["covered_models"],
@@ -3004,6 +3119,7 @@ def assemble(
                 fm,
                 line_count,
                 lint_status=verification["lint_status"],
+                verification_tier=verification.get("tier"),
             )
         )
         compat_skills.append(compat_entry)
@@ -3026,6 +3142,13 @@ def assemble(
             "sha256": archive_sha256,
             "archive_url": archive_url,
             "path": skill_rel_path,
+            "status": compat_entry.get("status"),
+            "lint_status": compat_entry.get("lint_status"),
+            "verification_tier": compat_entry.get("verification_tier"),
+            "depth_tier": compat_entry.get("depth_tier"),
+            "quality_badge": compat_entry.get("quality_badge"),
+            "quality_badge_key": compat_entry.get("quality_badge_key"),
+            "quality_rank": compat_entry.get("quality_rank"),
         }
         ndjson_lines.append(json.dumps(ndjson_entry, ensure_ascii=False))
 
@@ -3073,6 +3196,7 @@ def assemble(
             "tags_url": "api/v1/tags.json",
             "llms_txt_url": "llms.txt",
         },
+        "depth_summary": compute_depth_summary(api_skills),
         "skills": api_skills,
     }
     write_json(api_dir / "index.json", index_payload)
@@ -3158,6 +3282,7 @@ def assemble(
     )
 
     # 6b. api/v1/verification-status.json & api/v1/contribute.json
+    depth_summary = compute_depth_summary(verification_status_skills)
     verified_2x2_count = sum(1 for item in verification_status_skills if item["tier"] == "VERIFIED_2X2")
     in_progress_count = sum(1 for item in verification_status_skills if item["tier"] == "IN_PROGRESS")
     needs_verification_count = sum(1 for item in verification_status_skills if item["tier"] == "LAYER1_ONLY")
@@ -3171,7 +3296,9 @@ def assemble(
                 "verified_2x2_count": verified_2x2_count,
                 "in_progress_count": in_progress_count,
                 "needs_verification_count": needs_verification_count,
+                "depth_summary": depth_summary,
             },
+            "depth_summary": depth_summary,
             "gate7_requirements": {
                 "min_cells": 4,
                 "min_harnesses": 2,

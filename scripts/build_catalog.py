@@ -51,6 +51,158 @@ def parse_bool(value: Any) -> bool:
     return False
 
 
+def _skill_depth_flags(skill_dir: Path) -> Tuple[bool, bool, bool]:
+    """Return (has_verifier, has_references, has_fixtures) for a skill dir."""
+    root = Path(skill_dir)
+    scripts_dir = root / "scripts"
+    has_verifier = scripts_dir.is_dir() and any(
+        item.is_file()
+        and item.suffix == ".py"
+        and not item.name.startswith("test_")
+        and not item.name.startswith("_")
+        for item in scripts_dir.iterdir()
+    )
+    references_dir = root / "references"
+    has_references = references_dir.is_dir() and any(
+        item.is_file() and item.suffix == ".md" for item in references_dir.iterdir()
+    )
+    fixtures_dir = root / "fixtures"
+    has_fixtures = (fixtures_dir / "trigger-suite.json").is_file() and (
+        fixtures_dir / "eval-suite.json"
+    ).is_file()
+    return bool(has_verifier), bool(has_references), bool(has_fixtures)
+
+
+def depth_tier_for_flags(has_verifier: bool, has_references: bool, has_fixtures: bool) -> str:
+    if has_verifier and has_references and has_fixtures:
+        return "verifier-backed"
+    if (has_references or has_verifier) and has_fixtures:
+        return "playbook"
+    return "prompt-only"
+
+
+def compute_depth_tier(
+    target: Any = None,
+    second: Any = None,
+    third: Any = None,
+    *,
+    has_verifier: Optional[bool] = None,
+    has_references: Optional[bool] = None,
+    has_fixtures: Optional[bool] = None,
+) -> str:
+    """Compute the Quality-First v2.4 depth tier.
+
+    Accepts either a skill directory path (flags derived from disk) or the
+    boolean triple (has_verifier, has_references, has_fixtures), passed
+    positionally or by keyword.
+    """
+    if isinstance(target, bool):
+        hv = target
+        hr = bool(second) if isinstance(second, bool) else False
+        hf = bool(third) if isinstance(third, bool) else False
+        if has_verifier is not None:
+            hv = bool(has_verifier)
+        if has_references is not None:
+            hr = bool(has_references)
+        if has_fixtures is not None:
+            hf = bool(has_fixtures)
+        return depth_tier_for_flags(bool(hv), hr, hf)
+    if target is not None:
+        hv, hr, hf = _skill_depth_flags(Path(target))
+        if has_verifier is not None:
+            hv = bool(has_verifier)
+        if has_references is not None:
+            hr = bool(has_references)
+        if has_fixtures is not None:
+            hf = bool(has_fixtures)
+        return depth_tier_for_flags(hv, hr, hf)
+    return depth_tier_for_flags(
+        bool(has_verifier), bool(has_references), bool(has_fixtures)
+    )
+
+
+def compute_quality_badge(
+    verification_tier: Optional[str] = None,
+    depth_tier: Optional[str] = None,
+    lint_status: Optional[str] = None,
+    status: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Map verification/depth/lint/status to the honest quality badge."""
+    vt = str(verification_tier or "").strip().upper()
+    dt = str(depth_tier or "").strip().lower()
+    ls = str(lint_status or "").strip().upper()
+    st = str(status or "").strip().upper()
+    if st == "DRAFT" or ls != "PASS":
+        return {"quality_badge": "Draft", "quality_badge_key": "draft", "quality_rank": -1}
+    if vt == "VERIFIED_2X2":
+        return {
+            "quality_badge": "2\u00d72 Verified",
+            "quality_badge_key": "verified-2x2",
+            "quality_rank": 3,
+        }
+    if dt == "verifier-backed":
+        return {
+            "quality_badge": "Verifier-Backed",
+            "quality_badge_key": "verifier-backed",
+            "quality_rank": 2,
+        }
+    if dt == "playbook":
+        return {
+            "quality_badge": "Playbook",
+            "quality_badge_key": "playbook",
+            "quality_rank": 1,
+        }
+    return {
+        "quality_badge": "Lint-Pass",
+        "quality_badge_key": "lint-pass",
+        "quality_rank": 0,
+    }
+
+
+def compute_depth_summary(entries: List[Dict[str, Any]]) -> Dict[str, int]:
+    summary = {"verifier_backed": 0, "playbook": 0, "prompt_only": 0, "verified_2x2": 0}
+    for entry in entries or []:
+        if not isinstance(entry, dict):
+            continue
+        dt = str(entry.get("depth_tier") or "").strip().lower()
+        if dt == "verifier-backed":
+            summary["verifier_backed"] += 1
+        elif dt == "playbook":
+            summary["playbook"] += 1
+        elif dt == "prompt-only":
+            summary["prompt_only"] += 1
+        vt = entry.get("verification_tier")
+        if vt is None and isinstance(entry.get("verification"), dict):
+            vt = entry["verification"].get("tier")
+        if str(vt or "").strip().upper() == "VERIFIED_2X2":
+            summary["verified_2x2"] += 1
+    return summary
+
+
+def _status_from_frontmatter(fm: Dict[str, Any], lint_status: Optional[str] = None) -> str:
+    metadata = fm.get("metadata", {}) if isinstance(fm, dict) else {}
+    if isinstance(metadata, dict) and metadata.get("status"):
+        raw_status = str(metadata["status"]).strip()
+        status = raw_status.upper()
+        # Honest status: lint alone never upgrades DRAFT or MOCK-VERIFIED.
+        if status == "DRAFT":
+            return "DRAFT"
+        if status == "MOCK-VERIFIED":
+            return "MOCK-VERIFIED"
+        if status == "VERIFIED":
+            if lint_status is None:
+                return "VERIFIED"
+            return "VERIFIED" if str(lint_status).strip().upper() == "PASS" else "UNVERIFIED"
+        return raw_status
+    return "UNVERIFIED"
+
+
+def _lint_status_for(skill_dir: Path) -> str:
+    findings = lint_skill.lint_skill_dir(Path(skill_dir))
+    blockers = [f for f in findings if f.severity.startswith("[BLOCKER")]
+    return "PASS" if not blockers else "FAIL"
+
+
 def parse_skill_lineage(fm: dict) -> Tuple[bool, Optional[str]]:
     metadata = fm.get("metadata", {})
     if not isinstance(metadata, dict):
@@ -595,6 +747,17 @@ def build_catalog(
         tags = parse_tags(fm)
         if domain not in tags:
             tags = sorted({*tags, domain})
+        depth_tier = compute_depth_tier(skill_dir)
+        lint_status = _lint_status_for(skill_dir)
+        status = _status_from_frontmatter(fm, lint_status=lint_status)
+        # build_site.py revalidates the Gate-7 matrix before publishing;
+        # here a lint-passing skill with a receipt is only a candidate.
+        verification_tier = (
+            "VERIFIED_2X2"
+            if lint_status == "PASS" and (skill_dir / "promotion-receipt.json").is_file()
+            else "LAYER1_ONLY"
+        )
+        quality = compute_quality_badge(verification_tier, depth_tier, lint_status, status)
         entry = {
             "name": name,
             "domain": domain,
@@ -604,6 +767,13 @@ def build_catalog(
             "sha256": sha,
             "archive_url": archive_rel,
             "path": f"skills/{domain}/{name}",
+            "status": status,
+            "lint_status": lint_status,
+            "verification_tier": verification_tier,
+            "depth_tier": depth_tier,
+            "quality_badge": quality["quality_badge"],
+            "quality_badge_key": quality["quality_badge_key"],
+            "quality_rank": quality["quality_rank"],
         }
         entries.append(entry)
 

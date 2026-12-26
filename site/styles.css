@@ -106,6 +106,8 @@
   --emerald-text: #34d399;
   --emerald-bg: rgba(16, 185, 129, 0.12);
   --emerald-border: rgba(16, 185, 129, 0.30);
+  --badge-verifier-bg: rgba(16, 185, 129, 0.07);
+  --badge-verifier-border: rgba(16, 185, 129, 0.30);
 
   --amber-dot: #f59e0b;
   --amber-text: #fbbf24;
@@ -227,6 +229,8 @@
   --emerald-text: #066442;
   --emerald-bg: rgba(16, 185, 129, 0.12);
   --emerald-border: rgba(16, 185, 129, 0.32);
+  --badge-verifier-bg: rgba(16, 185, 129, 0.08);
+  --badge-verifier-border: rgba(5, 150, 105, 0.32);
 
   --amber-dot: #d97706;
   --amber-text: #8e440b;
@@ -2080,6 +2084,81 @@ a.status-pill.is-verified:focus-visible {
 
 .status-pill.is-verified .status-dot {
   background: var(--emerald);
+}
+
+/* Quality-First v2.4 honest badges: token-only, AA text in both themes. */
+.status-pill.badge-verified-2x2 {
+  border-color: var(--emerald-border);
+  background: var(--emerald-bg);
+  color: var(--emerald-text);
+}
+
+.status-pill.badge-verifier-backed {
+  border-color: var(--badge-verifier-border);
+  background: var(--badge-verifier-bg);
+  color: var(--emerald-text);
+}
+
+.status-pill.badge-playbook {
+  border-color: var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.status-pill.badge-lint-pass {
+  border-color: var(--border);
+  background: var(--chip-bg);
+  color: var(--text-muted);
+}
+
+.status-pill.badge-draft {
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+a.status-pill.badge-verified-2x2:hover,
+a.status-pill.badge-verified-2x2:focus-visible {
+  border-color: var(--emerald);
+  color: var(--emerald-text);
+}
+
+a.status-pill.badge-verifier-backed:hover,
+a.status-pill.badge-verifier-backed:focus-visible {
+  border-color: var(--emerald);
+  color: var(--emerald-text);
+}
+
+a.status-pill.badge-playbook:hover,
+a.status-pill.badge-playbook:focus-visible {
+  border-color: var(--brand-border-hover);
+  color: var(--brand-text);
+}
+
+a.status-pill.badge-lint-pass:hover,
+a.status-pill.badge-lint-pass:focus-visible {
+  border-color: var(--border-hover);
+  color: var(--text-secondary);
+}
+
+.status-pill.badge-verified-2x2 .status-dot {
+  background: var(--emerald);
+}
+
+.status-pill.badge-verifier-backed .status-dot {
+  background: var(--emerald-text);
+}
+
+.status-pill.badge-playbook .status-dot {
+  background: var(--brand-text);
+}
+
+.status-pill.badge-lint-pass .status-dot {
+  background: var(--text-muted);
+}
+
+.status-pill.badge-draft .status-dot {
+  background: var(--amber-dot);
 }
 
 /* Rich multi-line tooltip for verification status pills */

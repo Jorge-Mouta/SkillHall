@@ -623,7 +623,49 @@ function truncateHash(hash) {
 }
 
 function isVerified2x2(skill) {
-  return String(skill?.verification?.tier || "").toUpperCase() === "VERIFIED_2X2";
+  return String(skill?.verification?.tier || skill?.verification_tier || "").toUpperCase() === "VERIFIED_2X2";
+}
+
+function qualityBadgeFor(skill) {
+  const src = skill || {};
+  const explicitKey = String(src.quality_badge_key || "").trim();
+  const explicitLabel = String(src.quality_badge || "").trim();
+  const explicitRank = Number(src.quality_rank);
+  if (explicitKey && explicitLabel && Number.isFinite(explicitRank)) {
+    return { key: explicitKey, label: explicitLabel, rank: explicitRank };
+  }
+  const lintStatus = String(src.verification?.lint_status || src.lint_status || "").toUpperCase();
+  const status = String(src.status || "").toUpperCase();
+  const depth = String(src.depth_tier || "").toLowerCase();
+  if (status === "DRAFT" || lintStatus !== "PASS") {
+    return { key: "draft", label: "Draft", rank: -1 };
+  }
+  if (isVerified2x2(src)) {
+    return { key: "verified-2x2", label: "2\u00d72 Verified", rank: 3 };
+  }
+  if (depth === "verifier-backed") {
+    return { key: "verifier-backed", label: "Verifier-Backed", rank: 2 };
+  }
+  if (depth === "playbook") {
+    return { key: "playbook", label: "Playbook", rank: 1 };
+  }
+  return { key: "lint-pass", label: "Lint-Pass", rank: 0 };
+}
+
+function bundleQualitySummary(skillList) {
+  if (!Array.isArray(skillList) || !skillList.length) return null;
+  const ranks = skillList.map((s) => qualityBadgeFor(s).rank);
+  const total = ranks.length;
+  const verifierPlus = ranks.filter((r) => r >= 2).length;
+  const playbookPlus = ranks.filter((r) => r >= 1).length;
+  const lintPass = ranks.filter((r) => r === 0).length;
+  if (verifierPlus === total) return { label: "All Verifier-Backed", key: "verifier-backed" };
+  if (verifierPlus > 0) return { label: verifierPlus + "/" + total + " Verifier-Backed", key: "verifier-backed" };
+  if (playbookPlus === total) return { label: "All Playbook", key: "playbook" };
+  if (playbookPlus > 0) return { label: playbookPlus + "/" + total + " Playbook+", key: "playbook" };
+  if (lintPass === total) return { label: "All Lint-Pass", key: "lint-pass" };
+  if (lintPass > 0) return { label: lintPass + "/" + total + " Lint-Pass", key: "lint-pass" };
+  return { label: "Draft", key: "draft" };
 }
 
 function verifiedLiftLabel(skill) {
@@ -784,7 +826,7 @@ function agentPromptText(skill) {
       ? `2. Expected skill_md_sha256: ${sha.toLowerCase()}. Compute SHA-256 over the exact raw bytes and require both the manifest and computed hash to match this pin.`
       : "2. The copied prompt has no valid SHA-256 pin. Stop and tell me to refresh the registry before loading this skill.",
     "3. Reject missing or mismatched digests. If you cannot compute the hash, report the limitation and stop before loading the skill. Verify archive_sha256 before extracting any skill archive, and verify its enclosed SKILL.md against the same pin. Inspect any supporting files before use.",
-    "4. Read the verified skill completely. Check its Use when / Do not use for boundaries against my request, then apply its protocol and verifiers to the actual task within my authorization. Follow project and user instructions.",
+    "4. Read the selected skill completely. Check its Use when / Do not use for boundaries against my request, then apply its protocol and verifiers to the actual task within my authorization. Follow project and user instructions.",
     "5. Tell me the skill ID, version, verification result, how it applies, and any blocker. Continue any authorized task using the applicable skill; do not merely summarize it.",
   ].join("\n");
 }
@@ -805,7 +847,7 @@ function buildBundleAgentPrompt(pack) {
     `2. Evaluate these listed skills for applicability: ${skillList}. Check use_when and do_not_use, and skip deprecated or unrelated entries.`,
     "3. For each applicable skill, fetch its manifest and raw SKILL.md using the index URLs. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. Reject missing or mismatched pins; do not load unverifiable content.",
     "4. If downloading a ZIP, verify its archive_sha256 before extraction and verify each enclosed SKILL.md separately. Inspect referenced files before use; respect existing lockfile pins and record versions and hashes if installing locally.",
-    "5. Load only the applicable, verified contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.",
+    "5. Load only the applicable contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.",
     "6. Verify before finishing: run applicable checks or audits from the loaded contracts, cite raw verification evidence (checks run, files changed, and any remaining risks), and never claim completion without verification. Report loaded skill IDs, versions, digest checks, skipped skills, and any blockers.",
   ];
   return lines.join("\n");
@@ -883,7 +925,7 @@ function buildBundleAuditPrompt(pack) {
   const indexUrl = liveUrl(INDEX_ENDPOINT);
   return [
     `Equip my project with the "${title}" SkillHall bundle (${packId}) in Audit Mode (Read-Only).`,
-    "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these verified contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
+    "Strict read-only review is authorized: inspect the workspace, files, or supplied artifacts against these contracts and report concrete findings — DO NOT edit, write, delete, or mutate any repository files or run destructive commands.",
     `1. Scope and manifest: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and evaluate these skills for relevance to my current files: ${skills.join(", ")}. Skip unrelated entries.`,
     "2. Verify before following: if you have shell or HTTP tools, fetch each applicable skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the relevant SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
     "3. Zero-mutation boundary: read-only inspection only. Do not modify files, auto-fix code, commit changes, or execute state-changing commands. If a check cannot run in read-only mode, report it as [UNVERIFIED-LOCAL-RUN].",
@@ -2401,6 +2443,11 @@ function renderBundlesView() {
           );
     };
 
+    const resolvedBundleSkills = skills.map((id) => state.skillMap.get(id)).filter(Boolean);
+    const bundleQualityPill =
+      skills.length && resolvedBundleSkills.length === skills.length
+        ? makeBundleQualityPill(resolvedBundleSkills)
+        : null;
     const skillChips = visibleSkills.map(makeSkillChip);
     if (extraCount > 0) {
       skillChips.push(
@@ -2444,8 +2491,7 @@ function renderBundlesView() {
             packStatus && packStatus !== "active"
               ? h("span", { class: "mono-pill", text: packStatus })
               : null,
-            skills.length && skills.every((id) => state.skillMap.get(id)?.verification?.lint_status === "PASS")
-              ? makeBundleVerifiedPill() : null,
+            bundleQualityPill,
           )
         ),
         h(
@@ -2622,19 +2668,29 @@ function makeDeprecationLineage(skill) {
 }
 
 function makeStatusPill(skill) {
-  const lintStatus = skill?.verification?.lint_status;
-  if (lintStatus !== "PASS") {
-    return h("span", { class: "status-pill" }, h("span", { class: "status-dot", "aria-hidden": "true" }), h("span", { text: lintStatus ? "Unverified" : "Unknown" }));
+  const quality = qualityBadgeFor(skill);
+  const lift = quality.key === "verified-2x2" ? verifiedLiftLabel(skill) : "";
+  let tip = "";
+  if (quality.key === "verified-2x2") {
+    tip = "2\u00d72 Verified \u2014 empirical cross-matrix receipt passed" + (lift ? " (" + lift + ")" : "") + ". Click for methodology.";
+  } else if (quality.key === "verifier-backed") {
+    tip = "Verifier-Backed \u2014 static lint passed and this skill ships a verifier script, references, and both fixture suites. Click for methodology.";
+  } else if (quality.key === "playbook") {
+    tip = "Playbook \u2014 static lint passed and this skill ships both fixture suites with a verifier script or references. Not empirically verified. Click for methodology.";
+  } else if (quality.key === "draft") {
+    tip = "Draft \u2014 not publication-ready (draft status or static lint did not pass).";
+  } else {
+    tip = "Lint-Pass \u2014 static contract lint passed only. This is not a Verified badge; empirical results require a matching receipt. Click for methodology.";
   }
-  const v2x2 = isVerified2x2(skill);
-  const lift = v2x2 ? verifiedLiftLabel(skill) : "";
-  const tip = v2x2
-    ? `2×2 Verified — empirical cross-matrix receipt passed${lift ? ` (${lift})` : ""}. Click for methodology.`
-    : "Verified means static contract lint passed. Empirical results require a matching receipt. Click for methodology.";
+  const dot = h("span", { class: "status-dot", "aria-hidden": "true" });
+  const label = h("span", { text: quality.label });
+  if (quality.key === "draft") {
+    return h("span", { class: "status-pill badge-" + quality.key, "data-tooltip": tip, "aria-label": tip }, dot, label);
+  }
   return h(
     "a",
     {
-      class: "status-pill is-verified",
+      class: "status-pill badge-" + quality.key,
       href: "./verification.html",
       "data-tooltip": tip,
       "aria-label": tip,
@@ -2642,17 +2698,19 @@ function makeStatusPill(skill) {
         ev.stopPropagation();
       },
     },
-    h("span", { class: "status-dot", "aria-hidden": "true" }),
-    h("span", { text: v2x2 ? "2×2 Verified" : "Verified" })
+    dot,
+    label
   );
 }
 
-function makeBundleVerifiedPill() {
-  const tip = "Verified bundle — static contract lint passed for every included skill. Click for methodology.";
+function makeBundleQualityPill(skillList) {
+  const summary = bundleQualitySummary(skillList);
+  if (!summary) return null;
+  const tip = summary.label + " \u2014 honest quality counts for every included skill. Click for methodology.";
   return h(
     "a",
     {
-      class: "status-pill is-verified",
+      class: "status-pill badge-" + summary.key,
       href: "./verification.html",
       "data-tooltip": tip,
       "aria-label": tip,
@@ -2661,7 +2719,7 @@ function makeBundleVerifiedPill() {
       },
     },
     h("span", { class: "status-dot", "aria-hidden": "true" }),
-    h("span", { text: "Verified" })
+    h("span", { text: summary.label })
   );
 }
 
@@ -3740,10 +3798,6 @@ function renderModalPanels() {
     h(
       "div",
       { class: "audit-badges-row" },
-      h("span", {
-        class: "mono-pill is-pass",
-        text: "Contract Verified",
-      }),
       h("span", {
         class: `mono-pill${lintPass ? " is-pass" : ""}`,
         text: `Lint: ${lintStatus}`,

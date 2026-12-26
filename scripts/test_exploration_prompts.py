@@ -340,12 +340,13 @@ def main() -> None:
         expected_total = enriched["total_token_estimate"]
         expected_exp_tokens = exp_info["exploration_token_estimate"]
         expected_phase_count = len(exp_info["phases"])
+        expected_quality_meta = build_site._quality_summary(pack_skills)[0] or f"{len(pack_skills)} skills"
         assert payload["meta"] == {
             "exploration": f"{expected_phase_count} stages \u00b7 peak {exp_info['max_phase_skills']} skills/stage",
             "audit": f"{len(pack_skills)} skills \u00b7 read-only",
-            "standard": f"{len(pack_skills)} verified skills \u00b7 single-pass",
+            "standard": f"{expected_quality_meta} \u00b7 single-pass",
         }
-        assert payload["notes"]["standard"] == f"Single-pass prompt ({len(pack_skills)} skills) \u2014 loads all applicable verified contracts in one pass."
+        assert payload["notes"]["standard"] == f"Single-pass prompt ({len(pack_skills)} skills) \u2014 loads all applicable contracts in one pass."
         assert payload["notes"]["audit"] == f"Audit prompt ({len(pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
         assert payload["notes"]["exploration"] == f"Staged workflow \u00b7 {profile_label} ({expected_phase_count} stages, peak {exp_info['max_phase_skills']} active per stage) \u2014 {profile_cfg['goal']}"
         assert "Verify before finishing:" in payload["standard"]
@@ -392,7 +393,8 @@ def main() -> None:
     assert "Prompt options (read-only audit, single-pass, source policy)" not in std_html
     assert "Advanced prompt options (read-only audit)" not in std_html
     assert 'id="packPromptWindowTitle">Agent Prompt</span>' in std_html
-    assert f'id="packPromptWindowMeta">{len(std_pack_skills)} verified skills</span>' in std_html
+    std_quality_meta = build_site._quality_summary(std_pack_skills)[0] or f"{len(std_pack_skills)} skills"
+    assert f'id="packPromptWindowMeta">{std_quality_meta}</span>' in std_html
     assert '>Standard prompt</button>' in std_html
     assert '>Audit (read-only)</button>' in std_html
     assert '<button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>' in std_html
@@ -414,10 +416,10 @@ def main() -> None:
     assert std_payload_match, "packPromptVariants payload missing (standard pack)"
     std_payload = json.loads(std_payload_match.group(1))
     assert std_payload["meta"] == {
-        "standard": f"{len(std_pack_skills)} verified skills",
+        "standard": std_quality_meta,
         "audit": f"{len(std_pack_skills)} skills \u00b7 read-only",
     }
-    assert std_payload["notes"]["standard"] == f"Standard prompt ({len(std_pack_skills)} skills) \u2014 loads all applicable verified contracts in one pass."
+    assert std_payload["notes"]["standard"] == f"Standard prompt ({len(std_pack_skills)} skills) \u2014 loads all applicable contracts in one pass."
     assert std_payload["notes"]["audit"] == f"Audit prompt ({len(std_pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
     assert "Verify before finishing:" in std_payload["standard"]
     std_code_match = re.search(r'<code id="packAgentPrompt">(.*?)</code>', std_html, re.S)

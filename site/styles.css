@@ -7921,19 +7921,6 @@ button.overlap-target-chip:hover {
   background: var(--btn-primary-fg);
 }
 
-.exploration-cost-badge {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-  color: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-
 /* Unified Contribute Modal (2A) + 3-Step Micro-Guide */
 .cm-backdrop[hidden] {
   display: none !important;

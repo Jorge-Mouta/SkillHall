@@ -806,7 +806,7 @@ function buildBundleAgentPrompt(pack) {
     "3. For each applicable skill, fetch its manifest and raw SKILL.md using the index URLs. Compute SHA-256 over the raw bytes and require it to match skill_md_sha256 in both the index and manifest before reading the instructions. Reject missing or mismatched pins; do not load unverifiable content.",
     "4. If downloading a ZIP, verify its archive_sha256 before extraction and verify each enclosed SKILL.md separately. Inspect referenced files before use; respect existing lockfile pins and record versions and hashes if installing locally.",
     "5. Load only the applicable, verified contracts and follow their protocols within my authorization. If a capability is missing, ask before rechecking SkillHall or drafting a suggestion.",
-    "6. Report the loaded skill IDs, versions, digest checks, applicable tasks, skipped skills and any blockers. Continue any authorized task with the verified skills rather than merely listing them.",
+    "6. Verify before finishing: run applicable checks or audits from the loaded contracts, cite raw verification evidence (checks run, files changed, and any remaining risks), and never claim completion without verification. Report loaded skill IDs, versions, digest checks, skipped skills, and any blockers.",
   ];
   return lines.join("\n");
 }
@@ -862,7 +862,7 @@ function buildBundleExplorationPrompt(pack, sourcesChoice = state.explorationSou
 
   return [
     `Equip my project with the "${title}" SkillHall bundle (${packId}) in Exploration Mode (${profileCfg.label} profile).`,
-    `Exploration is explicitly authorized: ${profileCfg.goal} Expect more turns and tokens than standard mode; budget up to ${roundBudget} interactive rounds per topic cluster and pause for a [PHASE CHECKPOINT] before advancing stages.`,
+    `Quality-first staged workflow: ${profileCfg.goal} Work through each stage deliberately (up to ${roundBudget} interactive rounds per topic cluster) and pause for a [PHASE CHECKPOINT] before advancing.`,
     `1. Scope and stage plan: Read the bundle manifest at ${curatedUrl} and skill index at ${indexUrl}. Confirm bundle ID ${packId} and its exploration.phases mapping. Follow these ordered stages (run only the stages listed here): ${phasePlan}.`,
     "2. Verify before following each stage's skills: if you have shell or HTTP tools, fetch each active skill's SKILL.md (or archive) from the SkillHall index and verify its skill_md_sha256 digest before loading it. If your environment cannot fetch URLs or compute SHA-256 hashes, state [UNVERIFIED-FETCH] honestly and ask me to paste the active stage's SKILL.md — never fabricate a hash or claim you verified a file you could not fetch.",
     `3. Source policy (${effectiveSources}): ${EXPLORATION_SOURCE_RULES[effectiveSources]}`,
@@ -2359,6 +2359,16 @@ function renderBundlesView() {
       : [];
     const skillCount = Number.isFinite(Number(pack.skill_count)) ? Number(pack.skill_count) : skills.length;
     const tokenText = formatTokens(pack.total_token_estimate);
+    const isStaged = isExplorationCapable(pack);
+    let stageCount = 0;
+    if (isStaged) {
+      const rawPhases = pack.exploration.phases && typeof pack.exploration.phases === "object" ? pack.exploration.phases : {};
+      for (const phase of EXPLORATION_PHASE_ORDER) {
+        const ids = rawPhases[phase];
+        if (!Array.isArray(ids)) continue;
+        if (ids.some((s) => String(s || "").trim())) stageCount += 1;
+      }
+    }
     const packStatus = String(pack.status || "active").toLowerCase();
     const pageRel = sanitizeRelPath(pack.page_url || `packs/${packId}/index.html`);
     let pageHref = pageRel ? `./${pageRel}` : "";
@@ -2442,6 +2452,12 @@ function renderBundlesView() {
           "div",
           { class: "bundle-card-meta" },
           h("span", { text: `${skillCount} skill${skillCount === 1 ? "" : "s"}` }),
+          isStaged && stageCount > 0
+            ? [
+                h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
+                h("span", { text: `${stageCount} stage${stageCount === 1 ? "" : "s"}` }),
+              ]
+            : null,
           tokenText !== "—"
             ? [
                 h("span", { class: "meta-sep", "aria-hidden": "true", text: "·" }),
@@ -2467,7 +2483,9 @@ function renderBundlesView() {
             onClick: async (ev) => {
               const btn = ev.currentTarget;
               const ok = await copyText(
-                buildBundleAgentPrompt(pack),
+                isStaged
+                  ? buildBundleExplorationPrompt(pack, "bundle-default")
+                  : buildBundleAgentPrompt(pack),
                 `Copied prompt · ${title}`
               );
               if (ok) {

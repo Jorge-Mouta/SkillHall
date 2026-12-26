@@ -225,7 +225,8 @@ def main() -> None:
         assert "budget up to 10 interactive rounds per topic cluster" in clamp_prompt, rb_value
 
     # Rendered static pack pages: one representative per profile checks the
-    # segmented mode bar, profile badge, window title/meta, and notes payload.
+    # segmented mode bar inside the collapsed advanced disclosure, the plain
+    # Agent Prompt window title/meta, and the notes payload.
     def _skill_fixture(sid):
         domain, name = sid.split("/", 1)
         return {
@@ -272,13 +273,32 @@ def main() -> None:
         assert "Prompt prompt" not in pack_html
         assert "Run the CLI from a checkout" not in pack_html
         assert "Paste the agent prompt into any AI coding assistant" in pack_html
-        assert 'id="packPromptWindowTitle">Execute Prompt</span>' in pack_html
-        assert '>Execute prompt</button>' in pack_html
+        assert 'id="packPromptWindowTitle">Agent Prompt</span>' in pack_html
+        assert '>Standard prompt</button>' in pack_html
         assert '>Audit (read-only)</button>' in pack_html
         assert '>Explore prompt</button>' in pack_html
         assert "new URLSearchParams(window.location.search)" in pack_html
         assert "window.history.replaceState" in pack_html
-        assert f'<span class="mono-pill exploration-pill">Exploration \u00b7 {profile_label}</span>' in pack_html
+        assert '<details class="pack-advanced-modes" id="packAdvancedModes">' in pack_html
+        assert 'id="packAdvancedModes" open' not in pack_html
+        assert "<span>Advanced prompt options (read-only audit, multi-stage exploration)</span>" in pack_html
+        assert 'class="pack-advanced-chevron"' in pack_html
+        assert 'var advancedEl = document.getElementById("packAdvancedModes");' in pack_html
+        assert "advancedEl.open = true" in pack_html
+        assert '"Agent Prompt"' in pack_html
+        assert '"Audit Prompt (Read-Only)"' in pack_html
+        assert '"Explore Prompt"' in pack_html
+        details_pos = pack_html.index('id="packAdvancedModes"')
+        details_close_pos = pack_html.index("</details>")
+        assert pack_html.index('id="packAgentPrompt"') < details_pos
+        assert details_pos < pack_html.index('id="packExplorationBox"') < details_close_pos
+        assert details_pos < pack_html.index('id="packModeStandardBtn"') < details_close_pos
+        assert details_pos < pack_html.index('id="packModeAuditBtn"') < details_close_pos
+        assert details_pos < pack_html.index('id="packModeExplorationBtn"') < details_close_pos
+        assert details_pos < pack_html.index('id="packExplorationControls"') < details_close_pos
+        assert details_pos < pack_html.index('id="packExplorationNote"') < details_close_pos
+        assert f"Exploration \u00b7 {profile_label}" not in pack_html
+        assert "exploration-pill" not in pack_html
         assert "Exploration-ready" not in pack_html
 
         payload_match = re.search(
@@ -297,7 +317,7 @@ def main() -> None:
             "audit": f"~{expected_total} tok \u00b7 read-only",
             "exploration": f"~{expected_exp_tokens} tok \u00b7 {profile_label} \u00b7 {expected_phase_count} stages",
         }
-        assert payload["notes"]["standard"] == f"Execute prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 load verified contracts and get straight to work."
+        assert payload["notes"]["standard"] == f"Standard prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 load verified contracts and get straight to work."
         assert payload["notes"]["audit"] == f"Audit prompt (~{expected_total} tok across {len(pack_skills)} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
         assert payload["notes"]["exploration"] == f"Explore prompt \u00b7 {profile_label} (~{expected_exp_tokens} tok across {expected_phase_count} stages, peak {exp_info['max_phase_skills']} active per stage) \u2014 {profile_cfg['goal']} Uses more turns and tokens."
         assert "Audit Mode (Read-Only)" in payload["audit"]
@@ -314,6 +334,44 @@ def main() -> None:
         assert "foils" not in payload["source_help"]["foils"]
         assert payload["source_help"]["closed-book"].startswith("My notes only")
         assert payload["source_help"]["web-sourced"].startswith("Web & sources")
+
+    # Standard (non-exploration) pack: same collapsed disclosure with the
+    # shorter summary, plain Agent Prompt title, and no Explore button.
+    std_pack_skills = [_skill_fixture(sid) for sid in non_exp["skills"]]
+    std_enriched = dict(non_exp)
+    std_enriched["total_token_estimate"] = sum(s["token_estimate"] for s in std_pack_skills)
+    std_html = build_site.render_pack_page(
+        pack=std_enriched,
+        pack_skills=std_pack_skills,
+        all_packs=[std_enriched],
+        site_url="https://pipeline-foundry.github.io/SkillHall/",
+        repo_url="https://github.com/pipeline-foundry/SkillHall",
+        sponsor_url="https://github.com/sponsors/pipeline-foundry",
+        css_ver="test",
+        used_descriptions=set(),
+    )
+    assert '<details class="pack-advanced-modes" id="packAdvancedModes">' in std_html
+    assert 'id="packAdvancedModes" open' not in std_html
+    assert "<span>Advanced prompt options (read-only audit)</span>" in std_html
+    assert "Advanced prompt options (read-only audit, multi-stage exploration)" not in std_html
+    assert 'id="packPromptWindowTitle">Agent Prompt</span>' in std_html
+    assert '>Standard prompt</button>' in std_html
+    assert '>Audit (read-only)</button>' in std_html
+    assert 'id="packModeExplorationBtn"' not in std_html
+    assert "exploration-pill" not in std_html
+    std_details_pos = std_html.index('id="packAdvancedModes"')
+    std_details_close_pos = std_html.index("</details>")
+    assert std_html.index('id="packAgentPrompt"') < std_details_pos
+    assert std_details_pos < std_html.index('id="packModeStandardBtn"') < std_details_close_pos
+    assert std_details_pos < std_html.index('id="packModeAuditBtn"') < std_details_close_pos
+    std_payload_match = re.search(
+        r'<script type="application/json" id="packPromptVariants">(.*?)</script>',
+        std_html,
+        re.S,
+    )
+    assert std_payload_match, "packPromptVariants payload missing (standard pack)"
+    std_payload = json.loads(std_payload_match.group(1))
+    assert std_payload["notes"]["standard"] == f"Standard prompt (~{std_enriched['total_token_estimate']} tok across {len(std_pack_skills)} skills) \u2014 load verified contracts and get straight to work."
 
     # JS <-> Python parity: site/app.js must carry the exact same source-rule
     # and profile-rule strings as scripts/build_site.py.

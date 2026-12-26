@@ -1595,6 +1595,7 @@ def _render_static_script() -> str:
         '        var metaEl = document.getElementById("packPromptWindowMeta");\n'
         '        var controlsEl = document.getElementById("packExplorationControls");\n'
         '        var badgeEl = document.getElementById("packExplorationCostBadge");\n'
+        '        var advancedEl = document.getElementById("packAdvancedModes");\n'
         '        var helpEl = document.getElementById("packExplorationSourcesHelp");\n'
         '        var validSources = ["bundle-default", "closed-book", "foils", "web-sourced"];\n'
         '        var hasExplore = Boolean(expBtn && data.exploration);\n'
@@ -1638,7 +1639,7 @@ def _render_static_script() -> str:
         '          if (isExp && data.exploration && data.exploration[key]) next = data.exploration[key];\n'
         '          promptEl.textContent = next;\n'
         '          if (data.notes && noteEl) noteEl.textContent = isExp ? (data.notes.exploration || "") : isAudit ? (data.notes.audit || "") : (data.notes.standard || "");\n'
-        '          if (titleEl) titleEl.textContent = isExp ? "Explore Prompt" : isAudit ? "Audit Prompt (Read-Only)" : "Execute Prompt";\n'
+        '          if (titleEl) titleEl.textContent = isExp ? "Explore Prompt" : isAudit ? "Audit Prompt (Read-Only)" : "Agent Prompt";\n'
         '          if (metaEl && data.meta) metaEl.textContent = isExp ? (data.meta.exploration || "") : isAudit ? (data.meta.audit || "") : (data.meta.standard || "");\n'
         '          if (updateUrl) syncUrl();\n'
         '        }\n'
@@ -1651,6 +1652,9 @@ def _render_static_script() -> str:
         '          activeMode = "audit";\n'
         '        } else {\n'
         '          activeMode = "standard";\n'
+        '        }\n'
+        '        if (advancedEl && (params.get("mode") === "audit" || params.get("explore") === "1")) {\n'
+        '          advancedEl.open = true;\n'
         '        }\n'
         '        syncExpPrompt(false);\n'
         '        stdBtn.addEventListener("click", function () {\n'
@@ -2340,7 +2344,7 @@ def render_pack_page(
     curated_url = f"{site_url}api/v1/curated.json"
     index_url = f"{site_url}api/v1/index.json"
     audit_prompt = build_bundle_audit_prompt(pack, curated_url, index_url)
-    std_note = f"Execute prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
+    std_note = f"Standard prompt (~{total_tokens} tok across {count} skills) \u2014 load verified contracts and get straight to work."
     audit_note = f"Audit prompt (~{total_tokens} tok across {count} skills) \u2014 strict read-only inspection with severity-ranked findings and zero file edits."
     prompt_payload: Dict[str, Any] = {
         "standard": agent_prompt,
@@ -2360,7 +2364,6 @@ def render_pack_page(
             profile = "dialectic"
         profile_cfg = EXPLORATION_PROFILE_RULES[profile]
         profile_label = profile_cfg["label"]
-        exploration_badge = f'<span class="mono-pill exploration-pill">Exploration · {profile_label}</span>\n'
         src_default = str(exp_meta.get("sources_default", "foils"))
         exp_tok = int(exp_meta.get("exploration_token_estimate", 0))
         max_phase = int(exp_meta.get("max_phase_skills", 1))
@@ -2408,7 +2411,7 @@ def render_pack_page(
         '        <div class="pack-mode-bar" id="packExplorationBox">\n'
         '          <div class="pack-mode-head">\n'
         '            <div class="pack-mode-tabs" role="group" aria-label="Prompt mode">\n'
-        '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Execute prompt</button>\n'
+        '              <button class="pack-mode-tab" id="packModeStandardBtn" type="button" aria-pressed="true">Standard prompt</button>\n'
         '              <button class="pack-mode-tab" id="packModeAuditBtn" type="button" aria-pressed="false">Audit (read-only)</button>\n'
         f"{explore_tab_html}"
         '            </div>\n'
@@ -2417,6 +2420,18 @@ def render_pack_page(
         f"{explore_controls_inner_html}"
         f'          <p class="pack-exploration-note" id="packExplorationNote">{html.escape(std_note)}</p>\n'
         '        </div>\n'
+    )
+    advanced_summary_text = (
+        "Advanced prompt options (read-only audit, multi-stage exploration)"
+        if exp_meta
+        else "Advanced prompt options (read-only audit)"
+    )
+    advanced_modes_html = (
+        '        <details class="pack-advanced-modes" id="packAdvancedModes">\n'
+        f'          <summary class="pack-advanced-summary"><span>{advanced_summary_text}</span>'
+        '<svg class="pack-advanced-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.25 6.25L8 10l3.75-3.75"/></svg></summary>\n'
+        f"{exploration_controls_html}"
+        "        </details>\n"
     )
     exploration_variants_script = (
         f'        <script type="application/json" id="packPromptVariants">{prompt_json}</script>\n'
@@ -2455,12 +2470,10 @@ def render_pack_page(
         '      <section class="dir-section" aria-labelledby="packInstallHeading">\n'
         '        <h2 class="dir-h2" id="packInstallHeading">Install or load this bundle</h2>\n'
         '        <p class="dir-summary">Paste the agent prompt into any AI coding assistant, or install every skill in this bundle via the CLI below.</p>\n'
-        f"{exploration_controls_html}"
-        f"{exploration_variants_script}"
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'
-        '              <span class="code-window-title" id="packPromptWindowTitle">Execute Prompt</span>\n'
+        '              <span class="code-window-title" id="packPromptWindowTitle">Agent Prompt</span>\n'
         f'              <span class="code-window-tokens" id="packPromptWindowMeta">~{total_tokens} tok</span>\n'
         "            </div>\n"
         '            <button class="btn btn-sm" type="button" data-copy-target="packAgentPrompt">\n'
@@ -2469,6 +2482,8 @@ def render_pack_page(
         "          </div>\n"
         f'          <pre class="code-window-pre wrap"><code id="packAgentPrompt">{html.escape(agent_prompt)}</code></pre>\n'
         "        </div>\n"
+        f"{advanced_modes_html}"
+        f"{exploration_variants_script}"
         '        <div class="code-window">\n'
         '          <div class="code-window-header">\n'
         '            <div class="code-window-meta">\n'

@@ -259,9 +259,6 @@ const state = {
   explorationMode: false,
   explorationSources: "bundle-default",
   explorationProfile: "all",
-  bundleCardModes: new Map(),
-  bundleCardSources: new Map(),
-  openBundleMenuId: "",
   expandedBundleIds: new Set(),
   expandedTagCardIds: new Set(),
   rawCache: new Map(),
@@ -1197,7 +1194,6 @@ function restoreStateFromUrl() {
           ? "audit"
           : "execute";
   state.explorationMode = state.bundleMode === "explore";
-  state.bundleCardModes.clear();
   state.bundlesVisibleCount = null;
   state.bundlesFilterKey = "";
 
@@ -1550,7 +1546,7 @@ function renderControlStates() {
     }
   }
   if (els.bundlesIntro) {
-    els.bundlesIntro.textContent = "Pick any bundle to execute, audit read-only, or explore.";
+    els.bundlesIntro.textContent = "Project bundles grouped by theme.";
   }
 
   renderCopyModeControl();
@@ -2025,7 +2021,6 @@ function setBundleMode(mode) {
   const next = mode === "explore" || mode === "audit" ? mode : "execute";
   state.bundleMode = next;
   state.explorationMode = next === "explore";
-  state.bundleCardModes.clear();
   if (!state.explorationMode) state.explorationProfile = "all";
   state.bundlesVisibleCount = null;
   state.bundlesFilterKey = "";
@@ -2054,9 +2049,6 @@ function switchCatalogTab(tab, options = {}) {
     state.bundleMode = "execute";
     state.explorationMode = false;
     state.explorationProfile = "all";
-    state.bundleCardModes.clear();
-    state.bundleCardSources.clear();
-    state.openBundleMenuId = "";
   }
   if (nextTab === "bundles" && state.catalogTab !== "bundles") {
     state.bundleTheme = "";
@@ -2374,82 +2366,6 @@ function renderBundlesView() {
     const isExpanded = state.expandedBundleIds.has(packId);
     const visibleSkills = isExpanded ? skills : skills.slice(0, BUNDLE_SKILL_LIMIT);
     const extraCount = Math.max(0, skills.length - BUNDLE_SKILL_LIMIT);
-    const exp = isExplorationCapable(pack) ? pack.exploration : null;
-    const rawCardMode = state.bundleCardModes.get(packId) || state.bundleMode;
-    const cardMode = rawCardMode === "explore" && !exp ? "execute" : rawCardMode;
-    const cardSourceChoice = state.bundleCardSources.get(packId) || state.explorationSources || "bundle-default";
-    const expActive = cardMode === "explore" && Boolean(exp);
-    const auditActive = cardMode === "audit";
-    const isMenuOpen = state.openBundleMenuId === packId;
-    if (expActive && pageHref) {
-      pageHref += `${pageHref.includes("?") ? "&" : "?"}explore=1`;
-      if (cardSourceChoice !== "bundle-default") {
-        pageHref += `&expsrc=${encodeURIComponent(cardSourceChoice)}`;
-      }
-    } else if (auditActive && pageHref) {
-      pageHref += `${pageHref.includes("?") ? "&" : "?"}mode=audit`;
-    }
-    const phaseCount = exp
-      ? EXPLORATION_PHASE_ORDER.filter(
-          (phase) => Array.isArray(exp.phases?.[phase]) && exp.phases[phase].length
-        ).length || Object.keys(exp.phases || {}).length
-      : 0;
-    const maxPhase = exp
-      ? Math.max(
-          1,
-          ...Object.values(exp.phases || {})
-            .filter((ids) => Array.isArray(ids) && ids.length)
-            .map((ids) => ids.length)
-        )
-      : 0;
-    const sourceLabel = exp
-      ? EXPLORATION_SOURCE_LABEL[effectiveExplorationSources(pack, cardSourceChoice)] ||
-        effectiveExplorationSources(pack, cardSourceChoice)
-      : "";
-    const expTokenText = exp ? formatTokens(exp.exploration_token_estimate) : "";
-    const tokLabel = expTokenText.startsWith("~") ? expTokenText.slice(1) : expTokenText;
-    const profileLabel = exp ? EXPLORATION_PROFILE_RULES[effectiveExplorationProfile(pack)].label : "";
-    const expNoteText = [
-      phaseCount ? `${phaseCount} stages` : null,
-      maxPhase ? `peak ${maxPhase} active` : null,
-      sourceLabel || null,
-      tokLabel && tokLabel !== "—" ? `~${tokLabel}` : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    const cardModeNote = expActive
-      ? expNoteText
-      : auditActive
-        ? "Read-only · zero file edits · severity-ranked findings"
-        : "";
-    const primaryLabel = expActive
-      ? "Copy Explore Prompt"
-      : auditActive
-        ? "Copy Audit Prompt"
-        : "Copy Execute Prompt";
-    const copyModePrompt = async (modeToCopy, sourceOverride, triggerBtn) => {
-      const src = sourceOverride || cardSourceChoice;
-      const isExpCopy = modeToCopy === "explore" && Boolean(exp);
-      const isAudCopy = modeToCopy === "audit";
-      const promptText = isExpCopy
-        ? buildBundleExplorationPrompt(pack, src)
-        : isAudCopy
-          ? buildBundleAuditPrompt(pack)
-          : buildBundleAgentPrompt(pack);
-      const toastText = isExpCopy
-        ? `Copied explore prompt · ${title}`
-        : isAudCopy
-          ? `Copied audit prompt · ${title}`
-          : `Copied execute prompt · ${title}`;
-      const ok = await copyText(promptText, toastText);
-      if (ok && triggerBtn) {
-        const label = triggerBtn.querySelector("span");
-        const restore = isExpCopy ? "Copy Explore Prompt" : isAudCopy ? "Copy Audit Prompt" : "Copy Execute Prompt";
-        flashCopiedButton(triggerBtn, label, restore, "Copied!");
-      }
-      return ok;
-    };
-
     const makeSkillChip = (slug) => {
       const domain = slug.includes("/") ? slug.split("/", 1)[0].trim().toLowerCase() : "";
       const children = [
@@ -2520,13 +2436,6 @@ function renderBundlesView() {
               : null,
             skills.length && skills.every((id) => state.skillMap.get(id)?.verification?.lint_status === "PASS")
               ? makeBundleVerifiedPill() : null,
-            exp
-              ? h("span", {
-                  class: "mono-pill exploration-pill",
-                  title: `Also supports ${profileLabel} Explore mode via the Copy menu`,
-                  text: `Explore · ${profileLabel}`,
-                })
-              : null
           )
         ),
         h(
@@ -2545,156 +2454,29 @@ function renderBundlesView() {
         "div",
         { class: "bundle-card-body" },
         pack.description ? h("p", { class: "bundle-card-desc", text: pack.description }) : null,
-        cardModeNote
-          ? h("p", {
-              class: "bundle-exploration-note",
-              text: cardModeNote,
-            })
-          : null,
         skills.length ? h("div", { class: "bundle-card-skills" }, skillChips) : null
       ),
       h(
         "div",
         { class: "bundle-card-footer" },
         h(
-          "div",
-          { class: `bundle-split-wrap${isMenuOpen ? " is-open" : ""}` },
-          h(
-            "div",
-            { class: "bundle-split-btn" },
-            h(
-              "button",
-              {
-                class: "btn btn-sm bundle-primary-btn bundle-split-main",
-                type: "button",
-                "data-exploration-copy": expActive ? "true" : null,
-                "data-bundle-copy-mode": cardMode,
-                onClick: async (ev) => {
-                  const btn = ev.currentTarget;
-                  await copyModePrompt(cardMode, cardSourceChoice, btn);
-                },
-              },
-              svgIcon("copy"),
-              h("span", { text: primaryLabel })
-            ),
-            h(
-              "button",
-              {
-                class: "btn btn-sm bundle-primary-btn bundle-split-caret",
-                type: "button",
-                "aria-haspopup": "dialog",
-                "aria-expanded": String(isMenuOpen),
-                "aria-label": `Choose prompt mode for ${title}`,
-                title: "Choose mode: Execute, Audit, or Explore",
-                onClick: (ev) => {
-                  ev.stopPropagation();
-                  state.openBundleMenuId = isMenuOpen ? "" : packId;
-                  renderBundlesView();
-                },
-              },
-              svgIcon("chevron", "bundle-caret-icon")
-            )
-          ),
-          isMenuOpen
-            ? h(
-                "div",
-                {
-                  class: "bundle-mode-popover",
-                  role: "dialog",
-                  "aria-label": `Prompt modes for ${title}`,
-                  onClick: (ev) => ev.stopPropagation(),
-                },
-                h("div", { class: "bundle-popover-kicker", text: "Choose how your agent runs this bundle" }),
-                h(
-                  "button",
-                  {
-                    class: `bundle-mode-opt${cardMode === "execute" ? " is-active" : ""}`,
-                    type: "button",
-                    "data-popover-mode": "execute",
-                    onClick: async () => {
-                      state.bundleCardModes.set(packId, "execute");
-                      state.openBundleMenuId = "";
-                      await copyModePrompt("execute");
-                      renderBundlesView();
-                    },
-                  },
-                  h("span", { class: "bundle-mode-opt-head" }, [
-                    h("span", { class: "bundle-mode-opt-title", text: "Execute" }),
-                    cardMode === "execute" ? h("span", { class: "bundle-mode-opt-badge", text: "Active" }) : null,
-                  ]),
-                  h("span", { class: "bundle-mode-opt-desc", text: "Load verified skills and build or fix directly." })
-                ),
-                h(
-                  "button",
-                  {
-                    class: `bundle-mode-opt${cardMode === "audit" ? " is-active" : ""}`,
-                    type: "button",
-                    "data-popover-mode": "audit",
-                    onClick: async () => {
-                      state.bundleCardModes.set(packId, "audit");
-                      state.openBundleMenuId = "";
-                      await copyModePrompt("audit");
-                      renderBundlesView();
-                    },
-                  },
-                  h("span", { class: "bundle-mode-opt-head" }, [
-                    h("span", { class: "bundle-mode-opt-title", text: "Audit (read-only)" }),
-                    cardMode === "audit" ? h("span", { class: "bundle-mode-opt-badge", text: "Active" }) : null,
-                  ]),
-                  h("span", { class: "bundle-mode-opt-desc", text: "Inspect files and rank findings with zero edits." })
-                ),
-                exp
-                  ? h(
-                      "div",
-                      { class: `bundle-mode-explore-block${cardMode === "explore" ? " is-active" : ""}` },
-                      h("div", { class: "bundle-mode-opt-head" }, [
-                        h("span", { class: "bundle-mode-opt-title", text: `Explore · ${profileLabel}` }),
-                        h("span", { class: "bundle-mode-opt-cost", text: "More turns" }),
-                      ]),
-                      h("p", {
-                        class: "bundle-mode-opt-desc",
-                        text: `Diverge across ${phaseCount} stages and pause at checkpoints before building.`,
-                      }),
-                      h("label", { class: "sr-only", for: `card-src-${packId}`, text: `Exploration sources for ${title}` }),
-                      h(
-                        "select",
-                        {
-                          class: "bundle-popover-sources",
-                          id: `card-src-${packId}`,
-                          value: cardSourceChoice,
-                          onChange: (ev) => {
-                            const nextSrc = String(ev.currentTarget.value || "bundle-default");
-                            state.bundleCardSources.set(
-                              packId,
-                              EXPLORATION_SOURCE_CHOICES.has(nextSrc) ? nextSrc : "bundle-default"
-                            );
-                            renderBundlesView();
-                          },
-                        },
-                        [
-                          h("option", { value: "bundle-default", selected: cardSourceChoice === "bundle-default" ? true : null, text: "Sources: Auto (recommended)" }),
-                          h("option", { value: "closed-book", selected: cardSourceChoice === "closed-book" ? true : null, text: "Sources: My notes only (no web)" }),
-                          h("option", { value: "foils", selected: cardSourceChoice === "foils" ? true : null, text: "Sources: Rival views (no web)" }),
-                          h("option", { value: "web-sourced", selected: cardSourceChoice === "web-sourced" ? true : null, text: "Sources: Web & sources allowed" }),
-                        ]
-                      ),
-                      h("button", {
-                        class: "btn btn-sm bundle-popover-explore-copy",
-                        type: "button",
-                        "data-popover-mode": "explore",
-                        text: "Copy Explore Prompt",
-                        onClick: async () => {
-                          const chosenSrc = state.bundleCardSources.get(packId) || cardSourceChoice;
-                          state.bundleCardModes.set(packId, "explore");
-                          state.openBundleMenuId = "";
-                          await copyModePrompt("explore", chosenSrc);
-                          renderBundlesView();
-                        },
-                      })
-                    )
-                  : null
-              )
-            : null
+          "button",
+          {
+            class: "btn btn-sm bundle-primary-btn",
+            type: "button",
+            onClick: async (ev) => {
+              const btn = ev.currentTarget;
+              const ok = await copyText(
+                buildBundleAgentPrompt(pack),
+                `Copied prompt · ${title}`
+              );
+              if (ok) {
+                flashCopiedButton(btn, btn.querySelector("span"), "Copy prompt", "Copied!");
+              }
+            },
+          },
+          svgIcon("copy"),
+          h("span", { text: "Copy prompt" })
         ),
         h(
           "div",
@@ -5145,21 +4927,6 @@ function bindEvents() {
     });
   }
 
-  document.addEventListener("click", (ev) => {
-    if (state.openBundleMenuId && !ev.target.closest(".bundle-split-wrap")) {
-      state.openBundleMenuId = "";
-      renderBundlesView();
-    }
-  });
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && state.openBundleMenuId) {
-      const closedId = state.openBundleMenuId;
-      state.openBundleMenuId = "";
-      renderBundlesView();
-      const caret = document.querySelector(`.bundle-card[data-pack-id="${closedId}"] .bundle-split-caret`);
-      if (caret) caret.focus();
-    }
-  });
 
   window.addEventListener("skillhall:open-suggest", () => {
     openSuggestModal();

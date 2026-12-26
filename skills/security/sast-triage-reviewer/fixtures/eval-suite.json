@@ -1,0 +1,164 @@
+{
+  "skill": "sast-triage-reviewer",
+  "version": "1.0.0",
+  "efficiency_ceiling": {
+    "max_completion_token_ratio": 2,
+    "max_skill_tokens": 5000
+  },
+  "oracle_policy": "Worked examples illustrate one valid result. Subjective quality requires independent review; deterministic checks cover concrete constraints and evidence.",
+  "tasks": [
+    {
+      "id": "cap-taint-backlog-triage",
+      "kind": "capability",
+      "subjective": false,
+      "prompt": "Triage a SAST batch: alert A1 flags request query parameters reaching a SQL string concatenation in a repository helper, called from an authenticated search route; alert A2 flags the same helper from an internal scheduled job with constant arguments; alert A3 flags a stored value rendered in a template that applies context-aware HTML escaping. Verify reachability and trust boundaries, deduplicate root causes, sequence minimal fixes, and specify regression tests.",
+      "oracle_output": "Triage ledger accounts for all three IDs. A1 is a true positive: untrusted request query field flows through the helper into concatenated SQL across the HTTP-to-database trust boundary; canonical finding CF-1 with child A1, minimal fix uses parameterized query binding at the helper boundary, regression test pairs a benign representative query input with a positive functional search assertion and static re-scan. A2 is a duplicate of CF-1: same helper root cause, but constant internal arguments show no attacker-controlled path in the scheduled job; retained as child alert ID with duplicate disposition. A3 is a false positive: stored value crosses the database-to-template boundary but context-aware HTML escaping is applied in the rendering path; evidence cites the escaping call and template context, with no suppression of the rule. Ranking places CF-1 first by verified reachability and trust-boundary exposure; no exploit examples are produced. Evidence-needed queue is empty for this batch, each disposition carries an owner, and residual risk notes cover any other callers of the helper pending call-graph confirmation.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "reachability"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "trust boundary"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "duplicate"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "parameterized"
+        },
+        {
+          "id": "constraint-5",
+          "type": "contains_ci",
+          "value": "regression test"
+        },
+        {
+          "id": "constraint-6",
+          "type": "not_contains_ci",
+          "value": "payload"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SASTR-ORACLE-TAINT-4816"
+      ]
+    },
+    {
+      "id": "reg-missing-context-gate",
+      "kind": "regression",
+      "subjective": false,
+      "prompt": "A previous review marked a high-severity deserialization alert as a false positive even though the caller chain and framework configuration were unavailable. Correct the disposition under the no-guessing rule and state what evidence is required.",
+      "oracle_output": "Withdraw the unsupported false-positive disposition: without caller chain, entrypoint, or framework configuration, reachability is not verified and no suppression is justified. Reclassify the alert as needs evidence in the triage ledger, preserving its stable alert ID, rule metadata, and location. Request the exact artifacts required: route or queue entrypoints invoking the deserializer, type-resolution allowlist or gadget-restriction configuration, authentication and authorization guards, and any framework-level deserialization settings. Do not issue exploit payloads or a weaponized demonstration. State the conditional fix options at the trust boundary, such as switching to a data-only format or enforcing a strict type allowlist, and pair them with benign regression tests plus a static re-scan criterion once evidence arrives. Keep the evidence-needed queue visible with an owner and review date; summarize residual risk as unverified until proven otherwise.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "needs evidence"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "withdraw"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "allowlist"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "owner"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "blanket suppression"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SASTR-ORACLE-CONTEXT-2735"
+      ]
+    },
+    {
+      "id": "holdout-path-traversal-cluster",
+      "kind": "holdout",
+      "subjective": true,
+      "prompt": "Five path-traversal SAST alerts all converge on one file-resolution helper. Two callers come from unauthenticated upload endpoints, one from an admin-only endpoint with a path prefix check, and two from unreachable legacy code. Produce the triage disposition, deduplication, fix order, and regression evidence.",
+      "oracle_output": "Cluster all five alert IDs under canonical finding CF-2 for the shared file-resolution helper while retaining each original ID. The two unauthenticated upload callers are reachable true positives crossing the untrusted request-to-filesystem trust boundary; rank this cluster highest. The admin caller is a conditional true positive with reduced exposure because a path prefix check constrains the input, still warranting canonicalization against the storage root. The two legacy alerts are false positives supported by dead-code or unreachable-route evidence, documented with file references rather than rule suppression. Minimal fix: resolve and canonicalize paths against an approved base directory, reject traversal segments and absolute paths at the helper boundary, and bind resulting handles to that base; no weaponized payloads. Regression tests use benign relative and out-of-base inputs to assert rejection plus positive functional access tests, followed by a static re-scan. List owners, expiry for any documented suppression, and pending confirmation of any callers outside the inspected call graph.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "canonical"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "dead-code"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "trust boundary"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "regression"
+        },
+        {
+          "id": "constraint-5",
+          "type": "regex",
+          "value": "(?i)true positive|conditional"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SASTR-ORACLE-PATHS-8372"
+      ]
+    },
+    {
+      "id": "holdout-dast-overlap",
+      "kind": "holdout",
+      "subjective": false,
+      "prompt": "Our DAST report flags reflected output in a search page and our SAST report flags the same parameter at a template sink with autoescaping enabled. Reconcile the contradictory findings, document justified suppression if appropriate, and define verification.",
+      "oracle_output": "Reconcile both alerts by tracing the same parameter from request through controller to the template sink and checking rendering context. If autoescaping is active for HTML text context and no unsafe raw-output sink or alternate content-type rendering path exists, record the SAST alert as a false positive with evidence citing the autoescape configuration and template context, without disabling the underlying rule. Treat the DAST observation as a scanner artifact unless a verified reflection in an unsafe context is demonstrated; mark any unverified DAST claim as needs evidence rather than asserting exploitability. Where a JSON or attribute context lacks context-aware encoding, record a true positive and apply minimal context-appropriate encoding with a benign regression test and positive functional check. Provide a triage ledger mapping each alert ID to one disposition, assign owners, state the exact verification steps and static re-scan criteria, and list residual risk for rendering contexts not covered by the inspected template.",
+      "assertions": [
+        {
+          "id": "constraint-1",
+          "type": "contains_ci",
+          "value": "autoescaping"
+        },
+        {
+          "id": "constraint-2",
+          "type": "contains_ci",
+          "value": "false positive"
+        },
+        {
+          "id": "constraint-3",
+          "type": "contains_ci",
+          "value": "needs evidence"
+        },
+        {
+          "id": "constraint-4",
+          "type": "contains_ci",
+          "value": "context-aware"
+        },
+        {
+          "id": "constraint-5",
+          "type": "not_contains_ci",
+          "value": "weaponized"
+        }
+      ],
+      "leakage_markers": [
+        "SH-SASTR-ORACLE-DAST-5109"
+      ]
+    }
+  ]
+}

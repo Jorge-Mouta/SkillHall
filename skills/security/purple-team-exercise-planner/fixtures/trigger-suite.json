@@ -1,0 +1,44 @@
+{
+  "skill": "purple-team-exercise-planner",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Design an authorized purple-team validation sprint for our staging domain that maps threat hypotheses to expected log telemetry and detection checkpoints.",
+      "Plan a defensive tabletop exercise covering containment timing targets, safety stop conditions, and a detection-gap backlog with owners.",
+      "Help us build a telemetry readiness drill that pairs adversary-emulation hypotheses with blue-team checkpoint evidence and abort criteria.",
+      "We need a bounded red/blue exercise plan aligned to ATT&CK techniques for defensive coverage mapping, without live exploit payloads.",
+      "Structure a collaborative validation sprint for our identity and endpoint logs, including rollback steps and prioritized detection gaps."
+    ],
+    "near_miss_negatives": [
+      "Write an active incident response containment runbook for an ongoing compromise right now.",
+      "Draft the exact SIEM query to detect a specific suspicious process tree.",
+      "Generate a working exploit payload to test our internet-facing VPN.",
+      "Reconcile conflicting CVE applicability claims for a third-party library version.",
+      "Scan our source repository for leaked API keys and private tokens."
+    ],
+    "sibling_distractors": [
+      "security/incident-response-planner for live incident triage, containment, recovery, and communications gates",
+      "security/detection-rule-auditor for authoring and auditing individual SIEM detection queries"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Our blue team wants a tabletop drill with explicit halt triggers and measured triage timing targets; what plan should we use?",
+      "Map three approved threat hypotheses to expected audit logs, detection checkpoints, and a ranked gap backlog for an authorized staging exercise.",
+      "Create a pre-migration telemetry readiness exercise plan that defines safety stop conditions, rollback, and checkpoint evidence."
+    ],
+    "near_miss_negatives": [
+      "Give me step-by-step instructions to escalate privileges on a production host.",
+      "Author the detection rule logic for one specific endpoint alert in our SIEM syntax.",
+      "Facilitate a greenfield architecture threat model for a new payment service."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for bounded architecture misuse cases, mitigations, and test evidence",
+      "security/vulnerability-advisory-writer for drafting external-facing vulnerability advisories"
+    ]
+  }
+}

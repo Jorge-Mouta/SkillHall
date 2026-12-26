@@ -1,0 +1,44 @@
+{
+  "skill": "sast-triage-reviewer",
+  "version": "1.0.0",
+  "thresholds": {
+    "precision_min": 0.9,
+    "recall_min": 0.9
+  },
+  "train": {
+    "positives": [
+      "Triage this SAST backlog of 40 SQL-injection and XSS alerts by verifying data-flow reachability and trust-boundary exposure.",
+      "Help us separate true positives from false positives in AppSec PR alerts and sequence minimal fixes with regression tests.",
+      "Deduplicate static-analysis findings that share one unsafe helper and document justified false-positive suppressions.",
+      "Review DAST and SAST overlap for an OWASP injection category and rank the reachable issues before release.",
+      "Audit a noisy scanner report and produce a triage ledger with an owner and regression test per canonical finding."
+    ],
+    "near_miss_negatives": [
+      "Reconcile conflicting CVE applicability claims for a third-party package version.",
+      "Scan our repository diff for leaked API keys and private signing keys.",
+      "Facilitate a greenfield architecture threat model for a new microservice.",
+      "Write a working proof-of-concept exploit payload for the reported SQL injection.",
+      "Run an unauthorized live DAST scan against a production API."
+    ],
+    "sibling_distractors": [
+      "security/cve-scope-reconciler for dependency CVE applicability across upstream advisories and backports",
+      "security/secret-leak-scanner for detecting leaked credentials in diffs, configs, and build outputs"
+    ]
+  },
+  "validation": {
+    "positives": [
+      "Classify these static-analysis taint findings as reachable, sanitized, or needing evidence, then propose minimal boundary fixes.",
+      "We want to clear scanner noise on a pull request without blanket suppressions; what triage evidence and tests should we record?",
+      "Cluster multiple path-traversal alerts that share one file-resolution helper and prioritize the verified exposures."
+    ],
+    "near_miss_negatives": [
+      "Generate weaponized input strings to demonstrate command injection on our server.",
+      "Author a new SIEM detection query for brute-force authentication attempts.",
+      "Draft an external vulnerability advisory for a published flaw in our product."
+    ],
+    "sibling_distractors": [
+      "security/threat-model-facilitator for bounded architecture misuse cases and mitigations",
+      "security/auth-boundary-reviewer for role, tenant, and object-level authorization defects"
+    ]
+  }
+}
